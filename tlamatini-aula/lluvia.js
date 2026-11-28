@@ -18,8 +18,9 @@ const llPend = () => ((LL && LL.avisos) || []).filter(a => !a.enterado && String
 const llHechos = () => ((LL && LL.avisos) || []).filter(a => a.enterado && String(a.hasta || a.desde) >= hoy());
 /* la validación: su dirección y la Supervisión revisan que de verdad lo necesite */
 const LL_VALIDA = "Su información será validada por su director(a) y por el supervisor escolar.";
+const LL_EXTRA = "El trabajo a distancia es una medida extraordinaria: solo aplica cuando la Supervisión Escolar lo notifique. Mientras no reciba ese aviso, preséntese en su escuela de manera habitual.";
 function llEstado(c) { if (!c) return ""; return c.estado === "validado" ? `<span class="tag">Validado por la Supervisión</span>` : c.estado === "no" ? `<span class="tag r">No procede</span>` : `<span class="tag m">Por validar</span>`; }
-function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Quedó inscrito en el padrón de maestros factibles de trabajo a distancia por inclemencias del tiempo. Si las condiciones no son favorables, la Supervisión le avisará para que trabaje a distancia."
+function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Quedó inscrito en el padrón de maestros factibles de trabajo a distancia por inclemencias del tiempo. " + LL_EXTRA
   : c.estado === "no" ? "Su director(a) y el supervisor escolar consideraron que no procede." + (c.nota ? " Motivo: " + c.nota : "") + " Si su situación cambió, corrija sus datos y vuelva a enviarlos."
   : (c.dirVal && !Array.isArray(c.dirVal) && Object.values(c.dirVal).some(v => v.e === "si")) ? "Su director(a) ya validó su información; falta la validación del supervisor escolar."
   : "Su información está en validación por su director(a) y por el supervisor escolar."; }
@@ -65,7 +66,7 @@ VISTAS.lluvia = () => { const c = (LL && LL.censo) || {}, P = (LL && LL.perfil) 
     <div class="campo"><span>Qué le dificulta llegar <small>· puede tocar varias</small></span><div class="chips" id="llM">${LL_MOT.map(([k, t]) => `<button type="button" class="chip" data-m="${k}" aria-pressed="${mot.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Tiempo de camino a la escuela, más o menos</span><select id="llT"><option value="">Elija…</option>${LL_TIEMPO.map(t => `<option ${t === c.tiempo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="campo"><span>Algo más que la Supervisión deba saber <small>· opcional</small></span><textarea class="area" id="llDe" maxlength="400" style="min-height:70px" placeholder="Ej. El arroyo de la entrada al ejido se cierra con dos horas de lluvia.">${esc(c.detalle || "")}</textarea></label>
-    <div class="mt" style="background:#FFF8EC;border:2px solid #E8A33D;border-radius:14px;padding:12px 14px"><p class="small">${LL_VALIDA}</p></div>
+    <div class="mt" style="background:#FFF8EC;border:2px solid #E8A33D;border-radius:14px;padding:12px 14px"><p class="small">${LL_VALIDA}</p><p class="small mt">${LL_EXTRA}</p></div>
     <div class="fila fin mt">${c.id ? `<button class="btn r" id="llSal" style="margin-right:auto">Salir del censo</button>` : ""}<button class="btn p" id="llOk">${ic("check", 18)} ${c.id ? "Guardar cambios" : "Inscribirme"}</button></div></section>
    <p class="small muted mt">Sus datos del censo solo los ve la Supervisión.</p></main>`; };
 ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast("Revisando…"); await llCargar(); re(); });

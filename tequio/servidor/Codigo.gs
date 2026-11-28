@@ -644,7 +644,8 @@ const ACCIONES = {
     bitacora_('lluvia', o.id, [], 'Censo por lluvias', o.nombre + ': ' + (o.estado === 'validado' ? 'validado' : o.estado === 'no' ? 'no procede' : 'por validar') + ' (' + yo.nombre + ')');
     if (o.estado === 'validado' && /@/.test(o.correo || '')) { try { MailApp.sendEmail({ to: o.correo, subject: 'Quedó inscrito en el padrón de trabajo a distancia por inclemencias del tiempo', name: REMITENTE, replyTo: CORREO_SUPERVISION,
       htmlBody: plantilla_('Inscripción validada', '<p>' + esc_(o.nombre) + ':</p><p>Su dirección y la Supervisión Escolar validaron su información. <b>Quedó inscrito(a) en el padrón de maestros factibles de trabajo a distancia por inclemencias del tiempo.</b></p>' +
-        '<p>Cuando las condiciones no sean favorables, la Supervisión le avisará por correo y en Tlamatini Aula para que se quede a trabajar a distancia, por su seguridad. Ese día, registre en Tlamatini Aula cómo trabajará con su grupo.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
+        '<p>El trabajo a distancia es una <b>medida de carácter extraordinario</b>: se aplica únicamente cuando las condiciones climáticas representen un riesgo real para su traslado, y la Supervisión se lo notificará por correo y en Tlamatini Aula. Ese día, registre en Tlamatini Aula cómo trabajará con su grupo.</p>' +
+        '<p style="background:#FFF4E0;border-radius:8px;padding:10px 12px">La inscripción en el padrón no implica la autorización del trabajo a distancia ante cualquier lluvia. Mientras no reciba una notificación de la Supervisión, preséntese en su escuela de manera habitual.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
     return llDatos_(); },
   llQuitar: (yo, d) => { soloAdmin_(yo); const o = buscar_('llc', String(d.id || '')); if (!o) throw new Error('No se encontró a la persona en el censo.');
     o.activo = false; o.actualizado = ahora_(); guardar_('llc', o); return llDatos_(); },
