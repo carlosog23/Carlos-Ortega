@@ -9,6 +9,12 @@ let LL = LS("ll-estado");   /* { perfil, censo, avisos, f } */
 const llAplica = () => !DEMO && !APP_PRE && !APP_ESP && ACCESO_OK && !!LS("tlp-token");
 const llPend = () => ((LL && LL.avisos) || []).filter(a => !a.enterado && String(a.hasta || a.desde) >= hoy());
 const llHechos = () => ((LL && LL.avisos) || []).filter(a => a.enterado && String(a.hasta || a.desde) >= hoy());
+/* la validación: su dirección y la Supervisión revisan que de verdad lo necesite */
+const LL_VALIDA = "Su información será revisada por su director(a) y por la Supervisión Escolar para validar que de verdad lo necesita. Si no se justifica, no se le incluirá en el censo.";
+function llEstado(c) { if (!c) return ""; return c.estado === "validado" ? `<span class="tag">Validado por la Supervisión</span>` : c.estado === "no" ? `<span class="tag r">No procede</span>` : `<span class="tag m">Por validar</span>`; }
+function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Su inscripción ya fue validada: si llueve mucho, la Supervisión le avisará para que trabaje a distancia."
+  : c.estado === "no" ? "Su dirección y la Supervisión revisaron su caso y consideraron que no procede, por lo que no está incluido en los avisos." + (c.nota ? " Motivo: " + c.nota : "") + " Si su situación cambió, corrija sus datos y vuelva a enviarlos."
+  : "Su dirección y la Supervisión están revisando su inscripción para validar que de verdad lo necesita."; }
 const llDia = k => { const d = dF(k); return DSEM_L[d.getDay()] + " " + fLarga(k); };
 const llCuando = a => a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde);
 function llGuardarLocal() { try { localStorage.setItem("ll-estado", JSON.stringify(LL)); } catch (e) {} }
@@ -26,19 +32,19 @@ function llTarjeta() { if (!llAplica() || !LL) return ""; const p = llPend(), h 
     <div class="fila mt"><button class="btn p" id="llAv" data-ll="${esc(a.id)}">${ic("lapiz", 16)} Registrar cómo trabajaré</button></div></section>`; }
   if (h.length) { const a = h[0]; return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🌧️ Trabaja a distancia ${esc(llCuando(a))}</b><p class="small muted">Ya registró cómo trabajará. La Supervisión ya lo vio en Tequio.</p></div><button class="btn s" id="llAv" data-ll="${esc(a.id)}">Ver o cambiar</button></section>`; }
   if (LL.censo || D.cfg.llNo) return "";
-  return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>¿Se le dificulta llegar a su escuela cuando llueve mucho?</b><p class="small muted">Inscríbase en el censo por lluvias de la Supervisión: si las condiciones no son favorables, le avisaremos para que trabaje a distancia, por su seguridad.</p></div>
+  return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>¿Se le dificulta llegar a su escuela cuando llueve mucho?</b><p class="small muted">Inscríbase en el censo por lluvias de la Supervisión: si las condiciones no son favorables, le avisaremos para que trabaje a distancia, por su seguridad. Su dirección y la Supervisión validarán que de verdad lo necesite.</p></div>
     <div class="fila"><button class="btn p s" id="llIns">Inscribirme</button><button class="btn s" id="llNo">No lo necesito</button></div></section>`; }
 function llEnlazar() { const b = $("#llAv"); if (b) b.onclick = () => ir("llAviso", { id: b.dataset.ll }); $("#llIns") && ($("#llIns").onclick = () => ir("lluvia"));
   $("#llNo") && ($("#llNo").onclick = () => { D.cfg.llNo = true; guardar(); re(); toast("Listo. Si lo necesita después, está en Ajustes → Censo por lluvias.", 4000); }); }
 /* ---------- en Ajustes ---------- */
-function llAjustes() { if (!llAplica()) return ""; return `<section class="card mt"><h3>Censo por lluvias</h3><p class="small muted mb">${LL && LL.censo ? `Está inscrito${LL.censo.comunidad ? " · vive en " + esc(LL.censo.comunidad) : ""}. Si llueve mucho, la Supervisión le avisará para que trabaje a distancia.` : "Para quienes se les dificulta llegar a su escuela cuando llueve mucho. La Supervisión les avisa para que trabajen a distancia, por su seguridad."}</p><button class="btn s" id="yLl">${LL && LL.censo ? "Ver o cambiar mis datos" : "Inscribirme"}</button></section>`; }
+function llAjustes() { if (!llAplica()) return ""; return `<section class="card mt"><h3>Censo por lluvias</h3><p class="small muted mb">${LL && LL.censo ? `${llEstado(LL.censo)} ${esc(llEstadoTxt(LL.censo))}` : "Para quienes se les dificulta llegar a su escuela cuando llueve mucho. La Supervisión les avisa para que trabajen a distancia, por su seguridad."}</p><button class="btn s" id="yLl">${LL && LL.censo ? "Ver o cambiar mis datos" : "Inscribirme"}</button></section>`; }
 function llAjustesEnlazar() { $("#yLl") && ($("#yLl").onclick = () => ir("lluvia")); }
 
 /* ---------- inscribirse o cambiar los datos ---------- */
 VISTAS.lluvia = () => { const c = (LL && LL.censo) || {}, P = (LL && LL.perfil) || null, cab = barra("Censo por lluvias", c.id ? "Mis datos del censo" : "Inscribirme");
   if (!P) return cab + `<main class="wrap mt"><section class="card"><p>Para inscribirse necesita internet. Conéctese y vuelva a entrar.</p><div class="fila mt"><button class="btn p" id="llRe">Intentar de nuevo</button></div></section></main>`;
   const escs = P.escuelas || [], sel = new Set(c.escuelas ? c.escuelas.map(e => e.cct) : escs.length === 1 ? [escs[0].cct] : []), mot = new Set(c.motivos || []);
-  return cab + `<main class="wrap mt"><section class="card"><p class="small">Es para el personal que vive retirado y a quien se le dificulta llegar cuando llueve mucho (un arroyo que crece, un camino que se hace lodo, falta de transporte). Cuando las condiciones no sean favorables, la Supervisión le avisará para que se quede a trabajar a distancia, por su seguridad.</p></section>
+  return cab + `<main class="wrap mt">${c.id ? `<section class="card"><p>${llEstado(c)}</p><p class="small mt">${esc(llEstadoTxt(c))}</p></section>` : ""}<section class="card"><p class="small">Es para el personal que vive retirado y a quien se le dificulta llegar cuando llueve mucho (un arroyo que crece, un camino que se hace lodo, falta de transporte). Cuando las condiciones no sean favorables, la Supervisión le avisará para que se quede a trabajar a distancia, por su seguridad.</p></section>
    <section class="card"><h3>Sus datos</h3><p class="small muted mb">Vienen de la Supervisión. Si su celular cambió, corríjalo aquí.</p>
     <p><b>${esc(P.nombre)}</b></p>${P.correo ? `<p class="small muted">${esc(P.correo)}</p>` : ""}
     <label class="campo mt"><span>Celular</span><input id="llCel" type="tel" inputmode="numeric" maxlength="14" value="${esc(c.celular || P.celular || "")}" placeholder="10 dígitos"></label></section>
@@ -49,6 +55,8 @@ VISTAS.lluvia = () => { const c = (LL && LL.censo) || {}, P = (LL && LL.perfil) 
     <div class="campo"><span>Qué le dificulta llegar <small>· puede tocar varias</small></span><div class="chips" id="llM">${LL_MOT.map(([k, t]) => `<button type="button" class="chip" data-m="${k}" aria-pressed="${mot.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Tiempo de camino a la escuela, más o menos</span><select id="llT"><option value="">Elija…</option>${LL_TIEMPO.map(t => `<option ${t === c.tiempo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="campo"><span>Algo más que la Supervisión deba saber <small>· opcional</small></span><textarea class="area" id="llDe" maxlength="400" style="min-height:70px" placeholder="Ej. El arroyo de la entrada al ejido se cierra con dos horas de lluvia.">${esc(c.detalle || "")}</textarea></label>
+    <div class="mt" style="background:#FFF8EC;border:2px solid #E8A33D;border-radius:14px;padding:12px 14px"><p class="small"><b>Importante.</b> ${LL_VALIDA}</p>
+     <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="llVer" style="width:22px;height:22px;flex:none;margin-top:2px" ${c.id ? "checked" : ""}><span class="small">Declaro que la información es verdadera y que de verdad se me dificulta llegar a mi escuela cuando llueve mucho.</span></label></div>
     <div class="fila fin mt">${c.id ? `<button class="btn r" id="llSal" style="margin-right:auto">Salir del censo</button>` : ""}<button class="btn p" id="llOk">${ic("check", 18)} ${c.id ? "Guardar cambios" : "Inscribirme"}</button></div></section>
    <p class="small muted mt">Sus datos del censo solo los ve la Supervisión.</p></main>`; };
 ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast("Revisando…"); await llCargar(); re(); });
@@ -56,10 +64,10 @@ ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast
   $$("#llE [data-e]").forEach(b => b.onclick = () => { const k = b.dataset.e; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute("aria-pressed", sel.has(k)); });
   $$("#llM [data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; mot.has(k) ? mot.delete(k) : mot.add(k); b.setAttribute("aria-pressed", mot.has(k)); });
   $("#llOk").onclick = async () => { if (!sel.size) return toast("Toque la escuela a la que se le dificulta llegar."); if (val("llCom").trim().length < 3) return toast("Escriba en qué comunidad vive.");
-    if (!mot.size) return toast("Toque qué le dificulta llegar."); const cel = val("llCel").replace(/\D/g, ""); if (cel && cel.length < 10) return toast("El celular debe tener 10 dígitos.");
+    if (!mot.size) return toast("Toque qué le dificulta llegar."); if (!$("#llVer").checked) return toast("Para inscribirse, marque la casilla de que la información es verdadera.", 4000); const cel = val("llCel").replace(/\D/g, ""); if (cel && cel.length < 10) return toast("El celular debe tener 10 dígitos.");
     const b = $("#llOk"); b.disabled = true; toast("Guardando…", 8000);
     try { const r = await aulaPost("llGuardar", { censo: { ccts: [...sel], comunidad: val("llCom"), motivos: [...mot], tiempo: val("llT"), detalle: val("llDe"), celular: cel } });
-      const nuevo = !(LL && LL.censo); LL.censo = r.censo; LL.f = Date.now(); llGuardarLocal(); volver(); toast(nuevo ? "<b>Quedó inscrito en el censo por lluvias.</b> Si llueve mucho, aquí le avisaremos." : "Datos guardados.", 4500); }
+      const nuevo = !(LL && LL.censo); LL.censo = r.censo; LL.f = Date.now(); llGuardarLocal(); volver(); toast(r.censo.estado === "validado" ? "Datos guardados." : `<b>Su solicitud quedó registrada.</b> Su dirección y la Supervisión la validarán${nuevo ? "" : " de nuevo"}.`, 5000); }
     catch (e) { b.disabled = false; toast(esc(e.message), 5000); } };
   $("#llSal") && ($("#llSal").onclick = async () => { if (!(await confirmar("Ya no le llegarán los avisos de trabajo a distancia por lluvia.", "Salir del censo"))) return;
     try { await aulaPost("llSalir", {}); LL.censo = null; llGuardarLocal(); volver(); toast("Salió del censo por lluvias."); } catch (e) { toast(esc(e.message), 5000); } }); };
