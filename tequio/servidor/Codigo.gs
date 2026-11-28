@@ -209,7 +209,8 @@ const HOJAS = {
   // dir: la validación de cada dirección { cct: { e: 'si' | 'no', nota, por, f } }; primero valida la dirección y después la Supervisión
   llc: ['id', 'nombre', 'escuelas', 'comunidad', 'motivos', 'detalle', 'tiempo', 'celular', 'correo', 'activo', 'creado', 'actualizado', 'estado', 'nota', 'validadoPor', 'validado', 'dirVal'],
   // Trabajo a distancia por lluvia: solo la Supervisión lo activa. ccts: [] = todo el censo. personas: [{ id, nombre, ccts, escuelas, comunidad, celular, correo, enterado, modos, forma }]
-  lla: ['id', 'desde', 'hasta', 'ccts', 'mensaje', 'personas', 'creadoPor', 'creadoNombre', 'creado', 'avisados', 'cancelada'],
+  // turno: '' (todos), 'M' (solo matutino) o 'V' (solo vespertino); las escuelas de tiempo completo o sin turno registrado entran en ambos
+  lla: ['id', 'desde', 'hasta', 'ccts', 'mensaje', 'personas', 'creadoPor', 'creadoNombre', 'creado', 'avisados', 'cancelada', 'turno'],
   ppie: ['id', 'cct', 'escuela', 'grupo', 'prot', 'protT', 'caso', 'casoT', 'emergencia', 'maestro', 'huella', 'inicio', 'recibido', 'hechos', 'total', 'cerrado', 'actualizado', 'visto', 'vistoPor', 'nota', 'avisados'],
   ate: ['id', 'cct', 'tipo', 'asunto', 'fecha', 'horaIni', 'horaFin', 'atendieron', 'descripcion', 'fotos', 'acuerdos', 'conclusion', 'estado', 'confidencial',
         'segId', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'cerrada', 'cerradaPor', 'lugar', 'informe'],
@@ -272,7 +273,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 92;
+const VERSION = 93;
 
 // Carpeta principal del Drive de evidencias de la zona, con una subcarpeta por escuela
 const CARPETA_EVIDENCIAS = Z().carpetaEvidencias;
@@ -6944,7 +6945,7 @@ function llEscuelas_(t) { const dir = leer_('dir').filter(c => c.tipo === 'direc
     return { cct: p.cct, escuela: String(c.escuela || p.cct), turno: p.turno || c.turno || '' }; }); }
 const llCel_ = x => String(x || '').replace(/[^\d]/g, '').slice(-10);
 function llPublico_(a, id) { const p = (a.personas || []).find(x => x.id === id) || {};
-  return { id: a.id, desde: a.desde, hasta: a.hasta, mensaje: a.mensaje, enterado: p.enterado || '', modos: p.modos || [], forma: p.forma || '' }; }
+  return { id: a.id, desde: a.desde, hasta: a.hasta, turno: a.turno || '', mensaje: a.mensaje, enterado: p.enterado || '', modos: p.modos || [], forma: p.forma || '' }; }
 function llVigentes_(id) { const h = hoy_(); return leer_('lla').filter(a => !a.cancelada && String(a.hasta || a.desde) >= h && (a.personas || []).some(p => p.id === id)); }
 const LL_PUBLICAS = {
   llMio: (d) => { const t = llQuien_(d), o = buscar_('llc', t.id);
@@ -6974,17 +6975,21 @@ const LL_PUBLICAS = {
 };
 function llDatos_() { const l = leer_('lla').sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
   return { censo: leer_('llc').filter(o => o.activo).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')), activaciones: l.slice(0, 40) }; }
-function llFechas_(a) { return a.hasta && a.hasta !== a.desde ? 'del ' + fechaLarga_(a.desde) + ' al ' + fechaLarga_(a.hasta) : 'el ' + fechaLarga_(a.desde); }
+const llTurnoDe_ = e => { const t = String((e && e.turno) || '').trim().charAt(0).toUpperCase(); return t === 'M' || t === 'V' ? t : ''; };
+const llTurnoOk_ = (e, turno) => !turno || !llTurnoDe_(e) || llTurnoDe_(e) === turno;
+const llTurnoTxt_ = t => t === 'M' ? 'turno matutino' : t === 'V' ? 'turno vespertino' : '';
+function llFechas_(a) { return (a.hasta && a.hasta !== a.desde ? 'del ' + fechaLarga_(a.desde) + ' al ' + fechaLarga_(a.hasta) : 'el ' + fechaLarga_(a.desde)) + (a.turno ? ', ' + llTurnoTxt_(a.turno) : ''); }
 function llActivar_(yo, d) {
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(d.desde || '') ? d.desde : hoy_(), hasta = /^\d{4}-\d{2}-\d{2}$/.test(d.hasta || '') && d.hasta >= desde ? d.hasta : desde;
   if (hasta < hoy_()) throw new Error('Las fechas ya pasaron.');
-  const ccts = (d.ccts || []).map(c => String(c).toUpperCase()), mensaje = String(d.mensaje || '').trim().slice(0, 1500);
-  const censo = leer_('llc').filter(o => o.activo && o.estado !== 'no' && (o.estado === 'validado' || d.pendientes !== false) && (!ccts.length || (o.escuelas || []).some(e => ccts.indexOf(e.cct) >= 0)));
-  if (!censo.length) throw new Error('No hay docentes del censo (validados' + (d.pendientes !== false ? ' o por validar' : '') + ') en esas escuelas.');
-  const personas = censo.map(o => { const es = (o.escuelas || []).filter(e => !ccts.length || ccts.indexOf(e.cct) >= 0);
+  const ccts = (d.ccts || []).map(c => String(c).toUpperCase()), mensaje = String(d.mensaje || '').trim().slice(0, 1500), turno = d.turno === 'M' || d.turno === 'V' ? d.turno : '';
+  const aplica = e => (!ccts.length || ccts.indexOf(e.cct) >= 0) && llTurnoOk_(e, turno);
+  const censo = leer_('llc').filter(o => o.activo && o.estado !== 'no' && (o.estado === 'validado' || d.pendientes !== false) && (o.escuelas || []).some(aplica));
+  if (!censo.length) throw new Error('No hay docentes del censo (validados' + (d.pendientes !== false ? ' o por validar' : '') + ') en esas escuelas' + (turno ? ' del ' + llTurnoTxt_(turno) : '') + '.');
+  const personas = censo.map(o => { const es = (o.escuelas || []).filter(aplica);
     return { id: o.id, nombre: o.nombre, ccts: es.map(e => e.cct), escuelas: es.map(e => e.escuela).join(' y '), comunidad: o.comunidad, celular: o.celular, correo: o.correo, enterado: '', modos: [], forma: '' }; });
-  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '' };
-  const cuando = llFechas_(a), asunto = '🌧️ Trabajo a distancia por lluvia · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde));
+  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '', turno: turno };
+  const cuando = llFechas_(a), asunto = '🌧️ Trabajo a distancia por lluvia · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde)) + (turno ? ' · ' + llTurnoTxt_(turno) : '');
   const msj = mensaje ? '<p style="background:#EEF3FA;border-radius:8px;padding:10px 12px;white-space:pre-line">' + esc_(mensaje) + '</p>' : '';
   let nM = 0, nD = 0; const errores = [];
   personas.forEach(p => { if (!/@/.test(p.correo || '')) return;

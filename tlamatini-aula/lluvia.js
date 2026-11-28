@@ -25,7 +25,7 @@ function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Q
   : (c.dirVal && !Array.isArray(c.dirVal) && Object.values(c.dirVal).some(v => v.e === "si")) ? "Su director(a) ya validó su información; falta la validación del supervisor escolar."
   : "Su información está en validación por su director(a) y por el supervisor escolar."; }
 const llDia = k => { const d = dF(k); return DSEM_L[d.getDay()] + " " + fLarga(k); };
-const llCuando = a => a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde);
+const llCuando = a => (a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde)) + (a.turno === "M" ? ", turno matutino" : a.turno === "V" ? ", turno vespertino" : "");
 function llGuardarLocal() { try { localStorage.setItem(LL_CLAVE, JSON.stringify(LL)); } catch (e) {} }
 async function llCargar(repintar) { if (!llAplica() || DEMO || navigator.onLine === false) return;
   try { const r = await aulaPost("llMio", {}, 30000); const antes = JSON.stringify(LL && [LL.censo, LL.avisos]); LL = { perfil: r.perfil, censo: r.censo, avisos: r.avisos || [], f: Date.now() }; llGuardarLocal();
