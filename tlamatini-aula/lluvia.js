@@ -55,8 +55,7 @@ VISTAS.lluvia = () => { const c = (LL && LL.censo) || {}, P = (LL && LL.perfil) 
     <div class="campo"><span>Qué le dificulta llegar <small>· puede tocar varias</small></span><div class="chips" id="llM">${LL_MOT.map(([k, t]) => `<button type="button" class="chip" data-m="${k}" aria-pressed="${mot.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Tiempo de camino a la escuela, más o menos</span><select id="llT"><option value="">Elija…</option>${LL_TIEMPO.map(t => `<option ${t === c.tiempo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="campo"><span>Algo más que la Supervisión deba saber <small>· opcional</small></span><textarea class="area" id="llDe" maxlength="400" style="min-height:70px" placeholder="Ej. El arroyo de la entrada al ejido se cierra con dos horas de lluvia.">${esc(c.detalle || "")}</textarea></label>
-    <div class="mt" style="background:#FFF8EC;border:2px solid #E8A33D;border-radius:14px;padding:12px 14px"><p class="small">${LL_VALIDA}</p>
-     <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="llVer" style="width:22px;height:22px;flex:none;margin-top:2px" ${c.id ? "checked" : ""}><span class="small">Declaro que la información es verdadera.</span></label></div>
+    <div class="mt" style="background:#FFF8EC;border:2px solid #E8A33D;border-radius:14px;padding:12px 14px"><p class="small">${LL_VALIDA}</p></div>
     <div class="fila fin mt">${c.id ? `<button class="btn r" id="llSal" style="margin-right:auto">Salir del censo</button>` : ""}<button class="btn p" id="llOk">${ic("check", 18)} ${c.id ? "Guardar cambios" : "Inscribirme"}</button></div></section>
    <p class="small muted mt">Sus datos del censo solo los ve la Supervisión.</p></main>`; };
 ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast("Revisando…"); await llCargar(); re(); });
@@ -64,7 +63,7 @@ ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast
   $$("#llE [data-e]").forEach(b => b.onclick = () => { const k = b.dataset.e; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute("aria-pressed", sel.has(k)); });
   $$("#llM [data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; mot.has(k) ? mot.delete(k) : mot.add(k); b.setAttribute("aria-pressed", mot.has(k)); });
   $("#llOk").onclick = async () => { if (!sel.size) return toast("Toque la escuela a la que se le dificulta llegar."); if (val("llCom").trim().length < 3) return toast("Escriba en qué comunidad vive.");
-    if (!mot.size) return toast("Toque qué le dificulta llegar."); if (!$("#llVer").checked) return toast("Para inscribirse, marque la casilla de que la información es verdadera.", 4000); const cel = val("llCel").replace(/\D/g, ""); if (cel && cel.length < 10) return toast("El celular debe tener 10 dígitos.");
+    if (!mot.size) return toast("Toque qué le dificulta llegar."); const cel = val("llCel").replace(/\D/g, ""); if (cel && cel.length < 10) return toast("El celular debe tener 10 dígitos.");
     const b = $("#llOk"); b.disabled = true; toast("Guardando…", 8000);
     try { const r = await aulaPost("llGuardar", { censo: { ccts: [...sel], comunidad: val("llCom"), motivos: [...mot], tiempo: val("llT"), detalle: val("llDe"), celular: cel } });
       const nuevo = !(LL && LL.censo); LL.censo = r.censo; LL.f = Date.now(); llGuardarLocal(); volver(); toast(r.censo.estado === "validado" ? "Datos guardados." : `<b>Su solicitud quedó registrada.</b> Su director(a) y el supervisor escolar la validarán.`, 5000); }
