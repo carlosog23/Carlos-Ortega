@@ -23,6 +23,16 @@ body{font-family:"Roboto","Droid Sans",Arial,sans-serif;background:#f3f6f8;color
 #reloj small{font-size:12px;opacity:.85}
 #btnBack,#btnHome{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:14px;font-size:18px;font-weight:bold;padding:9px 16px;display:none}
 #btnBack{margin-right:10px}#btnHome{margin-left:8px}
+#luzM{display:none;background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(110,240,150,.75);border-radius:14px;font-size:16px;font-weight:bold;padding:8px 14px;margin-left:8px;white-space:nowrap}
+.punto-v{display:inline-block;width:14px;height:14px;border-radius:50%;background:#3ddc6a;vertical-align:middle;margin:-2px 8px 0 0;-webkit-animation:luz 1.6s infinite;animation:luz 1.6s infinite}
+@-webkit-keyframes luz{0%{-webkit-box-shadow:0 0 0 0 rgba(61,220,106,.85);box-shadow:0 0 0 0 rgba(61,220,106,.85)}70%{-webkit-box-shadow:0 0 0 12px rgba(61,220,106,0);box-shadow:0 0 0 12px rgba(61,220,106,0)}100%{-webkit-box-shadow:0 0 0 0 rgba(61,220,106,0);box-shadow:0 0 0 0 rgba(61,220,106,0)}}
+@keyframes luz{0%{box-shadow:0 0 0 0 rgba(61,220,106,.85)}70%{box-shadow:0 0 0 12px rgba(61,220,106,0)}100%{box-shadow:0 0 0 0 rgba(61,220,106,0)}}
+#avisoM{position:fixed;left:0;right:0;top:74px;z-index:70;text-align:center;padding:0 10px}
+#avisoM .caja{display:inline-block;max-width:640px;background:#1f8a45;color:#fff;border-radius:20px;padding:14px 18px;font-size:21px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,.3);-webkit-animation:rebote .5s ease-out both;animation:rebote .5s ease-out both}
+#avisoM .btn{background:#fff;color:#1f8a45;box-shadow:0 4px 0 #b9e5c7;font-size:20px;padding:10px 18px}
+.retoM{background:#e9f8ee;border:3px solid #3aa655}
+.retoM h2{color:#1f7a3e}
+.btn.btnV{background:#3aa655;box-shadow:0 4px 0 #237a3a}
 #main{padding:16px 18px;max-width:1100px;margin:0 auto;min-height:calc(100% - 130px)}
 #foot{font-size:12px;color:#7a8794;padding:8px 8px 12px;text-align:center}
 #foot img{width:26px;height:26px;vertical-align:middle;margin-right:6px}
@@ -171,6 +181,7 @@ input[type=text]{font-size:20px;padding:10px;border:2px solid #d9e2ea;border-rad
     <h1 id="title">Tablet-Tini</h1>
     <div class="sub" id="subtitle">Zona Escolar 050</div>
   </div>
+  <button id="luzM"><i class="punto-v"></i><span id="luzMt">Maestro en línea</span></button>
   <button id="btnHome">Inicio</button>
   <div id="reloj"></div>
 </div>
@@ -978,8 +989,8 @@ function conexion(tipo, base){
     return {
       ping: function(cb){ g({ a: "ping" }, cb); },
       listar: function(cb){ g({ a: "salas" }, cb); },
-      crear: function(n, cb){ g({ a: "crear", jugador: n }, cb); },
-      unirse: function(id, n, cb){ g({ a: "unirse", id: id, jugador: n }, cb); },
+      crear: function(n, cb){ g({ a: "crear", jugador: n, clave: claveM() }, cb); },
+      unirse: function(id, n, cb){ g({ a: "unirse", id: id, jugador: n, clave: claveM() }, cb); },
       ver: function(id, cb){ g({ a: "sala", id: id }, cb); },
       mover: function(id, tok, mov, num, res, cb){ g({ a: "mover", id: id, token: tok, mov: mov, num: num, resultado: res }, cb); },
       fin: function(id, tok, res, cb){ g({ a: "fin", id: id, token: tok, resultado: res }, cb); }
@@ -997,6 +1008,50 @@ function conexion(tipo, base){
 }
 var ESCUELAS_ZONA = ["Belisario Domínguez", "Josefa Ortiz de Domínguez", "Niños Héroes", "13 de Septiembre", "Pte. Adolfo López Mateos", "Emiliano Zapata", "Margarita Maza de Juárez", "Maximino Virgen Flores", "José Vasconcelos", "James S. Yglesias", "Luis Donaldo Colosio Murrieta", "Narciso Mendoza", "Ignacio Allende", "José Ma. Pino Suárez"];
 
+/* ---------- maestro en línea (luz verde) ---------- */
+var MAESTRO = null, vigiaM = null;
+function zonaURL(){ return store.get("ajZona", AJ_ZONA_URL); }
+function soyMaestro(){ var t = store.get("mActivo", 0); return !!t && new Date().getTime() - t < 3 * 3600000; }
+function nombreMaestro(){ return store.get("mNombre", "Maestro Tlamatini"); }
+function claveM(){ return soyMaestro() ? store.get("mClave", "") : ""; }
+function llamaMaestro(on, cb){
+  var u = zonaURL(); if (!u) return cb(null);
+  ajx("GET", u + (u.indexOf("?") >= 0 ? "&" : "?") + enc({ a: "maestro", clave: store.get("mClave", ""), nombre: nombreMaestro(), on: on ? 1 : 0 }) + "&_=" + new Date().getTime(), null, cb);
+}
+function ponMaestro(m){
+  var antes = MAESTRO;
+  MAESTRO = m && m.nombre ? m : null;
+  var luz = document.getElementById("luzM"), t = document.getElementById("luzMt");
+  if (soyMaestro()){ luz.style.display = "block"; t.innerHTML = "Estás en línea"; }
+  else if (MAESTRO){ luz.style.display = "block"; t.innerHTML = MAESTRO.estado === "jugando" ? "Maestro jugando" : "Maestro en línea"; }
+  else luz.style.display = "none";
+  if (MAESTRO && !antes && !soyMaestro()) avisoMaestro();
+  if (current && current.s === Ajedrez) tileZona();
+}
+function avisoMaestro(){
+  var v = document.getElementById("avisoM"); if (v) v.parentNode.removeChild(v);
+  v = document.createElement("div"); v.id = "avisoM";
+  v.innerHTML = '<div class="caja"><i class="punto-v"></i>¡' + esc(MAESTRO.nombre) + ' se conectó al ajedrez! ¿Quién se anima a retarlo?<br><button class="btn" id="avR">Retar</button><button class="btn" id="avX" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">Ahora no</button></div>';
+  document.body.appendChild(v);
+  beep(true); setTimeout(function(){ beep(true); }, 220);
+  function quita(){ if (v.parentNode) v.parentNode.removeChild(v); }
+  on("avR", function(){ quita(); if (!(current && current.s === LobbyAJ)) go(LobbyAJ, { tipo: "zona" }); });
+  on("avX", quita);
+  setTimeout(quita, 15000);
+}
+function vigilaMaestro(){
+  clearTimeout(vigiaM);
+  vigiaM = setTimeout(vigilaMaestro, 60000);
+  if (document.hidden || document.webkitHidden || !zonaURL()) return;
+  function mira(){ conexion("zona", zonaURL()).ping(function(r){ ponMaestro(r && r.ok ? r.maestro : null); }); }
+  if (soyMaestro()) llamaMaestro(true, mira); else mira();
+}
+function tileZona(){
+  var t = document.getElementById("ajZsub"); if (!t) return;
+  t.innerHTML = MAESTRO && !soyMaestro() ? '<i class="punto-v" style="width:11px;height:11px"></i>¡' + esc(MAESTRO.nombre) + ' está en línea!' : "Con niños de otras escuelas";
+}
+document.getElementById("luzM").onclick = function(){ if (!(current && current.s === LobbyAJ)) go(LobbyAJ, { tipo: "zona" }); };
+
 var juegoAJ = null, sondeoAJ = null;
 function pararAJ(){ if (sondeoAJ){ clearTimeout(sondeoAJ); sondeoAJ = null; } juegoAJ = null; }
 
@@ -1008,7 +1063,7 @@ function Ajedrez(){
     '<button class="tile cuatro cMat" id="aj1">' + IC.robot + 'Contra la tablet<small>Elige el nivel</small></button>' +
     '<button class="tile cuatro cOrt" id="aj2">' + IC.dos + 'Dos jugadores<small>En esta misma tablet</small></button>' +
     '<button class="tile cuatro cBC" id="aj3">' + IC.escuela + 'En mi escuela<small>Con otra tablet o computadora</small></button>' +
-    '<button class="tile cuatro cRel" id="aj4">' + IC.mundo + 'En la zona<small>Con niños de otras escuelas</small></button>' +
+    '<button class="tile cuatro cRel" id="aj4">' + IC.mundo + 'En la zona<small id="ajZsub">Con niños de otras escuelas</small></button>' +
     '<button class="tile cuatro cIng" id="aj5">' + IC.aj + 'Aprende<small>Cómo se mueve cada pieza</small></button>' +
     '</div>');
   on("aj1", function(){ go(NivelAJ); });
@@ -1016,6 +1071,7 @@ function Ajedrez(){
   on("aj3", function(){ go(LobbyAJ, { tipo: "escuela" }); });
   on("aj4", function(){ go(LobbyAJ, { tipo: "zona" }); });
   on("aj5", function(){ go(AprendeAJ); });
+  tileZona();
 }
 function NivelAJ(){
   setTitle("Ajedrez", "Contra la tablet");
@@ -1096,6 +1152,16 @@ function TableroAJ(op){
     document.getElementById("ajCom").innerHTML = cm;
     botones();
   }
+  function ganasteMaestro(){
+    if (J.celeb) return; J.celeb = true;
+    var nm = J.sala.maestro === "w" ? J.sala.blancas : J.sala.negras;
+    confeti(); setTimeout(confeti, 800); setTimeout(confeti, 1600);
+    beep(true); setTimeout(function(){ beep(true); }, 200); setTimeout(function(){ beep(true); }, 400);
+    var v = document.createElement("div"); v.className = "velo";
+    v.innerHTML = '<div class="card" style="text-align:center"><div style="font-size:64px;line-height:1;color:#f0b400">★★★</div><h2 style="font-size:30px;color:#1f7a3e;margin:8px 0">¡Le ganaste a ' + esc(nm) + '!</h2><p style="font-size:20px">Muy pocos lo logran. ¡Felicidades!</p><button class="btn btnV" id="ganOk">¡Sí!</button></div>';
+    document.body.appendChild(v);
+    on("ganOk", function(){ document.body.removeChild(v); });
+  }
   function registraJugada(m){
     J.hist.push({ P: J.P, m: J.ult, c: { w: J.comidas.w.slice(), b: J.comidas.b.slice() } });
     var capt = m.fl === "e" ? (J.P.t === "w" ? "p" : "P") : J.P.b[m.t];
@@ -1106,6 +1172,7 @@ function TableroAJ(op){
     if (e){
       J.fin = textoFin(e, quien);
       if (e === "mate" && (J.modo === "dos" || quien === J.yo)){ confeti(); beep(true); }
+      if (e === "mate" && J.modo === "red" && quien === J.yo && J.sala && J.sala.maestro && J.sala.maestro !== J.yo) ganasteMaestro();
       if (J.modo === "tablet") registrar("Ajedrez", e === "mate" && quien === J.yo ? 1 : 0, 1);
     }
     return e;
@@ -1159,7 +1226,11 @@ function TableroAJ(op){
       if (s && !s.error){
         var cambio = s.v !== J.sala.v; J.sala = s;
         while (s.movs.length > J.hist.length){ var m = AJ.desdeUci(J.P, s.movs[J.hist.length]); if (!m) break; registraJugada(m); cambio = true; }
-        if (s.estado === "terminada" && !J.fin){ J.fin = s.resultado || "Partida terminada"; cambio = true; }
+        if (s.estado === "terminada" && !J.fin){
+          J.fin = s.resultado || "Partida terminada"; cambio = true;
+          var rinde = /blancas se rindieron/.test(J.fin) ? "w" : /negras se rindieron/.test(J.fin) ? "b" : "";
+          if (rinde && s.maestro && rinde === s.maestro && J.yo !== rinde) ganasteMaestro();
+        }
         if (cambio) pinta();
       }
       if (juegoAJ === J && !J.fin) sondeoAJ = setTimeout(sondea, J.con.lento ? 3000 : 1200);
@@ -1182,7 +1253,7 @@ function LobbyAJ(op){
   (function prueba(){
     if (i >= bases.length) return sinServidor();
     var con = conexion(tipo, bases[i]); con.lento = zona;
-    con.ping(function(r){ if (r && r.ok){ op.con = con; pideNombre(); } else { i++; prueba(); } });
+    con.ping(function(r){ if (r && r.ok){ op.con = con; if (zona) ponMaestro(r.maestro); if (zona && soyMaestro()){ op.nom = nombreMaestro(); sala(); } else pideNombre(); } else { i++; prueba(); } });
   })();
   function sinServidor(){
     el('<div class="card"><h2>' + (zona ? "El ajedrez de la zona no está disponible" : "No se encontró el servidor de la escuela") + '</h2><p class="read" style="font-size:19px">' +
@@ -1214,15 +1285,29 @@ function LobbyAJ(op){
   function sala(){
     op.con.listar(function(L){
       if (!L){ return sinServidor(); }
-      var S = L.salas || [], esp = [], jug = [];
-      each(S, function(s){ if (s.estado === "esperando") esp.push(s); else if (s.estado === "jugando") jug.push(s); });
+      var S = L.salas || [], esp = [], jug = [], M = zona ? (L.maestro || null) : null, retoM = null;
+      if (zona) ponMaestro(M);
+      each(S, function(s){
+        if (s.estado === "esperando"){ if (M && s.id === M.sala && !soyMaestro()) retoM = s; else esp.push(s); }
+        else if (s.estado === "jugando") jug.push(s);
+      });
       var h = '<div class="card"><div class="flex between wrap"><h2 style="margin:0">Hola, ' + esc(op.nom.split(" · ")[0]) + '</h2><div><button class="btn" id="ajCrear">+ Crear partida</button><button class="btn alt" id="ajAct">Actualizar</button></div></div></div>';
+      if (zona && soyMaestro()){
+        h += '<div class="card retoM"><h2><i class="punto-v"></i>Estás en línea como ' + esc(op.nom) + '</h2><p>Los niños ven la luz verde. Crea una partida para que te reten, o acepta el reto de alguien de la lista.</p><button class="btn alt" id="ajMoff">Desconectarme</button></div>';
+      } else if (M){
+        h += '<div class="card retoM"><h2><i class="punto-v"></i>¡' + esc(M.nombre) + ' está en línea!</h2>';
+        if (retoM) h += '<p style="font-size:20px">Te está esperando. ¿Te animas a ganarle?</p><button class="btn btnV" data-u="' + retoM.id + '">Reta al maestro</button>';
+        else if (M.estado === "jugando") h += '<p style="font-size:20px">Ahorita está jugando con ' + esc(M.rival || "un compañero") + '. Cuando termine, ¡puede ser tu turno!</p>';
+        else h += '<p style="font-size:20px">Crea una partida: el maestro puede escogerla para jugar contigo.</p>';
+        h += '</div>';
+      }
       h += '<div class="card"><b>Esperando rival</b><div class="list" style="margin-top:8px">';
-      each(esp, function(s){ h += '<button data-u="' + s.id + '">♔ ' + esc(s.blancas) + '<small>Toca para jugar con las negras</small></button>'; });
+      each(esp, function(s){ h += '<button data-u="' + s.id + '">♔ ' + esc(s.blancas) + '<small>' + (s.maestro ? "¡Es el maestro! " : "") + 'Toca para jugar con las negras</small></button>'; });
       if (!esp.length) h += '<p style="color:#7a8794">Nadie está esperando. ¡Crea una partida!</p>';
       h += '</div>' + (jug.length ? '<b>Jugando ahora: ' + jug.length + ' partida' + (jug.length > 1 ? "s" : "") + '</b>' : "") + '</div>';
       el(h);
       on("ajAct", sala);
+      on("ajMoff", function(){ llamaMaestro(false, function(){}); store.set("mActivo", 0); ponMaestro(null); pararAJ(); back(); });
       on("ajCrear", function(){ op.con.crear(op.nom, function(r){ if (!r || r.error) return alert((r && r.error) || "No se pudo crear."); entra(r); }); });
       each($main.querySelectorAll("[data-u]"), function(b){ b.onclick = function(){ op.con.unirse(b.getAttribute("data-u"), op.nom, function(r){ if (!r || r.error){ alert((r && r.error) || "No se pudo unir."); return sala(); } entra(r); }); }; });
       sondeoAJ = setTimeout(function(){ if (!juegoAJ && current && current.s === LobbyAJ) sala(); }, zona ? 5000 : 4000);
@@ -1275,6 +1360,10 @@ function Maestro(){
     filas += '<tr><td>' + p[0] + '°</td><td>' + esc(p[1]) + '</td><td>' + d.veces + '</td><td>' + pct + '</td></tr>';
   });
   el('<div class="card"><h2>Avance</h2>' + (filas ? '<table><tr><th>Grado</th><th>Actividad</th><th>Veces</th><th>Aciertos</th></tr>' + filas + '</table>' : '<p>Todavía no hay actividades registradas en esta tablet.</p>') + '</div>' +
+    '<div class="card"><h2>Jugar ajedrez con los niños</h2><p class="read" style="font-size:17px">Al conectarte, en todas las tablets con internet se enciende una <b style="color:#1f8a45">luz verde</b> y los niños pueden retarte en Ajedrez → En la zona. Hazlo solo en tu celular o tablet, no en la de los alumnos. Se apaga sola a las 3 horas.</p>' +
+    '<p style="margin:12px 0 6px">Tu nombre como lo verán los niños:</p><input type="text" id="mNom" maxlength="30" value="' + esc(nombreMaestro()) + '">' +
+    '<p style="margin:12px 0 6px">Clave del maestro (la que se puso en el servidor):</p><input type="password" id="mCla" value="' + esc(store.get("mClave", "")) + '">' +
+    '<div style="margin-top:12px"><button class="btn btnV" id="mOn">Conectarme</button><button class="btn alt" id="mOff">Desconectarme</button></div><div class="msg ' + (soyMaestro() ? "ok" : "") + '" id="mMsg">' + (soyMaestro() ? "Estás en línea" : "") + '</div></div>' +
     '<div class="card"><h2>Datos de la tablet</h2><p style="margin-bottom:6px">Escuela (aparece abajo en la pantalla):</p><input type="text" id="esc" value="' + esc(store.get("escuela", "")) + '" placeholder="Nombre de la escuela">' +
     '<p style="margin:12px 0 6px">Número de tablet:</p><input type="text" id="num" value="' + esc(store.get("numero", "")) + '" placeholder="Ej. 12">' +
     '<p style="margin:12px 0 6px">Servidor de ajedrez de la zona (dirección que da la Supervisión):</p><input type="text" id="ajz" value="' + esc(store.get("ajZona", AJ_ZONA_URL)) + '" placeholder="https://script.google.com/macros/s/.../exec">' +
@@ -1289,6 +1378,21 @@ function Maestro(){
     on("aNav", function(){ window.Android.navegador(); });
     on("aInicio", function(){ window.Android.quitarInicio(); });
   }
+  on("mOn", function(){
+    var m = document.getElementById("mMsg"), nom = document.getElementById("mNom").value.replace(/[<>"]/g, "").trim();
+    store.set("mNombre", nom || "Maestro Tlamatini"); store.set("mClave", document.getElementById("mCla").value.trim());
+    m.className = "msg"; m.innerHTML = "Conectando…";
+    llamaMaestro(true, function(r){
+      if (r && r.ok){ store.set("mActivo", new Date().getTime()); m.className = "msg ok"; m.innerHTML = "¡Listo! Ya se ve la luz verde en las tablets."; vigilaMaestro(); return; }
+      m.className = "msg bad";
+      m.innerHTML = !r ? "No hay conexión con el servidor de ajedrez." : r.error === "La partida ya no existe." ? "Falta actualizar el servidor de ajedrez." : esc(r.error || "No se pudo conectar.");
+    });
+  });
+  on("mOff", function(){
+    llamaMaestro(false, function(){});
+    store.set("mActivo", 0); ponMaestro(null);
+    var m = document.getElementById("mMsg"); m.className = "msg"; m.innerHTML = "Desconectado";
+  });
   on("guardar", function(){
     store.set("escuela", document.getElementById("esc").value.trim());
     store.set("numero", document.getElementById("num").value.trim());
@@ -1317,6 +1421,7 @@ pie();
 tic(); setInterval(tic, 20000);
 bienvenida();
 go(Inicio);
+setTimeout(vigilaMaestro, 4000);
 })();
 </script>
 </body>
