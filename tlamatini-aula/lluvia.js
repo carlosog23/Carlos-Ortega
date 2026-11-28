@@ -19,8 +19,9 @@ const llHechos = () => ((LL && LL.avisos) || []).filter(a => a.enterado && Strin
 /* la validación: su dirección y la Supervisión revisan que de verdad lo necesite */
 const LL_VALIDA = "Su información será validada por su director(a) y por el supervisor escolar.";
 function llEstado(c) { if (!c) return ""; return c.estado === "validado" ? `<span class="tag">Validado por la Supervisión</span>` : c.estado === "no" ? `<span class="tag r">No procede</span>` : `<span class="tag m">Por validar</span>`; }
-function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Su inscripción ya fue validada: si llueve mucho, la Supervisión le avisará para que trabaje a distancia."
+function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Quedó inscrito en el padrón de maestros factibles de trabajo a distancia por inclemencias del tiempo. Si las condiciones no son favorables, la Supervisión le avisará para que trabaje a distancia."
   : c.estado === "no" ? "Su director(a) y el supervisor escolar consideraron que no procede." + (c.nota ? " Motivo: " + c.nota : "") + " Si su situación cambió, corrija sus datos y vuelva a enviarlos."
+  : (c.dirVal && !Array.isArray(c.dirVal) && Object.values(c.dirVal).some(v => v.e === "si")) ? "Su director(a) ya validó su información; falta la validación del supervisor escolar."
   : "Su información está en validación por su director(a) y por el supervisor escolar."; }
 const llDia = k => { const d = dF(k); return DSEM_L[d.getDay()] + " " + fLarga(k); };
 const llCuando = a => a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde);
