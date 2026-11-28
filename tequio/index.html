@@ -1250,7 +1250,7 @@ function portada(mensaje) {
 // Pestañas, sin los módulos que la zona apagó (agenda, directorio y enlaces siempre están)
 function pestanas() {
   const on = ZONA.modulos;
-  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
+  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
@@ -1266,6 +1266,7 @@ function pestanasTodas() {
   l.push(['relweb', 'Claves RELweb', 'i-candado']);
   if (esAdmin()) l.push(['correos', 'Correo de la Supervisión', 'i-correo']);
   if (esAdmin()) l.push(['permisos', 'Permisos', 'i-reloj']);
+  if (esAdmin()) l.push(['lluvias', 'Censo por lluvias', 'i-pend']);
   if (esMesa()) l.push(['consultas', 'Consultas', 'i-chk']);
   l.push(['ppie', 'Protocolos PPIE', 'i-pend']);
   if (esAdmin()) l.push(['responder', 'Responder mensajes', 'i-wa']);
@@ -1280,7 +1281,7 @@ const LAT_GRUPOS = [
   ['seguimiento', 'Seguimiento', 'i-seg', ['ppie', 'acuerdos', 'seguimiento', 'campo', 'visitas', 'comite', 'evidencias', 'cte', 'minutas', 'asistencia']],
   ['resultados', 'Resultados', 'i-graf', ['sisat', 'eia', 'insumos']],
   ['oficios', 'Oficios y trámites', 'i-lapiz', ['oficios', 'correos', 'tramites', 'informe']],
-  ['personal', 'Personal', 'i-dir', ['personal', 'permisos']],
+  ['personal', 'Personal', 'i-dir', ['personal', 'permisos', 'lluvias']],
   ['finanzas', 'Recursos financieros', 'i-pesos', ['finanzas']],
   ['consulta', 'Herramientas', 'i-tlm', ['directorio', 'norma', 'herramientas', 'relweb']]
 ];
@@ -1368,10 +1369,10 @@ function pintar() {
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n ? '#0D2266' : '#1F3A6B'; pintar(); });
   if ($('#b-instalar')) $('#b-instalar').onclick = tqInstalar;
   $('#velo-lat').onclick = () => $('#marco').classList.remove('lat-abierta');
-  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'consultas') { CNS = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
+  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = 'agenda'; try { localStorage.setItem('tequio.tab', 'agenda'); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
-  ({ herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
+  ({ herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi();
   if (vista.tab === 'agenda') ppieBanda();
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
@@ -7007,6 +7008,89 @@ function vPpie() {
   $$('[data-ppn]').forEach(b => b.onclick = () => { const o = PPC.lista.find(x => x.id === b.dataset.ppn);
     modal('Nota del caso', `<p class="peq mudo" style="margin-top:0">Para el seguimiento de la Mesa Técnica y la Dirección (no escriba nombres de alumnos).</p><textarea id="pp-nt" style="min-height:110px">${esc(o.nota || '')}</textarea>`, '<button class="boton sec" id="pp-no">Cancelar</button><button class="boton" id="pp-si">Guardar</button>');
     $('#pp-no').onclick = cerrarModal; $('#pp-si').onclick = () => { const t = $('#pp-nt').value; cerrarModal(); marcar(o.id, { nota: t }); }; });
+}
+
+/* =========================================================
+   Censo por lluvias (servidor v90) · solo la Supervisión
+   Los docentes a quienes se les dificulta llegar cuando llueve mucho se inscriben desde Tlamatini Aula con su enlace personal.
+   Aquí se ve el censo por escuela y, cuando las condiciones no son favorables, se activa el trabajo a distancia: a cada docente
+   le llega un correo y un aviso en Tlamatini Aula, donde registra cómo trabajará; a cada dirección, la lista de su personal.
+   ========================================================= */
+const LL_VER = 90, LL_AULA = 'https://carlosog23.github.io/Carlos-Ortega/tlamatini-aula/';
+let LLD = null;
+const LL_MOT_T = { arroyo: 'Arroyo que crece', terraceria: 'Camino de terracería', transporte: 'Sin transporte', distancia: 'Vive muy retirado', otro: 'Otro motivo' };
+const LL_MOD_T = { whatsapp: 'WhatsApp con las familias', cuadernillo: 'Cuadernillo o actividades', videollamada: 'Videollamada', plataforma: 'Plataforma', llamadas: 'Llamadas a las familias', otro: 'Otra forma' };
+const llCuandoT = a => a.hasta && a.hasta !== a.desde ? 'del ' + fechaLarga(a.desde) + ' al ' + fechaLarga(a.hasta) : 'el ' + fechaLarga(a.desde);
+const llVigente = a => !a.cancelada && String(a.hasta || a.desde) >= hoy();
+function llDemo() { const d = directores(), e1 = d[0] || { cct: '02DPR9999Z', escuela: 'Escuela de ejemplo' }, e2 = d[1] || e1;
+  return { censo: [{ id: 'd1', nombre: 'Mtra. Laura Ejemplo Ruiz', escuelas: [{ cct: e1.cct, escuela: e1.escuela }], comunidad: 'Ejido de ejemplo', motivos: ['arroyo'], tiempo: 'De 30 minutos a 1 hora', detalle: 'El arroyo de la entrada se cierra con dos horas de lluvia.', celular: '' },
+    { id: 'd2', nombre: 'Mtro. Ramón Muestra Díaz', escuelas: [{ cct: e2.cct, escuela: e2.escuela }], comunidad: 'Colonia de ejemplo', motivos: ['terraceria', 'transporte'], tiempo: 'De 1 a 2 horas', detalle: '', celular: '' }], activaciones: [] }; }
+async function llCargarT() {
+  try { const r = cfg && cfg.demo ? llDemo() : await api('llDatos', {}); LLD = { censo: r.censo || [], act: r.activaciones || [] }; }
+  catch (e) { LLD = { error: e.message }; }
+  if (vista.tab === 'lluvias') vLluvias();
+}
+function llWa(p, a) { if (!p.celular) return '';
+  const t = a ? `${p.nombre}: por las condiciones del tiempo y por su seguridad, la Supervisión le indica quedarse a trabajar a distancia ${llCuandoT(a)}. No se arriesgue a salir. Por favor, abra Tlamatini Aula y registre cómo va a trabajar con su grupo: ${LL_AULA}`
+    : `${p.nombre}: le escribe la Supervisión por el censo por lluvias.`;
+  return `<a class="boton sec chico" href="${waUrl(p.celular, t)}" target="_blank" rel="noopener" title="WhatsApp">${ico('i-wa')}WhatsApp</a>`; }
+function vLluvias() {
+  if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
+  const listo = LLD && !LLD.error, cab = `<div class="titulo-vista"><h1>Censo por lluvias</h1><div class="acciones">${listo && LLD.censo.length ? `<button class="boton" id="ll-act">${ico('i-mas')}Activar trabajo a distancia</button>` : ''}<button class="boton sec" id="ll-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
+  if (!(cfg && cfg.demo) && (S.version || 0) < LL_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${LL_VER}) para el censo por lluvias.</div>`; return; }
+  if (!LLD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando el censo…</div>'; llCargarT(); return; }
+  if (LLD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><p style="margin-top:0">${esc(LLD.error)}</p></div>`; $('#ll-rec').onclick = () => { LLD = null; vLluvias(); }; return; }
+  const C = LLD.censo, vig = LLD.act.filter(llVigente), pasadas = LLD.act.filter(a => !llVigente(a));
+  const porEsc = {}; C.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, l: [] }).l.push(p)));
+  const escOrden = Object.keys(porEsc).sort((a, b) => String(porEsc[a].escuela).localeCompare(String(porEsc[b].escuela), 'es'));
+  const tarjAct = a => { const P = a.personas || [], ok = P.filter(p => p.enterado).length;
+    return `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid #24427A">
+      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:17px">🌧️ Trabajo a distancia ${esc(llCuandoT(a))}</b>
+        <div class="peq mudo">${a.ccts && a.ccts.length ? esc(a.ccts.map(nombreEscuela).join(', ')) : 'Todo el censo'} · activó ${esc(a.creadoNombre || '')} · ${esc(fechaHora(a.creado))}${a.avisados ? ' · avisados: ' + esc(a.avisados) : ''}</div>
+        ${a.mensaje ? `<div class="peq" style="margin-top:6px;white-space:pre-line">${esc(a.mensaje)}</div>` : ''}</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip ${ok === P.length ? 'ok' : 'aviso'}">${ok} de ${P.length} confirmaron</span>${llVigente(a) ? `<button class="boton sec chico" data-llc="${esc(a.id)}">Cancelar</button>` : a.cancelada ? '<span class="chip">Cancelada</span>' : ''}</div></div>
+      <div style="margin-top:10px">${P.map(p => `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuelas || '')}${p.comunidad ? ' · ' + esc(p.comunidad) : ''}</span>
+        ${p.enterado ? `<div class="peq"><span class="chip ok">Enterado · ${esc(fechaHora(p.enterado))}</span> ${(p.modos || []).map(m => `<span class="chip">${esc(LL_MOD_T[m] || m)}</span>`).join(' ')}</div><div class="peq" style="white-space:pre-line;margin-top:4px">${esc(p.forma)}</div>` : '<div class="peq"><span class="chip aviso">Aún no confirma</span></div>'}</div>
+        ${!p.enterado && llVigente(a) ? llWa(p, a) : ''}</div>`).join('')}</div></div>`; };
+  $('#vista').innerHTML = cab + `<p class="peq mudo" style="margin-top:0">Personal que vive retirado y a quien se le dificulta llegar a su escuela cuando llueve mucho. Se inscriben desde Tlamatini Aula, con sus datos del Personal de la zona. Cuando las condiciones no sean favorables, active el trabajo a distancia: a cada docente le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a cada dirección, la lista de su personal.</p>
+    ${vig.length ? `<h2 style="font-size:18px;margin:16px 0 8px">Activo ahora</h2>${vig.map(tarjAct).join('')}` : ''}
+    <h2 style="font-size:18px;margin:16px 0 8px">Inscritos · ${C.length} ${C.length === 1 ? 'persona' : 'personas'} en ${escOrden.length} ${escOrden.length === 1 ? 'escuela' : 'escuelas'}</h2>
+    ${C.length ? escOrden.map(cct => `<div class="tarjeta pad" style="margin-bottom:12px"><b>${esc(porEsc[cct].escuela)}</b> <span class="peq mudo">· ${esc(cct)} · ${porEsc[cct].l.length}</span>
+      ${porEsc[cct].l.map(p => `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6);margin-top:8px"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b>${(p.escuelas || []).length > 1 ? ' <span class="chip indigo">Doble plaza</span>' : ''}
+        <div class="peq">Vive en ${esc(p.comunidad)}${p.tiempo ? ' · ' + esc(p.tiempo) + ' de camino' : ''}</div><div class="peq">${(p.motivos || []).map(m => `<span class="chip">${esc(LL_MOT_T[m] || m)}</span>`).join(' ')}</div>${p.detalle ? `<div class="peq mudo" style="margin-top:4px">${esc(p.detalle)}</div>` : ''}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${llWa(p)}<button class="boton sec chico" data-llq="${esc(p.id)}">Quitar</button></div></div>`).join('')}</div>`).join('')
+      : `<div class="tarjeta vacio">Aún no hay inscritos. Los docentes se inscriben en Tlamatini Aula: les aparece en el inicio «¿Se le dificulta llegar a su escuela cuando llueve mucho?» (y en Ajustes → Censo por lluvias).</div>`}
+    ${pasadas.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Historial · ${pasadas.length}</summary><div style="margin-top:10px">${pasadas.map(tarjAct).join('')}</div></details>` : ''}`;
+  $('#ll-rec').onclick = () => { LLD = null; vLluvias(); };
+  if ($('#ll-act')) $('#ll-act').onclick = llActivarModal;
+  const conDemo = fn => cfg && cfg.demo ? aviso('En la demostración no se envían avisos.') : fn();
+  $$('[data-llq]').forEach(b => b.onclick = () => { const p = C.find(x => x.id === b.dataset.llq);
+    modal('Quitar del censo', `<p style="margin-top:0">¿Quitar a <b>${esc(p.nombre)}</b> del censo por lluvias? Ya no le llegarán los avisos. Puede volver a inscribirse desde Tlamatini Aula.</p>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Quitar</button>');
+    $('#ll-no').onclick = cerrarModal; $('#ll-si').onclick = () => { cerrarModal(); conDemo(async () => { const r = await conCarga(() => api('llQuitar', { id: p.id })); if (r) { LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); } }); }; });
+  $$('[data-llc]').forEach(b => b.onclick = () => { const a = LLD.act.find(x => x.id === b.dataset.llc);
+    modal('Cancelar el trabajo a distancia', `<p style="margin-top:0">Se cancela el aviso ${esc(llCuandoT(a))}.</p><label class="casilla" style="margin-bottom:8px"><input type="checkbox" id="ll-av" checked><span>Avisar por correo a los docentes que se cancela</span></label><textarea id="ll-nt" style="min-height:80px" placeholder="Opcional. Ej. Las condiciones mejoraron: si puede llegar con seguridad, preséntese en su escuela."></textarea>`, '<button class="boton sec" id="ll-no">Regresar</button><button class="boton" id="ll-si">Cancelar el aviso</button>');
+    $('#ll-no').onclick = cerrarModal; $('#ll-si').onclick = () => { const d = { id: a.id, avisar: $('#ll-av').checked, nota: $('#ll-nt').value }; cerrarModal();
+      conDemo(async () => { const r = await conCarga(() => api('llCancelar', d)); if (r) { LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso('Se canceló el aviso.', 'ok'); } }); }; });
+}
+function llActivarModal() {
+  const C = LLD.censo, porEsc = {}; C.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, n: 0 }).n++));
+  const ccts = Object.keys(porEsc).sort((a, b) => String(porEsc[a].escuela).localeCompare(String(porEsc[b].escuela), 'es'));
+  modal('Activar trabajo a distancia por lluvia', `<p class="peq mudo" style="margin-top:0">A cada docente le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a cada dirección, la lista de su personal.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="campo"><label for="ll-de">Desde</label><input type="date" id="ll-de" value="${hoy()}" min="${hoy()}"></div><div class="campo"><label for="ll-ha">Hasta</label><input type="date" id="ll-ha" value="${hoy()}" min="${hoy()}"></div></div>
+    <div class="campo"><span class="et">Escuelas</span><label class="casilla"><input type="checkbox" id="ll-todas" checked><span><b>Todo el censo</b> (${C.length})</span></label>
+      <div class="casillas" id="ll-escs">${ccts.map(c => `<label class="casilla"><input type="checkbox" value="${esc(c)}" checked><span>${esc(porEsc[c].escuela)} (${porEsc[c].n})</span></label>`).join('')}</div></div>
+    <div class="campo"><label for="ll-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="ll-msj" style="min-height:90px" placeholder="Ej. Por el pronóstico de lluvias fuertes para hoy, quienes estén en el censo trabajen desde casa. Cuídense."></textarea></div>
+    <p class="peq" id="ll-n"></p>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Activar y avisar</button>');
+  const elegidas = () => $$('#ll-escs input').filter(x => x.checked).map(x => x.value);
+  const cuenta = () => { const s = elegidas(), n = C.filter(p => (p.escuelas || []).some(e => s.includes(e.cct))).length; $('#ll-n').innerHTML = n ? `Se avisará a <b>${n}</b> ${n === 1 ? 'docente' : 'docentes'}.` : 'Elija al menos una escuela.'; return n; };
+  $('#ll-todas').onchange = e => { $$('#ll-escs input').forEach(x => x.checked = e.target.checked); cuenta(); };
+  $$('#ll-escs input').forEach(x => x.onchange = () => { $('#ll-todas').checked = elegidas().length === ccts.length; cuenta(); }); cuenta();
+  $('#ll-de').onchange = () => { if ($('#ll-ha').value < $('#ll-de').value) $('#ll-ha').value = $('#ll-de').value; };
+  $('#ll-no').onclick = cerrarModal;
+  $('#ll-si').onclick = async () => { if (!cuenta()) return; const s = elegidas(), d = { desde: $('#ll-de').value || hoy(), hasta: $('#ll-ha').value || $('#ll-de').value || hoy(), ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value };
+    if (d.hasta < d.desde) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
+    cerrarModal(); if (cfg && cfg.demo) return aviso('En la demostración no se envían avisos.');
+    const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso('<b>Trabajo a distancia activado.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 8000); };
 }
 
 function vConsultas() {
