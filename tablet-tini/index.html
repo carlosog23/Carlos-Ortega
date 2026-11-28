@@ -382,6 +382,7 @@ function saludo(){ var h = new Date().getHours(); return h < 12 ? "¡Buenos día
 function burbujas(){ return '<span class="burbuja" style="width:150px;height:150px;right:-30px;top:-60px"></span><span class="burbuja" style="width:80px;height:80px;right:120px;bottom:-40px"></span>'; }
 function hechasGrado(g){ var av = store.get("avance", {}), n = 0; for (var k in av){ if (av.hasOwnProperty(k) && k.split("|")[0] === String(g)) n++; } return n; }
 function Inicio(){
+  if (typeof recargaPend !== "undefined" && recargaPend && !history.length){ setTimeout(estrena, 300); }
   state.grado = 0;
   setTitle("Tablet-Tini", "Zona Escolar 050");
   var h = '<div class="hola">' + burbujas() + '<h2>' + saludo() + ' Toca tu grado</h2><p>Aprende jugando: matemáticas, lectura, ciencias, inglés y mucho más.</p></div><div class="tiles flex wrap">';
@@ -1372,7 +1373,16 @@ function Maestro(){
     '<div style="margin-top:12px"><button class="btn" id="guardar">Guardar</button><button class="btn alt" id="borrar">Borrar avance</button></div><div class="msg" id="msg"></div></div>' +
     (window.Android ? '<div class="card"><h2>Tablet</h2><p style="margin-bottom:8px">Opciones de Android (solo para el maestro):</p>' +
       '<button class="btn" id="aAjustes">Ajustes de Android</button><button class="btn" id="aNav">Abrir navegador</button><button class="btn alt" id="aInicio">Dejar de ser pantalla de inicio</button></div>' : '') +
-    '<div class="card" style="font-size:15px;color:#7a8794">Tablet-Tini ' + esc(window.Android && window.Android.version ? window.Android.version() : "v1") + ' · Zona Escolar 050 · Funciona sin internet. Contraseña inicial: 0500.</div>');
+    (puedeActualizar() ? '<div class="card"><h2>Actualización</h2><p style="font-size:17px">La app se actualiza sola cuando la tablet tiene internet.' +
+      (store.get("actFecha", 0) ? ' Última actualización: ' + new Date(store.get("actFecha", 0)).toLocaleDateString() + '.' : '') + '</p><button class="btn" id="actYa">Buscar actualización ahora</button><div class="msg" id="actMsg"></div></div>' : '') +
+    '<div class="card" style="font-size:15px;color:#7a8794">Tablet-Tini ' + esc(window.Android && window.Android.version ? window.Android.version() : "v1") + (window.Android && window.Android.origen && window.Android.origen() === "act" ? " (actualizada por internet)" : "") + ' · Zona Escolar 050 · Funciona sin internet. Contraseña inicial: 0500.</div>');
+  on("actYa", function(){
+    var m = document.getElementById("actMsg"); m.className = "msg"; m.innerHTML = "Buscando…";
+    buscaActualizacion(function(r){
+      m.className = "msg " + (r === "sin" || r === "error" ? "bad" : "ok");
+      m.innerHTML = r === "nueva" ? "¡Hay versión nueva! Se estrena al regresar a Inicio." : r === "igual" ? "Ya tienes la versión más nueva." : r === "sin" ? "No hay conexión a internet." : "No se pudo guardar la actualización.";
+    });
+  });
   if (window.Android){
     on("aAjustes", function(){ window.Android.ajustes(); });
     on("aNav", function(){ window.Android.navegador(); });
@@ -1415,6 +1425,45 @@ function pie(){
   document.getElementById("footSchool").innerHTML = esc(e) + (n ? " · Tablet " + esc(n) : "");
 }
 
+/* ---------- actualización automática ----------
+   Con internet, revisa la página de la zona (y si no responde, GitHub) cada 6 horas.
+   Si hay una versión distinta y completa, la guarda en la tablet y la estrena
+   cuando la tablet está en la pantalla de inicio. Sin internet no pasa nada. */
+var TT_FUENTES = ["https://carlosog23.github.io/Carlos-Ortega/tablet-tini/index.html", "https://raw.githubusercontent.com/carlosog23/carlos-ortega/main/tablet-tini/index.html"];
+var recargaPend = false;
+function hashTxt(t){ var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return h; }
+function puedeActualizar(){ return !!(window.Android && window.Android.guardarPagina) && window.Android.origen() !== "sd"; }
+function buscaActualizacion(fin){
+  fin = fin || function(){};
+  if (!puedeActualizar()) return fin("no");
+  var i = 0;
+  (function prueba(){
+    if (i >= TT_FUENTES.length) return fin("sin");
+    var x = new XMLHttpRequest();
+    try { x.open("GET", TT_FUENTES[i] + "?_=" + new Date().getTime(), true); x.timeout = 40000; } catch(e){ i++; return prueba(); }
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      var t = x.status === 200 ? x.responseText : "";
+      if (t.length < 50000 || t.indexOf("function Inicio") < 0 || t.indexOf("</html>") < 0){ i++; return prueba(); }
+      store.set("actRevisada", new Date().getTime());
+      if (hashTxt(t) === hashTxt(window.Android.textoActual() || "")) return fin("igual");
+      if (!window.Android.guardarPagina(t)) return fin("error");
+      store.set("actFecha", new Date().getTime());
+      recargaPend = true;
+      if (current && current.s === Inicio && !history.length) estrena();
+      fin("nueva");
+    };
+    x.ontimeout = function(){};
+    x.send();
+  })();
+}
+window.ttActualizar = buscaActualizacion;
+function estrena(){ if (recargaPend && window.Android && window.Android.recargar){ recargaPend = false; window.Android.recargar(); } }
+function vigilaActualizacion(){
+  if (navigator.onLine !== false && new Date().getTime() - store.get("actRevisada", 0) > 6 * 3600000) buscaActualizacion();
+  setTimeout(vigilaActualizacion, 30 * 60000);
+}
+
 /* botón atrás físico de la tablet (lo envía la app de Android) */
 window.ttAtras = function(){ if (history.length) back(); };
 pie();
@@ -1422,6 +1471,8 @@ tic(); setInterval(tic, 20000);
 bienvenida();
 go(Inicio);
 setTimeout(vigilaMaestro, 4000);
+if (window.Android && window.Android.listo) window.Android.listo();
+setTimeout(vigilaActualizacion, 20000);
 })();
 </script>
 </body>

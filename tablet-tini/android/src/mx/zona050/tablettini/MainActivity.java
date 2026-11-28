@@ -6,6 +6,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.content.SharedPreferences;
 import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
@@ -15,7 +17,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 
 /**
  * Tablet-Tini · Zona Escolar 050.
@@ -23,10 +29,29 @@ import java.io.File;
  * Si en la memoria o en la microSD existe la carpeta "Tablet-Tini" con un
  * index.html, carga ese archivo; así se puede actualizar el contenido
  * sin reinstalar la app.
+ *
+ * Actualización automática: cuando hay internet, la página descarga la versión
+ * más nueva de la página de la zona y la guarda aquí (archivo "actual.html").
+ * Se carga con la misma dirección interna que la original, para que el avance de
+ * los alumnos no se pierda. Si la versión nueva no arranca en 20 segundos, se
+ * borra y vuelve la que trae la app. Al instalar un APK nuevo, también se borra.
  */
 public class MainActivity extends Activity {
 
+    private static final String ASSET = "file:///android_asset/index.html";
     private WebView web;
+    private String origen = "asset";
+    private volatile boolean listo = false;
+    private final Handler handler = new Handler();
+    private final Runnable vigilante = new Runnable() {
+        public void run() {
+            if (!listo && "act".equals(origen)) {
+                archivoActual().delete();
+                origen = "asset";
+                web.loadUrl(ASSET);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,12 +82,66 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Puente(), "Android");
         setContentView(web);
 
-        if (savedInstanceState == null) {
-            web.loadUrl(paginaInicial());
-        } else {
-            web.restoreState(savedInstanceState);
+        revisaVersionApk();
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            cargar();
         }
         pantallaCompleta();
+    }
+
+    private File archivoActual() {
+        return new File(getFilesDir(), "actual.html");
+    }
+
+    /** Al instalar un APK nuevo se borra la actualización guardada (el APK ya trae lo más nuevo). */
+    private void revisaVersionApk() {
+        try {
+            int vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            SharedPreferences p = getSharedPreferences("tt", MODE_PRIVATE);
+            if (p.getInt("vc", -1) != vc) {
+                archivoActual().delete();
+                p.edit().putInt("vc", vc).commit();
+            }
+        } catch (Exception e) {
+            // sin cambios
+        }
+    }
+
+    private void cargar() {
+        handler.removeCallbacks(vigilante);
+        listo = false;
+        String sd = paginaInicial();
+        if (!sd.equals(ASSET)) {
+            origen = "sd";
+            web.loadUrl(sd);
+            return;
+        }
+        String t = leer(archivoActual());
+        if (t != null) {
+            origen = "act";
+            web.loadDataWithBaseURL(ASSET, t, "text/html", "utf-8", null);
+            handler.postDelayed(vigilante, 20000);
+            return;
+        }
+        origen = "asset";
+        web.loadUrl(ASSET);
+    }
+
+    private static String leer(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] b = new byte[16384];
+        int n;
+        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        in.close();
+        return out.toString("UTF-8");
+    }
+
+    private static String leer(File f) {
+        try {
+            return f.exists() ? leer(new FileInputStream(f)) : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String paginaInicial() {
@@ -112,6 +191,55 @@ public class MainActivity extends Activity {
 
     /** Funciones que la app puede usar desde el modo maestro. */
     private class Puente {
+        /** La página avisa que arrancó bien. */
+        @JavascriptInterface
+        public void listo() {
+            listo = true;
+        }
+
+        /** De dónde viene la página: asset (la del APK), act (actualizada) o sd (de la memoria). */
+        @JavascriptInterface
+        public String origen() {
+            return origen;
+        }
+
+        /** El texto de la página que se está usando, para compararla con la de internet. */
+        @JavascriptInterface
+        public String textoActual() {
+            try {
+                if ("act".equals(origen)) return leer(archivoActual());
+                if ("sd".equals(origen)) return leer(new File(Uri.parse(paginaInicial()).getPath()));
+                return leer(getAssets().open("index.html"));
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Guarda la versión nueva; se usa la próxima vez que se cargue la página. */
+        @JavascriptInterface
+        public boolean guardarPagina(String html) {
+            if (html == null || html.length() < 50000 || html.indexOf("</html>") < 0) return false;
+            try {
+                File tmp = new File(getFilesDir(), "nueva.tmp");
+                FileOutputStream o = new FileOutputStream(tmp);
+                o.write(html.getBytes("UTF-8"));
+                o.close();
+                return tmp.renameTo(archivoActual());
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Vuelve a cargar la página (para estrenar la versión nueva). */
+        @JavascriptInterface
+        public void recargar() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    cargar();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void ajustes() {
             abrir(new Intent(Settings.ACTION_SETTINGS));
