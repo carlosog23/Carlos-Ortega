@@ -77,7 +77,7 @@ const PPIE_050 = ["02DPR0210Z", "02DPR0150B", "02DPR0862Z", "02DPR0077J", "02DPR
 const PP_MUNIS = ["San Quintín", "Ensenada", "Playas de Rosarito", "Tijuana", "Tecate", "Mexicali", "San Felipe"];
 function ppEscBase() { if (ppA()) return ppA().escuela();
   const g = gAct(), yoT = LS("tlm-yo") || {}, per = LS("ppie-perfil") || {};
-  const es = (yoT.escuelas || []).find(e => g && g.cct && e.cct === g.cct) || (yoT.escuelas || [])[0] || {};
+  const es = (yoT.escuelas || []).find(e => g && g.cct && e.cct === g.cct) || (typeof escAct === "function" && escAct()) || (yoT.escuelas || [])[0] || {};
   return { id: (g && g.cct) || es.cct || "", cct: (g && g.cct) || es.cct || per.cct || "", escuela: (g && g.escuela) || es.nombre || per.escuela || "",
     mun: es.mun || per.municipio || "", dir: es.dir || per.director || "", dirTel: es.dirTel || "",
     supTel: (yoT.sup && yoT.sup.tel) || "", supNom: (yoT.sup && yoT.sup.nombre) || "", grupo: g ? grNom(g) : "" };
