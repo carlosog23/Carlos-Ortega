@@ -7024,9 +7024,14 @@ const LL_MOD_T = { whatsapp: 'WhatsApp con las familias', cuadernillo: 'Cuaderni
 const llCuandoT = a => a.hasta && a.hasta !== a.desde ? 'del ' + fechaLarga(a.desde) + ' al ' + fechaLarga(a.hasta) : 'el ' + fechaLarga(a.desde);
 const llEst = p => p.estado === 'validado' ? '<span class="chip ok">Validado</span>' : p.estado === 'no' ? '<span class="chip mal">No procede</span>' : '<span class="chip aviso">Por validar</span>';
 const llVigente = a => !a.cancelada && String(a.hasta || a.desde) >= hoy();
-function llDemo() { const d = directores(), e1 = d[0] || { cct: '02DPR9999Z', escuela: 'Escuela de ejemplo' }, e2 = d[1] || e1;
-  return { censo: [{ id: 'd1', nombre: 'Mtra. Laura Ejemplo Ruiz', escuelas: [{ cct: e1.cct, escuela: e1.escuela }], comunidad: 'Ejido de ejemplo', motivos: ['arroyo'], tiempo: 'De 30 minutos a 1 hora', detalle: 'El arroyo de la entrada se cierra con dos horas de lluvia.', celular: '', estado: 'validado', validadoPor: 'Supervisión', validado: hoy() + 'T09:00' },
-    { id: 'd2', nombre: 'Mtro. Ramón Muestra Díaz', escuelas: [{ cct: e2.cct, escuela: e2.escuela }], comunidad: 'Colonia de ejemplo', motivos: ['terraceria', 'transporte'], tiempo: 'De 1 a 2 horas', detalle: '', celular: '' }], activaciones: [] }; }
+function llDemo() { const d = directores(), e1 = d[0] || { cct: '02DPR9999Z', escuela: 'Escuela de ejemplo' }, e2 = d[1] || e1, e3 = d[2] || e1, h = hoy();
+  const censo = [{ id: 'd1', nombre: 'Mtra. Laura Ejemplo Ruiz', escuelas: [{ cct: e1.cct, escuela: e1.escuela }], comunidad: 'Ejido de ejemplo', motivos: ['arroyo'], tiempo: 'De 30 minutos a 1 hora', detalle: 'El arroyo de la entrada al ejido se cierra con dos horas de lluvia.', celular: '', estado: 'validado', validadoPor: 'Supervisión', validado: h + 'T09:00' },
+    { id: 'd2', nombre: 'Mtro. Ramón Muestra Díaz', escuelas: [{ cct: e2.cct, escuela: e2.escuela }], comunidad: 'Colonia de ejemplo', motivos: ['terraceria', 'transporte'], tiempo: 'De 1 a 2 horas', detalle: '', celular: '', estado: 'validado', validadoPor: 'Supervisión', validado: h + 'T09:05' },
+    { id: 'd3', nombre: 'Mtra. Sofía Prueba Vega', escuelas: [{ cct: e3.cct, escuela: e3.escuela }], comunidad: 'Rancho de ejemplo', motivos: ['distancia'], tiempo: 'Más de 2 horas', detalle: '', celular: '', estado: '' }];
+  const act = [{ id: 'lla-d1', desde: h, hasta: h, ccts: [], mensaje: 'Por el pronóstico de lluvias fuertes para hoy, quienes están en el censo trabajen desde casa. Cuídense mucho.', creadoNombre: 'Supervisión', creado: h + 'T06:40', avisados: '2 docentes y 2 direcciones por correo', cancelada: '',
+    personas: [{ id: 'd1', nombre: censo[0].nombre, escuelas: e1.escuela, comunidad: censo[0].comunidad, celular: '', enterado: h + 'T07:02', modos: ['whatsapp', 'cuadernillo'], forma: 'Envío por WhatsApp a las familias la lectura de la página 34 y dos problemas de fracciones; los alumnos mandan foto de su trabajo y lo reviso en la tarde.' },
+      { id: 'd2', nombre: censo[1].nombre, escuelas: e2.escuela, comunidad: censo[1].comunidad, celular: '', enterado: '', modos: [], forma: '' }] }];
+  return { censo, activaciones: act }; }
 async function llCargarT() {
   try { const r = cfg && cfg.demo ? llDemo() : await api('llDatos', {}); LLD = { censo: r.censo || [], act: r.activaciones || [] }; }
   catch (e) { LLD = { error: e.message }; }

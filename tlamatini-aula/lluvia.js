@@ -5,8 +5,15 @@
 const LL_MOT = [["arroyo", "Un arroyo crece y no se puede pasar"], ["terraceria", "El camino de terracería se hace lodo"], ["transporte", "No hay transporte cuando llueve"], ["distancia", "Vivo muy retirado de la escuela"], ["otro", "Otro motivo"]];
 const LL_MOD = [["whatsapp", "Actividades por WhatsApp con las familias"], ["cuadernillo", "Cuadernillo o actividades que ya tienen los alumnos"], ["videollamada", "Clase por videollamada"], ["plataforma", "Plataforma (Classroom u otra)"], ["llamadas", "Llamadas a las familias"], ["otro", "Otra forma"]];
 const LL_TIEMPO = ["Menos de 30 minutos", "De 30 minutos a 1 hora", "De 1 a 2 horas", "Más de 2 horas"];
-let LL = LS("ll-estado");   /* { perfil, censo, avisos, f } */
-const llAplica = () => !DEMO && !APP_PRE && !APP_ESP && ACCESO_OK && !!LS("tlp-token");
+/* En la demostración todo es de ejemplo y se queda en el dispositivo: no llega nada a la Supervisión */
+const LL_CLAVE = DEMO ? "ll-demo" : "ll-estado";
+const LL_DEMO0 = () => ({ perfil: { nombre: "Mtra. Laura Ejemplo Ruiz", celular: "6160000000", correo: "laura.ejemplo@correo.mx", escuelas: [{ cct: "02DPR9999Z", escuela: "Escuela Primaria «Cuauhtémoc» (ejemplo)", turno: "Matutino" }] }, censo: null, avisos: [], f: Date.now() });
+let LL = LS(LL_CLAVE) || (DEMO ? LL_DEMO0() : null);   /* { perfil, censo, avisos, f } */
+const llAplica = () => !APP_PRE && !APP_ESP && ACCESO_OK && (DEMO || !!LS("tlp-token"));
+async function llPost(accion, d) { if (!DEMO) return aulaPost(accion, d); await new Promise(r => setTimeout(r, 600));
+  if (accion === "llGuardar") { const x = d.censo; return { censo: { id: "demo", estado: (LL.censo && LL.censo.estado) || "", nota: "", comunidad: x.comunidad, motivos: x.motivos, tiempo: x.tiempo, detalle: x.detalle, celular: x.celular, escuelas: LL.perfil.escuelas.filter(e => x.ccts.includes(e.cct)) } }; }
+  if (accion === "llEnterado") { const a = LL.avisos.find(z => z.id === d.id); return { aviso: Object.assign({}, a, { enterado: new Date().toISOString(), modos: d.modos, forma: d.forma }) }; }
+  return {}; }
 const llPend = () => ((LL && LL.avisos) || []).filter(a => !a.enterado && String(a.hasta || a.desde) >= hoy());
 const llHechos = () => ((LL && LL.avisos) || []).filter(a => a.enterado && String(a.hasta || a.desde) >= hoy());
 /* la validación: su dirección y la Supervisión revisan que de verdad lo necesite */
@@ -17,8 +24,8 @@ function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "S
   : "Su información está en validación por su director(a) y por el supervisor escolar."; }
 const llDia = k => { const d = dF(k); return DSEM_L[d.getDay()] + " " + fLarga(k); };
 const llCuando = a => a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde);
-function llGuardarLocal() { try { localStorage.setItem("ll-estado", JSON.stringify(LL)); } catch (e) {} }
-async function llCargar(repintar) { if (!llAplica() || navigator.onLine === false) return;
+function llGuardarLocal() { try { localStorage.setItem(LL_CLAVE, JSON.stringify(LL)); } catch (e) {} }
+async function llCargar(repintar) { if (!llAplica() || DEMO || navigator.onLine === false) return;
   try { const r = await aulaPost("llMio", {}, 30000); const antes = JSON.stringify(LL && [LL.censo, LL.avisos]); LL = { perfil: r.perfil, censo: r.censo, avisos: r.avisos || [], f: Date.now() }; llGuardarLocal();
     if (repintar && S.v === "inicio" && antes !== JSON.stringify([LL.censo, LL.avisos])) re(); } catch (e) {} }
 /* si la app se queda abierta, al volver a ella se revisa si la Supervisión activó un aviso */
@@ -31,10 +38,12 @@ function llTarjeta() { if (!llAplica() || !LL) return ""; const p = llPend(), h 
     ${a.mensaje ? `<p class="small mt" style="white-space:pre-line;background:#fff;border-radius:12px;padding:10px 12px">${esc(a.mensaje)}</p>` : ""}
     <div class="fila mt"><button class="btn p" id="llAv" data-ll="${esc(a.id)}">${ic("lapiz", 16)} Registrar cómo trabajaré</button></div></section>`; }
   if (h.length) { const a = h[0]; return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🌧️ Trabaja a distancia ${esc(llCuando(a))}</b><p class="small muted">Ya registró cómo trabajará. La Supervisión ya lo vio en Tequio.</p></div><button class="btn s" id="llAv" data-ll="${esc(a.id)}">Ver o cambiar</button></section>`; }
+  if (LL.censo && DEMO) return `<section class="card mt" style="border-left:5px dashed #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Demostración</b><p class="small muted">Así le llegaría el aviso el día que la Supervisión active el trabajo a distancia por lluvia.</p></div><button class="btn s" id="llDemoAv">Ver el aviso</button></section>`;
   if (LL.censo || D.cfg.llNo) return "";
   return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>¿Se le dificulta llegar a su escuela cuando llueve mucho?</b><p class="small muted">Inscríbase en el censo por lluvias de la Supervisión: si las condiciones no son favorables, le avisaremos para que trabaje a distancia, por su seguridad. Su información será validada por su director(a) y por el supervisor escolar.</p></div>
     <div class="fila"><button class="btn p s" id="llIns">Inscribirme</button><button class="btn s" id="llNo">No lo necesito</button></div></section>`; }
-function llEnlazar() { const b = $("#llAv"); if (b) b.onclick = () => ir("llAviso", { id: b.dataset.ll }); $("#llIns") && ($("#llIns").onclick = () => ir("lluvia"));
+function llEnlazar() { $("#llDemoAv") && ($("#llDemoAv").onclick = () => { LL.avisos = [{ id: "lla-demo", desde: hoy(), hasta: hoy(), mensaje: "Por el pronóstico de lluvias fuertes para hoy, quienes están en el censo trabajen desde casa. Cuídense mucho.", enterado: "", modos: [], forma: "" }]; llGuardarLocal(); re(); window.scrollTo(0, 0); });
+  const b = $("#llAv"); if (b) b.onclick = () => ir("llAviso", { id: b.dataset.ll }); $("#llIns") && ($("#llIns").onclick = () => ir("lluvia"));
   $("#llNo") && ($("#llNo").onclick = () => { D.cfg.llNo = true; guardar(); re(); toast("Listo. Si lo necesita después, está en Ajustes → Censo por lluvias.", 4000); }); }
 /* ---------- en Ajustes ---------- */
 function llAjustes() { if (!llAplica()) return ""; return `<section class="card mt"><h3>Censo por lluvias</h3><p class="small muted mb">${LL && LL.censo ? `${llEstado(LL.censo)} ${esc(llEstadoTxt(LL.censo))}` : "Para quienes se les dificulta llegar a su escuela cuando llueve mucho. La Supervisión les avisa para que trabajen a distancia, por su seguridad."}</p><button class="btn s" id="yLl">${LL && LL.censo ? "Ver o cambiar mis datos" : "Inscribirme"}</button></section>`; }
@@ -65,11 +74,11 @@ ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast
   $("#llOk").onclick = async () => { if (!sel.size) return toast("Toque la escuela a la que se le dificulta llegar."); if (val("llCom").trim().length < 3) return toast("Escriba en qué comunidad vive.");
     if (!mot.size) return toast("Toque qué le dificulta llegar."); const cel = val("llCel").replace(/\D/g, ""); if (cel && cel.length < 10) return toast("El celular debe tener 10 dígitos.");
     const b = $("#llOk"); b.disabled = true; toast("Guardando…", 8000);
-    try { const r = await aulaPost("llGuardar", { censo: { ccts: [...sel], comunidad: val("llCom"), motivos: [...mot], tiempo: val("llT"), detalle: val("llDe"), celular: cel } });
+    try { const r = await llPost("llGuardar", { censo: { ccts: [...sel], comunidad: val("llCom"), motivos: [...mot], tiempo: val("llT"), detalle: val("llDe"), celular: cel } });
       const nuevo = !(LL && LL.censo); LL.censo = r.censo; LL.f = Date.now(); llGuardarLocal(); volver(); toast(r.censo.estado === "validado" ? "Datos guardados." : `<b>Su solicitud quedó registrada.</b> Su director(a) y el supervisor escolar la validarán.`, 5000); }
     catch (e) { b.disabled = false; toast(esc(e.message), 5000); } };
   $("#llSal") && ($("#llSal").onclick = async () => { if (!(await confirmar("Ya no le llegarán los avisos de trabajo a distancia por lluvia.", "Salir del censo"))) return;
-    try { await aulaPost("llSalir", {}); LL.censo = null; llGuardarLocal(); volver(); toast("Salió del censo por lluvias."); } catch (e) { toast(esc(e.message), 5000); } }); };
+    try { await llPost("llSalir", {}); LL.censo = null; llGuardarLocal(); volver(); toast("Salió del censo por lluvias."); } catch (e) { toast(esc(e.message), 5000); } }); };
 
 /* ---------- el aviso: cómo trabajará a distancia ---------- */
 function llPlanDe(a) { const out = []; D.planes.forEach(p => (p.sesiones || []).forEach((s, i) => { if (s.fecha >= a.desde && s.fecha <= (a.hasta || a.desde)) out.push(`${fCorta(s.fecha)}: ${p.titulo} (sesión ${i + 1}${s.fase ? " · " + s.fase : ""})`); })); return out; }
@@ -87,6 +96,6 @@ ENLAZAR.llAviso = () => { if (!$("#llEn")) return; const a = LL.avisos.find(x =>
   $("#llPl") && ($("#llPl").onclick = () => { const t = $("#llFo"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + "Trabajaré lo planeado:\n" + llPlanDe(a).join("\n"); t.focus(); });
   $("#llEn").onclick = async () => { if (!mo.size) return toast("Toque cómo va a trabajar a distancia."); if (val("llFo").trim().length < 15) return toast("Describa en unas líneas lo que trabajará con su grupo.");
     const b = $("#llEn"); b.disabled = true; toast("Enviando a la Supervisión…", 8000);
-    try { const r = await aulaPost("llEnterado", { id: a.id, modos: [...mo], forma: val("llFo") }); Object.assign(a, r.aviso); llGuardarLocal(); S = { v: "inicio" }; PILA.length = 0; pintar(); window.scrollTo(0, 0);
+    try { const r = await llPost("llEnterado", { id: a.id, modos: [...mo], forma: val("llFo") }); Object.assign(a, r.aviso); llGuardarLocal(); S = { v: "inicio" }; PILA.length = 0; pintar(); window.scrollTo(0, 0);
       toast("<b>Listo.</b> La Supervisión ya sabe cómo trabajará. Cuídese.", 4500); }
     catch (e) { b.disabled = false; toast(esc(e.message), 5000); } }; };
