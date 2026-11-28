@@ -33,6 +33,13 @@ body{font-family:"Roboto","Droid Sans",Arial,sans-serif;background:#f3f6f8;color
 .retoM{background:#e9f8ee;border:3px solid #3aa655}
 .retoM h2{color:#1f7a3e}
 .btn.btnV{background:#3aa655;box-shadow:0 4px 0 #237a3a}
+.chk{display:block;font-size:18px;padding:9px 4px;border-bottom:1px solid #eef2f5}
+.chk input{width:24px;height:24px;vertical-align:middle;margin:-3px 12px 0 0}
+.chk small{color:#7a8794;font-size:14px;margin-left:6px}
+#log{background:#10232b;color:#bfe9d0;font-family:monospace;font-size:14px;border-radius:12px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;margin-top:10px;display:none}
+.apps{margin:-6px}
+.app{display:inline-block;width:132px;margin:6px;vertical-align:top;background:#fff;border:0;border-radius:18px;padding:12px 6px;box-shadow:0 3px 10px rgba(16,60,80,.10);font-size:15px;font-weight:bold;color:#23313f;text-align:center}
+.app img{width:72px;height:72px;display:block;margin:0 auto 6px;border-radius:12px}
 #main{padding:16px 18px;max-width:1100px;margin:0 auto;min-height:calc(100% - 130px)}
 #foot{font-size:12px;color:#7a8794;padding:8px 8px 12px;text-align:center}
 #foot img{width:26px;height:26px;vertical-align:middle;margin-right:6px}
@@ -416,6 +423,7 @@ function MenuGrado(){
     { id: "tRel", c: "cRel", i: IC.rel, t: "El reloj", s: "¿Qué hora es?", f: function(){ go(Quiz, { area: "Reloj", gen: genReloj }); } },
     { id: "tDib", c: "cDib", i: IC.dib, t: "Dibujar", s: "Pizarra libre", f: function(){ go(Dibujo); } }
   ];
+  if (librosDe(g).length) acts.unshift({ id: "tLib", c: "cHis", i: IC.lec, t: "Mis libros", s: "Libros de la SEP", f: function(){ go(Libros); } });
   var h = '<div class="tiles flex wrap">', k = 0;
   each(acts, function(a){
     if (a.min && g < a.min) return;
@@ -1373,9 +1381,13 @@ function Maestro(){
     '<div style="margin-top:12px"><button class="btn" id="guardar">Guardar</button><button class="btn alt" id="borrar">Borrar avance</button></div><div class="msg" id="msg"></div></div>' +
     (window.Android ? '<div class="card"><h2>Tablet</h2><p style="margin-bottom:8px">Opciones de Android (solo para el maestro):</p>' +
       '<button class="btn" id="aAjustes">Ajustes de Android</button><button class="btn" id="aNav">Abrir navegador</button><button class="btn alt" id="aInicio">Dejar de ser pantalla de inicio</button></div>' : '') +
+    (hayApps() ? '<div class="card"><h2>La tablet</h2><p style="font-size:17px">Abre cualquier app de la tablet (cámara, galería, libros…) o déjala limpia y rápida.</p><button class="btn" id="mApps">Apps de la tablet</button>' +
+      (window.Android.limpiar ? '<button class="btn btnV" id="mLimpia">Limpiar esta tablet</button>' : '') + '</div>' : '') +
     (puedeActualizar() ? '<div class="card"><h2>Actualización</h2><p style="font-size:17px">La app se actualiza sola cuando la tablet tiene internet.' +
       (store.get("actFecha", 0) ? ' Última actualización: ' + new Date(store.get("actFecha", 0)).toLocaleDateString() + '.' : '') + '</p><button class="btn" id="actYa">Buscar actualización ahora</button><div class="msg" id="actMsg"></div></div>' : '') +
     '<div class="card" style="font-size:15px;color:#7a8794">Tablet-Tini ' + esc(window.Android && window.Android.version ? window.Android.version() : "v1") + (window.Android && window.Android.origen && window.Android.origen() === "act" ? " (actualizada por internet)" : "") + ' · Zona Escolar 050 · Funciona sin internet. Contraseña inicial: 0500.</div>');
+  on("mApps", function(){ go(AppsTablet); });
+  on("mLimpia", function(){ go(Limpieza); });
   on("actYa", function(){
     var m = document.getElementById("actMsg"); m.className = "msg"; m.innerHTML = "Buscando…";
     buscaActualizacion(function(r){
@@ -1418,6 +1430,129 @@ function Maestro(){
     if (b.getAttribute("data-c") !== "1"){ b.setAttribute("data-c", "1"); b.innerHTML = "Toca otra vez para confirmar"; return; }
     store.set("avance", {}); current = null; go(Maestro, null, true);
   });
+}
+
+/* ---------- apps de la tablet, libros de la SEP y limpieza ---------- */
+function hayApps(){ return !!(window.Android && window.Android.apps); }
+function appsTablet(){ if (!hayApps()) return []; try { return JSON.parse(window.Android.apps()) || []; } catch(e){ return []; } }
+var MATERIAS = { civica: "Formación Cívica y Ética", espanol: "Español", mate: "Matemáticas", naturales: "Ciencias Naturales" };
+function sinAcentos(t){ return String(t).toLowerCase().replace(/[áà]/g, "a").replace(/[éè]/g, "e").replace(/[íì]/g, "i").replace(/[óò]/g, "o").replace(/[úùü]/g, "u").replace(/ñ/g, "n"); }
+function todosLibros(){
+  var L = [];
+  each(appsTablet(), function(a){
+    var m = /^(civica|espanol|mate|naturales)(\d)bloque(\d)$/.exec(sinAcentos(a.n).replace(/[^a-z0-9]/g, ""));
+    if (m) L.push({ p: a.p, materia: m[1], grado: parseInt(m[2], 10), bloque: parseInt(m[3], 10) });
+  });
+  return L;
+}
+function librosDe(g){ var r = []; each(todosLibros(), function(l){ if (l.grado === g) r.push(l); }); return r; }
+function botonApp(p, nombre){
+  var ic = window.Android.icono ? window.Android.icono(p) : "";
+  return '<button class="app" data-app="' + esc(p) + '">' + (ic ? '<img src="' + ic + '" alt="">' : '') + esc(nombre) + '</button>';
+}
+function activaApps(){
+  each($main.querySelectorAll("[data-app]"), function(b){ b.onclick = function(){ if (!window.Android.abrir(b.getAttribute("data-app"))) alert("No se pudo abrir esa app."); }; });
+}
+function Libros(){
+  var g = state.grado;
+  setTitle("Mis libros", NOMBRES_GRADO[g] + " grado · Libros de la SEP");
+  var L = librosDe(g), h = "";
+  each(["espanol", "mate", "naturales", "civica"], function(mat){
+    var de = [];
+    each(L, function(l){ if (l.materia === mat) de.push(l); });
+    if (!de.length) return;
+    de.sort(function(a, b){ return a.bloque - b.bloque; });
+    h += '<div class="card"><h2>' + MATERIAS[mat] + '</h2><div class="apps">';
+    each(de, function(l){ h += botonApp(l.p, "Bloque " + l.bloque); });
+    h += '</div></div>';
+  });
+  var otras = "";
+  each(appsTablet(), function(a){ if (/toca y aprende|manual_pta/i.test(a.n)) otras += botonApp(a.p, a.n); });
+  if (otras) h += '<div class="card"><h2>Más para aprender</h2><div class="apps">' + otras + '</div></div>';
+  el(h || '<div class="card"><p>No hay libros para este grado en la tablet.</p></div>');
+  activaApps();
+}
+function AppsTablet(){
+  setTitle("Apps de la tablet", "Toca una para abrirla");
+  var L = appsTablet(), h = "";
+  L.sort(function(a, b){ return sinAcentos(a.n) < sinAcentos(b.n) ? -1 : 1; });
+  each(L, function(a){ if (a.p !== "mx.zona050.tablettini") h += botonApp(a.p, a.n); });
+  el('<div class="card"><div class="apps">' + h + '</div></div>');
+  activaApps();
+}
+/* Qué se limpia. Por nombre (como sale en la tablet) y, para servicios sin ícono, por paquete. */
+var LIMPIEZA = [
+  { t: "Juegos", d: "Pesados y sin fines educativos. Se borran.", n: ["clash of clans", "subway surf", "subway surfers", "geometry dash world", "geometry dash"] },
+  { t: "Apps de Google que ya no funcionan en Android 4.4", d: "Google dejó de dar soporte a esta versión. Se desactivan (se pueden volver a activar).",
+    n: ["chrome", "youtube", "gmail", "maps", "play musica", "play music", "play store", "google", "busqueda por voz", "config. de google", "ajustes de google", "hangouts", "play peliculas", "play libros", "play juegos", "play kiosco", "google+", "drive", "fotos"],
+    pk: ["com.google.android.gms", "com.google.android.gsf", "com.google.android.gsf.login", "com.android.vending", "com.google.android.backuptransport", "com.google.android.partnersetup", "com.google.android.feedback", "com.google.android.syncadapters.contacts", "com.google.android.syncadapters.calendar", "com.google.android.onetimeinitializer", "com.google.android.googlequicksearchbox", "com.google.android.youtube", "com.google.android.gm", "com.google.android.apps.maps", "com.android.chrome", "com.google.android.music", "com.google.android.voicesearch"] },
+  { t: "Otras que no se usan", d: "Fondos animados, navegador viejo, correo, actualizaciones del fabricante.", n: ["wallpaper wizardrii", "estudio de peliculas", "update", "dolphin", "smanager", "correo", "email", "personas", "contactos", "calendario"] }
+];
+function Limpieza(){
+  setTitle("Limpiar esta tablet", "Modo maestro");
+  var apps = appsTablet(), usados = {}, grupos = [];
+  function accion(sys, upd){ return sys ? (upd ? "r" : "d") : "u"; }
+  each(LIMPIEZA, function(G){
+    var items = [];
+    each(apps, function(a){
+      if (usados[a.p] || a.p === "mx.zona050.tablettini") return;
+      if (G.n.indexOf(sinAcentos(a.n).replace(/\s+/g, " ").trim()) >= 0){ usados[a.p] = 1; items.push({ p: a.p, n: a.n, a: accion(a.sys, a.upd) }); }
+    });
+    each(G.pk || [], function(p){
+      if (usados[p]) return;
+      var i = window.Android.info(p); if (!i) return;
+      try { i = JSON.parse(i); } catch(e){ return; }
+      if (!i.on) return;
+      usados[p] = 1; items.push({ p: p, n: "Servicio de Google", a: accion(i.sys, i.upd), oculto: true });
+    });
+    if (items.length) grupos.push({ t: G.t, d: G.d, items: items });
+  });
+  var h = '<div class="card"><h2>Qué se va a hacer</h2><p class="read" style="font-size:17px">Se quita lo que no sirve para que la tablet quede más rápida y con más espacio. Se conservan Tablet-Tini, los libros de la SEP, Toca y Aprende, la cámara, la galería, la calculadora y los ajustes. Desmarca lo que quieras conservar.</p>' +
+    '<p id="rootEst" style="font-size:17px;margin-top:8px;color:#7a8794">Revisando permisos… si aparece un aviso de SuperSU, toca <b>«Otorgar»</b>.</p></div>';
+  var n = 0;
+  each(grupos, function(G){
+    var serv = 0;
+    h += '<div class="card"><h2>' + esc(G.t) + '</h2><p style="font-size:15px;color:#7a8794;margin-bottom:6px">' + esc(G.d) + '</p>';
+    each(G.items, function(it){
+      if (it.oculto){ serv++; return; }
+      h += '<label class="chk"><input type="checkbox" checked data-i="' + n + '">' + esc(it.n) + '<small>' + (it.a === "u" ? "se borra" : "se desactiva") + '</small></label>'; it.k = n++;
+    });
+    if (serv) h += '<label class="chk"><input type="checkbox" checked data-srv="1">Servicios de Google en segundo plano<small>' + serv + ' · se desactivan</small></label>';
+    h += '</div>';
+  });
+  if (!grupos.length) h += '<div class="card"><p style="font-size:18px">No encontré nada que limpiar: esta tablet ya está limpia.</p></div>';
+  h += '<div class="card"><label class="chk" style="border:0"><input type="checkbox" checked id="lCert">Actualizar los certificados de seguridad<small>para que abran más páginas seguras</small></label>' +
+    '<div style="margin-top:10px"><button class="btn btnV" id="lGo" disabled style="opacity:.5">Limpiar ahora</button><button class="btn alt" id="lRes">Volver a activar lo desactivado</button></div>' +
+    '<div class="msg" id="lMsg"></div><div id="log"></div></div>';
+  el(h);
+  var log = document.getElementById("log");
+  function linea(t){ log.style.display = "block"; log.appendChild(document.createTextNode(t + "\n")); log.scrollTop = log.scrollHeight; }
+  window.ttLimpia = function(t){ if (document.getElementById("log")) linea(t); };
+  window.ttLimpiaFin = function(c){
+    var m = document.getElementById("lMsg"); if (!m) return;
+    m.className = "msg ok";
+    m.innerHTML = c === -1 ? "Listo: se volvieron a activar." : "¡Listo! Tablet limpia" + (c > 0 ? " y " + c + " certificados nuevos" : "") + ". Reiníciala para terminar.";
+    var b = document.createElement("button"); b.className = "btn"; b.innerHTML = "Reiniciar la tablet"; b.onclick = function(){ window.Android.reiniciar(); };
+    m.appendChild(document.createElement("br")); m.appendChild(b);
+  };
+  window.ttRoot = function(ok){
+    var e = document.getElementById("rootEst"), b = document.getElementById("lGo"); if (!e) return;
+    if (ok){ e.innerHTML = '<b style="color:#1f8a45">Permisos de superusuario: listos.</b>'; b.disabled = false; b.style.opacity = 1; }
+    else e.innerHTML = '<b style="color:#e5533d">No hay permisos de superusuario.</b> Abre SuperSU y permite a Tablet-Tini, luego vuelve a entrar aquí.';
+  };
+  window.Android.revisarRoot();
+  on("lGo", function(){
+    var b = document.getElementById("lGo");
+    if (b.getAttribute("data-c") !== "1"){ b.setAttribute("data-c", "1"); b.innerHTML = "¿Seguro? Toca otra vez"; return; }
+    var plan = [], srv = $main.querySelector("[data-srv]");
+    each(grupos, function(G){ each(G.items, function(it){
+      if (it.oculto ? (srv && srv.checked) : $main.querySelector('[data-i="' + it.k + '"]').checked) plan.push({ p: it.p, a: it.a });
+    }); });
+    b.disabled = true; b.style.opacity = .5; b.innerHTML = "Limpiando…";
+    linea("Limpiando " + plan.length + " apps…");
+    window.Android.limpiar(JSON.stringify(plan), document.getElementById("lCert").checked);
+  });
+  on("lRes", function(){ linea("Volviendo a activar…"); window.Android.restaurar(); });
 }
 
 function pie(){

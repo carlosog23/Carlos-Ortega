@@ -13,6 +13,8 @@ echo "build-tools: $BT"; echo "plataforma: $PLAT"; echo "versión: 1.$VERSION"
 
 rm -rf build && mkdir -p build/assets build/obj build/dex
 cp ../index.html build/assets/index.html
+# certificados de seguridad nuevos (para el limpiador) y otros archivos
+cp -r assets-extra/. build/assets/
 
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" \

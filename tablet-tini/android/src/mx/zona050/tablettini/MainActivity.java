@@ -8,6 +8,16 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.util.Base64;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
@@ -17,7 +27,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.util.HashSet;
+import java.util.List;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -189,8 +204,217 @@ public class MainActivity extends Activity {
         web.loadUrl("javascript:window.ttAtras&&window.ttAtras()");
     }
 
+    /** Manda un mensaje a la página (en el hilo de la pantalla). */
+    private void aPagina(final String funcion, final String json) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                web.evaluateJavascript("window." + funcion + "&&window." + funcion + "(" + json + ")", null);
+            }
+        });
+    }
+
+    /** Ejecuta comandos como superusuario (la tablet trae SuperSU). Devuelve la salida. */
+    private String comoRoot(String comandos, String avisar) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            Process p = Runtime.getRuntime().exec("su");
+            DataOutputStream o = new DataOutputStream(p.getOutputStream());
+            o.write((comandos + "\nexit\n").getBytes("UTF-8"));
+            o.flush();
+            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+            String l;
+            while ((l = r.readLine()) != null) {
+                sb.append(l).append('\n');
+                if (avisar != null) aPagina(avisar, JSONObject.quote(l));
+            }
+            p.waitFor();
+        } catch (Exception e) {
+            sb.append("ERROR ").append(e.getMessage());
+        }
+        return sb.toString();
+    }
+
     /** Funciones que la app puede usar desde el modo maestro. */
     private class Puente {
+        /** Lista de apps que se pueden abrir: [{p, n, sys, upd}]. */
+        @JavascriptInterface
+        public String apps() {
+            JSONArray a = new JSONArray();
+            try {
+                PackageManager pm = getPackageManager();
+                Intent i = new Intent(Intent.ACTION_MAIN);
+                i.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<ResolveInfo> L = pm.queryIntentActivities(i, 0);
+                HashSet<String> vistos = new HashSet<String>();
+                for (ResolveInfo r : L) {
+                    String p = r.activityInfo.packageName;
+                    if (!vistos.add(p)) continue;
+                    ApplicationInfo ai = r.activityInfo.applicationInfo;
+                    JSONObject o = new JSONObject();
+                    o.put("p", p);
+                    o.put("n", String.valueOf(r.loadLabel(pm)));
+                    o.put("sys", (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0);
+                    o.put("upd", (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0);
+                    a.put(o);
+                }
+            } catch (Exception e) {
+                // lista vacía
+            }
+            return a.toString();
+        }
+
+        /** Datos de una app aunque no tenga ícono (servicios de Google): {sys, upd, on} o "". */
+        @JavascriptInterface
+        public String info(String p) {
+            try {
+                ApplicationInfo ai = getPackageManager().getApplicationInfo(p, 0);
+                JSONObject o = new JSONObject();
+                o.put("sys", (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0);
+                o.put("upd", (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0);
+                o.put("on", ai.enabled);
+                return o.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Ícono de una app como imagen (data:image/png;base64,...). */
+        @JavascriptInterface
+        public String icono(String p) {
+            try {
+                Drawable d = getPackageManager().getApplicationIcon(p);
+                Bitmap b;
+                if (d instanceof BitmapDrawable) {
+                    b = Bitmap.createScaledBitmap(((BitmapDrawable) d).getBitmap(), 96, 96, true);
+                } else {
+                    b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                    Canvas c = new Canvas(b);
+                    d.setBounds(0, 0, 96, 96);
+                    d.draw(c);
+                }
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                b.compress(Bitmap.CompressFormat.PNG, 100, out);
+                return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Abre otra app (por ejemplo, un libro de la SEP o la cámara). */
+        @JavascriptInterface
+        public boolean abrir(String p) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(p);
+                if (i == null) return false;
+                startActivity(i);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Revisa si hay superusuario; responde en window.ttRoot(true/false). */
+        @JavascriptInterface
+        public void revisarRoot() {
+            new Thread(new Runnable() {
+                public void run() {
+                    aPagina("ttRoot", comoRoot("id", null).indexOf("uid=0") >= 0 ? "true" : "false");
+                }
+            }).start();
+        }
+
+        /**
+         * Limpia la tablet. plan = [{p, a}] con a: "u" desinstalar, "d" desactivar,
+         * "r" quitar actualizaciones y desactivar. certs = copiar certificados nuevos.
+         * Avisa cada línea en window.ttLimpia(texto) y al final window.ttLimpiaFin(resumen).
+         */
+        @JavascriptInterface
+        public void limpiar(final String plan, final boolean certs) {
+            new Thread(new Runnable() {
+                public void run() {
+                    StringBuilder c = new StringBuilder();
+                    int agregados = 0;
+                    SharedPreferences pr = getSharedPreferences("tt", MODE_PRIVATE);
+                    HashSet<String> desact = new HashSet<String>(pr.getStringSet("desactivadas", new HashSet<String>()));
+                    try {
+                        JSONArray a = new JSONArray(plan);
+                        for (int i = 0; i < a.length(); i++) {
+                            JSONObject o = a.getJSONObject(i);
+                            String p = o.getString("p").replaceAll("[^A-Za-z0-9._]", "");
+                            String ac = o.getString("a");
+                            c.append("echo '» ").append(p).append("'\n");
+                            if ("u".equals(ac)) c.append("pm uninstall ").append(p).append('\n');
+                            else {
+                                if ("r".equals(ac)) c.append("pm uninstall ").append(p).append('\n');
+                                c.append("pm disable ").append(p).append('\n');
+                                desact.add(p);
+                            }
+                        }
+                    } catch (Exception e) {
+                        aPagina("ttLimpia", JSONObject.quote("Error en la lista: " + e.getMessage()));
+                    }
+                    if (certs) {
+                        try {
+                            File dir = new File(getFilesDir(), "cacerts");
+                            dir.mkdirs();
+                            String[] L = getAssets().list("cacerts");
+                            StringBuilder cc = new StringBuilder();
+                            for (String n : L) {
+                                if (new File("/system/etc/security/cacerts/" + n).exists()) continue;
+                                File f = new File(dir, n);
+                                FileOutputStream fo = new FileOutputStream(f);
+                                InputStream in = getAssets().open("cacerts/" + n);
+                                byte[] b = new byte[8192];
+                                int k;
+                                while ((k = in.read(b)) > 0) fo.write(b, 0, k);
+                                in.close();
+                                fo.close();
+                                cc.append("cat ").append(f.getPath()).append(" > /system/etc/security/cacerts/").append(n).append('\n');
+                                cc.append("chmod 644 /system/etc/security/cacerts/").append(n).append('\n');
+                                agregados++;
+                            }
+                            if (agregados > 0) {
+                                c.append("echo '» certificados de seguridad: ").append(agregados).append(" nuevos'\n");
+                                c.append("mount -o remount,rw /system\n").append(cc).append("mount -o remount,ro /system\n");
+                            }
+                        } catch (Exception e) {
+                            aPagina("ttLimpia", JSONObject.quote("No se pudieron preparar los certificados: " + e.getMessage()));
+                        }
+                    }
+                    comoRoot(c.toString(), "ttLimpia");
+                    pr.edit().putStringSet("desactivadas", desact).commit();
+                    aPagina("ttLimpiaFin", String.valueOf(agregados));
+                }
+            }).start();
+        }
+
+        /** Vuelve a activar todo lo que se desactivó. */
+        @JavascriptInterface
+        public void restaurar() {
+            new Thread(new Runnable() {
+                public void run() {
+                    SharedPreferences pr = getSharedPreferences("tt", MODE_PRIVATE);
+                    StringBuilder c = new StringBuilder();
+                    for (String p : pr.getStringSet("desactivadas", new HashSet<String>())) {
+                        c.append("echo '» ").append(p).append("'\npm enable ").append(p).append('\n');
+                    }
+                    comoRoot(c.toString(), "ttLimpia");
+                    pr.edit().remove("desactivadas").commit();
+                    aPagina("ttLimpiaFin", "-1");
+                }
+            }).start();
+        }
+
+        /** Reinicia la tablet (con superusuario). */
+        @JavascriptInterface
+        public void reiniciar() {
+            new Thread(new Runnable() {
+                public void run() {
+                    comoRoot("reboot", null);
+                }
+            }).start();
+        }
+
         /** La página avisa que arrancó bien. */
         @JavascriptInterface
         public void listo() {
