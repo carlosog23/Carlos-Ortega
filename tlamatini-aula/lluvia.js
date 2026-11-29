@@ -91,10 +91,11 @@ VISTAS.llAviso = () => { const a = ((LL && LL.avisos) || []).find(x => x.id === 
    <section class="card"><h3>¿Cómo va a trabajar con su grupo?</h3>
     <div class="campo"><span>Forma de trabajo <small>· puede tocar varias</small></span><div class="chips" id="llMo">${LL_MOD.map(([k, t]) => `<button type="button" class="chip" data-mo="${k}" aria-pressed="${mo.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Qué trabajará y cómo dará seguimiento</span><textarea class="area" id="llFo" maxlength="900" style="min-height:120px" placeholder="Ej. Envío por WhatsApp a las familias la lectura de la página 34 y dos problemas de fracciones; los alumnos mandan foto de su trabajo y lo reviso en la tarde.">${esc(a.forma || "")}</textarea></label>
-    ${pl.length ? `<button class="btn s" id="llPl">${ic("plan", 16)} Usar mi planeación de esos días</button>` : ""}
+    ${pl.length ? `<button class="btn s" id="llPl">${ic("plan", 16)} Usar mi planeación de esos días</button>` : ""}${typeof cuAplica === "function" && cuAplica(gAct()) ? ` <button class="btn s" id="llCu">🌧️ Preparar cuadernillo para mis alumnos</button>` : ""}
     <div class="fila fin mt"><button class="btn p" id="llEn">${ic("check", 18)} ${a.enterado ? "Guardar cambios" : "Enterado, así trabajaré"}</button></div></section></main>`; };
 ENLAZAR.llAviso = () => { if (!$("#llEn")) return; const a = LL.avisos.find(x => x.id === S.id), mo = new Set(a.modos || []);
   $$("#llMo [data-mo]").forEach(b => b.onclick = () => { const k = b.dataset.mo; mo.has(k) ? mo.delete(k) : mo.add(k); b.setAttribute("aria-pressed", mo.has(k)); });
+  $("#llCu") && ($("#llCu").onclick = () => ir("cuadernos"));
   $("#llPl") && ($("#llPl").onclick = () => { const t = $("#llFo"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + "Trabajaré lo planeado:\n" + llPlanDe(a).join("\n"); t.focus(); });
   $("#llEn").onclick = async () => { if (!mo.size) return toast("Toque cómo va a trabajar a distancia."); if (val("llFo").trim().length < 15) return toast("Describa en unas líneas lo que trabajará con su grupo.");
     const b = $("#llEn"); b.disabled = true; toast("Enviando a la Supervisión…", 8000);

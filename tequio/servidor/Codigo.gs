@@ -6713,6 +6713,55 @@ function aulaIA_(q) {
     const j = aulaJSON_(p.join('\n'), 0.4);
     return { r: { texto: L(j.texto, 1200) } };
   }
+  if (modo === 'lluvia') {
+    // Cuadernillo para días de lluvia: actividades y juegos impresos para que los alumnos trabajen en casa sin luz ni internet
+    const TL = {
+      lectura: '{"tipo":"lectura","titulo":"…","texto":"cuento o texto informativo ORIGINAL (de 50 a 90 palabras en 1.° y 2.°; de 90 a 160 en 3.° a 6.°)","preguntas":["3 preguntas: 2 literales y 1 de opinión"]}',
+      problemas: '{"tipo":"problemas","titulo":"…","problemas":["2 o 3 problemas cortos con situaciones de la casa, el campo, la cocina o la lluvia"]}',
+      escritura: '{"tipo":"escritura","titulo":"…","consigna":"qué escribir (recado, diario, receta, cuento corto…)","renglones":4}',
+      familia: '{"tipo":"familia","titulo":"…","consigna":"actividad para hacer con un adulto de la casa","preguntas":["2 o 3 preguntas para entrevistar o platicar"]}',
+      naturaleza: '{"tipo":"naturaleza","titulo":"…","consigna":"observar desde la puerta o la ventana, o cuando deje de llover, SIN alejarse de casa","columnas":["4 cosas para contar o registrar"]}',
+      timbiriche: '{"tipo":"timbiriche","titulo":"…","valores":["EXACTAMENTE 16 retos muy cortos (máximo 9 caracteres) que se resuelven al cerrar un cuadro, p. ej. «3 × 4», «½ de 8», «sílaba ma», «25 + 8»"]}',
+      gato: '{"tipo":"gato","titulo":"…","retos":["EXACTAMENTE 9 retos cortos (máximo 24 caracteres)"]}',
+      basta: '{"tipo":"basta","titulo":"…","columnas":["5 categorías; incluye una o dos del contenido a repasar"]}',
+      barquitos: '{"tipo":"barquitos","titulo":"…","retos":["6 preguntas rápidas que contesta quien hunde un barco"]}',
+      ahorcado: '{"tipo":"ahorcado","titulo":"…","palabras":[{"palabra":"5 palabras del tema o del repaso, de 4 a 9 letras","pista":"pista corta"}]}',
+      serpientes: '{"tipo":"serpientes","titulo":"…","preguntas":["EXACTAMENTE 6 preguntas cortas"]}',
+      memorama: '{"tipo":"memorama","titulo":"…","pares":[["EXACTAMENTE 8 pares que se relacionan (operación y resultado, palabra y significado, fracciones equivalentes…), cada lado de máximo 16 caracteres","…"]]}',
+      loteria: '{"tipo":"loteria","titulo":"…","cantos":[["EXACTAMENTE 12: lo que canta quien dirige (operación o pregunta corta)","respuesta de máximo 8 caracteres; las 12 respuestas distintas"]]}',
+      secreto: '{"tipo":"secreto","titulo":"…","palabra":"palabra o frase corta del tema, máximo 12 letras, sin acentos","pista":"una pista divertida"}',
+      laberinto: '{"tipo":"laberinto","titulo":"…"}',
+      sopa: '{"tipo":"sopa","titulo":"…","palabras":["6 a 8 palabras del tema, de 3 a 8 letras"]}',
+      crucigrama: '{"tipo":"crucigrama","titulo":"…","palabras":[{"palabra":"6 palabras de 3 a 8 letras que compartan letras entre sí","pista":"pista corta"}]}',
+      cuadrado: '{"tipo":"cuadrado","titulo":"…"}',
+      puntos: '{"tipo":"puntos","titulo":"…"}',
+      sinpapel: '{"tipo":"sinpapel","titulo":"Para cuando se va la luz","adivinanzas":[{"t":"2 adivinanzas ORIGINALES","r":"respuesta"}],"trabalenguas":"uno corto y original","veoveo":"una idea para jugar «veo, veo» en casa"}'
+    };
+    const MASC = ['rana', 'caracol', 'hormiga', 'tortuga', 'pajaro', 'conejo'];
+    const gr = Math.max(1, Math.min(6, parseInt(d.grado, 10) || 3));
+    const plan = (Array.isArray(d.plan) ? d.plan : []).slice(0, 5).map(x => (Array.isArray(x) ? x : []).map(String).filter(t => TL[t]).slice(0, 5)).filter(x => x.length);
+    if (!plan.length) throw new Error('Elija al menos una actividad.');
+    const usados = plan.reduce((a, x) => a.concat(x), []).filter((t, i, a) => a.indexOf(t) === i);
+    const p = [].concat(base, [
+      'Prepara un CUADERNILLO PARA DÍAS DE LLUVIA para alumnos de ' + gr + '.° grado de primaria (fase ' + (gr <= 2 ? 3 : gr <= 4 ? 4 : 5) + ') de comunidades rurales de San Quintín y Ensenada, Baja California (ejidos, campos agrícolas, la costa).',
+      'Situación: cuando llueve fuerte crecen los arroyos, los caminos se hacen lodo, se va la luz y no hay internet, así que los niños no pueden llegar a la escuela. El maestro imprime este material antes y lo entrega a las familias.',
+      'Sé EMPÁTICO: las familias pueden estar preocupadas por su casa, el arroyo o el trabajo. Las actividades deben ser POCAS, FÁCILES, ENTRETENIDAS y MOTIVANTES; que el niño pase un rato tranquilo y siga en contacto con lo que aprende, sin presión, sin calificaciones y sin regaños. Instrucciones cortas, en lenguaje que una familia entienda a la primera, hablándole al niño de tú.',
+      'Solo con lápiz, papel y cosas que hay en casa. Nada que requiera luz, internet, comprar algo ni salir durante la lluvia o acercarse al arroyo.',
+      'Hilo conductor: un tema amable y una MASCOTA ORIGINAL (un animalito de la región; nunca personajes con derechos de autor) que acompaña al niño todos los días y le habla en el «saludo». Mascota: elige una de ' + MASC.join(', ') + '.',
+      d.tema ? 'Tema o mascota que pidió el maestro: ' + L(d.tema, 150) + '.' : 'Tema: libre, relacionado con la lluvia, la naturaleza o la vida en la comunidad.',
+      d.repaso ? 'Contenido que el maestro quiere repasar (úsalo en lecturas, problemas y retos de los juegos): ' + L(d.repaso, 400) + '.' : 'Repasa lo básico del grado: lectura y escritura, y operaciones y problemas propios del grado.',
+      'Ajusta todo al ' + gr + '.° grado: ' + (gr <= 2 ? 'oraciones muy cortas, letra clara, números pequeños, sumas y restas sencillas.' : gr <= 4 ? 'textos cortos, multiplicaciones, problemas de una o dos operaciones, fracciones sencillas.' : 'fracciones, decimales, multiplicación y división, medición y textos un poco más largos.'),
+      'Los juegos para dos se juegan con un hermano, un primo o un adulto. En los retos usa SIEMPRE respuestas correctas y verifica cada cuenta.',
+      '', 'Plan de días (respeta el orden y los tipos de cada día):',
+      plan.map((x, i) => 'Día ' + (i + 1) + ': ' + x.join(', ')).join('\n'),
+      '', 'Forma de cada tipo de actividad (campo «titulo» breve y atractivo; «min» = minutos aproximados):', usados.map(t => '- ' + TL[t]).join('\n'), '',
+      'Responde SOLO con JSON: {"tema": "…", "mascota": "una de la lista", "nombre": "nombre de la mascota", "familia": "nota cálida para la familia, 2 o 3 oraciones, que incluya no salir con tormenta ni acercarse al arroyo", "dias": [{"titulo": "…", "saludo": "lo que dice la mascota al empezar el día, 1 o 2 oraciones", "insignia": "palabra de máximo 11 letras para la insignia del día", "acts": [actividades del día en el orden del plan, cada una con su «tipo», «titulo», «min» y sus campos]}], "respuestas": ["por día: «Día 1: …» con las respuestas de lecturas literales, problemas y retos (no hace falta para laberinto, cuadrado, puntos, sopa y crucigrama)"]} con exactamente ' + plan.length + ' días.']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.8, { max: 16000 });
+    const lim = (x, n) => typeof x === 'string' ? L(x, n || 700) : typeof x === 'number' ? x : Array.isArray(x) ? x.slice(0, 20).map(y => lim(y, n)) : x && typeof x === 'object' ? Object.keys(x).slice(0, 12).reduce((o, k) => (o[k] = lim(x[k], k === 'texto' ? 1400 : n), o), {}) : '';
+    const dias = (Array.isArray(j.dias) ? j.dias : []).slice(0, plan.length).map(x => lim(x || {}));
+    if (!dias.length) throw new Error('Tlami no pudo terminar el cuadernillo. Intente de nuevo.');
+    return { r: { tema: L(j.tema, 120), mascota: MASC.indexOf(String(j.mascota)) >= 0 ? String(j.mascota) : 'rana', nombre: L(j.nombre, 30), familia: L(j.familia, 600), dias: dias, respuestas: (Array.isArray(j.respuestas) ? j.respuestas : []).map(x => L(x, 900)).slice(0, 5) } };
+  }
   throw new Error('No reconozco lo que se pidió.');
 }
 /** Dinámicas compartidas de la zona: las publica el docente; cualquiera con enlace las ve y las guarda en su app. */
