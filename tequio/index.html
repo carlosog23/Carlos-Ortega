@@ -7209,7 +7209,7 @@ function susModal() {
 function vLluvias() {
   if (esDirector()) return vLluviasDir();
   if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
-  const listo = LLD && !LLD.error, cab = `<div class="titulo-vista"><h1>Censo por lluvias</h1><div class="acciones">${listo && LLD.censo.length ? `<button class="boton" id="ll-act">${ico('i-mas')}Activar trabajo a distancia</button>` : ''}<button class="boton sec" id="ll-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
+  const listo = LLD && !LLD.error, cab = `<div class="titulo-vista"><h1>Censo por lluvias</h1><div class="acciones">${listo ? `<button class="boton sec" id="ll-ins">${ico('i-mas')}Inscribir a alguien</button>` : ''}${listo && LLD.censo.length ? `<button class="boton" id="ll-act">${ico('i-mas')}Activar trabajo a distancia</button>` : ''}<button class="boton sec" id="ll-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
   if (!(cfg && cfg.demo) && (S.version || 0) < LL_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${LL_VER}) para el censo por lluvias.</div>`; return; }
   if (!LLD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando el censo…</div>'; llCargarT(); return; }
   if (LLD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><p style="margin-top:0">${esc(LLD.error)}</p></div>`; $('#ll-rec').onclick = () => { LLD = null; vLluvias(); }; return; }
@@ -7237,6 +7237,7 @@ function vLluvias() {
     ${pasadas.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Historial · ${pasadas.length}</summary><div style="margin-top:10px">${pasadas.map(tarjAct).join('')}</div></details>` : ''}`;
   $('#ll-rec').onclick = () => { LLD = null; vLluvias(); };
   if ($('#ll-act')) $('#ll-act').onclick = () => llActivarModal();
+  if ($('#ll-ins')) $('#ll-ins').onclick = () => llInscribirModal();
   pronPintar(); susPintar();
   const conDemo = fn => cfg && cfg.demo ? aviso('En la demostración no se envían avisos.') : fn();
   $$('[data-llq]').forEach(b => b.onclick = () => { const p = C.find(x => x.id === b.dataset.llq);
@@ -7273,6 +7274,39 @@ function vLluviasDir() {
     modal('La información no es correcta', `<p style="margin-top:0">Explique brevemente a la Supervisión qué no es correcto en la información de <b>${esc(p.nombre)}</b>.</p><textarea id="ll-dn" style="min-height:90px" placeholder="Ej. Vive a 10 minutos de la escuela, por camino pavimentado."></textarea>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Enviar</button>');
     $('#ll-no').onclick = cerrarModal; $('#ll-si').onclick = () => { const t = $('#ll-dn').value.trim(); if (!t) return aviso('Escriba qué no es correcto.', 'mal'); cerrarModal(); enviar(t); }; });
 }
+/* La Supervisión inscribe al censo a quien no se le facilita la tecnología: lo busca en el padrón del personal (servidor v100) */
+const LL_TIEMPO_T = ['Menos de 30 minutos', 'De 30 minutos a 1 hora', 'De 1 a 2 horas', 'Más de 2 horas'];
+let LL_PADRON = null;
+async function llInscribirModal() {
+  if (!(cfg && cfg.demo) && (S.version || 0) < 100) return aviso('Para inscribir desde aquí, falta que se actualice el servidor de Tequio (versión 100).', 'mal');
+  if (!LL_PADRON) { if (cfg && cfg.demo && !Array.isArray(S.trb)) { try { const r0 = await api('personal'); S.trb = Array.isArray(r0.trb) ? r0.trb : []; } catch (e) { S.trb = []; } }
+    if (cfg && cfg.demo) LL_PADRON = (S.trb || []).filter(t => t.estado !== 'baja').map(t => ({ id: t.id, nombre: perNombre(t), escuelas: perActivas(t).map(p => ({ cct: p.cct, escuela: perCentro(p.cct).escuela, turno: p.turno || '' })), funcion: perActivas(t).map(p => p.funcion).join(', '), correo: t.correoInst || '', celular: t.celular || '', inscrito: (LLD.censo.find(c => c.id === t.id) || {}).id ? 'pendiente' : '' }));
+    else { const r = await conCarga(() => api('llPadron', {})); if (!r) return; LL_PADRON = r.padron || []; } }
+  const fila = x => `<button type="button" class="boton sec" data-llp="${esc(x.id)}" style="display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-bottom:6px"><span><b>${esc(x.nombre)}</b><br><span class="peq mudo">${esc(x.escuelas.map(e => e.escuela).join(' y '))}${x.funcion ? ' · ' + esc(x.funcion) : ''}</span></span>${x.inscrito ? `<span class="chip ${x.inscrito === 'validado' ? 'ok' : 'aviso'}">Ya inscrito</span>` : ''}</button>`;
+  modal('Inscribir a alguien al censo', `<p class="peq mudo" style="margin-top:0">Para el personal al que no se le facilita la tecnología. Búsquelo en el padrón, llene sus datos con él (por teléfono o en persona) y guarde: le llega un correo, y a su dirección el aviso para validar.</p>
+    <div class="campo"><label for="ll-bq">Buscar en el padrón</label><input type="search" id="ll-bq" placeholder="Nombre, apellido o escuela" autocomplete="off"></div><div id="ll-res" style="max-height:46vh;overflow:auto"></div>`, '<button class="boton sec" id="ll-no">Cerrar</button>');
+  const pinta = () => { const q = nrmTxt($('#ll-bq').value); const L = !q ? [] : LL_PADRON.filter(x => nrmTxt(x.nombre + ' ' + x.escuelas.map(e => e.escuela + ' ' + e.cct).join(' ')).includes(q)).slice(0, 25);
+    $('#ll-res').innerHTML = !q ? '<p class="peq mudo">Escriba al menos un nombre o apellido.</p>' : L.length ? L.map(fila).join('') : '<p class="peq mudo">No se encontró a nadie con esa búsqueda.</p>';
+    $$('[data-llp]').forEach(b => b.onclick = () => llInscribirForm(LL_PADRON.find(x => x.id === b.dataset.llp))); };
+  $('#ll-bq').oninput = pinta; pinta(); $('#ll-no').onclick = cerrarModal; setTimeout(() => $('#ll-bq') && $('#ll-bq').focus(), 50); }
+const nrmTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function llInscribirForm(x) { if (!x) return; const c = LLD.censo.find(p => p.id === x.id) || {}, sel = new Set(c.escuelas ? c.escuelas.map(e => e.cct) : x.escuelas.length === 1 ? [x.escuelas[0].cct] : []), mot = new Set(c.motivos || []);
+  modal('Inscribir a ' + x.nombre, `${c.id ? '<div class="aviso-caja" style="margin:0 0 10px">Ya está inscrito(a): al guardar se actualizan sus datos.</div>' : ''}
+    ${x.escuelas.length > 1 ? `<div class="campo"><span class="et">¿A qué escuela se le dificulta llegar?</span><div class="casillas">${x.escuelas.map(e => `<label class="casilla"><input type="checkbox" data-lle value="${esc(e.cct)}" ${sel.has(e.cct) ? 'checked' : ''}><span>${esc(e.escuela)}${e.turno ? ' · ' + esc(e.turno) : ''}</span></label>`).join('')}</div></div>` : `<p class="peq" style="margin-top:0">Escuela: <b>${esc(x.escuelas[0].escuela)}</b>${x.escuelas[0].turno ? ' · ' + esc(x.escuelas[0].turno) : ''}</p>`}
+    <div class="campo"><label for="ll-co">¿En qué comunidad vive?</label><input id="ll-co" maxlength="80" value="${esc(c.comunidad || '')}" placeholder="Ej. Ejido Rubén Jaramillo"></div>
+    <div class="campo"><span class="et">¿Qué le dificulta llegar cuando llueve?</span><div class="casillas">${Object.entries(LL_MOT_T).map(([k, t]) => `<label class="casilla"><input type="checkbox" data-llm value="${k}" ${mot.has(k) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="campo" style="flex:1;min-width:180px"><label for="ll-ti">Tiempo de camino a la escuela</label><select id="ll-ti"><option value="">Elija…</option>${LL_TIEMPO_T.map(t => `<option ${t === c.tiempo ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="campo" style="flex:1;min-width:160px"><label for="ll-ce">Celular</label><input id="ll-ce" inputmode="tel" maxlength="14" value="${esc(c.celular || x.celular || '')}" placeholder="10 dígitos"></div></div>
+    <div class="campo"><label for="ll-dt">Detalle <span class="ayuda">· opcional</span></label><textarea id="ll-dt" maxlength="400" style="min-height:70px" placeholder="Ej. El arroyo de la entrada del ejido se cierra con dos horas de lluvia.">${esc(c.detalle || '')}</textarea></div>
+    <p class="peq mudo">${x.correo ? 'Le llegará un correo a ' + esc(x.correo) + '.' : 'No tiene correo institucional en el padrón: avísele por WhatsApp.'} Su dirección recibirá el aviso para validar.</p>`,
+    '<button class="boton sec" id="ll-no">Regresar</button><button class="boton" id="ll-si">Inscribir</button>');
+  $('#ll-no').onclick = () => llInscribirModal();
+  $('#ll-si').onclick = async () => { const ccts = x.escuelas.length > 1 ? $$('[data-lle]').filter(i => i.checked).map(i => i.value) : [x.escuelas[0].cct], motivos = $$('[data-llm]').filter(i => i.checked).map(i => i.value);
+    const censo = { ccts, motivos, comunidad: $('#ll-co').value.trim(), tiempo: $('#ll-ti').value, celular: $('#ll-ce').value.replace(/\D/g, ''), detalle: $('#ll-dt').value.trim() };
+    if (!ccts.length) return aviso('Elija la escuela a la que se le dificulta llegar.', 'mal'); if (!motivos.length) return aviso('Elija qué le dificulta llegar.', 'mal'); if (censo.comunidad.length < 3) return aviso('Escriba en qué comunidad vive.', 'mal');
+    if (cfg && cfg.demo) { cerrarModal(); return aviso('En la demostración no se guarda ni se envía nada.'); }
+    const r = await conCarga(() => api('llInscribir', { id: x.id, censo })); if (!r) return; cerrarModal(); LL_PADRON = null;
+    LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso(`<b>${esc(x.nombre)}</b> quedó inscrito(a) en el censo.${r.avisado ? ' Le llegó un correo a ' + esc(r.avisado) + '.' : ''} Su dirección recibió el aviso para validar.`, 'ok', 7000); }; }
 function llActivarModal(fecha, cctSolo) {
   const TODOS = LLD.censo.filter(p => p.estado !== 'no'), nPend = TODOS.filter(p => !p.estado).length, porEsc = {};
   TODOS.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, turno: e.turno || '', n: 0 }).n++)); let C = TODOS;

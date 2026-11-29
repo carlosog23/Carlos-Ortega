@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 99;   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 100;   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -677,6 +677,21 @@ const ACCIONES = {
         '<p>El trabajo a distancia es una <b>medida de carácter extraordinario</b>: se aplica únicamente cuando las condiciones climáticas representen un riesgo real para su traslado, y la Supervisión se lo notificará por correo y en Tlamatini Aula. Ese día, registre en Tlamatini Aula cómo trabajará con su grupo.</p>' +
         '<p style="background:#FFF4E0;border-radius:8px;padding:10px 12px">La inscripción en el padrón no implica la autorización del trabajo a distancia ante cualquier lluvia. Mientras no reciba una notificación de la Supervisión, preséntese en su escuela de manera habitual.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
     return llDatos_(); },
+  // La Supervisión busca a alguien en el padrón del personal y lo inscribe al censo (para quien no se le facilita la tecnología)
+  llPadron: (yo) => { soloAdmin_(yo); const ins = {}; leer_('llc').filter(o => o.activo).forEach(o => { ins[o.id] = o.estado || 'pendiente'; });
+    return { padron: leer_('trb').filter(t => t.estado !== 'baja').map(t => ({ id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), escuelas: llEscuelas_(t),
+      funcion: tlpActivas_(t).map(p => p.funcion).filter(Boolean).filter((f, i, l) => l.indexOf(f) === i).join(', '), correo: String(t.correoInst || ''), celular: llCel_(t.celular), inscrito: ins[t.id] || '' }))
+      .filter(x => x.escuelas.length).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) }; },
+  llInscribir: (yo, d) => { soloAdmin_(yo); const t = leer_('trb').find(r => r.id === String(d.id || ''));
+    if (!t || t.estado === 'baja') throw new Error('No se encontró a esa persona en el padrón del personal.');
+    const prev = buscar_('llc', t.id), r = llArmar_(t, d.censo || {}, prev), o = r.o; guardar_('llc', o);
+    bitacora_('lluvia', t.id, [], 'Censo por lluvias', o.nombre + ' fue inscrito(a) por ' + yo.nombre + ' (' + o.escuelas.map(e => e.escuela).join(', ') + ')' + (r.revisar ? ' · por validar' : ''));
+    if (r.revisar) llAvisoInscripcion_(o, true);
+    if (r.revisar && /@/.test(o.correo || '')) { try { MailApp.sendEmail({ to: o.correo, subject: 'La Supervisión le inscribió en el censo por lluvias', name: REMITENTE, replyTo: CORREO_SUPERVISION,
+      htmlBody: plantilla_('Inscripción al censo por lluvias', '<p>' + esc_(o.nombre) + ':</p><p>A petición suya, la Supervisión Escolar le inscribió en el <b>censo por lluvias</b>, para el personal al que se le dificulta llegar a su escuela cuando llueve mucho' + (o.comunidad ? ' (vive en ' + esc_(o.comunidad) + ')' : '') + '.</p>' +
+        '<p>Su director(a) y la Supervisión validarán su información. Cuando quede validada, le llegará otro correo.</p>' +
+        '<p style="background:#FFF4E0;border-radius:8px;padding:10px 12px">El trabajo a distancia es una <b>medida extraordinaria</b>: solo aplica cuando la Supervisión se lo notifique, por correo y en Tlamatini Aula. Mientras no reciba esa notificación, preséntese en su escuela de manera habitual.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
+    return Object.assign(llDatos_(), { avisado: r.revisar && /@/.test(o.correo || '') ? o.correo : '' }); },
   llQuitar: (yo, d) => { soloAdmin_(yo); const o = buscar_('llc', String(d.id || '')); if (!o) throw new Error('No se encontró a la persona en el censo.');
     o.activo = false; o.actualizado = ahora_(); guardar_('llc', o); return llDatos_(); },
   /* ---- Comité de Planeación y Evaluación del PMC: la dirección lo lleva; la Mesa Técnica lo ve y puede apoyar en sus escuelas ---- */
@@ -7110,19 +7125,9 @@ const LL_PUBLICAS = {
   llMio: (d) => { const t = llQuien_(d), o = buscar_('llc', t.id);
     return { perfil: { nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), celular: llCel_(t.celular), correo: String(t.correoInst || ''), escuelas: llEscuelas_(t) },
       censo: o && o.activo ? o : null, avisos: llVigentes_(t.id).map(a => llPublico_(a, t.id)) }; },
-  llGuardar: (d) => { const t = llQuien_(d), mias = llEscuelas_(t), x = d.censo || {}, prev = buscar_('llc', t.id);
-    const escuelas = mias.filter(e => (x.ccts || []).indexOf(e.cct) >= 0);
-    if (!escuelas.length) throw new Error('Elija la escuela (o las escuelas) a la que se le dificulta llegar.');
-    const motivos = (x.motivos || []).filter(m => LL_MOTIVOS.indexOf(m) >= 0);
-    if (!motivos.length) throw new Error('Elija qué le dificulta llegar.');
-    const comunidad = llT_(x.comunidad, 80); if (comunidad.length < 3) throw new Error('Escriba en qué comunidad vive.');
-    const o = { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), escuelas: escuelas, comunidad: comunidad, motivos: motivos, detalle: llT_(x.detalle, 400), tiempo: llT_(x.tiempo, 40),
-      celular: llCel_(x.celular) || llCel_(t.celular), correo: String(t.correoInst || ''), activo: true, creado: (prev && prev.creado) || ahora_(), actualizado: ahora_() };
-    // Una inscripción nueva, o una que no procedía y se vuelve a enviar, queda por validar (y se avisa a la dirección); si solo corrige datos, conserva su estado
-    const revisar = !prev || !prev.activo || prev.estado === 'no';
-    Object.assign(o, revisar ? { estado: '', nota: '', validadoPor: '', validado: '', dirVal: {} } : { estado: prev.estado, nota: prev.nota, validadoPor: prev.validadoPor, validado: prev.validado, dirVal: prev.dirVal || {} });
+  llGuardar: (d) => { const t = llQuien_(d), prev = buscar_('llc', t.id), r = llArmar_(t, d.censo || {}, prev), o = r.o;
     guardar_('llc', o);
-    if (revisar) { bitacora_('lluvia', t.id, [], 'Censo por lluvias', o.nombre + ' se inscribió (' + escuelas.map(e => e.escuela).join(', ') + ') · por validar'); llAvisoInscripcion_(o); }
+    if (r.revisar) { bitacora_('lluvia', t.id, [], 'Censo por lluvias', o.nombre + ' se inscribió (' + o.escuelas.map(e => e.escuela).join(', ') + ') · por validar'); llAvisoInscripcion_(o); }
     return { censo: o }; },
   llSalir: (d) => { const t = llQuien_(d), o = buscar_('llc', t.id); if (o && o.activo) { o.activo = false; o.actualizado = ahora_(); guardar_('llc', o); bitacora_('lluvia', t.id, [], 'Censo por lluvias', o.nombre + ' salió del censo'); } return { censo: null }; },
   llEnterado: (d) => { const t = llQuien_(d), a = buscar_('lla', String(d.id || '')); if (!a || a.cancelada) throw new Error('Este aviso ya no está vigente.');
@@ -7178,14 +7183,28 @@ function llCancelar_(yo, d) {
 }
 
 /* Al inscribirse: la dirección de cada escuela elegida y la Supervisión reciben un correo para validar si de verdad lo necesita */
-function llAvisoInscripcion_(o) {
+
+/* Arma la inscripción al censo con los datos que manda el docente (o la Supervisión por él) */
+function llArmar_(t, x, prev) { const mias = llEscuelas_(t);
+    const escuelas = mias.filter(e => (x.ccts || []).indexOf(e.cct) >= 0);
+    if (!escuelas.length) throw new Error('Elija la escuela (o las escuelas) a la que se le dificulta llegar.');
+    const motivos = (x.motivos || []).filter(m => LL_MOTIVOS.indexOf(m) >= 0);
+    if (!motivos.length) throw new Error('Elija qué le dificulta llegar.');
+    const comunidad = llT_(x.comunidad, 80); if (comunidad.length < 3) throw new Error('Escriba en qué comunidad vive.');
+    const o = { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), escuelas: escuelas, comunidad: comunidad, motivos: motivos, detalle: llT_(x.detalle, 400), tiempo: llT_(x.tiempo, 40),
+      celular: llCel_(x.celular) || llCel_(t.celular), correo: String(t.correoInst || ''), activo: true, creado: (prev && prev.creado) || ahora_(), actualizado: ahora_() };
+    // Una inscripción nueva, o una que no procedía y se vuelve a enviar, queda por validar (y se avisa a la dirección); si solo corrige datos, conserva su estado
+  const revisar = !prev || !prev.activo || prev.estado === 'no';
+    Object.assign(o, revisar ? { estado: '', nota: '', validadoPor: '', validado: '', dirVal: {} } : { estado: prev.estado, nota: prev.nota, validadoPor: prev.validadoPor, validado: prev.validado, dirVal: prev.dirVal || {} });
+  return { o: o, revisar: revisar }; }
+function llAvisoInscripcion_(o, porSup) {
   const mot = { arroyo: 'Un arroyo crece y no se puede pasar', terraceria: 'El camino de terracería se hace lodo', transporte: 'No hay transporte cuando llueve', distancia: 'Vive muy retirado de la escuela', otro: 'Otro motivo' };
   const ficha = '<table style="font-size:15px;border-collapse:collapse">' + [['Docente', o.nombre], ['Escuela', (o.escuelas || []).map(e => e.escuela).join(' y ')], ['Vive en', o.comunidad], ['Le dificulta llegar', (o.motivos || []).map(m => mot[m] || m).join(', ')], ['Tiempo de camino', o.tiempo], ['Detalle', o.detalle]]
     .filter(r => r[1]).map(r => '<tr><td style="padding:4px 10px 4px 0;color:#6A5C4C;vertical-align:top">' + r[0] + '</td><td style="padding:4px 0"><b>' + esc_(r[1]) + '</b></td></tr>').join('') + '</table>';
-  const asunto = 'Censo por lluvias: ' + o.nombre + ' se inscribió · por validar';
+  const asunto = 'Censo por lluvias: ' + o.nombre + (porSup ? ' fue inscrito(a) por la Supervisión' : ' se inscribió') + ' · por validar';
   (o.escuelas || []).forEach(e => { const para = ppieCorreosDir_(e.cct); if (!para.length) return;
     try { MailApp.sendEmail({ to: para.join(','), subject: asunto, name: REMITENTE, replyTo: CORREO_SUPERVISION, htmlBody: plantilla_('Inscripción al censo por lluvias',
-      '<p>Un docente de su escuela se inscribió desde Tlamatini Aula en el <b>censo por lluvias</b> (personal al que se le dificulta llegar cuando llueve mucho y que, cuando las condiciones no son favorables, trabaja a distancia por su seguridad):</p>' + ficha +
+      '<p>' + (porSup ? 'La Supervisión Escolar inscribió a un integrante de su personal' : 'Un docente de su escuela se inscribió desde Tlamatini Aula') + ' en el <b>censo por lluvias</b> (personal al que se le dificulta llegar cuando llueve mucho y que, cuando las condiciones no son favorables, trabaja a distancia por su seguridad):</p>' + ficha +
       '<p>Por favor, <b>valide que la información es correcta</b> en Tequio › Censo por lluvias. Después la validará la Supervisión.</p>' + boton_(PAGINA, 'Validar en Tequio')) }); } catch (er) {} });
   try { MailApp.sendEmail({ to: CORREO_SUPERVISION, subject: asunto, name: REMITENTE, htmlBody: plantilla_('Inscripción al censo por lluvias', ficha + '<p>Valídela en Tequio › Personal › Censo por lluvias.</p>' + boton_(PAGINA, 'Abrir Tequio'), true) }); } catch (er) {}
 }
