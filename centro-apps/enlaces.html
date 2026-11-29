@@ -293,32 +293,34 @@ const SOL_APP = { tlamatini: ["tlamatini", "Tlamatini y Tlamatini Aula", [["Tlam
 let SOL = null, SOLCARGA = "";
 async function solCargar() { if (!tqCfg()) { SOL = null; SOLCARGA = "sin-tequio"; if (T === "sol") pintar(); return; }
   SOLCARGA = "Cargando…"; if (T === "sol") pintar();
-  try { SOL = (await tq("solicitudes")).sol || []; SOLCARGA = ""; } catch (e) { SOLCARGA = /admin|Supervisión puede/i.test(e.message) ? "Solo la cuenta de Supervisión de Tequio puede ver las solicitudes." : "No se pudieron leer las solicitudes: " + e.message; }
+  try { SOL = (await tq("enlSolicitudes")).sol || []; SOLCARGA = ""; } catch (e) { SOLCARGA = /admin|Supervisión puede/i.test(e.message) ? "Solo la cuenta de Supervisión de Tequio puede ver las solicitudes." : "No se pudieron leer las solicitudes: " + e.message; }
   if (T === "sol") pintar(); else solContador(); }
 function solContador() { const x = $("#solN"); if (x) x.innerHTML = SOL && SOL.length ? ` <b style="background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:12px">${SOL.length}</b>` : ""; }
 function vSol() { if (SOLCARGA === "sin-tequio") return `<section class="card"><div class="aviso">Las solicitudes llegan al servidor de Tequio. Para verlas aquí, abra Tequio una vez en este equipo con su enlace de Supervisión.</div><div class="fila mt"><a class="btn" href="${BASE}tequio/" target="_blank" rel="noopener">Abrir Tequio</a></div></section>`;
   if (SOLCARGA || !SOL) return `<div class="card vacio">${esc(SOLCARGA || "Cargando…")}</div>`;
   const vig = `<option value="${FIN_CICLO}">Fin del ciclo (${fechaLarga(FIN_CICLO)})</option><option value="${masDias(30)}">Un mes</option><option value="${masDias(91)}">Tres meses</option><option value="otra">Otra fecha…</option>`;
   return `<p class="muted" style="margin-top:0">Docentes que pidieron su enlace en la página <a href="${BASE}docentes/" target="_blank" rel="noopener">Apps para docentes</a>. Elija el trato y la vigencia y toque <b>Generar y enviar</b>: el enlace se crea y le llega por correo desde la cuenta de la Supervisión. Si no cree que sea un docente, elimínela.</p>
-  ${SOL.length ? SOL.map(o => { const ap = SOL_APP[o.app] || SOL_APP.tlamatini; return `<section class="card" style="margin-bottom:12px"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div><b style="font-size:17px">${esc(o.nombre)}</b><br><span class="small muted">${esc(o.escuela)} · Zona ${esc(o.zona)} · ${esc(o.correo)}</span></div><span class="chip app">${esc(ap[1])}</span></div>
+  ${SOL.length ? SOL.map(o => { const ap = SOL_APP[o.app] || SOL_APP.tlamatini; return `<section class="card" style="margin-bottom:12px"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div><b style="font-size:17px">${esc(o.nombre)}</b><br><span class="small muted">${esc(o.escuela)}${o.zona ? " · Zona " + esc(o.zona) : ""}</span></div><span class="chip app">${esc(ap[1])}</span></div>
     <div class="grid mt"><label class="campo"><span>Trato</span><select data-sg="${o.id}"><option value="m">Mtro.</option><option value="f">Mtra.</option></select></label>
-     <label class="campo"><span>Vigente hasta</span><select data-sv="${o.id}">${vig}</select><input type="date" data-svo="${o.id}" hidden></label></div>
+     <label class="campo"><span>Vigente hasta</span><select data-sv="${o.id}">${vig}</select><input type="date" data-svo="${o.id}" hidden></label>
+     <label class="campo" style="grid-column:1/-1"><span>Correo${o.correo ? "" : " · <b style='color:var(--bad)'>falta: pídaselo a la persona</b>"}</span><input type="email" data-sc="${o.id}" value="${esc(o.correo || "")}" placeholder="correo@bcedu.mx"></label></div>
     <div class="fila mt" style="justify-content:space-between"><span class="small muted">Pidió el ${fechaLarga(String(o.fecha).slice(0, 10))}</span><div class="fila"><button class="btn chico r" data-sx="${o.id}">Eliminar</button><button class="btn p" data-ss="${o.id}">Generar y enviar</button></div></div></section>`; }).join("")
     : `<div class="card vacio">No hay solicitudes pendientes.</div>`}
   <div class="fila fin mt"><button class="btn chico" id="sRec">Actualizar</button></div>`; }
 function enlSol() { if (!SOL && !SOLCARGA) solCargar(); $("#sRec") && ($("#sRec").onclick = solCargar);
   $$("[data-sv]").forEach(x => x.onchange = () => { $(`[data-svo="${x.dataset.sv}"]`).hidden = x.value !== "otra"; });
   $$("[data-sx]").forEach(b => b.onclick = async () => { const o = SOL.find(x => x.id === b.dataset.sx); if (!o || !confirm(`¿Eliminar la solicitud de ${o.nombre}? No se le enviará nada.`)) return;
-    try { await tq("solicitudBorrar", { id: o.id }); SOL = SOL.filter(x => x !== o); toast("Solicitud eliminada."); pintar(); } catch (e) { toast(esc(e.message), 4500); } });
+    try { await tq("enlSolicitudBorrar", { id: o.id }); SOL = SOL.filter(x => x !== o); toast("Solicitud eliminada."); pintar(); } catch (e) { toast(esc(e.message), 4500); } });
   $$("[data-ss]").forEach(b => b.onclick = async () => { const o = SOL.find(x => x.id === b.dataset.ss); if (!o) return;
     const sv = $(`[data-sv="${o.id}"]`).value, vence = sv === "otra" ? $(`[data-svo="${o.id}"]`).value : sv; if (!vence || vence < hoy()) return toast("Elija una fecha de vigencia válida.");
+    const correo = ($(`[data-sc="${o.id}"]`).value || "").trim(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) return toast("Escriba un correo válido para enviarle el enlace.");
     const g = $(`[data-sg="${o.id}"]`).value, ap = SOL_APP[o.app] || SOL_APP.tlamatini, a = appDe(ap[0]);
     const nombre = trato("maestro", g) + " " + o.nombre.replace(/^(mtr[oa]|profr?a?|maestr[oa]|lic|dr|dra)\.?\s+/i, "");
     b.disabled = true; b.textContent = "Enviando…"; let L = null;
-    try { L = await crear(a, { nombre, rol: "maestro", escuela: o.escuela + " · Zona " + o.zona, correo: o.correo, nota: "Solicitud de Apps para docentes", vence, g });
+    try { L = await crear(a, { nombre, rol: "maestro", escuela: o.escuela + (o.zona ? " · Zona " + o.zona : ""), correo, nota: "Solicitud de Apps para docentes", vence, g });
       const tok = L.enlace.split("#acceso=")[1]; L.extras = ap[2].map(([n, u]) => [n, BASE + u + "#acceso=" + tok]);
-      await tq("solicitudEnviar", { id: o.id, asunto: a.nombre + " · Su enlace de acceso", texto: mensaje(L).replace(/[*_]/g, "") });
-      SOL = SOL.filter(x => x !== o); FILAS = null; toast(`<b>Enviado.</b> El enlace le llegó por correo a ${esc(o.correo)}.`, 5000); pintar(); }
+      await tq("enlSolicitudEnviar", { id: o.id, correo, asunto: a.nombre + " · Su enlace de acceso", texto: mensaje(L).replace(/[*_]/g, "") });
+      SOL = SOL.filter(x => x !== o); FILAS = null; toast(`<b>Enviado.</b> El enlace le llegó por correo a ${esc(correo)}.`, 5000); pintar(); }
     catch (e) { if (L) { LISTO = L; T = "nuevo"; pintar(); window.scrollTo(0, 0); toast("El enlace quedó generado, pero el correo no salió (" + esc(e.message) + "). Envíelo desde aquí por WhatsApp o correo.", 8000); }
       else { b.disabled = false; b.textContent = "Generar y enviar"; toast(e.status === 401 || e.status === 403 ? "La clave de la Supervisión ya no es válida." : "No se pudo generar: " + esc(e.message || "revise su internet."), 5000); } } }); }
 
