@@ -360,6 +360,19 @@
       "creado": "2026-11-29T19:12:52.049Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "cc42e935e9a571da6668265d28993f8ff8b193d7c009ab8bae5d89b50d17b182",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Gilberto Cano Torres",
+      "escuela": "Adolfo López Mateos · Zona ",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-11-29T19:13:55.705Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
