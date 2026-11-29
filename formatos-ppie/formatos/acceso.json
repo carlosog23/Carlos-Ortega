@@ -347,6 +347,19 @@
       "creado": "2026-11-29T18:46:10.255Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "3a20af5df938b5883d9e4e8387f5f64bcd00903665107fb4fc67218e7eee186a",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Dina Esther Acosta Mondaca",
+      "escuela": "15 de mayo · Zona ",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-11-29T19:12:52.049Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
