@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 101;   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 102;   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -837,7 +837,9 @@ const ACCIONES = {
   // Pregúntale a la norma: Gemini redacta la respuesta usando SOLO los pasajes normativos que encontró la página
   norma: (yo, d) => norma_(yo, d),
   // Solicitudes que el personal le dejó a Tlami: solo la Supervisión las ve y las atiende
-  solicitudes: (yo) => { soloAdmin_(yo); return { solicitudes: leer_('sol').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) }; },
+  // también entrega las solicitudes de enlace (sol), por si el Generador de enlaces abre una página guardada de antes de la v101
+  solicitudes: (yo) => { soloAdmin_(yo); try { solMigrar_(); } catch (e) {} return { solicitudes: leer_('sol').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))),
+    sol: leer_('sen').filter(x => x.estado === 'pendiente').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) }; },
   solicitudEstado: (yo, d) => {
     soloAdmin_(yo);
     const o = leer_('sol').find(x => x.id === d.id);
@@ -7346,6 +7348,8 @@ function solMigrar_() {
   if (quitadas) bitacora_('solicitudes', '', [], 'Solicitudes de enlace', 'reacomodadas: ' + movidas + ' pendientes pasaron a su hoja; ' + quitadas + ' quitadas de la hoja de Tlami');
 }
 Object.assign(ACCIONES, SOL_ACCIONES);
+// nombres de antes de la v101 (páginas del generador guardadas en el navegador)
+ACCIONES.solicitudBorrar = SOL_ACCIONES.enlSolicitudBorrar; ACCIONES.solicitudEnviar = SOL_ACCIONES.enlSolicitudEnviar;
 
 /* ===================== Grado y grupo del docente (v99) =====================
    Tlamatini y Tlamatini Aula toman el grado y grupo de la plaza del docente en el padrón del personal (hoja «Personal de la zona»).
