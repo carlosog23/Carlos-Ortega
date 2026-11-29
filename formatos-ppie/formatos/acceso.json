@@ -321,6 +321,19 @@
       "creado": "2026-11-29T18:40:56.254Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "b3df8d32cde4cbf17a2020451275506305e2c238104b9b6c0e2d239152ba09c9",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Sandra Martínez Hernández",
+      "escuela": "Anáhuac · Zona undefined",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-11-29T18:44:35.609Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
