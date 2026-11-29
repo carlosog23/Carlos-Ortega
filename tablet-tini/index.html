@@ -33,6 +33,13 @@ body{font-family:"Roboto","Droid Sans",Arial,sans-serif;background:#f3f6f8;color
 .retoM{background:#e9f8ee;border:3px solid #3aa655}
 .retoM h2{color:#1f7a3e}
 .btn.btnV{background:#3aa655;box-shadow:0 4px 0 #237a3a}
+#logoEsc{display:none;width:48px;height:48px;-webkit-flex:none;flex:none;margin:0 10px 0 -2px;background:#fff;border-radius:50%;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#splash .escS{display:block;width:120px;height:120px;margin:0 auto 10px;background:#fff;border-radius:50%;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-animation:rebote 1s ease-out both;animation:rebote 1s ease-out both}
+#splash .escN{font-size:24px;font-weight:bold;margin-top:6px}
+.escs{margin:-6px}
+.escB{display:inline-block;width:150px;margin:6px;vertical-align:top;background:#fff;border:3px solid transparent;border-radius:20px;padding:12px 8px;box-shadow:0 3px 10px rgba(16,60,80,.10);font-size:15px;font-weight:bold;color:#23313f;text-align:center}
+.escB img{width:96px;height:96px;display:block;margin:0 auto 8px}
+.escB.sel{border-color:#3aa655;background:#e9f8ee}
 .chk{display:block;font-size:18px;padding:9px 4px;border-bottom:1px solid #eef2f5}
 .chk input{width:24px;height:24px;vertical-align:middle;margin:-3px 12px 0 0}
 .chk small{color:#7a8794;font-size:14px;margin-left:6px}
@@ -184,6 +191,7 @@ input[type=text]{font-size:20px;padding:10px;border:2px solid #d9e2ea;border-rad
 <div id="top" class="flex between">
   <button id="btnBack">&#8592; Atrás</button>
   <svg id="logoTT" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="46" height="46"> <defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16808E"/><stop offset="1" stop-color="#0E5A66"/></linearGradient></defs> <rect width="200" height="200" rx="44" fill="url(#t)"/> <rect x="44" y="34" width="112" height="140" rx="18" fill="#FBF6EC"/> <rect x="54" y="46" width="92" height="106" rx="9" fill="#F2B134"/> <circle cx="100" cy="163" r="5" fill="#0E5A66"/> <g transform="translate(5 8)"> <path d="M58 132 H70 V120 H82 V108 H95 A24 24 0 0 0 95 60 A17 17 0 0 0 95 94 A11 11 0 0 0 95 72 A5 5 0 0 0 95 82" fill="none" stroke="#1F3A6B" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/> <circle cx="95" cy="77" r="3.6" fill="#FBF6EC"/> </g> <g stroke="#FBF6EC" stroke-width="5" stroke-linecap="round" fill="none"> <path d="M164 34 l8 -8"/><path d="M170 52 h11"/><path d="M152 22 v-10"/> </g> </svg>
+  <img id="logoEsc" alt="">
   <div class="grow">
     <h1 id="title">Tablet-Tini</h1>
     <div class="sub" id="subtitle">Zona Escolar 050</div>
@@ -266,7 +274,79 @@ function back(){
 }
 $back.onclick = back;
 $home.onclick = function(){ history = []; current = null; go(Inicio); };
-function setTitle(t, s){ $title.innerHTML = esc(t); $sub.innerHTML = esc(s || ("Zona Escolar 050" + (state.grado ? " · " + state.grado + "° grado" : ""))); }
+function setTitle(t, s){ var e = escuelaActual(); $title.innerHTML = esc(t); $sub.innerHTML = esc(s || ((e ? e.n : "Zona Escolar 050") + (state.grado ? " · " + state.grado + "° grado" : ""))); }
+
+/* ---------- escuelas de la zona: logo, nombre y color de cada una ---------- */
+var ESCUELAS = [
+  { cct: "02DPR0210Z", n: "Belisario Domínguez", c: "#27307a" },
+  { cct: "02DPR0150B", n: "Josefa Ortiz de Domínguez", c: "#1f6f9a" },
+  { cct: "02DPR0862Z", n: "Niños Héroes", c: "#1b2a5a" },
+  { cct: "02DPR0077J", n: "13 de Septiembre", c: "#24613f" },
+  { cct: "02DPR0379E", n: "Pte. Adolfo López Mateos", c: "#2a6f97" },
+  { cct: "02DPR0425Z", n: "Emiliano Zapata", c: "#2f6b2f" },
+  { cct: "02DPR0378F", n: "Margarita Maza de Juárez", c: "#8a5a2b" },
+  { cct: "02DPR0684N", n: "Maximino Virgen Flores", c: "#1d3c63" },
+  { cct: "02DPR0014Y", n: "José Vasconcelos", c: "#b3261e" },
+  { cct: "02DPR0593W", n: "James S. Yglesias", c: "#23884a" },
+  { cct: "02DPR0882N", n: "Luis Donaldo Colosio Murrieta", c: "#2e8b57" },
+  { cct: "02DPR0012Z", n: "Narciso Mendoza", c: "#1f6b3a" },
+  { cct: "02DPR0556S", n: "Ignacio Allende", c: "#1c3557" },
+  { cct: "02DPR0382S", n: "José Ma. Pino Suárez", c: "#a32a2a" }
+];
+function escuelaActual(){ var c = store.get("cct", ""), r = null; each(ESCUELAS, function(e){ if (e.cct === c) r = e; }); return r; }
+/* logo: primero el que trae la app; si no está (versión vieja), el de la página de la zona */
+function logoEsc(cct){ return "escuelas/" + cct + ".png"; }
+function logoRespaldo(img, cct){ img.onerror = function(){ img.onerror = function(){ img.style.visibility = "hidden"; }; img.src = "https://carlosog23.github.io/Carlos-Ortega/tablet-tini/escuelas/" + cct + ".png"; }; }
+function oscurece(hex, f){ var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; function x(v){ v = Math.round(v * f); return (v < 16 ? "0" : "") + v.toString(16); } return "#" + x(r) + x(g) + x(b); }
+function aplicaEscuela(){
+  var e = escuelaActual(), top = document.getElementById("top"), lg = document.getElementById("logoEsc");
+  if (!e){ lg.style.display = "none"; top.style.background = ""; var t0 = document.getElementById("logoTT"); if (t0) t0.style.display = ""; return; }
+  logoRespaldo(lg, e.cct); lg.src = logoEsc(e.cct); lg.style.display = "block";
+  var tt = document.getElementById("logoTT"); if (tt) tt.style.display = "none";
+  var a = oscurece(e.c, .8), b = e.c;
+  top.style.background = b;
+  top.style.background = "-webkit-linear-gradient(left," + a + "," + b + ")";
+  top.style.background = "linear-gradient(to right," + a + "," + b + ")";
+  var sp = document.getElementById("splash");
+  if (sp && !document.getElementById("escS")){
+    var inn = sp.querySelector(".in"), img = document.createElement("img"), nm = document.createElement("div");
+    img.id = "escS"; img.className = "escS"; logoRespaldo(img, e.cct); img.src = logoEsc(e.cct);
+    nm.className = "escN"; nm.innerHTML = "Escuela " + esc(e.n);
+    var logoTT = inn.querySelector(".logo"); if (logoTT) logoTT.style.display = "none";
+    inn.insertBefore(img, inn.firstChild);
+    var h1 = inn.querySelector("h1"); if (h1 && h1.nextSibling) inn.insertBefore(nm, h1.nextSibling);
+    sp.style.background = "-webkit-radial-gradient(center,circle," + b + "," + oscurece(e.c, .55) + ")";
+    sp.style.background = "radial-gradient(circle at center," + b + "," + oscurece(e.c, .55) + ")";
+  }
+}
+/* primera vez (o desde Modo maestro): ¿de qué escuela es esta tablet? */
+function ElegirEscuela(op){
+  op = op || {};
+  setTitle(op.primera ? "¡Bienvenidos!" : "Escuela de la tablet", "Zona Escolar 050");
+  var sel = store.get("cct", ""), h = '<div class="card"><h2>¿De qué escuela es esta tablet?</h2><p style="font-size:17px">Toca el escudo de tu escuela. La tablet se pondrá con su logo, su nombre y sus colores.</p></div><div class="card"><div class="escs">';
+  each(ESCUELAS, function(e){ h += '<button class="escB' + (e.cct === sel ? " sel" : "") + '" data-cct="' + e.cct + '"><img src="' + logoEsc(e.cct) + '" data-l="' + e.cct + '" alt="">' + esc(e.n) + '</button>'; });
+  h += '</div></div>';
+  el(h);
+  each($main.querySelectorAll("img[data-l]"), function(im){ logoRespaldo(im, im.getAttribute("data-l")); });
+  each($main.querySelectorAll("[data-cct]"), function(b){ b.onclick = function(){ confirma(b.getAttribute("data-cct")); }; });
+  function confirma(cct){
+    var e = null; each(ESCUELAS, function(x){ if (x.cct === cct) e = x; });
+    var v = document.createElement("div"); v.className = "velo";
+    v.innerHTML = '<div class="card" style="text-align:center"><img src="' + logoEsc(cct) + '" id="cfL" style="width:110px;height:110px" alt=""><h2 style="margin:8px 0">Escuela ' + esc(e.n) + '</h2><p style="font-size:16px;color:#7a8794">' + cct + '</p>' +
+      '<p style="margin:12px 0 6px;font-size:17px">Número de esta tablet (opcional):</p><input type="text" id="cfN" maxlength="4" value="' + esc(store.get("numero", "")) + '" placeholder="Ej. 12" style="text-align:center">' +
+      '<div style="margin-top:12px"><button class="btn btnV" id="cfSi">Sí, es de esta escuela</button><button class="btn alt" id="cfNo">Elegir otra</button></div></div>';
+    document.body.appendChild(v);
+    logoRespaldo(document.getElementById("cfL"), cct);
+    on("cfNo", function(){ document.body.removeChild(v); });
+    on("cfSi", function(){
+      store.set("cct", cct); store.set("escuela", e.n); store.set("ajEsc", e.n);
+      store.set("numero", document.getElementById("cfN").value.replace(/[^0-9A-Za-z]/g, ""));
+      document.body.removeChild(v);
+      aplicaEscuela(); pie(); confeti(); beep(true);
+      history = []; current = null; go(Inicio);
+    });
+  }
+}
 
 var NOMBRES_GRADO = ["", "Primero", "Segundo", "Tercero", "Cuarto", "Quinto", "Sexto"];
 
@@ -391,8 +471,9 @@ function hechasGrado(g){ var av = store.get("avance", {}), n = 0; for (var k in 
 function Inicio(){
   if (typeof recargaPend !== "undefined" && recargaPend && !history.length){ setTimeout(estrena, 300); }
   state.grado = 0;
-  setTitle("Tablet-Tini", "Zona Escolar 050");
-  var h = '<div class="hola">' + burbujas() + '<h2>' + saludo() + ' Toca tu grado</h2><p>Aprende jugando: matemáticas, lectura, ciencias, inglés y mucho más.</p></div><div class="tiles flex wrap">';
+  var eI = escuelaActual();
+  setTitle(eI ? "Escuela " + eI.n : "Tablet-Tini", eI ? "Tablet-Tini · Zona Escolar 050" : "Zona Escolar 050");
+  var h = '<div class="hola"' + (eI ? ' style="background:' + eI.c + ';background:-webkit-linear-gradient(left,' + oscurece(eI.c, .85) + ',' + eI.c + ');background:linear-gradient(to right,' + oscurece(eI.c, .85) + ',' + eI.c + ')"' : '') + '>' + burbujas() + '<h2>' + saludo() + ' Toca tu grado</h2><p>Aprende jugando: matemáticas, lectura, ciencias, inglés y mucho más.</p></div><div class="tiles flex wrap">';
   for (var g = 1; g <= 6; g++){
     var n = hechasGrado(g);
     h += '<button class="tile g' + g + '" data-g="' + g + '" style="-webkit-animation-delay:' + (g * 0.06) + 's;animation-delay:' + (g * 0.06) + 's">' + (n ? '<span class="estrellas">★ ' + n + '</span>' : '') + '<span class="num">' + g + '°</span>' + NOMBRES_GRADO[g] + '</button>';
@@ -1373,6 +1454,7 @@ function Maestro(){
     '<p style="margin:12px 0 6px">Tu nombre como lo verán los niños:</p><input type="text" id="mNom" maxlength="30" value="' + esc(nombreMaestro()) + '">' +
     '<p style="margin:12px 0 6px">Clave del maestro (la que se puso en el servidor):</p><input type="password" id="mCla" value="' + esc(store.get("mClave", "")) + '">' +
     '<div style="margin-top:12px"><button class="btn btnV" id="mOn">Conectarme</button><button class="btn alt" id="mOff">Desconectarme</button></div><div class="msg ' + (soyMaestro() ? "ok" : "") + '" id="mMsg">' + (soyMaestro() ? "Estás en línea" : "") + '</div></div>' +
+    '<div class="card"><h2>Escuela de la tablet</h2>' + (escuelaActual() ? '<p style="font-size:18px"><img src="' + logoEsc(escuelaActual().cct) + '" style="width:56px;height:56px;vertical-align:middle;margin-right:10px" alt="">' + esc(escuelaActual().n) + '</p>' : '<p>Sin escuela elegida.</p>') + '<button class="btn" id="mEsc">Cambiar escuela</button></div>' +
     '<div class="card"><h2>Datos de la tablet</h2><p style="margin-bottom:6px">Escuela (aparece abajo en la pantalla):</p><input type="text" id="esc" value="' + esc(store.get("escuela", "")) + '" placeholder="Nombre de la escuela">' +
     '<p style="margin:12px 0 6px">Número de tablet:</p><input type="text" id="num" value="' + esc(store.get("numero", "")) + '" placeholder="Ej. 12">' +
     '<p style="margin:12px 0 6px">Servidor de ajedrez de la zona (dirección que da la Supervisión):</p><input type="text" id="ajz" value="' + esc(store.get("ajZona", AJ_ZONA_URL)) + '" placeholder="https://script.google.com/macros/s/.../exec">' +
@@ -1387,6 +1469,7 @@ function Maestro(){
       (store.get("actFecha", 0) ? ' Última actualización: ' + new Date(store.get("actFecha", 0)).toLocaleDateString() + '.' : '') + '</p><button class="btn" id="actYa">Buscar actualización ahora</button><div class="msg" id="actMsg"></div></div>' : '') +
     '<div class="card" style="font-size:15px;color:#7a8794">Tablet-Tini ' + esc(window.Android && window.Android.version ? window.Android.version() : "v1") + (window.Android && window.Android.origen && window.Android.origen() === "act" ? " (actualizada por internet)" : "") + ' · Zona Escolar 050 · Funciona sin internet. Contraseña inicial: 0500.</div>');
   on("mApps", function(){ go(AppsTablet); });
+  on("mEsc", function(){ go(ElegirEscuela); });
   on("mLimpia", function(){ go(Limpieza); });
   on("actYa", function(){
     var m = document.getElementById("actMsg"); m.className = "msg"; m.innerHTML = "Buscando…";
@@ -1603,8 +1686,9 @@ function vigilaActualizacion(){
 window.ttAtras = function(){ if (history.length) back(); };
 pie();
 tic(); setInterval(tic, 20000);
+aplicaEscuela();
 bienvenida();
-go(Inicio);
+if (escuelaActual()) go(Inicio); else go(ElegirEscuela, { primera: true });
 setTimeout(vigilaMaestro, 4000);
 if (window.Android && window.Android.listo) window.Android.listo();
 setTimeout(vigilaActualizacion, 20000);
