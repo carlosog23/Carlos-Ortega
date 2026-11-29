@@ -145,3 +145,6 @@ EF_SESIONES.forEach(s => { const m = MG_NIV[s.est]; if (m) s.mg = Object.assign(
 /* fases de un plan, para mostrar solo las adaptaciones que le tocan */
 const fasesDePlan = p => [...new Set(((p && p.grupos) || []).map(id => (typeof grDe === "function" ? grDe(id) : null)).filter(Boolean).map(g => faseDe(g.grado)))];
 const mgDe = (mg, p) => { if (!mg) return []; const f = fasesDePlan(p); return Object.entries(mg).filter(([k]) => !f.length || f.includes(+k)); };
+
+/* Escala de calificación: secundaria de 5 a 10; primaria de 6 a 10 */
+const calMin = g => g && nivelDeGrado(g.grado) === "sec" ? 5 : 6;
