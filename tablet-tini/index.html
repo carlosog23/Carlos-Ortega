@@ -1465,10 +1465,21 @@ function Maestro(){
       '<button class="btn" id="aAjustes">Ajustes de Android</button><button class="btn" id="aNav">Abrir navegador</button><button class="btn alt" id="aInicio">Dejar de ser pantalla de inicio</button></div>' : '') +
     (hayApps() ? '<div class="card"><h2>La tablet</h2><p style="font-size:17px">Abre cualquier app de la tablet (cámara, galería, libros…) o déjala limpia y rápida.</p><button class="btn" id="mApps">Apps de la tablet</button>' +
       (window.Android.limpiar ? '<button class="btn btnV" id="mLimpia">Limpiar esta tablet</button>' : '') + '</div>' : '') +
+    (window.Android && window.Android.buscarApk ? '<div class="card"><h2>Instalar versión nueva</h2><p style="font-size:17px">Copia <b>Tablet-Tini.apk</b> a la memoria (tarjeta o Descargas) y toca el botón. No hace falta salir de Tablet-Tini.</p><button class="btn" id="apkBus">Instalar versión nueva desde la memoria</button><div class="msg" id="apkMsg" style="font-size:19px"></div></div>' : '') +
     (puedeActualizar() ? '<div class="card"><h2>Actualización</h2><p style="font-size:17px">La app se actualiza sola cuando la tablet tiene internet.' +
       (store.get("actFecha", 0) ? ' Última actualización: ' + new Date(store.get("actFecha", 0)).toLocaleDateString() + '.' : '') + '</p><button class="btn" id="actYa">Buscar actualización ahora</button><div class="msg" id="actMsg"></div></div>' : '') +
     '<div class="card" style="font-size:15px;color:#7a8794">Tablet-Tini ' + esc(window.Android && window.Android.version ? window.Android.version() : "v1") + (window.Android && window.Android.origen && window.Android.origen() === "act" ? " (actualizada por internet)" : "") + ' · Zona Escolar 050 · Funciona sin internet. Contraseña inicial: 0500.</div>');
   on("mApps", function(){ go(AppsTablet); });
+  on("apkBus", function(){
+    var m = document.getElementById("apkMsg"), r = window.Android.buscarApk();
+    if (!r){ m.className = "msg bad"; m.innerHTML = "No encontré Tablet-Tini.apk en la memoria. Cópialo a la tarjeta o a la carpeta Descargas."; return; }
+    try { r = JSON.parse(r); } catch(e){ return; }
+    var nueva = r.vc > r.vcActual;
+    m.className = "msg " + (nueva ? "ok" : "");
+    m.innerHTML = (nueva ? "Encontré la versión " + esc(r.version) + " (tienes la " + esc(r.actual) + ")." : r.vc === r.vcActual ? "En la memoria está la misma versión que ya tienes (" + esc(r.actual) + ")." : "En la memoria hay una versión más vieja (" + esc(r.version) + ") que la que tienes (" + esc(r.actual) + ").") +
+      '<br><button class="btn ' + (nueva ? "btnV" : "alt") + '" id="apkIns">' + (nueva ? "Instalar ahora" : "Instalar de todos modos") + '</button>';
+    on("apkIns", function(){ if (!window.Android.instalarApk(r.ruta)){ m.className = "msg bad"; m.innerHTML = "No se pudo abrir el instalador."; } });
+  });
   on("mEsc", function(){ go(ElegirEscuela); });
   on("mLimpia", function(){ go(Limpieza); });
   on("actYa", function(){

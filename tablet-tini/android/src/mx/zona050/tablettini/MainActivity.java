@@ -405,6 +405,71 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** Busca un APK de Tablet-Tini en la memoria: {ruta, version, actual} o "". */
+        @JavascriptInterface
+        public String buscarApk() {
+            String[] raices = {
+                    Environment.getExternalStorageDirectory().getPath(),
+                    "/mnt/extsd", "/storage/extsd", "/storage/sdcard1", "/mnt/sdcard2",
+                    "/mnt/external_sd", "/storage/external_SD", "/mnt/usbhost1", "/storage/usbdisk"
+            };
+            String[] sub = {"", "/Download", "/Tablet-Tini", "/Descargas"};
+            File mejor = null;
+            int mejorVc = -1;
+            String mejorVn = "";
+            PackageManager pm = getPackageManager();
+            for (String r : raices) {
+                for (String sd : sub) {
+                    File[] L = new File(r + sd).listFiles();
+                    if (L == null) continue;
+                    for (File f : L) {
+                        String n = f.getName().toLowerCase();
+                        if (!n.endsWith(".apk") || n.indexOf("tablet") < 0) continue;
+                        try {
+                            android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(f.getPath(), 0);
+                            if (pi == null || !getPackageName().equals(pi.packageName)) continue;
+                            if (pi.versionCode > mejorVc) {
+                                mejor = f;
+                                mejorVc = pi.versionCode;
+                                mejorVn = pi.versionName;
+                            }
+                        } catch (Exception e) {
+                            // archivo dañado: se ignora
+                        }
+                    }
+                }
+            }
+            if (mejor == null) return "";
+            try {
+                android.content.pm.PackageInfo yo = pm.getPackageInfo(getPackageName(), 0);
+                JSONObject o = new JSONObject();
+                o.put("ruta", mejor.getPath());
+                o.put("version", mejorVn);
+                o.put("vc", mejorVc);
+                o.put("actual", yo.versionName);
+                o.put("vcActual", yo.versionCode);
+                return o.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Abre el instalador de Android con el APK indicado. */
+        @JavascriptInterface
+        public boolean instalarApk(String ruta) {
+            try {
+                File f = new File(ruta);
+                if (!f.exists()) return false;
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(Uri.fromFile(f), "application/vnd.android.package-archive");
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         /** Reinicia la tablet (con superusuario). */
         @JavascriptInterface
         public void reiniciar() {
