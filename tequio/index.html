@@ -7132,6 +7132,74 @@ async function pronPintar() {
   } catch (e) { if ($('#ll-pron')) { $('#ll-pron').innerHTML = cab + '<div class="peq mudo">No se pudo cargar el pronóstico (revise la conexión a internet).</div>'; enlazar(); } }
 }
 
+/* ---------- suspensión oficial de clases para toda la zona (servidor v94) ---------- */
+const SUS_VER = 94;
+let SUSD = null;
+const SUS_MSJ = 'Por indicación del Gobierno del Estado, con base en la recomendación de Protección Civil por las lluvias intensas, se suspenden las clases en las escuelas de la zona. Por su seguridad, permanezcan en casa y atiendan las indicaciones oficiales.';
+async function susCargar() {
+  try { const r = cfg && cfg.demo ? { suspensiones: (SUSD && SUSD.l) || [], cuota: 100 } : await api('susDatos', {}); SUSD = { l: r.suspensiones || [], cuota: r.cuota }; }
+  catch (e) { SUSD = { error: e.message }; }
+  susPintar();
+}
+const susCaja = () => esAdmin() && !esDirector() ? '<div class="tarjeta pad" id="sus-caja" style="margin-bottom:14px;border-left:6px solid #C2410C"></div>' : '';
+const susVigente = a => !a.cancelada && String(a.hasta || a.desde) >= hoy();
+const susWa = a => `📢 *${a.titulo}*\nSe suspenden las clases ${llCuandoT(a)} en las escuelas de la Zona Escolar 050.${a.mensaje ? '\n\n' + a.mensaje : ''}${a.archivo && a.archivo.url ? '\n\nComunicado oficial: ' + a.archivo.url : ''}\n\nSupervisión Escolar Zona 050`;
+const susBotonesWa = a => `<a class="boton chico" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(susWa(a))}">Compartir por WhatsApp</a><button class="boton sec chico" data-sco="${esc(a.id)}">Copiar texto</button>`;
+function susPintar() {
+  const box = $('#sus-caja'); if (!box) return;
+  const cab = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:17px">📢 Suspensión oficial de clases · toda la zona</b>
+    <div class="peq mudo">Cuando el Gobierno del Estado suspende clases por recomendación de Protección Civil. Le llega a <b>todo el personal de la zona</b> (no solo al censo): correo con el comunicado, aviso en Tlamatini Aula y texto para WhatsApp.</div></div>`;
+  if (!(cfg && cfg.demo) && (S.version || 0) < SUS_VER) { box.innerHTML = cab + '</div><p class="peq" style="margin-bottom:0"><b>Falta actualizar el servidor de Tequio</b> (versión ' + SUS_VER + ') para publicar suspensiones.</p>'; return; }
+  if (!SUSD) { box.innerHTML = cab + '</div><p class="peq mudo" style="margin-bottom:0">Cargando…</p>'; susCargar(); return; }
+  if (SUSD.error) { box.innerHTML = cab + '</div><p class="peq" style="margin-bottom:0">' + esc(SUSD.error) + '</p>'; return; }
+  const vig = SUSD.l.filter(susVigente), pas = SUSD.l.filter(a => !susVigente(a));
+  const tarj = a => `<div style="border-top:1px solid var(--borde,#e2d8c6);padding-top:10px;margin-top:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px">
+      <b>${esc(a.titulo)}</b> ${susVigente(a) ? '<span class="chip aviso">Vigente</span>' : a.cancelada ? '<span class="chip">Retirada</span>' : '<span class="chip">Concluida</span>'}
+      <div class="peq">Sin clases ${esc(llCuandoT(a))}</div>${a.mensaje ? `<div class="peq mudo" style="white-space:pre-line;margin-top:4px">${esc(a.mensaje)}</div>` : ''}
+      <div class="peq mudo" style="margin-top:4px">${a.archivo && a.archivo.url ? `<a href="${esc(a.archivo.url)}" target="_blank" rel="noopener">📎 ${esc(a.archivo.nombre || 'Comunicado')}</a> · ` : ''}${esc(a.avisados || '')}${a.creadoNombre ? ' · publicó ' + esc(a.creadoNombre) : ''}</div></div>
+      ${susVigente(a) ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${susBotonesWa(a)}<button class="boton sec chico" data-sre="${esc(a.id)}">Retirar</button></div>` : ''}</div></div>`;
+  box.innerHTML = cab + `<button class="boton" id="sus-nueva">${ico('i-mas')}Publicar suspensión oficial</button></div>` + vig.map(tarj).join('') +
+    (pas.length ? `<details style="margin-top:10px"><summary class="peq" style="cursor:pointer;font-weight:700">Historial · ${pas.length}</summary>${pas.map(tarj).join('')}</details>` : '');
+  $('#sus-nueva').onclick = susModal;
+  $$('#sus-caja [data-sco]').forEach(b => b.onclick = () => { const a = SUSD.l.find(x => x.id === b.dataset.sco); try { navigator.clipboard.writeText(susWa(a)); aviso('Texto copiado. Péguelo en sus grupos de WhatsApp.', 'ok'); } catch (e) { aviso('No se pudo copiar.', 'mal'); } });
+  $$('#sus-caja [data-sre]').forEach(b => b.onclick = () => { const a = SUSD.l.find(x => x.id === b.dataset.sre);
+    modal('Retirar la suspensión', `<p style="margin-top:0">Se quita el aviso de «${esc(a.titulo)}» de Tlamatini Aula. No se envían correos; si las clases se reanudan, avíselo por sus grupos de WhatsApp.</p>`, '<button class="boton sec" id="sr-no">Regresar</button><button class="boton" id="sr-si">Retirar</button>');
+    $('#sr-no').onclick = cerrarModal;
+    $('#sr-si').onclick = async () => { cerrarModal(); if (cfg && cfg.demo) { a.cancelada = ahora(); return susPintar(); }
+      const r = await conCarga(() => api('susCancelar', { id: a.id })); if (r) { SUSD = { l: r.suspensiones || [], cuota: r.cuota }; susPintar(); } }; });
+}
+function susModal() {
+  modal('📢 Publicar suspensión oficial de clases', `<p class="peq mudo" style="margin-top:0">Para cuando el Gobierno del Estado suspende clases por recomendación de Protección Civil. Le llega a <b>todo el personal activo de la zona</b>.</p>
+    <div class="campo"><label for="sus-t">Título</label><input id="sus-t" value="Suspensión de clases por lluvias intensas" maxlength="120"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="campo"><label for="sus-de">Sin clases desde</label><input type="date" id="sus-de" value="${hoy()}" min="${hoy()}"></div><div class="campo"><label for="sus-ha">Hasta</label><input type="date" id="sus-ha" value="${hoy()}" min="${hoy()}"></div></div>
+    <div class="campo"><span class="et">Turno</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="sus-tu">${[['', 'Todos los turnos'], ['M', 'Solo matutino'], ['V', 'Solo vespertino']].map(([k, t]) => `<button type="button" class="boton ${k ? 'sec' : ''} chico" data-tu="${k}">${t}</button>`).join('')}</div></div>
+    <div class="campo"><label for="sus-m">Mensaje</label><textarea id="sus-m" style="min-height:100px">${esc(SUS_MSJ)}</textarea></div>
+    <div class="campo"><label for="sus-f">Comunicado oficial <span class="ayuda">· imagen o PDF, hasta 15 MB</span></label><input type="file" id="sus-f" accept="image/*,application/pdf"></div>
+    <label class="casilla" style="margin-bottom:6px"><input type="checkbox" id="sus-c" checked><span>Enviar por correo a todo el personal, con el comunicado adjunto <span class="ayuda">· primero a las direcciones; hoy quedan ${esc(String(SUSD && SUSD.cuota != null ? SUSD.cuota : '—'))} envíos de correo</span></span></label>
+    <p class="peq mudo" style="margin-bottom:0">También aparece en el inicio de Tlamatini Aula de cada maestro, y al publicar le daré el texto para WhatsApp.</p>`,
+    '<button class="boton sec" id="sus-no">Cancelar</button><button class="boton" id="sus-si">Publicar y avisar</button>');
+  let turno = '';
+  $$('#sus-tu [data-tu]').forEach(b => b.onclick = () => { turno = b.dataset.tu; $$('#sus-tu [data-tu]').forEach(x => x.classList.toggle('sec', x !== b)); });
+  $('#sus-de').onchange = () => { if ($('#sus-ha').value < $('#sus-de').value) $('#sus-ha').value = $('#sus-de').value; };
+  $('#sus-no').onclick = cerrarModal;
+  $('#sus-si').onclick = async () => {
+    const f = $('#sus-f').files[0], d = { titulo: $('#sus-t').value.trim(), desde: $('#sus-de').value || hoy(), hasta: $('#sus-ha').value || $('#sus-de').value || hoy(), turno, mensaje: $('#sus-m').value.trim(), correo: $('#sus-c').checked };
+    if (d.hasta < d.desde) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
+    if (f) { if (!/^image\/|^application\/pdf$/.test(f.type)) return aviso('El comunicado debe ser una imagen o un PDF.', 'mal'); if (f.size > 15 * 1048576) return aviso('El comunicado pesa más de 15 MB.', 'mal');
+      try { d.archivo = { nombre: f.name, tipo: f.type, datos: await blobAB64(f) }; } catch (e) { return aviso('No se pudo leer el archivo.', 'mal'); } }
+    cerrarModal();
+    let a, faltan = 0;
+    if (cfg && cfg.demo) { a = Object.assign({ id: 'sus-demo' + Date.now(), archivo: f ? { nombre: f.name, tipo: f.type, url: '#' } : null, creado: ahora(), creadoNombre: 'Supervisión', avisados: 'Demostración: no se envían correos', cancelada: '' }, d); delete a.correo; SUSD.l.unshift(a); }
+    else { const r = await conCarga(() => api('susActivar', d)); if (!r) return; SUSD = { l: r.suspensiones || [], cuota: r.cuota }; a = SUSD.l.find(x => x.id === r.activada) || SUSD.l[0]; faltan = r.faltan || 0; }
+    susPintar();
+    modal('Suspensión publicada', `<p style="margin-top:0"><b>${esc(a.titulo)}</b> · sin clases ${esc(llCuandoT(a))}.</p><p class="peq">${esc(a.avisados || '')}</p>
+      ${faltan ? `<p class="peq" style="background:#FFF4E5;border-radius:8px;padding:8px 10px"><b>${faltan} personas no recibieron correo</b> porque se agotó la cuota diaria de la cuenta. Compártalo por WhatsApp para que les llegue a todos.</p>` : ''}
+      <p class="peq">Comparta el aviso en los grupos de WhatsApp de la zona${a.archivo && a.archivo.url ? ' (lleva el enlace al comunicado)' : ''}:</p><div style="display:flex;gap:6px;flex-wrap:wrap">${susBotonesWa(a)}</div>`, '<button class="boton" id="sp-ok">Listo</button>');
+    $('#sp-ok').onclick = cerrarModal;
+    $$('[data-sco="' + a.id + '"]').forEach(cp => cp.onclick = () => { try { navigator.clipboard.writeText(susWa(a)); aviso('Texto copiado. Péguelo en sus grupos de WhatsApp.', 'ok'); } catch (e) {} });
+  };
+}
+
 function vLluvias() {
   if (esDirector()) return vLluviasDir();
   if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
@@ -7151,7 +7219,7 @@ function vLluvias() {
       <div style="margin-top:10px">${P.map(p => `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuelas || '')}${p.comunidad ? ' · ' + esc(p.comunidad) : ''}</span>
         ${p.enterado ? `<div class="peq"><span class="chip ok">Enterado · ${esc(fechaHora(p.enterado))}</span> ${(p.modos || []).map(m => `<span class="chip">${esc(LL_MOD_T[m] || m)}</span>`).join(' ')}</div><div class="peq" style="white-space:pre-line;margin-top:4px">${esc(p.forma)}</div>` : '<div class="peq"><span class="chip aviso">Aún no confirma</span></div>'}</div>
         ${!p.enterado && llVigente(a) ? llWa(p, a) : ''}</div>`).join('')}</div></div>`; };
-  $('#vista').innerHTML = cab + pronCaja() + `<p class="peq mudo" style="margin-top:0">Personal que vive retirado y a quien se le dificulta llegar a su escuela cuando llueve mucho. Se inscriben desde Tlamatini Aula, con sus datos del Personal de la zona. Cuando las condiciones no sean favorables, active el trabajo a distancia: a cada docente le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a cada dirección, la lista de su personal.</p>
+  $('#vista').innerHTML = cab + pronCaja() + susCaja() + `<p class="peq mudo" style="margin-top:0">Personal que vive retirado y a quien se le dificulta llegar a su escuela cuando llueve mucho. Se inscriben desde Tlamatini Aula, con sus datos del Personal de la zona. Cuando las condiciones no sean favorables, active el trabajo a distancia: a cada docente le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a cada dirección, la lista de su personal.</p>
     ${vig.length ? `<h2 style="font-size:18px;margin:16px 0 8px">Activo ahora</h2>${vig.map(tarjAct).join('')}` : ''}
     <h2 style="font-size:18px;margin:16px 0 8px">Inscritos · ${C.length} ${C.length === 1 ? 'persona' : 'personas'} en ${escOrden.length} ${escOrden.length === 1 ? 'escuela' : 'escuelas'}</h2>
     ${C.length ? `<p class="peq" style="margin-top:0">${C.filter(p => p.estado === 'validado').length} validados · <b>${C.filter(p => !p.estado).length} por validar</b> (${C.filter(p => !p.estado && llDirV(p).some(x => x.e === 'si')).length} ya con la validación de su dirección) · ${C.filter(p => p.estado === 'no').length} no proceden. Primero valida la dirección en su Tequio y después usted; al validar usted, al docente le llega un correo de que quedó inscrito en el padrón. Quien no procede no recibe los avisos.</p>` : ''}
@@ -7163,7 +7231,7 @@ function vLluvias() {
     ${pasadas.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Historial · ${pasadas.length}</summary><div style="margin-top:10px">${pasadas.map(tarjAct).join('')}</div></details>` : ''}`;
   $('#ll-rec').onclick = () => { LLD = null; vLluvias(); };
   if ($('#ll-act')) $('#ll-act').onclick = () => llActivarModal();
-  pronPintar();
+  pronPintar(); susPintar();
   const conDemo = fn => cfg && cfg.demo ? aviso('En la demostración no se envían avisos.') : fn();
   $$('[data-llq]').forEach(b => b.onclick = () => { const p = C.find(x => x.id === b.dataset.llq);
     modal('Quitar del censo', `<p style="margin-top:0">¿Quitar a <b>${esc(p.nombre)}</b> del censo por lluvias? Ya no le llegarán los avisos. Puede volver a inscribirse desde Tlamatini Aula.</p>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Quitar</button>');

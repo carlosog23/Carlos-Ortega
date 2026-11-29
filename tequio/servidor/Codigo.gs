@@ -211,6 +211,9 @@ const HOJAS = {
   // Trabajo a distancia por lluvia: solo la Supervisión lo activa. ccts: [] = todo el censo. personas: [{ id, nombre, ccts, escuelas, comunidad, celular, correo, enterado, modos, forma }]
   // turno: '' (todos), 'M' (solo matutino) o 'V' (solo vespertino); las escuelas de tiempo completo o sin turno registrado entran en ambos
   lla: ['id', 'desde', 'hasta', 'ccts', 'mensaje', 'personas', 'creadoPor', 'creadoNombre', 'creado', 'avisados', 'cancelada', 'turno'],
+  // Suspensión oficial de clases (v94): la decreta el Gobierno del Estado por recomendación de Protección Civil; la Supervisión la publica
+  // para TODO el personal de la zona. archivo: { id, nombre, tipo, url } del comunicado (imagen o PDF) en el Drive de la Supervisión
+  sus: ['id', 'titulo', 'desde', 'hasta', 'turno', 'mensaje', 'archivo', 'creadoPor', 'creadoNombre', 'creado', 'avisados', 'cancelada'],
   ppie: ['id', 'cct', 'escuela', 'grupo', 'prot', 'protT', 'caso', 'casoT', 'emergencia', 'maestro', 'huella', 'inicio', 'recibido', 'hechos', 'total', 'cerrado', 'actualizado', 'visto', 'vistoPor', 'nota', 'avisados'],
   ate: ['id', 'cct', 'tipo', 'asunto', 'fecha', 'horaIni', 'horaFin', 'atendieron', 'descripcion', 'fotos', 'acuerdos', 'conclusion', 'estado', 'confidencial',
         'segId', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'cerrada', 'cerradaPor', 'lugar', 'informe'],
@@ -269,11 +272,11 @@ const HOJAS = {
   tra: ['id', 'tipo', 'asunto', 'persona', 'cct', 'instancia', 'oficioId', 'folio', 'fechaInicio', 'estado', 'proxima', 'responsable', 'notas', 'historial', 'creadoPor', 'creado', 'actualizado', 'cerrado'],
   pen: ['id', 'titulo', 'detalle', 'prioridad', 'categoria', 'cct', 'limite', 'estado', 'confidencial', 'respuestas', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'atendido', 'atendidoPor', 'visto', 'editado']
 };
-const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
+const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 93;
+const VERSION = 94;
 
 // Carpeta principal del Drive de evidencias de la zona, con una subcarpeta por escuela
 const CARPETA_EVIDENCIAS = Z().carpetaEvidencias;
@@ -597,6 +600,8 @@ function doPost(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { return json_(Object.assign({ ok: true }, LL_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
     }
+    // Suspensión oficial de clases vigente: es información pública (comunicado oficial); la ven Tlamatini Aula y Tablet-Tini sin enlace personal
+    if (q.accion === 'susZona') return json_({ ok: true, suspensiones: susVigentes_() });
     const yo = usuario_(q.k);
     if (!yo) return json_({ ok: false, error: 'acceso', mensaje: 'El enlace no es válido o fue anulado. Solicite uno nuevo a la Supervisión.' });
     const f = ACCIONES[q.accion];
@@ -640,6 +645,9 @@ const ACCIONES = {
     return llDatosDir_(yo); },
   llActivar: (yo, d) => { soloAdmin_(yo); return llActivar_(yo, d); },
   llCancelar: (yo, d) => { soloAdmin_(yo); return llCancelar_(yo, d); },
+  susDatos: (yo) => { soloAdmin_(yo); return susDatos_(); },
+  susActivar: (yo, d) => { soloAdmin_(yo); return susActivar_(yo, d); },
+  susCancelar: (yo, d) => { soloAdmin_(yo); return susCancelar_(yo, d); },
   llValidar: (yo, d) => { soloAdmin_(yo); const o = buscar_('llc', String(d.id || '')); if (!o) throw new Error('No se encontró a la persona en el censo.');
     o.estado = ['validado', 'no'].indexOf(d.estado) >= 0 ? d.estado : ''; o.nota = String(d.nota || '').trim().slice(0, 400); o.validadoPor = yo.nombre; o.validado = ahora_(); guardar_('llc', o);
     bitacora_('lluvia', o.id, [], 'Censo por lluvias', o.nombre + ': ' + (o.estado === 'validado' ? 'validado' : o.estado === 'no' ? 'no procede' : 'por validar') + ' (' + yo.nombre + ')');
@@ -7035,3 +7043,71 @@ function llAvisoInscripcion_(o) {
 function llDatosDir_(yo) { const cct = cctDe_(yo);
   return { censo: leer_('llc').filter(o => o.activo && (o.escuelas || []).some(e => e.cct === cct)).map(o => ({ id: o.id, nombre: o.nombre, escuelas: o.escuelas, comunidad: o.comunidad, motivos: o.motivos, tiempo: o.tiempo, detalle: o.detalle,
     estado: o.estado, nota: o.nota, dirVal: o.dirVal && !Array.isArray(o.dirVal) && o.dirVal[cct] ? { [cct]: o.dirVal[cct] } : {}, creado: o.creado })), activaciones: [], cct: cct }; }
+
+
+/* ===================== Suspensión oficial de clases (v94) =====================
+   Cuando el Gobierno del Estado suspende clases por recomendación de Protección Civil (lluvias intensas u otra emergencia), la Supervisión
+   lo publica aquí para TODO el personal de la zona: correo con el comunicado adjunto (primero a las direcciones y luego al resto, hasta donde
+   alcance la cuota diaria de correos), aviso en Tlamatini Aula, y un texto con el enlace al comunicado para compartir por WhatsApp. */
+const SUS_MAX_MB = 15;
+function susPublico_(a) { return { id: a.id, titulo: a.titulo, desde: a.desde, hasta: a.hasta, turno: a.turno || '', mensaje: a.mensaje, archivo: a.archivo && a.archivo.url ? { nombre: a.archivo.nombre, tipo: a.archivo.tipo, url: a.archivo.url } : null }; }
+function susVigentes_() { const h = hoy_(); return leer_('sus').filter(a => !a.cancelada && String(a.hasta || a.desde) >= h).sort((a, b) => String(a.desde).localeCompare(String(b.desde))).map(susPublico_); }
+function susDatos_() { return { suspensiones: leer_('sus').sort((a, b) => String(b.creado).localeCompare(String(a.creado))).slice(0, 30), cuota: MailApp.getRemainingDailyQuota() }; }
+/* todo el personal activo de la zona con correo, las direcciones primero */
+function susDestinatarios_() {
+  const dirs = [], otros = [], vistos = {};
+  const add = (l, m) => { m = String(m || '').trim().toLowerCase(); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && !vistos[m]) { vistos[m] = 1; l.push(m); } };
+  leer_('dir').filter(c => c.activo !== false && /director|encargad/i.test(String(c.tipo) + ' ' + String(c.cargo))).forEach(c => { add(dirs, c.correo1); add(dirs, c.correo2); });
+  leer_('trb').filter(t => t.estado !== 'baja' && !t.fechaBaja && tlpActivas_(t).length).forEach(t => {
+    const dir = tlpActivas_(t).some(p => /direct|encargad/i.test(String(p.funcion || '')));
+    add(dir ? dirs : otros, t.correoInst || t.correoPers); });
+  return { dirs: dirs, otros: otros };
+}
+function susActivar_(yo, d) {
+  const desde = /^\d{4}-\d{2}-\d{2}$/.test(d.desde || '') ? d.desde : hoy_(), hasta = /^\d{4}-\d{2}-\d{2}$/.test(d.hasta || '') && d.hasta >= desde ? d.hasta : desde;
+  if (hasta < hoy_()) throw new Error('Las fechas ya pasaron.');
+  const titulo = String(d.titulo || '').trim().slice(0, 120) || 'Suspensión oficial de clases', mensaje = String(d.mensaje || '').trim().slice(0, 2000), turno = d.turno === 'M' || d.turno === 'V' ? d.turno : '';
+  const a = { id: 'sus-' + Utilities.getUuid().slice(0, 13), titulo: titulo, desde: desde, hasta: hasta, turno: turno, mensaje: mensaje, archivo: null, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '' };
+  // el comunicado (imagen o PDF) se guarda en la carpeta de la Supervisión y se comparte con enlace de solo lectura
+  let blob = null;
+  if (d.archivo && d.archivo.datos) {
+    const tipo = String(d.archivo.tipo || ''); if (!/^image\/|^application\/pdf$/.test(tipo)) throw new Error('El comunicado debe ser una imagen o un PDF.');
+    const bytes = Utilities.base64Decode(d.archivo.datos); if (bytes.length > SUS_MAX_MB * 1024 * 1024) throw new Error('El comunicado pesa más de ' + SUS_MAX_MB + ' MB.');
+    const nombre = String(d.archivo.nombre || 'comunicado').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 140) || 'comunicado';
+    blob = Utilities.newBlob(bytes, tipo, nombre);
+    const sub = (p, n) => { const it = p.getFoldersByName(n); return it.hasNext() ? it.next() : p.createFolder(n); };
+    const f = sub(carpetaSupervision_(), 'Comunicados de suspensión de clases').createFile(blob);
+    f.setName(desde + ' · ' + nombre); f.setDescription(SUBIDO_POR + yo.nombre);
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    a.archivo = { id: f.getId(), nombre: nombre, tipo: tipo, url: 'https://drive.google.com/file/d/' + f.getId() + '/view' };
+  }
+  const cuando = llFechas_(a);
+  let nE = 0, faltan = 0; const errores = [];
+  if (d.correo !== false) {
+    const D = susDestinatarios_(), todos = D.dirs.concat(D.otros);
+    const msj = mensaje ? '<p style="background:#FFF4E5;border-radius:8px;padding:10px 12px;white-space:pre-line">' + esc_(mensaje) + '</p>' : '';
+    const cuerpo = '<p>Estimado personal de la Zona Escolar 050:</p><p style="font-size:17px">Por indicación oficial, <b>se suspenden las clases ' + esc_(cuando) + '</b>.</p>' + msj +
+      (a.archivo ? '<p>Se adjunta el comunicado oficial.</p>' + boton_(a.archivo.url, 'Ver el comunicado') : '') +
+      '<p>Por su seguridad, atienda las indicaciones de Protección Civil y manténgase informado por los medios oficiales.</p>';
+    const html = plantilla_(titulo, cuerpo), asunto = '📢 ' + titulo + ' · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde));
+    let cuota = MailApp.getRemainingDailyQuota();
+    const adj = blob && blob.getBytes().length < 20 * 1024 * 1024 ? [blob] : [];
+    for (let i = 0; i < todos.length; i += 45) {
+      // cada envío cuenta un correo por destinatario más el de la propia Supervisión
+      const lote = todos.slice(i, i + Math.min(45, Math.max(0, cuota - 1)));
+      if (!lote.length) { faltan = todos.length - i; break; }
+      try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: lote.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION, attachments: adj }); nE += lote.length; cuota -= lote.length + 1; }
+      catch (e) { errores.push(e.message); faltan = todos.length - i; break; }
+      if (lote.length < Math.min(45, todos.length - i)) { faltan = todos.length - i - lote.length; break; }
+    }
+    a.avisados = nE + ' correo' + (nE === 1 ? '' : 's') + (faltan ? ' · ' + faltan + ' sin enviar por la cuota de correos del día' : '') + ' · aviso en Tlamatini Aula';
+    bitacora_('suspension', a.id, todos.slice(0, nE), asunto, a.avisados);
+  } else a.avisados = 'Aviso en Tlamatini Aula (sin correo)';
+  guardar_('sus', a); bitacora_('suspension', a.id, [], titulo + ' ' + cuando, a.avisados + ' · publicó ' + yo.nombre);
+  return Object.assign(susDatos_(), { activada: a.id, avisados: a.avisados, faltan: faltan, errores: errores.slice(0, 3) });
+}
+function susCancelar_(yo, d) {
+  const a = buscar_('sus', String(d.id || '')); if (!a) throw new Error('No se encontró la suspensión.');
+  if (!a.cancelada) { a.cancelada = ahora_(); guardar_('sus', a); bitacora_('suspension', a.id, [], a.titulo, 'retirada por ' + yo.nombre); }
+  return susDatos_();
+}

@@ -44,3 +44,22 @@ async function climaPintar() {
         <div style="font-size:12px">💧 ${d.p}%</div>${d.mm >= 0.5 ? `<div style="font-size:11px">${Math.round(d.mm * 10) / 10} mm</div>` : ""}${F ? `<div style="font-size:11px;font-weight:700">Lluvia fuerte</div>` : ""}</div>`; }).join("")}</div>
     <p class="small mt" style="margin-top:8px">${lluvia.length ? `<b style="color:#24427A">Se pronostica lluvia ${lluvia.map(d => { const x = dF(d.f); return d.f === hoyK ? "hoy" : "el " + DSEM_L[x.getDay()] + " " + x.getDate(); }).join(", ")}</b> (mañana ${lluvia[0].m}% · tarde ${lluvia[0].v}% el primer día). ${typeof LL !== "undefined" && LL && LL.censo ? "Esté atento: si las condiciones no son favorables, la Supervisión le avisará aquí para trabajar a distancia." : "Si se le dificulta llegar a su escuela cuando llueve, inscríbase en el censo por lluvias (Ajustes → Censo por lluvias)."}` : "No se pronostica lluvia en los próximos 8 días."} <span class="muted">Pronóstico de Open-Meteo.</span></p>`;
 }
+
+/* ---------- Suspensión oficial de clases: la publica la Supervisión desde Tequio para todo el personal de la zona ---------- */
+let SUS = LS("sus-zona") || null;   /* { l: [{ id, titulo, desde, hasta, turno, mensaje, archivo }], f } */
+const susAulaAplica = () => !APP_PRE && !APP_ESP && !DEMO && typeof srvAula === "function" && !!srvAula();
+async function susAulaCargar(forzar) {
+  if (!susAulaAplica() || navigator.onLine === false) return;
+  if (!forzar && SUS && Date.now() - SUS.f < 10 * 60000) return;
+  try { const r = await aulaPost1("susZona", {}, 20000), antes = JSON.stringify(SUS && SUS.l);
+    SUS = { l: r.suspensiones || [], f: Date.now() }; try { localStorage.setItem("sus-zona", JSON.stringify(SUS)); } catch (e) {}
+    if (antes !== JSON.stringify(SUS.l) && S.v === "inicio") re(); } catch (e) {}
+}
+function susTarjeta() {
+  if (!susAulaAplica()) return ""; const h = hoy(), l = ((SUS && SUS.l) || []).filter(a => String(a.hasta || a.desde) >= h); if (!l.length) return "";
+  return l.map(a => `<section class="card mt" style="border:2px solid #C2410C;background:#FFF4E5"><h3>📢 ${esc(a.titulo)}</h3>
+    <p>Por indicación oficial, <b>no hay clases ${esc(llCuando(a))}</b>.</p>${a.mensaje ? `<p class="small mt" style="white-space:pre-line">${esc(a.mensaje)}</p>` : ""}
+    ${a.archivo && a.archivo.url ? `<div class="fila mt"><a class="btn p" href="${esc(a.archivo.url)}" target="_blank" rel="noopener">Ver el comunicado oficial</a></div>` : ""}
+    <p class="small muted mt">Publicado por la Supervisión Escolar Zona 050.</p></section>`).join("");
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") susAulaCargar(); });
