@@ -276,7 +276,16 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 95;
+const VERSION = 96;
+
+// v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
+// protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
+const CORREOS_APAGADOS = {
+  agendaAviso: true,         // aviso al crear, cambiar o cancelar una actividad (queda el botón «Enviar aviso por correo»)
+  agendaRecordatorio: true,  // recordatorio un día antes y el mismo día de una actividad
+  agendaDelDia: true,        // «Su agenda de hoy», cada mañana
+  comitePmc: true            // alertas diarias del Comité del PMC (queda el botón para avisar al comité)
+};
 
 // Carpeta principal del Drive de evidencias de la zona, con una subcarpeta por escuela
 const CARPETA_EVIDENCIAS = Z().carpetaEvidencias;
@@ -1846,7 +1855,7 @@ const ACCIONES = {
     const aviso = [];
     if (!a.confidencial && a.estado === 'programada') {
       if ((a.avisos || []).indexOf('calendario') >= 0) aviso.push(sincronizarCalendario_(a, previa));
-      if (d.avisarAhora) aviso.push(enviarAviso_(a, previa ? 'cambio' : 'aviso'));
+      if (d.avisarAhora && !CORREOS_APAGADOS.agendaAviso) aviso.push(enviarAviso_(a, previa ? 'cambio' : 'aviso'));
     }
     guardar_('act', a);
     return { act: a, avisos: aviso.filter(Boolean), cuota: MailApp.getRemainingDailyQuota() };
@@ -1860,7 +1869,7 @@ const ACCIONES = {
     const aviso = [];
     if (d.estado === 'cancelada' && !a.confidencial) {
       if (a.calEventId) { try { CalendarApp.getEventById(a.calEventId).deleteEvent(); } catch (e) {} a.calEventId = ''; }
-      if (d.avisar) aviso.push(enviarAviso_(a, 'cancelada'));
+      if (d.avisar && !CORREOS_APAGADOS.agendaAviso) aviso.push(enviarAviso_(a, 'cancelada'));
     }
     guardar_('act', a);
     return { act: a, avisos: aviso.filter(Boolean) };
@@ -5313,7 +5322,7 @@ function tareaDiaria() {
   try { asegurarCorreos_(); revisarCorreos_({}); resumenCorreos_(); } catch (e) { bitacora_('correos', '', [], 'Correo de la Supervisión', 'error: ' + e.message); }
   try { asegurarRecordatorios_(); } catch (e) {}
   try { asegurarInformeSemanal_(); } catch (e) { bitacora_('informe semanal', '', [], 'Programar informe semanal', 'error: ' + e.message); }
-  try { cpeAlertasDiarias_(); } catch (e) { bitacora_('comite', '', [], 'Alertas del Comité de Planeación y Evaluación', 'error: ' + e.message); }
+  if (!CORREOS_APAGADOS.comitePmc) try { cpeAlertasDiarias_(); } catch (e) { bitacora_('comite', '', [], 'Alertas del Comité de Planeación y Evaluación', 'error: ' + e.message); }
   const hoy = hoy_(), manana = sumarDias_(hoy, 1), pasado = sumarDias_(hoy, 2);
   const acts = leer_('act');
   acts.forEach(a => {
@@ -5321,8 +5330,8 @@ function tareaDiaria() {
     const av = a.avisos || [];
     let cambio = false;
     if (a.enviado && a.enviado.pendiente) { const k = a.enviado.pendiente; delete a.enviado.pendiente; enviarAviso_(a, k); cambio = true; }
-    if (a.fecha === manana && av.indexOf('dia_antes') >= 0 && !(a.enviado || {}).recordatorio) { enviarAviso_(a, 'recordatorio'); cambio = true; }
-    if (a.fecha === hoy && av.indexOf('mismo_dia') >= 0 && !(a.enviado || {}).hoy) { enviarAviso_(a, 'hoy'); cambio = true; }
+    if (!CORREOS_APAGADOS.agendaRecordatorio && a.fecha === manana && av.indexOf('dia_antes') >= 0 && !(a.enviado || {}).recordatorio) { enviarAviso_(a, 'recordatorio'); cambio = true; }
+    if (!CORREOS_APAGADOS.agendaRecordatorio && a.fecha === hoy && av.indexOf('mismo_dia') >= 0 && !(a.enviado || {}).hoy) { enviarAviso_(a, 'hoy'); cambio = true; }
     if (cambio) guardar_('act', a);
   });
 
@@ -5346,7 +5355,7 @@ function tareaDiaria() {
   });
 
   // Agenda del día para cada usuario (incluye actividades confidenciales solo para la Supervisión)
-  leer_('usr').filter(u => u.activo && u.tokenHash).forEach(u => {
+  if (!CORREOS_APAGADOS.agendaDelDia) leer_('usr').filter(u => u.activo && u.tokenHash).forEach(u => {
     const mias = acts.filter(a => a.fecha === hoy && a.estado === 'programada' && visible_(u, a) &&
       (u.rol === 'admin' || (a.responsables || []).indexOf(u.id) >= 0));
     if (!mias.length) return;

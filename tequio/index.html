@@ -1008,10 +1008,8 @@ const TIPOS = {
 };
 const ESTADOS_ACUERDO = { pendiente: 'Pendiente', cumplido: 'Cumplido', cancelado: 'Ya no aplica' };
 const AVISOS = {
-  calendario: ['Invitación de Google Calendar', 'Llega a su calendario y les pide confirmar asistencia.'],
-  dia_antes: ['Recordatorio un día antes', 'Por correo, a las 6:00 a. m. del día anterior.'],
-  mismo_dia: ['Recordatorio el mismo día', 'Por correo, a las 6:00 a. m. del día de la actividad.']
-};
+  calendario: ['Invitación de Google Calendar', 'Llega a su calendario y les pide confirmar asistencia.']
+};   // los recordatorios por correo se apagaron (servidor v96)
 
 let cfg = null;          // { s: url del servidor, k: llave personal } o { demo: true }
 let S = null;            // datos: yo, act, seg, dir, usr, cuota, reu, acu, cum (checklist de acuerdos)
@@ -1784,7 +1782,7 @@ function visProgBase(cct, n) {
   const c = escuelaDe(cct) || {}, adm = S.usr.find(u => u.rol === 'admin' && u.activo !== false), atp = atpDe(cct);
   const dir = visGuia(n).map(t => t.t).join('; '), doc = +n === 1 ? CMP_V1_DOC.map(t => t.t).join('; ') : '';
   return { titulo: (VISP_TIT(n) + ' · ' + (c.escuela || cct)).slice(0, 200), tipo: 'visita', lugar: c.escuela || '', escuelas: [cct], destinatarios: [c.id].filter(Boolean),
-    responsables: [...new Set([S.yo.id, adm && adm.id, atp && atp.id].filter(Boolean))], confidencial: false, avisos: ['calendario', 'dia_antes'],
+    responsables: [...new Set([S.yo.id, adm && adm.id, atp && atp.id].filter(Boolean))], confidencial: false, avisos: ['calendario'],
     proposito: 'Visita de asesoría y acompañamiento de la Supervisión Escolar. Con la dirección se revisará: ' + dir + '.' + (doc ? ' Con los docentes: ' + doc + '.' : '') + ' Tenga los documentos a la mano. La guía completa está en Tequio › Visitas.' };
 }
 // Lista de visitas con fecha (de hoy en adelante), para el inicio de la revisión en campo y de la app de visitas
@@ -1817,7 +1815,7 @@ function cmpProgramar() {
   <p class="peq mudo" style="margin-top:-6px">Ponga la fecha y la hora en que visitarán cada escuela. Al guardar, la visita aparece en la Agenda de Tequio y en la app de visitas, la dirección la ve con su guía para prepararse y entra en los recordatorios. Puede dejar escuelas sin fecha y programarlas después; para cambiar una fecha, solo corríjala y guarde.</p>
   <div class="filtros"><select id="pg-n" aria-label="Visita">${[1, 2, 3].map(x => `<option value="${x}" ${x === n ? 'selected' : ''}>${esc(cmpNomVisita(x))}</option>`).join('')}</select><span class="peq mudo">${con} de ${escs.length} escuelas con fecha</span></div>
   <div class="tarjeta" style="margin-bottom:14px">${escs.map(fila).join('')}</div>
-  <div class="tarjeta pad"><label class="casilla"><input type="checkbox" id="pg-av" checked><span>Enviar ahora el aviso por correo a la dirección de cada escuela que programe o cambie<br><span class="ayuda">Sale de ${esc(ZONA.correoSupervision || 'la cuenta de la Supervisión')}. Hoy quedan ${S.cuota != null ? S.cuota : '—'} envíos disponibles. El recordatorio de un día antes se manda solo.</span></span></label>
+  <div class="tarjeta pad"><p class="ayuda" style="margin:0">Las escuelas ven sus visitas en la Agenda de Tequio y en su Google Calendar; ya no se manda correo.</p>
     <div class="acciones" style="margin-top:12px;justify-content:flex-end"><button class="boton terra" id="pg-ok">${ico('i-chk')}Guardar programación</button></div></div>`;
   $('#pg-volver').onclick = () => cmpIr({ pant: 'inicio' });
   $('#pg-n').onchange = e => cmpIr({ pant: 'programar', n: +e.target.value });
@@ -1830,7 +1828,7 @@ function cmpProgramar() {
     if (malH) return aviso('En ' + esc(nombreEscuela(malH.cct)) + ' la salida debe ser después de la llegada.', 'mal');
     const quitar = cambios.filter(x => !x.f && x.p);
     if (quitar.length && !confirm('Quitó la fecha de ' + quitar.length + ' escuela(s). Su visita se cancela en la Agenda. ¿Continuar?')) return;
-    const avisar = $('#pg-av').checked; let ok = 0, err = 0, ultimo = '';
+    const avisar = false; let ok = 0, err = 0, ultimo = '';
     cargando(true);
     try {
       for (const x of cambios) {
@@ -3530,7 +3528,7 @@ function cerrarModal() { const v = $('#velo'); if (v) v.remove(); document.body.
 
 /* ---------------- Actividad: formulario ---------------- */
 function formActividad(id, base) {
-  const a = id ? S.act.find(x => x.id === id) : Object.assign({ titulo: '', tipo: 'visita', fecha: hoy(), horaInicio: '', horaFin: '', lugar: '', escuelas: [], destinatarios: [], responsables: [S.yo.id], proposito: '', confidencial: false, avisos: ['calendario', 'dia_antes'] }, base || {});
+  const a = id ? S.act.find(x => x.id === id) : Object.assign({ titulo: '', tipo: 'visita', fecha: hoy(), horaInicio: '', horaFin: '', lugar: '', escuelas: [], destinatarios: [], responsables: [S.yo.id], proposito: '', confidencial: false, avisos: ['calendario'] }, base || {});
   const dirs = directores();
   const otros = S.dir.filter(c => c.tipo !== 'director' && c.activo);
   const cuerpo = `
@@ -3561,11 +3559,10 @@ function formActividad(id, base) {
   <div class="campo"><label for="a-prop">Propósito o indicaciones</label><textarea id="a-prop" placeholder="Qué se va a hacer y qué deben preparar">${esc(a.proposito)}</textarea></div>
   ${esAdmin() ? `<label class="casilla" style="margin-bottom:12px"><input type="checkbox" id="a-conf" ${a.confidencial ? 'checked' : ''}><span><b>Confidencial.</b> Solo la Supervisión la ve. No se envía nada automáticamente; usted manda el aviso desde su correo personal o por WhatsApp.</span></label>` : ''}
   <div id="a-avisos-caja">
-    <div class="campo"><span class="et">Avisos automáticos por correo</span>
+    <div class="campo"><span class="et">Aviso en el calendario</span>
       <div class="casillas" style="grid-template-columns:1fr">${Object.entries(AVISOS).map(([k, v]) => `<label class="casilla"><input type="checkbox" value="${k}" ${(a.avisos || []).includes(k) ? 'checked' : ''}><span>${v[0]}<br><span class="ayuda">${v[1]}</span></span></label>`).join('')}</div>
     </div>
-    <label class="casilla" style="margin-bottom:6px"><input type="checkbox" id="a-ahora" ${id ? '' : 'checked'}><span>${id ? 'Enviar ahora un correo avisando del cambio' : 'Enviar ahora un correo con el aviso'}</span></label>
-    <div class="ayuda">Salen de ${esc(ZONA.correoSupervision)}. Hoy quedan ${S.cuota != null ? S.cuota : '—'} envíos disponibles.</div>
+    <div class="ayuda">Para no saturar el correo de las escuelas, Tequio ya no manda avisos de la agenda por correo. Si hace falta, use «Enviar aviso por correo» en el detalle de la actividad.</div>
   </div>`;
   modal(id ? 'Editar actividad' : 'Nueva actividad', cuerpo, `<button class="boton sec" id="a-cancelar">Cancelar</button><button class="boton terra" id="a-guardar">Guardar</button>`);
   const cajaAvisos = () => { const c = $('#a-conf'); $('#a-avisos-caja').classList.toggle('oculto', !!(c && c.checked)); };
@@ -3585,7 +3582,7 @@ function formActividad(id, base) {
       proposito: $('#a-prop').value.trim(),
       confidencial: !!($('#a-conf') && $('#a-conf').checked),
       avisos: $$('#a-avisos-caja .casillas input:checked').map(i => i.value),
-      avisarAhora: $('#a-ahora').checked, estado: a.estado || 'programada'
+      avisarAhora: false, estado: a.estado || 'programada'
     };
     d.destinatarios = d.escuelas.map(c => (escuelaDe(c) || {}).id).filter(Boolean).concat($$('#a-otros input:checked').map(i => i.value));
     if (!d.titulo) return aviso('Escriba el nombre de la actividad.', 'mal'), $('#a-tit').focus();
@@ -3664,7 +3661,7 @@ function detalleActividad(id, recienGuardada) {
   </details>`}`;
   const pie = soloVer ? '<button class="boton" id="d-cerrar">Cerrar</button>' : `
     ${programada ? `<button class="boton peligro" id="d-cancelar">Cancelar actividad</button>` : `<button class="boton sec" id="d-reactivar">Volver a programar</button>`}
-    ${programada && !a.confidencial ? `<button class="boton sec" id="d-reenviar">${ico('i-correo')}Reenviar aviso</button>` : ''}
+    ${programada && !a.confidencial ? `<button class="boton sec" id="d-reenviar">${ico('i-correo')}Enviar aviso por correo</button>` : ''}
     <button class="boton sec" id="d-editar">${ico('i-lapiz')}Editar</button>
     ${programada ? `<button class="boton sec" id="d-hecha">Marcar realizada</button>` : ''}
     <button class="boton terra" id="d-seg">${ico('i-seg')}Registrar seguimiento</button>`;
@@ -3676,12 +3673,12 @@ function detalleActividad(id, recienGuardada) {
   if ($('#d-hecha')) $('#d-hecha').onclick = () => cambiarEstado(a, 'realizada', false);
   if ($('#d-reactivar')) $('#d-reactivar').onclick = () => cambiarEstado(a, 'programada', false);
   if ($('#d-reenviar')) $('#d-reenviar').onclick = () => {
-    if (!confirm('¿Reenviar el aviso por correo a todos los destinatarios de esta actividad?')) return;
+    if (!confirm('¿Enviar el aviso por correo a todos los destinatarios de esta actividad?')) return;
     accion('reenviarAviso', { id: a.id }, r => { poner(S.act, r.act); mostrarResultados(r.avisos); detalleActividad(a.id); });
   };
   if ($('#d-cancelar')) $('#d-cancelar').onclick = () => {
     const cuerpo2 = `<p>¿Cancelar <b>${esc(a.titulo)}</b> del ${fechaLarga(a.fecha)}?</p>${a.calEventId ? '<p class="peq mudo">Se quitará también de Google Calendar.</p>' : ''}
-      ${a.confidencial ? '' : '<label class="casilla"><input type="checkbox" id="c-avisar" checked><span>Avisar por correo que se canceló</span></label>'}`;
+`;
     modal('Cancelar actividad', cuerpo2, '<button class="boton sec" id="c-no">No, regresar</button><button class="boton peligro" id="c-si">Sí, cancelar</button>');
     $('#c-no').onclick = () => detalleActividad(a.id);
     $('#c-si').onclick = () => cambiarEstado(a, 'cancelada', !!($('#c-avisar') && $('#c-avisar').checked));
@@ -12354,7 +12351,7 @@ const Demo = (() => {
       .concat(atps.map(a => ({ id: 'u-' + a.id.slice(2), nombre: a.nombre, rol: 'atp', contacto: a.id, correo: a.correo1, whatsapp: '', activo: true, conEnlace: a.id !== 'a-4' })));
     const base = { estado: 'programada', enviado: {}, calEventId: '', creadoPor: 'u-carlos', creado: ahora(), actualizado: ahora(), confidencial: false, destinatarios: [] };
     const act = [
-      Object.assign({}, base, { id: 'act-1', titulo: 'Reunión de directores: seguimiento a daños por lluvias', tipo: 'reunion', fecha: sumarDias(h, 2), horaInicio: '09:00', horaFin: '12:00', lugar: 'Supervisión Escolar, Camalú', escuelas: ESC.map(e => e[1]), responsables: ['u-carlos', 'u-1'], proposito: 'Revisar el estado de cada plantel y acordar prioridades de reparación.', avisos: ['calendario', 'dia_antes'], enviado: { aviso: ahora() }, calEventId: 'demo' }),
+      Object.assign({}, base, { id: 'act-1', titulo: 'Reunión de directores: seguimiento a daños por lluvias', tipo: 'reunion', fecha: sumarDias(h, 2), horaInicio: '09:00', horaFin: '12:00', lugar: 'Supervisión Escolar, Camalú', escuelas: ESC.map(e => e[1]), responsables: ['u-carlos', 'u-1'], proposito: 'Revisar el estado de cada plantel y acordar prioridades de reparación.', avisos: ['calendario'], enviado: { aviso: ahora() }, calEventId: 'demo' }),
       Object.assign({}, base, { id: 'act-2', titulo: 'Acompañamiento al CTE', tipo: 'visita', fecha: sumarDias(h, 5), horaInicio: '08:30', horaFin: '13:00', lugar: 'Escuela Margarita Maza de Juárez', escuelas: ['02DPR0378F'], responsables: ['u-2'], proposito: 'Acompañar la sesión y revisar avances del Programa de Mejora Continua.', avisos: ['dia_antes', 'mismo_dia'] }),
       Object.assign({}, base, { id: 'act-3', titulo: 'Visita a escuelas multigrado de Ensenada', tipo: 'visita', fecha: sumarDias(h, 9), horaInicio: '', horaFin: '', lugar: 'Ruta Ensenada', escuelas: ['02DPR0882N', '02DPR0012Z', '02DPR0556S', '02DPR0382S'], responsables: ['u-carlos', 'u-3'], proposito: '', avisos: ['calendario'] }),
       Object.assign({}, base, { id: 'act-4', titulo: 'Taller de lectura y escritura', tipo: 'capacitacion', fecha: sumarDias(h, -4), horaInicio: '14:00', horaFin: '17:00', lugar: 'Escuela Emiliano Zapata', escuelas: ['02DPR0425Z', '02DPR0379E'], responsables: ['u-1'], proposito: '', avisos: [], estado: 'realizada' }),
