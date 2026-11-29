@@ -1257,7 +1257,7 @@ function portada(mensaje) {
 // Pestañas, sin los módulos que la zona apagó (agenda, directorio y enlaces siempre están)
 function pestanas() {
   const on = ZONA.modulos;
-  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
+  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias', 'ppie'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
@@ -6967,7 +6967,7 @@ function cnsMensajeWa(c) {
    docente, hora y cuántos pasos lleva. Nunca llegan nombres de alumnos ni las notas del docente.
    La Supervisión y los ATP ven toda la zona; cada dirección, los de su escuela.
    ========================================================= */
-const PPIE_VER = 83;
+const PPIE_VER = 83, PPIE_BORRAR_VER = 95;
 let PPC = null;
 async function ppieCargar(silencio) {
   if ((S.version || 0) < PPIE_VER && !(cfg && cfg.demo)) { PPC = { lista: [], viejo: true }; return; }
@@ -7002,7 +7002,7 @@ function vPpie() {
         <div class="peq mudo">Activó: ${esc(o.maestro || '—')} · ${esc(ppieFH(o.inicio))}${o.cerrado ? ' · cerró ' + esc(ppieFH(o.cerrado)) : ''}${o.avisados ? ' · avisados: ' + esc(o.avisados) : ''}</div>
         <div style="margin-top:8px;display:flex;align-items:center;gap:8px"><div style="flex:1;max-width:260px;height:8px;border-radius:9px;background:var(--linea,#e2d8c6);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:#1E8E5A"></i></div><span class="peq">${+o.hechos || 0} de ${o.total || '?'} pasos</span></div>
         ${o.nota ? `<div class="peq" style="margin-top:6px;white-space:pre-line">📝 ${esc(o.nota)}</div>` : ''}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${!o.visto ? `<button class="boton chico" data-ppv="${esc(o.id)}">${ico('i-chk')}Enterado</button>` : ''}<button class="boton sec chico" data-ppn="${esc(o.id)}">${ico('i-lapiz')}Nota</button>${ppieAbierto(o) && esMesa() ? `<button class="boton sec chico" data-ppc="${esc(o.id)}">Cerrar</button>` : ''}</div></div></div>`; };
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${!o.visto ? `<button class="boton chico" data-ppv="${esc(o.id)}">${ico('i-chk')}Enterado</button>` : ''}<button class="boton sec chico" data-ppn="${esc(o.id)}">${ico('i-lapiz')}Nota</button>${ppieAbierto(o) && esMesa() ? `<button class="boton sec chico" data-ppc="${esc(o.id)}">Cerrar</button>` : ''}${esMesa() ? `<button class="boton sec chico" data-ppx="${esc(o.id)}" style="color:#B91C1C">Eliminar</button>` : ''}</div></div></div>`; };
   $('#vista').innerHTML = cab + `<p class="peq mudo" style="margin-top:0">Los activan los docentes desde Tlamatini Aula con «¿Qué está pasando?». Por protección de los alumnos, aquí solo llegan la situación, la escuela, el grupo, el docente, la hora y el avance; los detalles los integra la Dirección en el expediente con los anexos del PPIE.${PPC.error ? ' <b>' + esc(PPC.error) + '</b>' : ''}</p>
     <div class="filtros" style="display:flex;gap:6px;margin:8px 0 12px">${[['abiertos', 'Abiertos'], ['cerrados', 'Cerrados'], ['todos', 'Todos']].map(([k, t]) => `<button class="boton ${filtro === k ? '' : 'sec'} chico" data-ppf="${k}">${t}</button>`).join('')}</div>
     ${L.length ? L.map(fila).join('') : `<div class="tarjeta vacio">${filtro === 'abiertos' ? 'No hay protocolos abiertos.' : 'Sin registros.'}</div>`}`;
@@ -7012,6 +7012,11 @@ function vPpie() {
     const r = await conCarga(() => api('ppieMarcar', Object.assign({ id }, d))); if (!r) return; const i = PPC.lista.findIndex(x => x.id === id); if (i >= 0) PPC.lista[i] = r.caso; vPpie(); };
   $$('[data-ppv]').forEach(b => b.onclick = () => marcar(b.dataset.ppv, { visto: true }));
   $$('[data-ppc]').forEach(b => b.onclick = () => marcar(b.dataset.ppc, { cerrar: true, visto: true }));
+  $$('[data-ppx]').forEach(b => b.onclick = async () => { const id = b.dataset.ppx, o = PPC.lista.find(x => x.id === id) || {};
+    if (!confirm('¿Eliminar el aviso del protocolo «' + (o.protT || '') + '» de ' + (o.escuela || o.cct || 'la escuela') + '? Ya no aparecerá en Tequio para nadie.')) return;
+    if (!(cfg && cfg.demo)) { if ((S.version || 0) < PPIE_BORRAR_VER) return aviso('Para eliminar avisos, actualice el servidor de Tequio (Código.gs) a la versión ' + PPIE_BORRAR_VER + '.', 'mal', 7000);
+      const r = await conCarga(() => api('ppieEliminar', { id })); if (!r) return; }
+    PPC.lista = PPC.lista.filter(x => x.id !== id); vPpie(); aviso('Aviso eliminado.', 'ok', 2500); });
   $$('[data-ppn]').forEach(b => b.onclick = () => { const o = PPC.lista.find(x => x.id === b.dataset.ppn);
     modal('Nota del caso', `<p class="peq mudo" style="margin-top:0">Para el seguimiento de la Mesa Técnica y la Dirección (no escriba nombres de alumnos).</p><textarea id="pp-nt" style="min-height:110px">${esc(o.nota || '')}</textarea>`, '<button class="boton sec" id="pp-no">Cancelar</button><button class="boton" id="pp-si">Guardar</button>');
     $('#pp-no').onclick = cerrarModal; $('#pp-si').onclick = () => { const t = $('#pp-nt').value; cerrarModal(); marcar(o.id, { nota: t }); }; });
