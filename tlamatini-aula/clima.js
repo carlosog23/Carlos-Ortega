@@ -3,9 +3,9 @@
    Se guarda una copia por una hora para no pedirlo a cada rato y para verlo aunque falle la señal. */
 const CLIMA_ESC = { "02DPR0210Z": ["Camalú", 30.8436, -116.0623], "02DPR0150B": ["Camalú", 30.8436, -116.0623], "02DPR0862Z": ["Camalú", 30.8436, -116.0623], "02DPR0077J": ["Camalú", 30.8436, -116.0623],
   "02DPR0379E": ["Ej. Mesa de San Jacinto", 30.8825, -116.1255], "02DPR0425Z": ["Ej. Rubén Jaramillo", 30.9215, -116.1289], "02DPR0378F": ["Hacienda Sinaloa", 30.9483, -116.0123],
-  "02DPR0684N": ["Lic. Gustavo Díaz Ordaz", 30.9751, -116.1557], "02DPR0014Y": ["Héroes de Chapultepec", 30.9925, -116.2153], "02DPR0593W": ["Punta Colonet", 31.0678, -116.2103],
+  "02DPR0684N": ["Lic. Gustavo Díaz Ordaz", 30.9751, -116.1557], "02DPR0014Y": ["Héroes de Chapultepec", 30.9781, -116.1639], "02DPR0593W": ["Punta Colonet", 31.0678, -116.2103],
   "02DPR0882N": ["Punta Colonet", 31.0678, -116.2103], "02DPR0012Z": ["Ej. Benito Juárez", 31.0928, -116.0850], "02DPR0556S": ["Ej. Alfredo V. Bonfil", 31.1318, -116.1271],
-  "02DPR0382S": ["Ej. Rodolfo Sánchez Taboada", 31.7229, -116.5720] };
+  "02DPR0382S": ["Ej. Rodolfo Sánchez Taboada (San Vicente)", 31.2894, -116.2127] };
 function climaEscuela() {
   if (APP_PRE || APP_ESP) return null;
   const L = (typeof plazasMias === "function" ? plazasMias() : []), g = typeof gAct === "function" ? gAct() : null;

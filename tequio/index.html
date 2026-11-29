@@ -7060,9 +7060,9 @@ const PRON_ESC = [['02DPR0210Z', 'Belisario Domínguez', 'Camalú', 30.8436, -11
   ['02DPR0862Z', 'Niños Héroes', 'Camalú', 30.8436, -116.0623], ['02DPR0077J', '13 de Septiembre', 'Camalú', 30.8436, -116.0623],
   ['02DPR0379E', 'Pdte. Adolfo López Mateos', 'Ej. Mesa de San Jacinto', 30.8825, -116.1255], ['02DPR0425Z', 'Emiliano Zapata', 'Ej. Rubén Jaramillo', 30.9215, -116.1289],
   ['02DPR0378F', 'Margarita Maza de Juárez', 'Hacienda Sinaloa', 30.9483, -116.0123], ['02DPR0684N', 'Maximino Virgen Flores', 'Lic. Gustavo Díaz Ordaz', 30.9751, -116.1557],
-  ['02DPR0014Y', 'José Vasconcelos', 'Héroes de Chapultepec', 30.9925, -116.2153], ['02DPR0593W', 'James S. Yglesias', 'Punta Colonet', 31.0678, -116.2103],
+  ['02DPR0014Y', 'José Vasconcelos', 'Héroes de Chapultepec', 30.9781, -116.1639], ['02DPR0593W', 'James S. Yglesias', 'Punta Colonet', 31.0678, -116.2103],
   ['02DPR0882N', 'Luis Donaldo Colosio Murrieta', 'Punta Colonet', 31.0678, -116.2103], ['02DPR0012Z', 'Narciso Mendoza', 'Ej. Benito Juárez', 31.0928, -116.0850],
-  ['02DPR0556S', 'Ignacio Allende', 'Ej. Alfredo V. Bonfil', 31.1318, -116.1271], ['02DPR0382S', 'José Ma. Pino Suárez', 'Ej. Rodolfo Sánchez Taboada', 31.7229, -116.5720]];
+  ['02DPR0556S', 'Ignacio Allende', 'Ej. Alfredo V. Bonfil', 31.1318, -116.1271], ['02DPR0382S', 'José Ma. Pino Suárez', 'Ej. Rodolfo Sánchez Taboada (San Vicente)', 31.2894, -116.2127]];
 const PRON = {};
 function pronSel() { let k = ''; try { k = localStorage.getItem('tequio.pron') || ''; } catch (e) {}
   if (!k) k = esDirector() && miCct() && PRON_ESC.some(e => e[0] === miCct()) ? 'cct:' + miCct() : esDirector() ? 'camalu' : 'todas';
