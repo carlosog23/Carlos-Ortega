@@ -159,13 +159,17 @@ function cuRespuestasApp(R) { const out = []; (R.dias || []).forEach((d, i) => {
     if (a.tipo === "sopa") L.push(`sopa de letras: ${c.palabras.join(", ")}`);
     if (a.tipo === "crucigrama") L.push(`crucigrama: ${c.P.map(p => p.n + (p.h ? "→" : "↓") + " " + p.w).join(", ")}`); });
   if (L.length) out.push(`Día ${i + 1} (calculado por la app): ${L.join("; ")}.`); }); return out; }
+const cuLugar = g => { if (!g) return ""; const L = [g.loc, g.mun].filter(Boolean).join(", "); if (L) return L; const k = typeof CLIMA_ESC !== "undefined" && CLIMA_ESC[String(g.cct || "").toUpperCase()]; return k ? k[0] : ""; };
+function cuEncabezado(g, c) { const z = typeof es050 === "function" ? es050() : true, gg = c.grado + ".° grado" + (g.grupo ? " «" + esc(g.grupo) + "»" : ""), mae = c.maestro || cuMaestro();
+  const lado = (src, alt) => `<td style="width:84px;${alt === "ISEP" ? "" : "text-align:right"}"><img src="${src}" alt="${alt}" style="height:56px" onerror="this.remove()"></td>`;
+  return `<table class="cu-enc"><tr>${lado(ISEP, "ISEP")}<td style="text-align:center"><b style="font-size:13pt">${esc(g.escuela || "")}</b><br><span>${g.cct ? "C.C.T. " + esc(g.cct) : ""}${g.turno ? " · Turno " + esc(g.turno) : ""}${cuLugar(g) ? " · " + esc(cuLugar(g)) : ""}${z ? " · Zona Escolar 050" : ""}</span><br><b>Cuaderno para días de lluvia · ${gg}</b>${mae ? `<br><span>${esc(mae)}</span>` : ""}</td>${z ? lado("../zona050/img/zona050.png", "Zona Escolar 050") : g.cct ? lado(ESC_IMG + esc(g.cct) + ".png", "") : "<td></td>"}</tr></table>`; }
 function cuHTML(c, g) { const R = c.r, gr = c.grado, mae = c.maestro || cuMaestro(), maeT = mae ? " · " + esc(mae) : "";
   const dias = (R.dias || []).map((d, i) => `<div class="cu-pag">
    <div class="cu-top"><div><span class="cu-dia">Día ${i + 1}</span><h2>${esc(d.titulo)}</h2><div class="cu-nom">Nombre: ______________________ &nbsp; ${gr}.° grado${maeT}</div></div>${cuMascota(R.mascota, 118)}</div>
    <div class="cu-bub"><b>${esc(R.nombre || "Tu amigo")}:</b> ${esc(d.saludo)}</div>
    ${(d.acts || []).map(a => cuAct(a, gr)).join("")}${cuInsignia(i, d.insignia)}</div>`).join("");
   const resp = (R.respuestas || []).concat(cuRespuestasApp(R));
-  return `<div class="cu-pag cu-port">${g ? encabezado(g, `Cuaderno para días de lluvia · ${gr}.° grado`) : ""}
+  return `<div class="cu-pag cu-port">${g ? cuEncabezado(g, c) : ""}
    <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno de días de lluvia")}</h1><p class="cu-con">${mae ? "Maestra(o): <b>" + esc(mae) + "</b><br>" : ""}Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
    <div class="cu-fam"><b>Para la familia:</b> ${esc(R.familia || "")} Hagan una hoja por día, con calma. Si algo no sale, no pasa nada: lo revisamos juntos al regresar a la escuela.<br><b>Por su seguridad, no salgan durante las tormentas ni se acerquen al arroyo.</b></div></div>
    ${dias}
@@ -194,13 +198,13 @@ const CU_CSS = `.cu-doc{font:12pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;
 .cu-vol{display:inline-block;transform:rotate(180deg);font-size:9.5pt;color:#888;margin-left:6px}
 .cu-ins{break-before:avoid;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:10pt;color:#5F5E5A}.cu-ins text{font:bold 10px Arial,sans-serif;text-anchor:middle;fill:#412402}
 .cu-tv{font:14px Arial,sans-serif;text-anchor:middle;fill:#5F5E5A}.cu-n{font:9px Arial,sans-serif;fill:#444}.cu-big{font:bold 15px Arial,sans-serif;text-anchor:middle;fill:#854F0B}.cu-pn{font:6.5px Arial,sans-serif;fill:#222}
-.cu-maestro{background:#fff}.cu-hoja{height:950px;overflow:hidden;box-sizing:border-box;break-after:page}.cu-hoja.cu-libre{height:auto}.cu-hoja:last-child{break-after:auto}.cu-hoja>.cu-pag{border:0;margin:0;padding:0;background:#fff}.cu-sigue{font-size:10pt;color:#5F5E5A;border-bottom:1px solid #D3D1C7;margin-bottom:4px}.cu-rap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;font-size:12.5pt}.cu-rap i{display:inline-block;width:52px;border-bottom:1.5px solid #555;height:18px;vertical-align:bottom}
+.cu-maestro{background:#fff}.cu-enc{width:100%;border-collapse:collapse;border-bottom:2px solid #0F3B33;margin-bottom:8px;font-size:10.5pt}.cu-enc td{vertical-align:middle;padding:0 0 6px}.cu-hoja{height:950px;overflow:hidden;box-sizing:border-box;break-after:page}.cu-hoja.cu-libre{height:auto}.cu-hoja:last-child{break-after:auto}.cu-hoja>.cu-pag{border:0;margin:0;padding:0;background:#fff}.cu-sigue{font-size:10pt;color:#5F5E5A;border-bottom:1px solid #D3D1C7;margin-bottom:4px}.cu-rap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;font-size:12.5pt}.cu-rap i{display:inline-block;width:52px;border-bottom:1.5px solid #555;height:18px;vertical-align:bottom}
 .cu-bn [data-f]{fill:#fff!important}.cu-bn [data-s]{stroke:#444!important;stroke-width:3!important}.cu-bn .cu-gota{fill:#fff;stroke:#222}.cu-bn .cu-pag{background:#fff}
 @media print{.cu-pag{border:0;border-radius:0;margin:0;padding:0;break-after:page;background:#fff}.cu-pag:last-child{break-after:auto}.cu-act{border-width:1.5px}}`;
 function cuCSS() { if (!document.getElementById("cu-css")) { const s = document.createElement("style"); s.id = "cu-css"; s.textContent = CU_CSS; document.head.appendChild(s); } }
 
 /* ---------- ejemplo para la demostración (sin servidor) ---------- */
-function cuDemo(plan, gr) { const ej = {
+function cuDemo(plan, gr, mae) { const ej = {
   lectura: { titulo: "El charco de Tlali", texto: "Las ranas ponen sus huevitos en el agua de los charcos. De cada huevito sale un renacuajo que nada con su colita. Poco a poco le salen patas y la cola desaparece. Por eso, cuando llueve, las escuchamos cantar: ¡están felices porque hay charcos nuevos!", preguntas: ["¿Dónde ponen sus huevitos las ranas?", "¿Qué le pasa a la cola del renacuajo?", "¿Por qué crees que las ranas cantan cuando llueve?"] },
   problemas: { titulo: "Brinco con números", problemas: ["Tlali salta 45 cm en cada brinco. ¿Cuánto avanza en 6 brincos?", "En el charco hay 120 renacuajos y a ¼ ya les salieron patas. ¿Cuántos tienen patas?"] },
   escritura: { titulo: "Mi diario de lluvia", consigna: "Escribe cómo es tu casa cuando llueve: qué escuchas, qué hueles y qué haces.", renglones: 4 },
@@ -219,7 +223,7 @@ function cuDemo(plan, gr) { const ej = {
   cuadrado: { titulo: "El cuadrado mágico" }, puntos: { titulo: "¿Qué se esconde?" },
   sinpapel: { titulo: "Para cuando se va la luz", adivinanzas: [{ t: "Salto sin resortes y canto sin guitarra; vivo en el agua y también en la tierra.", r: "la rana" }, { t: "Llevo mi casa a cuestas y camino muy despacio.", r: "el caracol" }], trabalenguas: "Tres ranas tristes trepan tres troncos tras la tormenta.", veoveo: "Uno dice «veo, veo algo que empieza con…» y los demás adivinan qué cosa de la casa es." } };
   const ins = ["Saltarín", "Detective", "Equipo", "Valiente", "Curioso"], tit = ["La ranita Tlali y su charco", "Detectives de la lluvia", "Juntos como hormigas", "El arcoíris de Tlali", "¡Ya casi salimos!"];
-  return { tema: "Los animalitos de la lluvia", mascota: "rana", nombre: "Tlali", familia: "Estas actividades son para los días en que no habrá clases por la lluvia. Acompañen a su hija o hijo con paciencia y, si pueden, jueguen con él.",
+  return { tema: "Los animalitos de la lluvia", mascota: "rana", nombre: "Tlali", familia: "Estas actividades son para los días en que no habrá clases por la lluvia. Acompañen a su hija o hijo con paciencia y, si pueden, jueguen con él." + (mae ? " " + mae + " revisará todo con gusto al regresar." : ""),
     dias: plan.map((p, i) => ({ titulo: tit[i], saludo: i ? "¡Qué gusto verte otra vez! Hoy tenemos más retos y juegos." : "¡Hola! Soy Tlali. Cuando llueve, ¡yo salgo a cantar! ¿Me acompañas?", insignia: ins[i], acts: p.map(t => Object.assign({ tipo: t, min: cuCat(t) === "sin" ? 10 : 15 }, JSON.parse(JSON.stringify(ej[t])))) })),
     respuestas: ["Día 1 (ejemplo): 270 cm; 30 renacuajos. Timbiriche y gato: revise con las tablas."] }; }
 
@@ -233,7 +237,7 @@ VISTAS.cuadernos = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.pla
    <div class="lista mt">${L.map(c => `<button class="it btnit" data-cu="${c.id}"><span class="av" style="background:#E6F1FB">🌧️</span><span class="tx"><b>${esc((c.r && c.r.tema) || "Cuadernillo")}</b><small>${c.grado}.° grado · ${c.dias} ${c.dias === 1 ? "día" : "días"} · ${fCorta(c.f)}${c.repaso ? " · repaso: " + esc(c.repaso) : ""}</small></span>${ic("sig", 18)}</button>`).join("") || `<div class="vacio">Aún no ha preparado material. Toque «Nuevo», elija cuántos días y qué actividades quiere, y Tlami se lo arma listo para imprimir.</div>`}</div>
    <p class="small muted mt">${ic("check", 14)} Lo que prepare aquí se queda en su celular o su computadora.</p></main>`; };
 ENLAZAR.cuadernos = () => { if (!$("#cuN")) return; $("#cuN").onclick = () => { S.CU = null; ir("cuNuevo"); }; $$("[data-cu]").forEach(b => b.onclick = () => ir("cuaderno", { id: b.dataset.cu })); };
-VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, tipos: CU_DEF.slice(), repaso: "", tema: "" };
+VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, tipos: CU_DEF.slice(), repaso: "", tema: "", maestro: cuMaestro() };
   const chips = k => `<div class="chips" data-cat="${k}">${CU_TIPOS[k].map(([t, n]) => `<button type="button" class="chip" data-t="${t}" aria-pressed="${F.tipos.includes(t)}">${esc(n)}</button>`).join("")}</div>`;
   return barra("Material para días de lluvia", "Preparar cuadernillo") + `<main class="wrap mt">
    <section class="card" style="background:#FFF8EC;border:2px solid #E8A33D"><p class="small">${CU_AVISO}</p></section>
@@ -244,6 +248,7 @@ VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.plane
     <div class="campo"><span>Actividades</span>${chips("acad")}</div><div class="campo"><span>Juegos para dos o más <small>· con un hermano, primo o adulto</small></span>${chips("dos")}</div>
     <div class="campo"><span>Retos para jugar solo</span>${chips("solo")}</div><div class="campo"><span>Sin papel <small>· para cuando se va la luz</small></span>${chips("sin")}</div></section>
    <section class="card"><h3>Lo que quiere repasar <small class="muted">· opcional</small></h3>
+    <label class="campo"><span>Maestro(a) del grupo <small>· sale en la portada y en cada hoja</small></span><input id="cuMae" maxlength="80" value="${esc(F.maestro)}" placeholder="Ej. Mtra. Verónica Ortega Ortega"></label>
     <label class="campo"><span>Contenido para repasar</span><input id="cuRep" maxlength="200" value="${esc(F.repaso)}" placeholder="Ej. fracciones equivalentes, uso de mayúsculas, tablas del 6 al 9"></label>
     <label class="campo"><span>Tema o mascota <small>· si lo deja vacío, Tlami propone uno</small></span><input id="cuTem" maxlength="120" value="${esc(F.tema)}" placeholder="Ej. los animales del campo, una tortuguita del mar"></label>
     <div class="fila fin mt"><button class="btn p tlami-b" id="cuGen">${ic("chispa", 18)} Generar cuadernillo</button></div></section></main>`; };
@@ -251,17 +256,17 @@ ENLAZAR.cuNuevo = () => { const F = S.CU; if (!F || !$("#cuGen")) return; const 
   toggle("#cuG [data-g]", "g", b => { F.grado = +b.dataset.g; $$("#cuG [data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   toggle("#cuD [data-d]", "d", b => { F.dias = +b.dataset.d; $$("#cuD [data-d]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t, i = F.tipos.indexOf(t); i >= 0 ? F.tipos.splice(i, 1) : F.tipos.push(t); b.setAttribute("aria-pressed", i < 0); });
-  $("#cuRep").oninput = e => F.repaso = e.target.value; $("#cuTem").oninput = e => F.tema = e.target.value;
+  $("#cuRep").oninput = e => F.repaso = e.target.value; $("#cuMae").oninput = e => F.maestro = e.target.value; $("#cuTem").oninput = e => F.tema = e.target.value;
   $("#cuGen").onclick = () => cuGenerar(gAct(), F); };
 async function cuGenerar(g, F, previo) { if (!F.tipos.some(t => cuCat(t) === "acad")) return toast("Elija al menos una actividad (lectura, problemas…).");
   if (!F.tipos.some(t => ["dos", "solo"].includes(cuCat(t)))) return toast("Elija al menos un juego: así el material es más entretenido.");
   const plan = cuPlan(F.tipos, F.dias); let R;
   tlamiEspera(`Tlami está preparando ${F.dias} ${F.dias === 1 ? "día" : "días"} de actividades y juegos para ${F.grado}.° grado. Puede tardar hasta un minuto.`);
-  try { if (DEMO) { await new Promise(r => setTimeout(r, 1200)); R = cuDemo(plan, F.grado); }
-    else { const j = await aulaPost("aulaIA", { modo: "lluvia", grado: F.grado, dias: F.dias, plan, repaso: F.repaso, tema: F.tema }, 180000); R = j.r; } }
+  try { if (DEMO) { await new Promise(r => setTimeout(r, 1200)); R = cuDemo(plan, F.grado, F.maestro); }
+    else { const j = await aulaPost("aulaIA", { modo: "lluvia", grado: F.grado, dias: F.dias, plan, repaso: F.repaso, tema: F.tema, maestro: (F.maestro || "").trim(), escuela: g.escuela || "", lugar: cuLugar(g) }, 180000); R = j.r; } }
   catch (e) { cerrarDlg(); return tlamiError(e); }
   cerrarDlg(); if (!R || !(R.dias || []).length) return toast("Tlami no pudo terminar el cuadernillo. Intente de nuevo.");
-  cuArmar(R, F.grado); const c = previo || { id: uid(), gid: g.id }; Object.assign(c, { f: hoy(), grado: F.grado, dias: F.dias, tipos: F.tipos.slice(), repaso: F.repaso.trim(), tema: F.tema.trim(), r: R, html: null });
+  cuArmar(R, F.grado); const c = previo || { id: uid(), gid: g.id }; Object.assign(c, { f: hoy(), grado: F.grado, dias: F.dias, tipos: F.tipos.slice(), repaso: F.repaso.trim(), tema: F.tema.trim(), maestro: (F.maestro || "").trim(), r: R, html: null });
   if (!previo) cuLista().push(c); guardar(); if (previo) re(); else ir("cuaderno", { id: c.id }, true);
   toast("<b>Listo.</b> Revíselo antes de imprimir: puede tocar cualquier texto para corregirlo.", 5000); }
 VISTAS.cuaderno = () => { const c = cuDe(S.id); if (!c) return VISTAS.cuadernos(); const g = grDe(c.gid); cuCSS();
@@ -273,7 +278,7 @@ ENLAZAR.cuaderno = () => { const c = cuDe(S.id); if (!c || !$("#cuDoc")) return;
   $("#cuDoc").oninput = () => { clearTimeout(t); t = setTimeout(() => { c.html = $("#cuDoc").innerHTML; guardar(); }, 600); };
   const imp = bn => imprimir(`<style>@page{size:letter;margin:12mm}${CU_CSS}</style><div class="cu-doc${bn ? " cu-bn" : ""}">${cuPaginar($("#cuDoc").innerHTML, c)}</div>`);
   $("#cuImp").onclick = () => imp(false); $("#cuBN").onclick = () => imp(true);
-  $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "" }, c); };
+  $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "", maestro: c.maestro || cuMaestro() }, c); };
   $("#cuB").onclick = async () => { if (!(await confirmar("Se borrará este cuadernillo de su dispositivo.", "Borrar"))) return; D.cuadernos = cuLista().filter(x => x !== c); guardar(); volver(); }; };
 
 /* ---------- hojas completas: si a una hoja le sobra espacio, se llena con algo útil ---------- */
