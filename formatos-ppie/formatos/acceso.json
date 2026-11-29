@@ -373,6 +373,19 @@
       "creado": "2026-11-29T19:13:55.705Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "25488202443b1c8ee3b622f0b4e73b51ca5c13ae3c2c4b0d115829567d818947",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtra. Melissa Alejandra Cruz Barrios",
+      "escuela": "Emiliano Zapata · 02DPR0425Z",
+      "correo": "melissacruzb@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Generado a petición de la Supervisión",
+      "creado": "2026-11-29T19:25:09.000Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
