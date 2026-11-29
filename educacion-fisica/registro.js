@@ -108,7 +108,7 @@ VISTAS.registro = () => { const r = REG(), p = r.paso;
 function grupoRHTML(g) { const r = REG();
   return `<div class="it" style="flex-wrap:wrap"><span class="av">${g.grado && g.grupo ? `${g.grado}°${esc(g.grupo)}` : "?"}</span><span class="tx" style="min-width:160px"><b>${g.alumnos.length} alumnos</b><small>${esc(g.fuente)}</small></span>
    <select data-ge="${g.id}" style="min-height:40px;border:1px solid var(--hilo);border-radius:10px;max-width:170px"><option value="">Escuela…</option>${r.escs.map(e => `<option value="${e.id}" ${e.id === g.escId ? "selected" : ""}>${esc(e.nombre || e.cct)}</option>`).join("")}</select>
-   <select data-gg="${g.id}" style="min-height:40px;border:1px solid var(--hilo);border-radius:10px"><option value="">Grado</option>${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === g.grado ? "selected" : ""}>${n}</option>`).join("")}</select>
+   <select data-gg="${g.id}" style="min-height:40px;border:1px solid var(--hilo);border-radius:10px"><option value="">Grado</option>${[...Array((NIVELES[nivelEsc(r.escs.find(e => e.id === g.escId))] || NIVELES.pri).grados.length).keys()].map(i => i + 1).map(n => `<option ${n === g.grado ? "selected" : ""}>${n}</option>`).join("")}</select>
    <input data-gp="${g.id}" value="${esc(g.grupo)}" placeholder="Grupo" maxlength="3" style="width:64px;min-height:40px;border:1px solid var(--hilo);border-radius:10px;padding:0 8px;text-transform:uppercase">
    <button class="btn s" data-gv="${g.id}">Nombres</button><button class="btn s r" data-gq="${g.id}" aria-label="Quitar">${ic("basura", 16)}</button></div>`; }
 
@@ -177,10 +177,10 @@ function terminarRegistro() { const r = REG(); if (faltaR().length) { pintar(); 
   D.docente = { trato: r.doc.trato, nombre: r.doc.nombre, correo: r.doc.correo, tel: r.doc.tel };
   D.cfg.gmail = r.doc.gmail;
   const viejas = new Set(D.escuelas.map(e => e.cct));
-  r.escs.forEach(e => { const x = { id: e.id, nombre: e.nombre, cct: e.cct, turno: e.turno, zona: e.zona, localidad: e.localidad, dias: e.dias, dirTrato: e.dirTrato, director: e.director, correo: e.correo, supEF: e.supEF, supCorreo: e.supCorreo, logo: e.logo, horario: e.horario, horarioNombre: e.horarioNombre };
+  r.escs.forEach(e => { const x = { id: e.id, nombre: e.nombre, cct: e.cct, nivel: e.nivel || nivelCCT(e.cct), turno: e.turno, zona: e.zona, localidad: e.localidad, dias: e.dias, dirTrato: e.dirTrato, director: e.director, correo: e.correo, supEF: e.supEF, supCorreo: e.supCorreo, logo: e.logo, horario: e.horario, horarioNombre: e.horarioNombre };
     const i = D.escuelas.findIndex(y => y.id === e.id || y.cct === e.cct); if (i >= 0) D.escuelas[i] = Object.assign(D.escuelas[i], x); else D.escuelas.push(x); });
-  r.grupos.forEach(g => { const x = { id: g.id, escId: g.escId, grado: g.grado, grupo: g.grupo, docente: g.docente, correo: g.correo, dias: g.dias, horario: g.hora, alumnos: g.alumnos };
-    const i = D.grupos.findIndex(y => y.id === g.id || (y.escId === g.escId && y.grado === g.grado && y.grupo === g.grupo)); if (i >= 0) D.grupos[i] = Object.assign(D.grupos[i], x); else D.grupos.push(x); });
+  r.grupos.forEach(g => { const x = { id: g.id, escId: g.escId, grado: gradoDeNivel(nivelEsc(r.escs.find(y => y.id === g.escId)), grReal(g.grado)), grupo: g.grupo, docente: g.docente, correo: g.correo, dias: g.dias, horario: g.hora, alumnos: g.alumnos };
+    const i = D.grupos.findIndex(y => y.id === g.id || (y.escId === g.escId && y.grado === x.grado && y.grupo === g.grupo)); if (i >= 0) D.grupos[i] = Object.assign(D.grupos[i], x); else D.grupos.push(x); });
   D.cfg.bienvenida = true; D.cfg.registro = { fecha: new Date().toISOString(), enviado: false }; delete D.reg; guardar();
   S = { v: "registroListo" }; pintar(); enviarRegistro(true); }
 VISTAS.registroListo = () => { const R = D.cfg.registro || {}, tot = D.grupos.reduce((t, g) => t + activos(g).length, 0);

@@ -17,7 +17,11 @@
     { nombre: "Esc. Prim. Niños Héroes", cct: "02DPR9902B", turno: "Vespertino", zona: "999", localidad: "Ejido El Mirador", dias: [2, 4], dirTrato: "Mtro.", director: "Alberto Quintero Salas", correo: "direccion.ninosheroes@ejemplo.mx", supEF: "Mtro. Ricardo Soto Lara", supCorreo: "supervision.ef@ejemplo.mx",
       grupos: [[3, "A", "Mtra. Karla Acosta Valle"], [3, "B", "Mtro. Raúl Bernal Cota"], [5, "A", "Mtra. Silvia Robles Meza"], [5, "B", "Mtro. Manuel Osuna Paz"]], hora: ["14:00", "14:50", "15:40", "16:30"] },
     { nombre: "Esc. Prim. Emiliano Zapata (multigrado)", cct: "02DPR9903C", turno: "Matutino", zona: "999", localidad: "Rancho Agua Clara", dias: [5], dirTrato: "Mtro.", director: "Felipe Arce Montaño (encargado)", correo: "direccion.emilianozapata@ejemplo.mx", supEF: "Mtra. Leticia Bravo Ochoa", supCorreo: "supervisora.ef@ejemplo.mx",
-      grupos: [[2, "A", "Mtro. Felipe Arce Montaño"], [5, "A", "Mtra. Norma Cuevas Ríos"]], hora: ["09:00", "10:00"] }
+      grupos: [[2, "A", "Mtro. Felipe Arce Montaño"], [5, "A", "Mtra. Norma Cuevas Ríos"]], hora: ["09:00", "10:00"] },
+    { nombre: "Jardín de Niños Rosaura Zapata", cct: "02DJN9904D", nivel: "pre", turno: "Matutino", zona: "999", localidad: "Colonia Las Flores", dias: [2], dirTrato: "Mtra.", director: "Elena Ríos Camacho", correo: "direccion.rosaurazapata@ejemplo.mx", supEF: "Mtro. Ricardo Soto Lara", supCorreo: "supervision.ef@ejemplo.mx",
+      grupos: [[12, "A", "Mtra. Lucía Garza Peña"], [13, "A", "Mtra. Teresa Luna Rangel"]], hora: ["09:00", "09:40"] },
+    { nombre: "Esc. Sec. Gral. Lázaro Cárdenas", cct: "02DES9905E", nivel: "sec", turno: "Matutino", zona: "999", localidad: "Ejido El Mirador", dias: [4], dirTrato: "Mtro.", director: "Hugo Salcido Ramos", correo: "direccion.lazarocardenas@ejemplo.mx", supEF: "Mtro. Ricardo Soto Lara", supCorreo: "supervision.ef@ejemplo.mx",
+      grupos: [[7, "A", "Mtra. Irene Félix Soto"], [9, "A", "Mtro. Arturo Peralta Gil"]], hora: ["08:00", "08:50"] }
   ];
   /* Capacitación (demo.html?capacitacion): escuelas reales de la Zona 050, con maestros y alumnos ficticios */
   if (window.ULAMA_CAP) ESC = [
@@ -29,8 +33,8 @@
       grupos: [[2, "A", "Mtra. Norma Cuevas Ríos"], [5, "A", "Mtra. Adriana Valentina Zavala Cruz"]], hora: ["09:00", "10:00"] }
   ];
   const haceDias = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const CONT = { 3: "Capacidades y habilidades motrices.", 4: "Pensamiento lúdico, estratégico y creativo.", 5: "Interacción motriz." };
-  const INSTR = { 3: "rubrica", 4: "escala", 5: "cotejo" };
+  const CONT = { 2: "Posibilidades de movimiento en diferentes espacios, para favorecer las habilidades motrices.", 3: "Capacidades y habilidades motrices.", 4: "Pensamiento lúdico, estratégico y creativo.", 5: "Interacción motriz.", 6: "Pensamiento lúdico, estratégico y creativo." };
+  const INSTR = { 2: "cotejo", 3: "rubrica", 4: "escala", 5: "cotejo", 6: "rubrica" };
   const OBS_B = ["Propone estrategias a su equipo y ayuda a los demás.", "Muestra mucho entusiasmo; anima a sus compañeros.", "Coordina muy bien sus movimientos en los desplazamientos.", "Respeta los acuerdos y sabe esperar su turno.", "Mejoró mucho en el control del balón."];
   const OBS_M = ["Le cuesta respetar turnos; se platicó con él/ella.", "Se distrae con facilidad durante las indicaciones.", "Prefiere no participar en juegos de contacto; buscar alternativas.", "Necesita apoyo en el equilibrio estático.", "Se frustra cuando su equipo pierde; trabajar la tolerancia."];
 

@@ -32,11 +32,11 @@
     return `<div class="doc ${i ? "salto" : ""}">${encabezado(e, "Sesión de Educación Física")}
     <div class="datos"><span><b>Fecha:</b> ${DSEM_L[d.getDay()]} ${fLarga(f)}</span><span><b>Grupo:</b> ${grNom(g)}</span><span><b>Horario:</b> ${esc(horaDe(g) || "—")}</span>
     <span><b>Docente de E. F.:</b> ${esc(docNombre())}</span><span><b>Docente del grupo:</b> ${esc(g.docente || "—")}</span><span><b>Sesión:</b> ${n} de ${p.sesiones.length} · ${p.min} min</span></div>
-    <table><tbody><tr><th style="width:20%">Planeación</th><td>${esc(p.titulo)}</td></tr><tr><th>Contenido</th><td>${esc(p.cont)}</td></tr>${p.pdas && p.pdas[g.grado] ? `<tr><th>PDA ${g.grado}.°</th><td>${esc(p.pdas[g.grado])}</td></tr>` : ""}
+    <table><tbody><tr><th style="width:20%">Planeación</th><td>${esc(p.titulo)}</td></tr><tr><th>Contenido</th><td>${esc(p.cont)}</td></tr>${p.pdas && p.pdas[g.grado] ? `<tr><th>PDA ${grEt(g.grado)}</th><td>${esc(p.pdas[g.grado])}</td></tr>` : ""}
      <tr><th>Sesión</th><td><b>${esc(s.t)}</b>${s.est ? ` (${esc(s.est)})` : ""}. ${esc(s.para || "")}</td></tr></tbody></table>
     <h2>Desarrollo de la sesión</h2><table><thead><tr><th style="width:17%">Momento</th><th>Actividades</th></tr></thead><tbody>
      <tr><td><b>Inicio</b></td><td>${esc(s.charla || "")}${s.act ? `<br><b>Activación: ${esc(J(s.act).n)}</b>${J(s.act).min ? ` (${J(s.act).min} min)` : ""}. ${esc(reglas(s.act))}` : ""}</td></tr>
-     <tr><td><b>Desarrollo</b></td><td>${(s.ppal || []).map(k => `<b>${esc(J(k).n)}</b>${J(k).min ? ` (${J(k).min} min)` : ""}. ${esc(reglas(k))}`).join("<br>")}${s.mg ? `<br><i>${Object.entries(s.mg).map(([k, v]) => `Fase ${esc(k)}: ${esc(v)}`).join(" · ")}</i>` : ""}</td></tr>
+     <tr><td><b>Desarrollo</b></td><td>${(s.ppal || []).map(k => `<b>${esc(J(k).n)}</b>${J(k).min ? ` (${J(k).min} min)` : ""}. ${esc(reglas(k))}`).join("<br>")}${mgDe(s.mg, p).length ? `<br><i>${mgDe(s.mg, p).map(([k, v]) => `${k === "2" ? "Preescolar" : k === "6" ? "Secundaria" : "Fase " + esc(k)}: ${esc(v)}`).join(" · ")}</i>` : ""}</td></tr>
      <tr><td><b>Cierre</b></td><td>${s.calma ? `<b>Vuelta a la calma: ${esc(J(s.calma).n)}</b>. ${esc(reglas(s.calma))}<br>` : ""}${(s.cierre || []).map(esc).join(" ")}</td></tr>
      <tr><td><b>Evaluación</b></td><td>${esc(s.eval || "")}</td></tr>
      ${s.planB ? `<tr><td><b>Plan B</b></td><td>Si llueve o hace mucho calor: <b>${esc(J(s.planB).n)}</b> (bajo techo o a la sombra). ${esc(reglas(s.planB))}</td></tr>` : ""}
@@ -47,7 +47,7 @@
     return `<div class="doc ${i ? "salto" : ""}">${encabezado(e, "Clases de Educación Física del día")}
     <div class="datos"><span><b>Fecha:</b> ${DSEM_L[d.getDay()]} ${fLarga(f)}</span><span><b>Docente de E. F.:</b> ${esc(docNombre())}</span><span><b>Clases:</b> ${L.length}</span></div>
     <table><thead><tr><th>Hora</th>${e ? "" : "<th>Escuela</th>"}<th>Grupo</th><th>Sesión</th><th>Activación · Juegos · Calma</th><th>Material</th><th>Qué evaluar</th><th class="c">✓</th></tr></thead><tbody>
-    ${L.map(x => `<tr><td>${esc(horaDe(x.g) || "")}</td>${e ? "" : `<td>${esc((escDe(x.g.escId) || {}).nombre || "")}</td>`}<td>${x.g.grado}° ${esc(x.g.grupo || "")}</td><td><b>${x.n}. ${esc(x.s.t)}</b><br>${esc(x.p.titulo)}</td>
+    ${L.map(x => `<tr><td>${esc(horaDe(x.g) || "")}</td>${e ? "" : `<td>${esc((escDe(x.g.escId) || {}).nombre || "")}</td>`}<td>${esc(grNom(x.g))}</td><td><b>${x.n}. ${esc(x.s.t)}</b><br>${esc(x.p.titulo)}</td>
      <td>${[x.s.act && J(x.s.act).n, ...(x.s.ppal || []).map(k => "<b>" + esc(J(k).n) + "</b>"), x.s.calma && J(x.s.calma).n].filter(Boolean).map(t => t.startsWith("<b>") ? t : esc(t)).join(" · ")}</td><td>${esc(material(x.s).join(", "))}</td><td>${esc(x.s.eval || "")}</td><td></td></tr>`).join("")}</tbody></table></div>`; }
   function docClases(L, modo) { if (modo === "resumen") { const dias = [...new Set(L.map(x => x.f))]; return dias.map((f, i) => resumenDia(f, L.filter(x => x.f === f), i)).join(""); }
     return L.map(hojaClase).join(""); }
@@ -69,7 +69,7 @@
        <p class="small muted mb">¿Qué clases quiere?</p><div class="chips mb">${[["hoy", "Hoy"], ["man", "Mañana"], ["sem", "Esta semana"], ["prox", "Próxima semana"], ["fec", "Elegir fechas"]].map(([k, t]) => chip("data-qp", k, Q.per === k, t)).join("")}</div>
        ${Q.per === "fec" ? `<div class="dos"><label class="campo"><span>Desde</span><input type="date" id="qD" value="${Q.desde}"></label><label class="campo"><span>Hasta</span><input type="date" id="qH" value="${Q.hasta}"></label></div>` : ""}
        ${D.escuelas.length > 1 ? `<label class="campo"><span>Escuela</span><select id="qE"><option value="">Todas</option>${D.escuelas.map(e => `<option value="${e.id}" ${Q.esc === e.id ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select></label>` : ""}
-       ${gsB.length > 1 ? `<p class="small muted">Grupos <span class="muted">(sin marcar = todos)</span></p><div class="chips mb">${gsB.map(g => chip("data-qg", g.id, Q.gs.has(g.id), (D.escuelas.length > 1 && !Q.esc ? esc(corta((escDe(g.escId) || {}).nombre)) + " · " : "") + g.grado + "° " + esc(g.grupo || ""))).join("")}</div>` : ""}
+       ${gsB.length > 1 ? `<p class="small muted">Grupos <span class="muted">(sin marcar = todos)</span></p><div class="chips mb">${gsB.map(g => chip("data-qg", g.id, Q.gs.has(g.id), (D.escuelas.length > 1 && !Q.esc ? esc(corta((escDe(g.escId) || {}).nombre)) + " · " : "") + esc(grNom(g)))).join("")}</div>` : ""}
        ${hsB.length > 1 ? `<p class="small muted">Hora <span class="muted">(sin marcar = todas)</span></p><div class="chips mb">${hsB.map(h => chip("data-qh", h, Q.hs.has(h), esc(h))).join("")}</div>` : ""}`}
        <p class="small muted">Formato</p><div class="chips mb">${chip("data-qm", "completa", Q.modo === "completa", "Una hoja por clase, completa")}${chip("data-qm", "resumen", Q.modo === "resumen", "Resumen del día en una tabla")}</div>
        <div class="aviso ${L.length ? "" : "r"}" style="margin:0 0 12px">${L.length ? `<b>${L.length} ${L.length === 1 ? "clase" : "clases"}</b>${Q.modo === "completa" ? ` · ${L.length} ${L.length === 1 ? "hoja" : "hojas"}` : ""}` : "No hay clases planeadas con esos datos. Revise que sus grupos tengan planeación y días de clase."}</div>

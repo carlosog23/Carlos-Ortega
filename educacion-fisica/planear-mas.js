@@ -43,7 +43,8 @@ const PARA_EST = {
 const FIJOS = ["inventamos", "rally", "circuito"];   // juegos que son la sesión misma: se conservan
 const fasesDeGrupos = ids => [...new Set(ids.map(grDe).filter(Boolean).map(g => faseDe(g.grado)))];
 const juegoEnFase = (j, fases) => !fases.length || !j.fases || !j.fases.length || fases.some(f => j.fases.includes(f));
-function poolJ(ests, fases) { return Object.keys(JUEGOS).filter(k => { const j = JUEGOS[k]; return j && ests.includes(j.est) && juegoEnFase(j, fases); }); }
+function poolJ(ests, fases) { const L = Object.keys(JUEGOS).filter(k => { const j = JUEGOS[k]; return j && ests.includes(j.est) && juegoEnFase(j, fases); });
+  if (fases.length && fases.every(f => f === 2 || f === 6)) { const propios = L.filter(k => (JUEGOS[k].fases || []).some(f => fases.includes(f))); if (propios.length >= 2) return propios; } return L; }
 function usadosRecientes(grupos, sinPlan) { const m = new Set();
   D.planes.filter(p => p.id !== sinPlan && (p.grupos || []).some(g => grupos.includes(g))).slice(-4)
     .forEach(p => p.sesiones.forEach(s => [s.act, ...(s.ppal || []), s.calma, s.planB].filter(Boolean).forEach(k => m.add(k))));
@@ -57,7 +58,7 @@ function variarSesion(s, fases, ya, rec, base, primera, cambiarPrincipal) {
   const ests = ROL_EST[s.est] || ROL_EST["Consolidación"], n = Math.max(1, (base ? base.ppal : s.ppal || []).length);
   s.act = elegirJ(ROL_EST.act, fases, ya, rec, s.act);
   const p0 = base && base.ppal[0];
-  const conservar = p0 && !cambiarPrincipal && primera && (FIJOS.includes(p0) || !rec.has(p0));
+  const conservar = p0 && !cambiarPrincipal && primera && juegoEnFase(JUEGOS[p0] || {}, fases) && (FIJOS.includes(p0) || !rec.has(p0));
   const ppal = [];
   if (conservar) { ppal.push(p0); ya.add(p0); } else ppal.push(elegirJ(ests, fases, ya, rec, s.ppal[0]));
   while (ppal.length < n) ppal.push(elegirJ(ests, fases, ya, rec, (s.ppal || [])[ppal.length]));
@@ -239,8 +240,8 @@ function lotesPlan(selG, sep) { const out = [];
 /* ---------- PDA separados ---------- */
 function pdaPartes(t) { return String(t || "").split(/\n+|(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿])|;\s+(?=[A-ZÁÉÍÓÚÑ])/).map(x => x.trim().replace(/^[•\-–]\s*/, "")).filter(x => x.length > 3); }
 function pdaHTML(gr, t, sinMargen) { const P = pdaPartes(t);
-  if (P.length < 2) return `<p class="small ${sinMargen ? "" : "mt"}" style="margin-bottom:0"><b>PDA ${gr}.°:</b> ${esc(t)}</p>`;
-  return `<div class="small ${sinMargen ? "" : "mt"}"><b>PDA ${gr}.° (${P.length}):</b><ol style="margin:4px 0 0;padding-left:20px">${P.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`; }
+  if (P.length < 2) return `<p class="small ${sinMargen ? "" : "mt"}" style="margin-bottom:0"><b>PDA ${grEt(gr)}:</b> ${esc(t)}</p>`;
+  return `<div class="small ${sinMargen ? "" : "mt"}"><b>PDA ${grEt(gr)} (${P.length}):</b><ol style="margin:4px 0 0;padding-left:20px">${P.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`; }
 
 /* ---------- lista de planeaciones separada por grado ---------- */
 function etiquetaGrados(p) { const g = gradosDePlan(p); return !g.length ? "Sin grupos" : g.length === 1 ? g[0] + ".° grado" : "Varios grados (" + g.map(x => x + ".°").join(", ") + ")"; }

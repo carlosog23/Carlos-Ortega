@@ -9,7 +9,7 @@ const AD_TIPOS = ["Accidente", "Conducta inadecuada", "Inasistencias", "Falta de
 const AD_DE_INC = { "Lesión o accidente": "Accidente", "Pelea o agresión": "Conducta inadecuada", "Conducta": "Conducta inadecuada", "Malestar o salud": "Enfermedad" };
 const AD_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const adFechaLarga = v => { if (!v) return ""; const [y, m, d] = v.split("-").map(Number); return `${d} de ${AD_MESES[m - 1]} de ${y}`; };
-const adGrado = g => g ? `${g.grado}° ${g.grupo || ""}`.trim() : "";
+const adGrado = g => g ? grNom(g) : "";
 
 /* ---------- medición y acomodo del texto (igual que en Tlamatini) ---------- */
 function adTexto(font) {
