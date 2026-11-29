@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 102;   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 103;   // v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -1765,6 +1765,9 @@ const ACCIONES = {
     const l = leer_('trb');
     const previo = t.id ? l.find(x => x.id === t.id) : null;
     if (t.curp && l.some(x => x.curp === t.curp && x.id !== t.id)) throw new Error('Ya hay un trabajador con la CURP ' + t.curp + '.');
+    // v103: el correo institucional siempre es @bcedu.mx
+    t.correoInst = String(t.correoInst || '').replace(/\s+/g, '').toLowerCase();
+    if (t.correoInst && !/^[a-z0-9._-]+@bcedu\.mx$/.test(t.correoInst)) throw new Error('El correo institucional debe terminar en @bcedu.mx (por ejemplo, nombre.apellido@bcedu.mx). Revise: ' + t.correoInst);
     const ahora = ahora_();
     if (!previo) {
       t.id = 'trb-' + Utilities.getUuid().slice(0, 8);
@@ -5345,6 +5348,7 @@ function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { grupoCorreccion_(); } catch (e) {}
   try { solMigrar_(); } catch (e) {}
+  try { correosCorreccion_(); } catch (e) {}
   try { limpiarCorreosNoEnviar_(); } catch (e) {}
   try { tlpEnvioDiario_(); } catch (e) { bitacora_('tlamatini', '', [], 'Enlaces personales de Tlamatini', 'error: ' + e.message); }
   try { revisarEvidencias_({ desdeCero: true, limite: 150000 }); } catch (e) { bitacora_('evidencias', '', [], 'Revisión diaria del Drive', 'error: ' + e.message); }
@@ -5424,6 +5428,7 @@ function corCfg_() {
 }
 /** Disparador de cada hora. */
 function revisarCorreos() {
+  try { correosCorreccion_(); } catch (e) {}
   try { revisarCorreos_({}); } catch (e) { bitacora_('correos', '', [], 'Lectura del correo', 'error: ' + e.message); }
 }
 /** Ejecute esta función UNA vez después de actualizar: deja programada la lectura del correo cada hora y hace la primera. */
@@ -6336,6 +6341,7 @@ function tlpNombre_(t) { return [tlpTitulo_(t.nombre), tlpTitulo_(t.paterno), tl
 /** Público: Tlamatini entra con el enlace personal y recibe solo lo de esa persona */
 function tlpPerfil_(d) {
   try { grupoCorreccion_(); } catch (e) {}
+  try { correosCorreccion_(); } catch (e) {}
   const tok = String(d.tok || '');
   if (tok.length < 20) throw new Error('El enlace está incompleto.');
   const id = tlpProps_().getProperty('tlpH-' + sha_(tok));
@@ -7392,4 +7398,34 @@ function grupoCorreccion_() {
   t.actualizado = ahora_(); t.actualizadoPor = 'Supervisión'; guardar_('trb', t);
   P.setProperty(K, 'hecho: ' + (antes || 'vacío') + ' → 4.° B');
   bitacora_('personal', '02DPR0210Z', [], 'Corrección de grupo', 'hecho: ' + (antes || 'vacío') + ' → 4.° B');
+}
+
+/* Corrección de una sola vez pedida por la Supervisión (29 de noviembre de 2026): correos institucionales con error en el padrón.
+   Se corrigen, queda anotado en el historial de cada persona y se le envía su enlace personal de Tlamatini al correo correcto.
+   Corre con la tarea de cada hora (lectura del correo) o cuando alguien abre su enlace personal, lo que pase primero. */
+function correosCorreccion_() {
+  const P = PropertiesService.getScriptProperties(), K = 'fix-correos-2026-11-29';
+  if (P.getProperty(K)) return;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try {
+    if (P.getProperty(K)) return;
+    const CAMBIOS = { 'trb-10289c81': 'melissacruzb@bcedu.mx', 'trb-d7a411ff': 'teresaaguilar@bcedu.mx', 'trb-e264d85f': 'mperez@bcedu.mx' };
+    const l = leer_('trb'), TP = tlpProps_(), res = [];
+    Object.keys(CAMBIOS).forEach(id => {
+      const t = l.find(r => r.id === id); if (!t || t.estado === 'baja') { res.push(id + ': no encontrado'); return; }
+      const antes = String(t.correoInst || ''), nuevo = CAMBIOS[id];
+      if (antes !== nuevo) {
+        t.correoInst = nuevo;
+        t.historial = (Array.isArray(t.historial) ? t.historial : []).concat([{ f: ahora_(), tipo: 'cambio', por: 'Supervisión', txt: 'Corrección del correo institucional (antes: ' + (antes || 'vacío') + '): ' + nuevo }]).slice(-80);
+        t.actualizado = ahora_(); t.actualizadoPor = 'Supervisión'; guardar_('trb', t);
+      }
+      let x = tlpDe_(id);
+      if (!x || x.anulado) { if (x && x.h) TP.deleteProperty('tlpH-' + x.h); x = tlpNuevo_(id, TP, 'Supervisión'); }
+      try { tlpCorreo_(Object.assign({}, t, { correoInst: nuevo }), x.tok); x.enviado = new Date().toISOString(); res.push(tlpNombre_(t) + ': ' + nuevo + ' · enlace enviado'); }
+      catch (e) { res.push(tlpNombre_(t) + ': ' + nuevo + ' · el enlace no salió (' + e.message + ')'); }
+      TP.setProperty('tlpT-' + id, JSON.stringify(x));
+    });
+    P.setProperty(K, res.join(' | ').slice(0, 8000));
+    bitacora_('personal', '', [], 'Corrección de correos institucionales', res.join(' | '));
+  } finally { lock.releaseLock(); }
 }
