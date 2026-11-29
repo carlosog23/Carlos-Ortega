@@ -214,6 +214,8 @@ const HOJAS = {
   // Suspensión oficial de clases (v94): la decreta el Gobierno del Estado por recomendación de Protección Civil; la Supervisión la publica
   // para TODO el personal de la zona. archivo: { id, nombre, tipo, url } del comunicado (imagen o PDF) en el Drive de la Supervisión
   sus: ['id', 'titulo', 'desde', 'hasta', 'turno', 'mensaje', 'archivo', 'creadoPor', 'creadoNombre', 'creado', 'avisados', 'cancelada'],
+  // Solicitudes de enlace desde la página «Apps para docentes» (v98): las atiende la Supervisión en el Generador de enlaces
+  sol: ['id', 'fecha', 'nombre', 'escuela', 'zona', 'correo', 'app', 'estado', 'atendida', 'por'],
   ppie: ['id', 'cct', 'escuela', 'grupo', 'prot', 'protT', 'caso', 'casoT', 'emergencia', 'maestro', 'huella', 'inicio', 'recibido', 'hechos', 'total', 'cerrado', 'actualizado', 'visto', 'vistoPor', 'nota', 'avisados'],
   ate: ['id', 'cct', 'tipo', 'asunto', 'fecha', 'horaIni', 'horaFin', 'atendieron', 'descripcion', 'fotos', 'acuerdos', 'conclusion', 'estado', 'confidencial',
         'segId', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'cerrada', 'cerradaPor', 'lugar', 'informe'],
@@ -272,11 +274,11 @@ const HOJAS = {
   tra: ['id', 'tipo', 'asunto', 'persona', 'cct', 'instancia', 'oficioId', 'folio', 'fechaInicio', 'estado', 'proxima', 'responsable', 'notas', 'historial', 'creadoPor', 'creado', 'actualizado', 'cerrado'],
   pen: ['id', 'titulo', 'detalle', 'prioridad', 'categoria', 'cct', 'limite', 'estado', 'confidencial', 'respuestas', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'atendido', 'atendidoPor', 'visto', 'editado']
 };
-const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
+const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sol: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 97;   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 98;   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -588,6 +590,11 @@ function doPost(e) {
     // Ulama · visita del supervisor: el docente sube su paquete de revisión (dura 6 h) y el supervisor lo baja con el código o el QR
     if (q.accion === 'ulamaRevSubir') return json_(Object.assign({ ok: true }, ulamaRevSubir_(q)));
     if (q.accion === 'ulamaRevBajar') return json_(Object.assign({ ok: true }, ulamaRevBajar_(q)));
+    // Página «Apps para docentes»: cualquier docente pide su enlace; la solicitud llega al Generador de enlaces
+    if (q.accion === 'solicitarEnlace') {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { return json_(Object.assign({ ok: true }, solicitarEnlace_(q.datos || {}))); } finally { lock.releaseLock(); }
+    }
     // Tlamatini Aula · «¿Qué está pasando?»: el docente activa un protocolo del PPIE; se avisa a la Dirección y a la Supervisión
     if (q.accion === 'ppieAviso' || q.accion === 'ppieAvance') {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -7248,3 +7255,49 @@ function susCancelar_(yo, d) {
   if (!a.cancelada) { a.cancelada = ahora_(); guardar_('sus', a); bitacora_('suspension', a.id, [], a.titulo, 'retirada por ' + yo.nombre); }
   return susDatos_();
 }
+
+/* ===================== Solicitudes de enlace (v98) =====================
+   La página pública «Apps para docentes» (docentes/ en GitHub Pages) manda nombre, escuela, zona, correo y la app que se pide.
+   No pide enlace: por eso se limita (campo trampa, topes por hora y por día, máximo de pendientes y una sola solicitud
+   pendiente por correo y app). La Supervisión las ve en el Generador de enlaces, pone la vigencia y envía; o las elimina. */
+const SOL_APPS = ['tlamatini', 'aula', 'aulapre', 'aulaesp', 'ulama'];
+function solicitarEnlace_(d) {
+  if (String(d.web || '').trim()) return { recibida: true };   // campo trampa: lo llenan los robots, no las personas
+  const L = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const o = { nombre: L(d.nombre, 100), escuela: L(d.escuela, 150), zona: L(d.zona, 40), correo: L(d.correo, 120).toLowerCase(), app: SOL_APPS.indexOf(String(d.app)) >= 0 ? String(d.app) : 'tlamatini' };
+  if (o.nombre.length < 5 || o.nombre.split(' ').length < 2) throw new Error('Escriba su nombre completo.');
+  if (o.escuela.length < 3) throw new Error('Escriba el nombre de su escuela.');
+  if (!o.zona) throw new Error('Escriba su zona escolar.');
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(o.correo)) throw new Error('Revise su correo electrónico.');
+  const cache = CacheService.getScriptCache(), cuenta = (k, tope, seg) => { const n = (parseInt(cache.get(k), 10) || 0) + 1; if (n > tope) throw new Error('En este momento hay muchas solicitudes. Intente más tarde.'); cache.put(k, String(n), seg); };
+  cuenta('solHora', 40, 3600); cuenta('solDia-' + hoy_(), 200, 86400);
+  const todas = leer_('sol'), pend = todas.filter(x => x.estado === 'pendiente');
+  if (pend.length >= 400) throw new Error('Por ahora no se reciben más solicitudes. Intente en unos días.');
+  const previa = pend.find(x => x.correo === o.correo && x.app === o.app);
+  if (previa) { Object.assign(previa, o, { fecha: ahora_() }); guardar_('sol', previa); return { recibida: true, repetida: true }; }
+  guardar_('sol', Object.assign({ id: 'sol-' + Utilities.getUuid().slice(0, 13), fecha: ahora_(), estado: 'pendiente', atendida: '', por: '' }, o));
+  return { recibida: true };
+}
+const SOL_ACCIONES = {
+  solicitudes: (yo) => { soloAdmin_(yo); return { sol: leer_('sol').filter(x => x.estado === 'pendiente').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) }; },
+  solicitudBorrar: (yo, d) => {
+    soloAdmin_(yo);
+    const sh = hoja_('sol'), n = sh.getLastRow(); if (n < 2) return { ok: true };
+    const ids = sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0])), i = ids.indexOf(String(d.id || ''));
+    if (i >= 0) sh.deleteRow(i + 2);
+    return { ok: true };
+  },
+  // Envía el enlace por correo desde la cuenta de la Supervisión y deja la solicitud como atendida
+  solicitudEnviar: (yo, d) => {
+    soloAdmin_(yo);
+    const o = buscar_('sol', String(d.id || '')); if (!o) throw new Error('Esa solicitud ya no existe.');
+    const texto = String(d.texto || '').slice(0, 6000), asunto = String(d.asunto || 'Su enlace de acceso').slice(0, 150);
+    if (!/#acceso=/.test(texto)) throw new Error('El mensaje no trae el enlace.');
+    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Hoy ya no quedan envíos de correo disponibles. Copie el mensaje y envíelo por WhatsApp o desde su correo.');
+    const html = '<div style="font:15px/1.55 Arial,sans-serif;color:#1B2740">' + texto.split('\n').map(l => { const t = l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); return /^https?:\/\//.test(l.trim()) ? '<a href="' + t.trim() + '">' + t + '</a>' : t; }).join('<br>') + '</div>';
+    MailApp.sendEmail({ to: o.correo, subject: asunto, body: texto, htmlBody: html, name: Z().supervisor || REMITENTE, replyTo: CORREO_SUPERVISION });
+    o.estado = 'atendida'; o.atendida = ahora_(); o.por = yo.nombre || ''; guardar_('sol', o);
+    return { ok: true, correo: o.correo, cuota: MailApp.getRemainingDailyQuota() };
+  }
+};
+Object.assign(ACCIONES, SOL_ACCIONES);

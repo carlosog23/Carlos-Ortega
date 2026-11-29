@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apps para docentes · Tlamatini</title>
+<meta name="description" content="Las apps de Tlamatini para el trabajo diario de los docentes: Tlamatini, Tlamatini Aula, Preescolar, Especial y Ulama. Conócelas y pide tu enlace.">
+<link rel="icon" href="../tlamatini-aula/img/aula-icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
+     Apps para docentes: cada quien elige qué app conocer y pide su enlace. La solicitud llega al servidor de Tequio de la zona
+     y la Supervisión la atiende en el Generador de enlaces (centro-apps/enlaces.html, pestaña «Solicitudes»). -->
+<style>
+/* Layout: una columna de lectura; arriba se elige la app y abajo se ve lo que contiene */
+:root{
+  --papel:#FBF6EC; --hoja:#FFFDF8; --tinta:#1B2740; --gris:#5E5446; --hilo:#E2D6C2;
+  --anil:#1F3A6B; --anil-s:#E6ECF6; --barro:#B4532A; --maiz:#E8A33D; --maiz-s:#FAEBCB; --jade:#1B7560; --rojo:#A3322A;
+  --pie:#1F3A6B; --pie-t:#E9EEF7; --sombra:0 1px 3px rgba(27,39,64,.12);
+  --f-dis:"Fraunces", Georgia, "Times New Roman", serif; --f-txt:"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{--papel:#141B2A;--hoja:#1B2436;--tinta:#EDE6D8;--gris:#B9AE9C;--hilo:#2E3A52;--anil:#9DB6E8;--anil-s:#22314F;--barro:#F0A07D;--maiz:#F2B85C;--maiz-s:#3A2F1A;--jade:#7ED1B6;--rojo:#F09A90;--pie:#0E1524;--sombra:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papel);color:var(--tinta);font:17px/1.6 var(--f-txt);padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.caja{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-dis);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--anil)}
+:focus-visible{outline:3px solid var(--maiz);outline-offset:2px}
+.portada{padding-block:36px 22px;display:grid;gap:14px}
+.portada small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--barro)}
+.portada h1{font-size:clamp(32px,7vw,46px);color:var(--anil)}
+.portada p{font-size:19px;max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;border:2px solid var(--anil);font:700 16px/1.2 var(--f-txt);text-decoration:none;cursor:pointer;background:transparent;color:var(--anil)}
+.btn.p{background:var(--anil);color:var(--hoja)}
+.btn.m{background:var(--barro);border-color:var(--barro);color:#fff}
+.etq{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--gris);margin:18px 0 10px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.app{display:grid;gap:8px;justify-items:start;text-align:left;background:var(--hoja);border:2px solid var(--hilo);border-radius:16px;padding:12px;cursor:pointer;font:inherit;color:inherit;box-shadow:var(--sombra);min-width:0}
+.app img{width:46px;height:46px;border-radius:12px}
+.app b{font-size:16px;line-height:1.25}
+.app span{font-size:13px;color:var(--gris);line-height:1.35}
+.app[aria-pressed="true"]{border-color:var(--c);outline:2px solid var(--c)}
+.libre{font-size:11px;font-weight:700;color:var(--jade);letter-spacing:.04em}
+.detalle{margin-top:22px;background:var(--hoja);border:1px solid var(--hilo);border-top:6px solid var(--c);border-radius:18px;padding:20px;display:grid;gap:16px;box-shadow:var(--sombra)}
+.det-cab{display:flex;gap:14px;align-items:center}
+.det-cab img{width:64px;height:64px;border-radius:16px;flex:none}
+.det-cab h2{font-size:clamp(26px,5vw,32px)}
+.det-cab p{color:var(--c);font-weight:700}
+.para{color:var(--gris)}
+.grupos{display:grid;gap:16px}
+.grupo h3{font-size:19px;margin-bottom:6px}
+.grupo ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.grupo li{display:grid;grid-template-columns:9px 1fr;gap:10px}
+.grupo li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:9px}
+.grupo li span{color:var(--gris)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px;border-top:1px solid var(--hilo)}
+.nota{font-size:15px;color:var(--gris)}
+.pasos{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.pasos li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--anil);color:var(--hoja);display:grid;place-items:center;font-weight:700}
+.pasos span{color:var(--gris);display:block}
+section.como{margin-top:30px;display:grid;gap:14px}
+section.como h2{font-size:clamp(24px,5vw,30px)}
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--hoja);color:var(--tinta);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(15,22,38,.55)}
+.form{padding:20px;display:grid;gap:12px}
+.form h2{font-size:24px}
+.campo{display:grid;gap:4px;font-size:15px;font-weight:700}
+.campo input,.campo select{font:16px var(--f-txt);padding:11px 12px;border-radius:10px;border:1.5px solid var(--hilo);background:var(--papel);color:var(--tinta);width:100%}
+.trampa{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.msg{font-size:15px;border-radius:10px;padding:10px 12px}
+.msg.mal{background:#F7DEDA;color:#7A2119}
+.msg.ok{background:#DDF1E6;color:#145A3C}
+.fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+footer{margin-top:40px;margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)));background:var(--pie);color:var(--pie-t);padding-block:28px 34px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));text-align:center}
+footer .caja{display:grid;gap:12px;justify-items:center}
+footer p{font-size:15px;opacity:.9}
+footer span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+footer img{width:200px;height:auto}
+@media (prefers-reduced-motion: no-preference){.app,.btn{transition:transform .12s}.app:hover,.btn:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+<main class="caja">
+  <header class="portada">
+    <small>Familia Tlamatini · Supervisión Escolar Zona 050</small>
+    <h1>Apps para docentes</h1>
+    <p>Herramientas hechas por un maestro para maestros: planear, pasar lista, evaluar, hacer tus documentos y cuidar a tus alumnos. Funcionan en tu celular o tu computadora, incluso sin internet.</p>
+    <div><button class="btn m" type="button" data-pedir="">Pide tu enlace al desarrollador</button></div>
+  </header>
+
+  <p class="etq">Elige qué app quieres conocer</p>
+  <div class="apps" id="apps" role="group" aria-label="Apps"></div>
+  <article class="detalle" id="detalle" aria-live="polite"></article>
+
+  <section class="como">
+    <h2>¿Cómo empiezo?</h2>
+    <ol class="pasos">
+      <li><div><b>Pruébala</b><span>Cada app tiene una demostración con datos de ejemplo. Nada se envía ni se guarda.</span></div></li>
+      <li><div><b>Pide tu enlace al desarrollador</b><span>Llena el formulario con tu nombre, escuela, zona y correo. Tu enlace personal te llega a ese correo.</span></div></li>
+      <li><div><b>Ábrelo e instala la app</b><span>Desde tu celular toca «Instalar app»: queda en tu pantalla de inicio y funciona sin internet.</span></div></li>
+    </ol>
+    <p class="nota">Lo que haces en las apps se queda en tu celular o tu computadora. Nadie más ve tu grupo, tus planeaciones ni tus alumnos.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="caja">
+    <p>Supervisión Escolar Zona 050 · Primaria Federalizada · ISEP Baja California<br>Responsabilidad y superación</p>
+    <span>Desarrolladas por</span><img src="../zona050/firma-autor-blanca.svg" alt="Maestro Carlos Ortega" width="200" height="65">
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <form class="form" id="frm" novalidate>
+    <h2 id="dT">Pide tu enlace</h2>
+    <p class="nota">Te llegará a tu correo cuando el desarrollador revise tu solicitud. Tus datos solo se usan para generar tu enlace.</p>
+    <label class="campo" for="fApp">App que quieres usar<select id="fApp"></select></label>
+    <label class="campo" for="fNom">Nombre completo<input id="fNom" autocomplete="name" maxlength="100" required placeholder="Nombre y apellidos"></label>
+    <label class="campo" for="fEsc">Escuela<input id="fEsc" maxlength="150" required placeholder="Nombre de tu escuela"></label>
+    <label class="campo" for="fZon">Zona escolar<input id="fZon" maxlength="40" required inputmode="numeric" placeholder="Ej. 050"></label>
+    <label class="campo" for="fCor">Correo electrónico<input id="fCor" type="email" autocomplete="email" maxlength="120" required placeholder="tucorreo@bcedu.mx"></label>
+    <div class="trampa" aria-hidden="true"><label for="fWeb">No llenar</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
+    <div id="fMsg" hidden></div>
+    <div class="fila"><button class="btn" type="button" id="fNo">Cancelar</button><button class="btn p" type="submit" id="fSi">Enviar solicitud</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const SERVIDOR = "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec";
+const APPS = [
+  { id: "aula", n: "Tlamatini Aula", lema: "El saber, en acción", c: "#1F3A6B", ic: "../tlamatini-aula/img/aula-icono-192.png", corto: "Tu grupo, día a día: primaria y secundaria", url: "../tlamatini-aula/", demo: "../tlamatini-aula/#demo",
+    para: "Para maestras y maestros frente a grupo de primaria y secundaria, también multigrado.",
+    g: [["Planear", ["Proyectos con los contenidos y PDA oficiales del Programa Sintético de tu grado", "Planea con fotos de tu guía de editorial: Tlami arma la planeación con sus actividades", "Tu lectura de la realidad contextualiza los proyectos con tu comunidad", "Avance del programa: qué contenidos ya trabajaste en el ciclo", "Libros de texto 2026-2027 a un toque"]],
+        ["Dar la clase", ["Modo clase: la sesión de hoy paso a paso, con tiempos", "Banco de dinámicas y juegos para iniciar, activar y cerrar, y las que comparten tus compañeros"]],
+        ["Mi grupo y evaluación", ["Sube tu lista de RELweb en PDF y pasa lista con un toque", "Evaluación formativa: la calificación de 5 a 10 y la valoración del trimestre salen solas", "Exámenes en versión A y B con clave, que se califican tocando los errores", "Expediente del alumno y ajustes razonables sugeridos por Tlami"]],
+        ["Herramientas de Tlami", ["Lecturas a la medida: la misma lectura en tres niveles", "Calificar con una foto del examen contestado", "Portafolio del alumno con carpeta para la familia", "Retos de matemáticas para mandar por WhatsApp"]],
+        ["Para ti", ["Preparación para USICAMM: preguntas diarias, práctica por tema y simulacros", "Protocolos del PPIE paso a paso y material para días de lluvia", "Tu libreta con recordatorios y visita de acompañamiento con código QR"]]] },
+  { id: "tlamatini", n: "Tlamatini", lema: "Un camino para la labor docente", c: "#3B3FA0", ic: "../formatos-ppie/img/tlamatini-icono-192.png", corto: "Tus documentos y trámites, listos", url: "../formatos-ppie/", demo: "../formatos-ppie/#demo",
+    para: "Para docentes y directivos. Con el mismo enlace entras a Tlamatini Aula.",
+    g: [["Mi escuela y mis alumnos", ["Alumnos, tutores, teléfonos de emergencia y directorio de la escuela", "Estadística y control escolar: asistencia mensual y edades", "Comunicación con familias: recados, citatorios, avisos y autorizaciones", "Reconocimientos y diplomas, uno por uno o para toda la lista"]],
+        ["Pedagógico", ["Lectura de la realidad, PMCE, programa analítico y planeación", "Ejercicios Integradores (EIA) de las fases 3, 4 y 5"]],
+        ["Dirección y gestión", ["Libros de firmas y de visitas, minuta de CTE, inventarios y pases de salida", "Anexos del PPIE idénticos al formato oficial", "Consejo de Participación Escolar: convocatoria, minuta, comités y plan de trabajo"]],
+        ["Trámites del personal", ["Licencias, correo @bcedu.mx y CURP", "Salario y declaración patrimonial con tus talones de pago", "Formato Único de Beca"]],
+        ["Consulta", ["Calendario escolar oficial de Baja California", "Normatividad y libros de texto", "Seguro escolar: a quién reportar y red de clínicas"]]] },
+  { id: "aulapre", n: "Tlamatini Aula Preescolar", lema: "El saber, en acción · preescolar", c: "#A3306F", ic: "../aula-preescolar/img/aula-icono-192.png", corto: "Para educadoras de jardín de niños", url: "../aula-preescolar/", demo: "../aula-preescolar/#demo",
+    para: "Para educadoras de preescolar (Fase 2).",
+    g: [["Planear y jugar", ["Planeación con los contenidos y PDA de la Fase 2", "Juegos y dinámicas para niñas y niños de 3 a 5 años", "Modo clase con la sesión paso a paso"]],
+        ["Evaluación cualitativa", ["Listas de cotejo por campo formativo: sí, en ocasiones, no", "Observaciones redactadas con Tlami, sin textos repetidos", "En Word o para imprimir, con historial de los tres trimestres"]],
+        ["Mi grupo y para ti", ["Pase de lista y expediente de cada alumno", "Protocolos del PPIE paso a paso", "Preparación para USICAMM y tu libreta con recordatorios"]]] },
+  { id: "aulaesp", n: "Tlamatini Aula Especial", lema: "El saber, en acción · USAER y CAM", c: "#1B7560", ic: "../aula-especial/img/aula-icono-192.png", corto: "Educación especial: USAER, CAM y equipos de apoyo", url: "../aula-especial/", demo: "../aula-especial/#demo",
+    para: "Para el personal de educación especial: USAER, CAM, equipos de apoyo, dirección y supervisión.",
+    g: [["Ruta de atención", ["Escuelas que atiendes y alumnos en seguimiento", "Ficha, evaluación del contexto y registro de barreras para el aprendizaje y la participación", "Evaluación psicopedagógica y plan de intervención con ajustes razonables", "Acuerdos, seguimiento e informes, en Word o PDF"]],
+        ["Organización", ["Agenda y reporte mensual", "Concentrado de tu servicio", "Banco de estrategias y ajustes razonables"]],
+        ["CAM", ["Planeación con los PDA para tu grupo"]]] },
+  { id: "ulama", n: "Ulama", lema: "Educación Física", c: "#C4501A", ic: "../educacion-fisica/img/ulama-icono-192.png", corto: "Para maestros de Educación Física", url: "../educacion-fisica/", demo: "../educacion-fisica/demo.html",
+    para: "Para maestras y maestros de Educación Física de preescolar, primaria y secundaria.",
+    g: [["Tus clases", ["Planea tus sesiones por grupo y grado (fases 2 a 6)", "Juegos tradicionales y de la comunidad", "Pasa lista y evalúa durante la clase"]],
+        ["Evaluación", ["La evaluación del trimestre sale de lo que registras en clase", "Envíala por correo con su PDF"]],
+        ["Para ti", ["Bitácora de tus clases", "Protocolos del PPIE paso a paso", "Comparte tu trabajo con tu supervisor con un código"]]] },
+  { id: "ppie", n: "Protocolos PPIE", lema: "¿Qué está pasando?", c: "#A3322A", ic: "../ppie/img/icono-192.png", corto: "Qué hacer ante una emergencia", url: "../ppie/", libre: true,
+    para: "Para todo el personal escolar. No necesita enlace.",
+    g: [["Paso a paso", ["Accidente, violencia, drogas, amenazas o una emergencia: qué hacer, quién lo hace y a quién llamar", "Teléfonos de emergencia según tu municipio", "Qué anexo del PPIE llenar en cada caso"]]] },
+  { id: "red", n: "Red de apoyo", lema: "¿A quién acudo?", c: "#1798E8", ic: "../zona050/img/icono-180.png", corto: "Instituciones para alumnos y familias", url: "../red-de-apoyo/", libre: true,
+    para: "Para toda la comunidad escolar. No necesita enlace.",
+    g: [["Directorio", ["Instituciones y teléfonos para atender acoso escolar, omisión de cuidados, violencia, salud mental y más"]]] }
+];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pedibles = APPS.filter(a => !a.libre);
+let SEL = (location.hash.slice(1) && APPS.some(a => a.id === location.hash.slice(1))) ? location.hash.slice(1) : "aula";
+
+$("#apps").innerHTML = APPS.map(a => `<button class="app" type="button" data-app="${a.id}" style="--c:${a.c}"><img src="${a.ic}" alt=""><b>${esc(a.n)}</b><span>${esc(a.corto)}</span>${a.libre ? '<span class="libre">SIN ENLACE</span>' : ""}</button>`).join("");
+function pintar() { const a = APPS.find(x => x.id === SEL) || APPS[0];
+  $$("[data-app]").forEach(b => b.setAttribute("aria-pressed", b.dataset.app === a.id));
+  const d = $("#detalle"); d.style.setProperty("--c", a.c);
+  d.innerHTML = `<div class="det-cab"><img src="${a.ic}" alt=""><div><h2>${esc(a.n)}</h2><p>${esc(a.lema)}</p></div></div>
+   <p class="para">${esc(a.para)}</p>
+   <div class="grupos">${a.g.map(([t, L]) => `<div class="grupo"><h3>${esc(t)}</h3><ul>${L.map(x => `<li><span>${esc(x)}</span></li>`).join("")}</ul></div>`).join("")}</div>
+   <div class="acciones">${a.libre ? `<a class="btn p" href="${a.url}" target="_blank" rel="noopener">Abrir ${esc(a.n)}</a>`
+     : `<button class="btn m" type="button" data-pedir="${a.id}">Pide tu enlace al desarrollador</button><a class="btn" href="${a.demo}" target="_blank" rel="noopener">Probar la demostración</a>`}</div>`;
+  d.querySelectorAll("[data-pedir]").forEach(b => b.onclick = () => abrir(b.dataset.pedir)); }
+$$("[data-app]").forEach(b => b.onclick = () => { SEL = b.dataset.app; try { history.replaceState(null, "", "#" + SEL); } catch (e) {} pintar(); $("#detalle").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (APPS.some(a => a.id === h)) { SEL = h; pintar(); } });
+pintar();
+
+/* ---------- formulario para pedir el enlace ---------- */
+const OPC = { aula: "Tlamatini Aula (primaria o secundaria)", tlamatini: "Tlamatini (documentos y trámites)", aulapre: "Tlamatini Aula Preescolar", aulaesp: "Tlamatini Aula Especial (USAER y CAM)", ulama: "Ulama (Educación Física)" };
+$("#fApp").innerHTML = pedibles.map(a => `<option value="${a.id}">${OPC[a.id]}</option>`).join("");
+const dlg = $("#dlg"), msg = (t, ok) => { const m = $("#fMsg"); m.hidden = !t; m.className = "msg " + (ok ? "ok" : "mal"); m.textContent = t || ""; };
+function abrir(id) { const a = APPS.find(x => x.id === id && !x.libre) || APPS.find(x => x.id === SEL && !x.libre) || pedibles[0];
+  $("#fApp").value = a.id; msg(""); $("#fSi").disabled = false; $("#fSi").textContent = "Enviar solicitud"; $("#fNo").textContent = "Cancelar";
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); setTimeout(() => $("#fNom").focus(), 50); }
+$$("[data-pedir]").forEach(b => b.onclick = () => abrir(b.dataset.pedir));
+$("#fNo").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+$("#frm").addEventListener("input", () => { if (!$("#fSi").disabled) msg(""); });
+$("#frm").addEventListener("submit", async ev => { ev.preventDefault();
+  const d = { app: $("#fApp").value, nombre: $("#fNom").value.trim(), escuela: $("#fEsc").value.trim(), zona: $("#fZon").value.trim(), correo: $("#fCor").value.trim(), web: $("#fWeb").value };
+  if (d.nombre.split(/\s+/).length < 2) return msg("Escribe tu nombre completo, con apellidos.");
+  if (d.escuela.length < 3) return msg("Escribe el nombre de tu escuela.");
+  if (!d.zona) return msg("Escribe tu zona escolar.");
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.correo)) return msg("Revisa tu correo electrónico.");
+  const b = $("#fSi"); b.disabled = true; b.textContent = "Enviando…"; msg("");
+  try { const r = await fetch(SERVIDOR, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "solicitarEnlace", datos: d }) });
+    const j = await r.json(); if (!j || !j.ok) throw new Error((j && (j.mensaje || j.error)) || "No se pudo enviar.");
+    msg(`¡Listo! Recibimos tu solicitud. Tu enlace te llegará a ${d.correo} en cuanto el desarrollador la revise. Revisa también la carpeta de spam.`, true);
+    b.textContent = "Enviada"; $("#fNo").textContent = "Cerrar"; $("#frm").reset(); $("#fApp").value = d.app; }
+  catch (e) { b.disabled = false; b.textContent = "Enviar solicitud"; msg(/fetch|network|load failed/i.test(e.message) ? "No se pudo enviar. Revisa tu internet e intenta de nuevo." : e.message); } });
+</script>
+</body>
+</html>

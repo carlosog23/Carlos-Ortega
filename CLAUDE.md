@@ -46,6 +46,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 | `evaluacion-preescolar/` | Evaluación cualitativa de preescolar (Gemini por Apps Script). |
 | `zona050/` | Página pública de la zona: calendario, escuelas, herramientas y **Noticias** (`zona050/noticias/`, una carpeta de fotos por nota en `noticias/img/`). |
 | `red-de-apoyo/` | Directorio de instituciones para situaciones con alumnos y familias. |
+| `docentes/` | **Apps para docentes**: página pública para invitar a docentes de cualquier zona; cada quien elige qué app conocer y pide su enlace con un formulario. Las solicitudes llegan al servidor de Tequio y se atienden en el Generador de enlaces (`centro-apps/enlaces.html`, pestaña «Solicitudes»). |
 | `centro-apps/` | **Centro de Apps**: lanzador de todas las apps, modo normal o administrador, demos. |
 | `mesa-tecnica/` | App de las tabletas de la Mesa Técnica (supervisor y ATP), con PIN por persona. |
 | `aula/`, `imac/`, `z.sh` | **Compu-Tini**: software para rescatar computadoras antiguas (Core 2 Duo, iMac, i5) con Linux Mint; cuentas Maestro y Alumno, biblioteca sin internet, ajedrez en red. `z.sh` es el instalador único. Logo: monitor y ratón, fondo azul. |

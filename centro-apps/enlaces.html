@@ -65,7 +65,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}td b{f
 <header class="top"><div class="top-in">
   <a href="./" title="Centro de Apps"><img src="icon-192.png" alt="Centro de Apps"></a>
   <div class="t"><b>Generador de enlaces</b><span>Supervisión Escolar Zona 050 · Todas las apps</span></div>
-  <div class="der"><div class="tabs" id="tabs" hidden><button data-t="nuevo" aria-pressed="true">Nuevo enlace</button><button data-t="lista" aria-pressed="false">Enlaces</button><button data-t="control" aria-pressed="false">Control</button></div></div>
+  <div class="der"><div class="tabs" id="tabs" hidden><button data-t="nuevo" aria-pressed="true">Nuevo enlace</button><button data-t="sol" aria-pressed="false">Solicitudes<span id="solN"></span></button><button data-t="lista" aria-pressed="false">Enlaces</button><button data-t="control" aria-pressed="false">Control</button></div></div>
 </div></header>
 <main id="vista"></main>
 <div class="toast" id="toast" role="status"></div>
@@ -137,9 +137,9 @@ let T = "nuevo", N = { app: "", rol: "" }, F = { q: "", app: "", rol: "", est: "
 function pintar() { cerrarDlg();
   if (!ghTok()) { $("#tabs").hidden = true; $("#vista").innerHTML = vClave(); enlClave(); return; }
   $("#tabs").hidden = false; $$("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === T));
-  $("#vista").innerHTML = T === "nuevo" ? (LISTO ? vListo() : vNuevo()) : T === "lista" ? vLista() : vControl();
-  ({ nuevo: LISTO ? enlListo : enlNuevo, lista: enlLista, control: enlControl })[T](); }
-$$("#tabs button").forEach(b => b.onclick = () => { T = b.dataset.t; if (T !== "nuevo") LISTO = null; pintar(); if (T !== "nuevo") cargarLista(); });
+  $("#vista").innerHTML = T === "nuevo" ? (LISTO ? vListo() : vNuevo()) : T === "sol" ? vSol() : T === "lista" ? vLista() : vControl();
+  ({ nuevo: LISTO ? enlListo : enlNuevo, sol: enlSol, lista: enlLista, control: enlControl })[T](); solContador(); }
+$$("#tabs button").forEach(b => b.onclick = () => { T = b.dataset.t; if (T !== "nuevo") LISTO = null; pintar(); if (T === "sol") solCargar(); else if (T !== "nuevo") cargarLista(); });
 
 /* ---------- clave de la Supervisión ---------- */
 const vClave = () => `<section class="card" style="max-width:520px;margin:30px auto"><h2>Solo Supervisión</h2><p class="muted">Para generar y controlar los enlaces, entre con la clave de la Supervisión (el token de GitHub, la misma de Tlamatini y Ulama). Se guarda solo en este equipo.</p>
@@ -245,11 +245,12 @@ function vLista() { if (CARGA || !FILAS) return `<div class="card vacio">${esc(C
    <select id="fR"><option value="">Todos los roles</option>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${F.rol === k ? "selected" : ""}>${v}</option>`).join("")}</select>
    <select id="fE">${[["vigente", `Vigentes (${cuenta("vigente")})`], ["vencido", `Vencidos (${cuenta("vencido")})`], ["anulado", `Anulados (${cuenta("anulado")})`], ["sin", "Tequio sin enlace"], ["todos", "Todos"]].map(([k, v]) => `<option value="${k}" ${F.est === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
   <section class="card" style="padding:6px 12px">${L.length ? `<table><thead><tr><th>Persona</th><th>App</th><th>Rol</th><th>Vigencia</th><th></th></tr></thead><tbody>${L.map((f, i) => fila(f, FILAS.indexOf(f))).join("")}</tbody></table>` : `<div class="vacio">No hay enlaces con estos filtros.</div>`}</section>
-  <div class="fila fin mt"><button class="btn chico" id="fRec">Actualizar</button></div>`; }
+  <div class="fila fin mt">${(F.est === "vencido" || F.est === "anulado") && L.some(f => !f.tq) ? `<button class="btn chico r" id="fBoT">Borrar los ${L.filter(f => !f.tq).length} ${F.est === "vencido" ? "vencidos" : "anulados"} de la lista</button>` : ""}<button class="btn chico" id="fRec">Actualizar</button></div>`; }
 function fila(f, i) { const e = f.e, a = appDe(f.app);
   const chip = f.tq ? (f.est === "vigente" ? '<span class="chip vigente">Con enlace</span>' : '<span class="chip app">Sin enlace</span>') : `<span class="chip ${f.est}">${{ vigente: "Vigente", vencido: "Vencido", anulado: "Anulado" }[f.est]}</span>`;
   const acc = f.tq ? `<button class="btn chico" data-tqn="${i}">${f.est === "vigente" ? "Nuevo enlace" : "Generar"}</button>${f.est === "vigente" ? `<button class="btn chico r" data-tqa="${i}">Anular</button>` : ""}`
-    : f.est === "anulado" ? `<button class="btn chico" data-re="${i}">Nuevo enlace</button>`
+    : f.est === "anulado" ? `<button class="btn chico" data-re="${i}">Nuevo enlace</button><button class="btn chico r" data-bo="${i}">Borrar</button>`
+    : f.est === "vencido" ? `<button class="btn chico" data-ren="${i}">Renovar</button><button class="btn chico" data-re="${i}">Nuevo enlace</button><button class="btn chico r" data-bo="${i}">Borrar</button>`
     : `<button class="btn chico" data-ren="${i}">Renovar</button><button class="btn chico" data-re="${i}">Nuevo enlace</button><button class="btn chico r" data-an="${i}">Anular</button>`;
   return `<tr><td><b>${esc(e.nombre || e.escuela || "Sin nombre")}</b><span class="small muted">${esc([e.nombre ? e.escuela : "", e.nota].filter(Boolean).join(" · "))}${e.correo ? (e.escuela || e.nota ? " · " : "") + esc(e.correo) : ""}</span></td>
    <td><span class="chip app">${esc(a.nombre)}</span></td><td>${esc(ROLES[rolDe(e)] || "—")}</td>
@@ -260,6 +261,8 @@ function enlLista() { if (!FILAS) return;
   $("#fRec") && ($("#fRec").onclick = () => cargarLista(true));
   $$("[data-ren]").forEach(b => b.onclick = () => renovar(FILAS[b.dataset.ren]));
   $$("[data-an]").forEach(b => b.onclick = () => anular(FILAS[b.dataset.an]));
+  $$("[data-bo]").forEach(b => b.onclick = () => borrarEnlaces([FILAS[b.dataset.bo]]));
+  $("#fBoT") && ($("#fBoT").onclick = () => { const q = F.q.toLowerCase(); borrarEnlaces(FILAS.filter(f => !f.tq && f.est === F.est && (!F.app || f.app === F.app) && (!F.rol || rolDe(f.e) === F.rol) && (!q || [f.e.nombre, f.e.escuela, f.e.nota, f.e.correo].join(" ").toLowerCase().includes(q)))); });
   $$("[data-re]").forEach(b => b.onclick = () => reemplazar(FILAS[b.dataset.re]));
   $$("[data-tqn]").forEach(b => b.onclick = () => { N = { app: "tequio", rol: tqRol(FILAS[b.dataset.tqn].tq) }; T = "nuevo"; tqGenerar(FILAS[b.dataset.tqn].tq.id); });
   $$("[data-tqa]").forEach(b => b.onclick = async () => { const u = FILAS[b.dataset.tqa].tq; if (!confirm(`¿Anular el enlace de ${u.nombre}? Ya no podrá entrar a Tequio hasta que le genere uno nuevo.`)) return;
@@ -276,6 +279,48 @@ async function reemplazar(f) { const a = appDe(f.app); if (!confirm(`Se generar�
     await guardar(f.p, d => { const v = d.enlaces.find(x => x.h === f.e.h); if (v && !v.anulado) v.anulado = hoy(); const n = Object.assign({}, f.e, { h, vence, creado, gen: d.generacion, por: "generador" }); delete n.anulado; d.enlaces.push(n); }, `Generador de enlaces: nuevo enlace de ${f.e.nombre}`);
     LISTO = { app: f.app, nombre: f.e.nombre, rol: rolDe(f.e), correo: f.e.correo, vence, enlace: BASE + a.url + "#acceso=" + tok, extras: (a.extra || []).map(([n, u]) => [n, BASE + u + "#acceso=" + tok]) }; FILAS = null; T = "nuevo"; pintar(); window.scrollTo(0, 0); }
   catch (e) { toast("No se pudo guardar.", 4000); } }
+
+/* Borra de su archivo los enlaces vencidos o anulados (ya no sirven; solo ocupan lugar en la lista) */
+async function borrarEnlaces(L) { L = L.filter(f => f && !f.tq && f.est !== "vigente"); if (!L.length) return;
+  if (!confirm(L.length === 1 ? `¿Borrar el enlace ${L[0].est} de ${L[0].e.nombre || L[0].e.escuela}? Ya no aparecerá en la lista.` : `¿Borrar ${L.length} enlaces ${L[0].est === "vencido" ? "vencidos" : "anulados"}? Ya no aparecerán en la lista.`)) return;
+  try { for (const p of [...new Set(L.map(f => f.p))]) { const hs = new Set(L.filter(f => f.p === p).map(f => f.e.h)); await guardar(p, d => { d.enlaces = (d.enlaces || []).filter(x => !hs.has(x.h)); }, `Generador de enlaces: borrar ${hs.size} enlace(s) que ya no sirven`); }
+    toast(L.length === 1 ? "Enlace borrado." : `${L.length} enlaces borrados.`); cargarLista(true); }
+  catch (e) { toast("No se pudo guardar. Revise su internet.", 4000); } }
+
+/* ---------- Solicitudes: las manda cada docente desde la página «Apps para docentes» (docentes/) ---------- */
+const SOL_APP = { tlamatini: ["tlamatini", "Tlamatini y Tlamatini Aula", [["Tlamatini Aula", "tlamatini-aula/"]]], aula: ["tlamatini", "Tlamatini Aula (primaria o secundaria)", [["Tlamatini Aula", "tlamatini-aula/"]]],
+  aulapre: ["tlamatini", "Tlamatini Aula Preescolar", [["Tlamatini Aula Preescolar", "aula-preescolar/"]]], aulaesp: ["tlamatini", "Tlamatini Aula Especial (USAER y CAM)", [["Tlamatini Aula Especial", "aula-especial/"]]], ulama: ["ulama", "Ulama · Educación Física", []] };
+let SOL = null, SOLCARGA = "";
+async function solCargar() { if (!tqCfg()) { SOL = null; SOLCARGA = "sin-tequio"; if (T === "sol") pintar(); return; }
+  SOLCARGA = "Cargando…"; if (T === "sol") pintar();
+  try { SOL = (await tq("solicitudes")).sol || []; SOLCARGA = ""; } catch (e) { SOLCARGA = /admin|Supervisión puede/i.test(e.message) ? "Solo la cuenta de Supervisión de Tequio puede ver las solicitudes." : "No se pudieron leer las solicitudes: " + e.message; }
+  if (T === "sol") pintar(); else solContador(); }
+function solContador() { const x = $("#solN"); if (x) x.innerHTML = SOL && SOL.length ? ` <b style="background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:12px">${SOL.length}</b>` : ""; }
+function vSol() { if (SOLCARGA === "sin-tequio") return `<section class="card"><div class="aviso">Las solicitudes llegan al servidor de Tequio. Para verlas aquí, abra Tequio una vez en este equipo con su enlace de Supervisión.</div><div class="fila mt"><a class="btn" href="${BASE}tequio/" target="_blank" rel="noopener">Abrir Tequio</a></div></section>`;
+  if (SOLCARGA || !SOL) return `<div class="card vacio">${esc(SOLCARGA || "Cargando…")}</div>`;
+  const vig = `<option value="${FIN_CICLO}">Fin del ciclo (${fechaLarga(FIN_CICLO)})</option><option value="${masDias(30)}">Un mes</option><option value="${masDias(91)}">Tres meses</option><option value="otra">Otra fecha…</option>`;
+  return `<p class="muted" style="margin-top:0">Docentes que pidieron su enlace en la página <a href="${BASE}docentes/" target="_blank" rel="noopener">Apps para docentes</a>. Elija el trato y la vigencia y toque <b>Generar y enviar</b>: el enlace se crea y le llega por correo desde la cuenta de la Supervisión. Si no cree que sea un docente, elimínela.</p>
+  ${SOL.length ? SOL.map(o => { const ap = SOL_APP[o.app] || SOL_APP.tlamatini; return `<section class="card" style="margin-bottom:12px"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div><b style="font-size:17px">${esc(o.nombre)}</b><br><span class="small muted">${esc(o.escuela)} · Zona ${esc(o.zona)} · ${esc(o.correo)}</span></div><span class="chip app">${esc(ap[1])}</span></div>
+    <div class="grid mt"><label class="campo"><span>Trato</span><select data-sg="${o.id}"><option value="m">Mtro.</option><option value="f">Mtra.</option></select></label>
+     <label class="campo"><span>Vigente hasta</span><select data-sv="${o.id}">${vig}</select><input type="date" data-svo="${o.id}" hidden></label></div>
+    <div class="fila mt" style="justify-content:space-between"><span class="small muted">Pidió el ${fechaLarga(String(o.fecha).slice(0, 10))}</span><div class="fila"><button class="btn chico r" data-sx="${o.id}">Eliminar</button><button class="btn p" data-ss="${o.id}">Generar y enviar</button></div></div></section>`; }).join("")
+    : `<div class="card vacio">No hay solicitudes pendientes.</div>`}
+  <div class="fila fin mt"><button class="btn chico" id="sRec">Actualizar</button></div>`; }
+function enlSol() { if (!SOL && !SOLCARGA) solCargar(); $("#sRec") && ($("#sRec").onclick = solCargar);
+  $$("[data-sv]").forEach(x => x.onchange = () => { $(`[data-svo="${x.dataset.sv}"]`).hidden = x.value !== "otra"; });
+  $$("[data-sx]").forEach(b => b.onclick = async () => { const o = SOL.find(x => x.id === b.dataset.sx); if (!o || !confirm(`¿Eliminar la solicitud de ${o.nombre}? No se le enviará nada.`)) return;
+    try { await tq("solicitudBorrar", { id: o.id }); SOL = SOL.filter(x => x !== o); toast("Solicitud eliminada."); pintar(); } catch (e) { toast(esc(e.message), 4500); } });
+  $$("[data-ss]").forEach(b => b.onclick = async () => { const o = SOL.find(x => x.id === b.dataset.ss); if (!o) return;
+    const sv = $(`[data-sv="${o.id}"]`).value, vence = sv === "otra" ? $(`[data-svo="${o.id}"]`).value : sv; if (!vence || vence < hoy()) return toast("Elija una fecha de vigencia válida.");
+    const g = $(`[data-sg="${o.id}"]`).value, ap = SOL_APP[o.app] || SOL_APP.tlamatini, a = appDe(ap[0]);
+    const nombre = trato("maestro", g) + " " + o.nombre.replace(/^(mtr[oa]|profr?a?|maestr[oa]|lic|dr|dra)\.?\s+/i, "");
+    b.disabled = true; b.textContent = "Enviando…"; let L = null;
+    try { L = await crear(a, { nombre, rol: "maestro", escuela: o.escuela + " · Zona " + o.zona, correo: o.correo, nota: "Solicitud de Apps para docentes", vence, g });
+      const tok = L.enlace.split("#acceso=")[1]; L.extras = ap[2].map(([n, u]) => [n, BASE + u + "#acceso=" + tok]);
+      await tq("solicitudEnviar", { id: o.id, asunto: a.nombre + " · Su enlace de acceso", texto: mensaje(L).replace(/[*_]/g, "") });
+      SOL = SOL.filter(x => x !== o); FILAS = null; toast(`<b>Enviado.</b> El enlace le llegó por correo a ${esc(o.correo)}.`, 5000); pintar(); }
+    catch (e) { if (L) { LISTO = L; T = "nuevo"; pintar(); window.scrollTo(0, 0); toast("El enlace quedó generado, pero el correo no salió (" + esc(e.message) + "). Envíelo desde aquí por WhatsApp o correo.", 8000); }
+      else { b.disabled = false; b.textContent = "Generar y enviar"; toast(e.status === 401 || e.status === 403 ? "La clave de la Supervisión ya no es válida." : "No se pudo generar: " + esc(e.message || "revise su internet."), 5000); } } }); }
 
 /* ---------- 3. Control por app ---------- */
 function vControl() { if (CARGA || !FILAS) return `<div class="card vacio">${esc(CARGA || "Cargando…")}</div>`;
@@ -296,7 +341,7 @@ function enlControl() {
       v.querySelector("#tOk").onclick = async () => { if (v.querySelector("#tC").value.trim().toUpperCase() !== "ANULAR") return toast("Escriba ANULAR para confirmar.");
         try { await guardar(p, d => { d.generacion = (d.generacion || 1) + 1; }, "Generador de enlaces: anular todos"); cerrarDlg(); toast("Todos los enlaces fueron anulados."); cargarLista(true); } catch (e) { toast("No se pudo guardar.", 4000); } }; }); }); }
 
-pintar();
+pintar(); if (ghTok()) solCargar();
 </script>
 </body>
 </html>
