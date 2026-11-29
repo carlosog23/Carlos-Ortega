@@ -334,6 +334,19 @@
       "creado": "2026-11-29T18:44:35.609Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "417a95ea6c9ae12da21596932d8ce93465f7f0970c90a9ea4aa97dedaa8bdc39",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. HECTOR IGNACIO PRECIADO - ESPINOZA",
+      "escuela": "Prof Jesús Castro Agúndez · Zona undefined",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-11-29T18:46:10.255Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
