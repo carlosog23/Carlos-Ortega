@@ -184,6 +184,7 @@ function calAlumnoHTML(ex, g, a, L) { const T = (S.tmp && S.tmp.id === a.id) ? S
   const O = ordenEx(ex, T.v), c = califEx(ex, T), i = L.indexOf(a);
   return barra("Calificar · " + (i + 1) + " de " + L.length, esc(a.nombre)) + `<main class="wrap">
    <div class="fila mt" style="justify-content:space-between"><div class="chips"><button class="chip" data-cv="A" aria-pressed="${T.v === "A"}">Versión A</button><button class="chip" data-cv="B" aria-pressed="${T.v === "B"}">Versión B</button><button class="chip" id="cAus" aria-pressed="${T.aus}">No presentó</button></div><span class="cal-b" style="font-size:28px;color:${colCal(c)}">${T.aus ? "—" : c == null ? "—" : c.toFixed(1)}</span></div>
+   ${!T.aus && typeof hrFotoBoton === "function" ? hrFotoBoton() + hrFotoResumen(ex, T, O) : ""}
    ${T.aus ? `<div class="vacio mt">Marcado como que no presentó: no se promedia.</div>` : `<p class="small muted mt">Verde = correcto. Toque los que tuvo mal. En relación de columnas y desarrollo, elija los puntos que obtuvo.</p>
    <div class="fila mt" style="gap:8px">${O.filter(o => ptsRx(o.r) === 1).map(o => { const k = O.indexOf(o) + 1, ok = +(T.p[o.r.id] || 0) >= 1; return `<button class="btn s" data-cr="${o.r.id}" style="min-width:52px;background:${ok ? "var(--jade-s)" : "var(--rojo-s)"};color:${ok ? "var(--jade)" : "var(--rojo)"};font-weight:700">${k} ${ok ? "✓" : "✗"}</button>`; }).join("")}</div>
    ${O.filter(o => ptsRx(o.r) > 1).map(o => { const k = O.indexOf(o) + 1, mx = ptsRx(o.r), v = +(T.p[o.r.id] || 0); return `<section class="card mt" style="padding:10px 12px"><p class="small"><b>${k}.</b> ${esc(o.r.txt.slice(0, 120))}${o.r.txt.length > 120 ? "…" : ""}</p><div class="chips mt">${[...Array(mx + 1).keys()].map(n => `<button class="chip" data-cp="${o.r.id}|${n}" aria-pressed="${v === n}">${n}</button>`).join("")}<span class="small muted" style="align-self:center">de ${mx}</span></div></section>`; }).join("")}`}
@@ -191,6 +192,7 @@ function calAlumnoHTML(ex, g, a, L) { const T = (S.tmp && S.tmp.id === a.id) ? S
 ENLAZAR.exCalificar = () => { const ex = exDe(S.id); if (!ex) return; const g = grDe(ex.gid), L = g ? activos(g) : [];
   $$("[data-ca]").forEach(b => b.onclick = () => { S.tmp = null; ir("exCalificar", { id: ex.id, al: b.dataset.ca }); }); $("#caR") && ($("#caR").onclick = () => ir("exResultados", { id: ex.id }));
   if (!S.al || !S.tmp) return; const T = S.tmp;
+  typeof hrFotoEnlazar === "function" && hrFotoEnlazar(ex, T, ordenEx(ex, T.v));
   $$("[data-cv]").forEach(b => b.onclick = () => { T.v = b.dataset.cv; re(); }); $("#cAus").onclick = () => { T.aus = !T.aus; re(); };
   $$("[data-cr]").forEach(b => b.onclick = () => { const r = ex.rx.find(x => x.id === b.dataset.cr); T.p[r.id] = +(T.p[r.id] || 0) >= 1 ? 0 : 1; re(); });
   $$("[data-cp]").forEach(b => b.onclick = () => { const [id, n] = b.dataset.cp.split("|"); T.p[id] = +n; re(); });

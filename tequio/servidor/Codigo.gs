@@ -276,7 +276,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 96;
+const VERSION = 97;   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -6781,6 +6781,74 @@ function aulaIA_(q) {
     const dias = (Array.isArray(j.dias) ? j.dias : []).slice(0, plan.length).map(x => lim(x || {}));
     if (!dias.length) throw new Error('Tlami no pudo terminar el cuadernillo. Intente de nuevo.');
     return { r: { tema: L(j.tema, 120), mascota: MASC.indexOf(String(j.mascota)) >= 0 ? String(j.mascota) : 'rana', nombre: L(j.nombre, 30), familia: L(j.familia, 600), dias: dias, respuestas: (Array.isArray(j.respuestas) ? j.respuestas : []).map(x => L(x, 900)).slice(0, 5) } };
+  }
+  if (modo === 'lecturas') {
+    // Lecturas a la medida (v97): la misma lectura en tres niveles de dificultad, con vocabulario y preguntas
+    const gr = Math.max(1, Math.min(sec ? 3 : 6, parseInt(d.grado, 10) || 3));
+    const TIPOS = { cuento: 'cuento original', informativo: 'texto informativo', noticia: 'noticia', instructivo: 'instructivo', leyenda: 'leyenda o relato tradicional (contada con palabras propias)', poema: 'poema', carta: 'carta', biografia: 'biografía breve' };
+    const tipo = TIPOS[String(d.tipo)] || TIPOS.informativo, tema = L(d.tema, 200);
+    if (tema.length < 3) throw new Error('Escriba el tema de la lectura.');
+    const P = sec ? [[220, 300], [320, 420], [450, 600]] : [[[40, 60], [70, 90], [100, 130]], [[60, 80], [100, 130], [140, 180]], [[90, 120], [140, 180], [200, 250]], [[120, 160], [180, 230], [250, 320]], [[150, 200], [220, 280], [300, 380]], [[180, 230], [260, 330], [350, 450]]][gr - 1];
+    const pal = i => (P[i][0]) + ' a ' + (P[i][1]) + ' palabras';
+    const p = [].concat(base, [
+      'Escribe UNA lectura (' + tipo + ') sobre «' + tema + '» para ' + gr + '.° grado de ' + niv + ', en TRES versiones de distinta dificultad, para que todo el grupo lea el mismo tema y cada alumno a su nivel.',
+      'Las tres versiones cuentan lo mismo (mismos hechos, personajes o datos principales), para que el grupo pueda platicar junto al final.',
+      '1) «Apoyo»: para quien aún lee con dificultad. Oraciones cortas, palabras conocidas, ' + pal(0) + '.',
+      '2) «En el grado»: lo esperado para ' + gr + '.° grado. ' + pal(1) + '.',
+      '3) «Reto»: para quien lee con facilidad. Más vocabulario, oraciones más largas y un dato o detalle más. ' + pal(2) + '.',
+      d.proposito ? 'Contenido o propósito que quiere trabajar el docente: ' + L(d.proposito, 400) + '.' : '',
+      d.lugar ? 'La escuela está en ' + L(d.lugar, 80) + ', Baja California: cuando convenga, usa paisajes, oficios y situaciones de ese lugar (sin inventar datos de personas reales).' : '',
+      'Texto ORIGINAL, correcto y verdadero. Si es informativo, usa solo datos que sean ciertos y generales; no inventes cifras ni fechas. Nunca personajes con derechos de autor.',
+      'Por versión: de 3 a 5 palabras de vocabulario con su significado sencillo, y 4 preguntas: 2 literales (la respuesta está en el texto), 1 inferencial (hay que deducir) y 1 crítica (opinión o relación con su vida). Con su respuesta esperada (en la crítica, qué se espera que argumente).',
+      '', 'Responde SOLO con JSON: {"titulo": "título atractivo", "niveles": [{"nivel": "Apoyo", "texto": "la lectura, con saltos de párrafo \\n\\n", "vocabulario": [{"p": "palabra", "d": "significado"}], "preguntas": [{"t": "pregunta", "tipo": "literal|inferencial|critica", "r": "respuesta esperada"}]}, {"nivel": "En el grado", …}, {"nivel": "Reto", …}], "actividad": "una actividad breve para después de leer, que haga el grupo junto sin importar su nivel"}']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.7, { max: 12000 }), T = (t, n) => String(t || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+    const NOM = ['Apoyo', 'En el grado', 'Reto'];
+    const niveles = (Array.isArray(j.niveles) ? j.niveles : []).slice(0, 3).map((x, i) => ({ nivel: NOM[i], texto: T(x && x.texto, 4000),
+      vocabulario: (Array.isArray(x && x.vocabulario) ? x.vocabulario : []).slice(0, 6).map(v => ({ p: L(v && v.p, 40), d: L(v && v.d, 200) })).filter(v => v.p),
+      preguntas: (Array.isArray(x && x.preguntas) ? x.preguntas : []).slice(0, 6).map(q => ({ t: L(q && q.t, 300), tipo: ['literal', 'inferencial', 'critica'].indexOf(q && q.tipo) >= 0 ? q.tipo : 'literal', r: L(q && q.r, 400) })).filter(q => q.t) }))
+      .filter(x => x.texto.length > 20);
+    if (niveles.length < 3) throw new Error('Tlami no pudo terminar las tres versiones. Intente de nuevo.');
+    return { r: { titulo: L(j.titulo, 120), niveles: niveles, actividad: L(j.actividad, 600) } };
+  }
+  if (modo === 'fotoExamen') {
+    // Calificar con una foto (v97): Tlami lee las respuestas que escribió el alumno y las compara con la clave; el docente confirma
+    const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+    const arch = (Array.isArray(d.archivos) ? d.archivos : []).slice(0, 6).filter(a => a && TIPOS.indexOf(a.tipo) >= 0 && typeof a.data === 'string' && a.data.length > 100).map(a => ({ tipo: a.tipo, data: a.data }));
+    if (!arch.length) throw new Error('No llegaron las fotos del examen. Tómelas de nuevo.');
+    if (arch.reduce((t, a) => t + a.data.length, 0) > 19000000) throw new Error('Las fotos pesan mucho. Use menos hojas a la vez.');
+    const clave = (Array.isArray(d.clave) ? d.clave : []).slice(0, 80).map(x => ({ n: parseInt(x && x.n, 10) || 0, tipo: L(x && x.tipo, 30), txt: L(x && x.txt, 160), ok: L(x && x.ok, 300), pts: Math.max(1, Math.min(20, parseInt(x && x.pts, 10) || 1)) })).filter(x => x.n);
+    if (!clave.length) throw new Error('No llegó la clave de respuestas del examen.');
+    const p = [].concat(base, [
+      'Un docente de ' + gtxt + ' tomó fotos del examen YA CONTESTADO por un alumno (versión ' + (String(d.version) === 'B' ? 'B' : 'A') + '). Puede ser el examen impreso o una hoja de respuestas, escrito a mano.',
+      'Tu tarea: leer con cuidado lo que el alumno respondió en CADA reactivo numerado y compararlo con la clave. En opción múltiple busca la letra subrayada, encerrada o marcada; en verdadero o falso, la V o la F; en relación de columnas, las letras en los paréntesis; en respuesta corta y desarrollo, lo que escribió.',
+      'Asigna los puntos obtenidos de 0 al máximo de cada reactivo. En respuesta corta acepta respuestas equivalentes aunque tengan faltas de ortografía. En desarrollo, da puntos parciales según qué tanto se acerca a la respuesta modelo o a los criterios. En relación de columnas, un punto por cada par correcto.',
+      'Sé honesto: si no se ve, no se alcanza a leer o el alumno no contestó, dilo en «leyo» y marca "seguro": false. Nunca inventes una respuesta. No escribas el nombre del alumno.',
+      '', 'CLAVE (número · tipo · enunciado · respuesta correcta · puntos):', clave.map(x => x.n + ' · ' + x.tipo + ' · ' + x.txt + ' · ' + x.ok + ' · ' + x.pts).join('\n'), '',
+      'Responde SOLO con JSON: {"reactivos": [{"n": número, "leyo": "lo que respondió el alumno, breve", "pts": puntos obtenidos, "seguro": true o false, "nota": "solo si falta algo o hay duda, en pocas palabras"}]} con un elemento por cada número de la clave.']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.1, { archivos: arch, max: 6000 });
+    const R = (Array.isArray(j.reactivos) ? j.reactivos : []).map(x => { const n = parseInt(x && x.n, 10), c = clave.find(y => y.n === n); if (!c) return null;
+      const pts = x.pts === null || x.pts === undefined || x.pts === '' ? null : Math.max(0, Math.min(c.pts, Math.round(Number(x.pts) * 2) / 2));
+      return { n: n, leyo: L(x.leyo, 200), pts: isNaN(pts) ? null : pts, seguro: x.seguro !== false && pts !== null, nota: L(x.nota, 200) }; }).filter(Boolean);
+    if (!R.length) throw new Error('Tlami no pudo leer el examen. Revise que la foto se vea completa y con buena luz.');
+    return { r: { reactivos: R } };
+  }
+  if (modo === 'retosMate') {
+    // Retos de matemáticas por WhatsApp (v97, idea de Rori): una lección corta por día que el docente manda a las familias
+    const gr = Math.max(1, Math.min(sec ? 3 : 6, parseInt(d.grado, 10) || 3)), dias = Math.max(3, Math.min(5, parseInt(d.dias, 10) || 5)), tema = L(d.tema, 200);
+    if (tema.length < 3) throw new Error('Escriba el tema de matemáticas.');
+    const p = [].concat(base, [
+      'Prepara ' + dias + ' RETOS DE MATEMÁTICAS, uno por día, sobre «' + tema + '» para alumnos de ' + gr + '.° grado de ' + niv + '. El docente los mandará por WhatsApp a las familias, uno cada día, para que el alumno practique en casa unos 15 minutos con el celular de su mamá, papá o tutor.',
+      'Cada día es una MICROLECCIÓN que se lee en el celular: una explicación muy corta con un ejemplo resuelto paso a paso, y 3 problemas para resolver en el cuaderno, de menor a mayor dificultad. Que vayan avanzando día con día.',
+      'Escribe para que lo entienda el alumno y también una familia con poca escolaridad: oraciones cortas, háblale al alumno de tú, sin tecnicismos y con situaciones de la vida diaria (la tienda, la cocina, el campo, el mar, el juego).',
+      d.lugar ? 'La escuela está en ' + L(d.lugar, 80) + ', Baja California: usa situaciones de ese lugar cuando convenga.' : '',
+      'Es texto para WhatsApp: sin tablas ni dibujos; puedes usar *negritas* de WhatsApp en lo importante y emojis con moderación (1 o 2 por día). Las fracciones escríbelas como 3/4. VERIFICA cada cuenta: todas las respuestas deben ser exactas.',
+      '', 'Responde SOLO con JSON: {"titulo": "nombre corto de la serie", "familia": "mensaje breve para las familias al empezar: qué es y cómo ayudar sin hacerle la tarea al niño (2 o 3 oraciones)", "dias": [{"titulo": "…", "explicacion": "2 a 4 oraciones", "ejemplo": "ejemplo resuelto paso a paso, en 2 a 4 renglones", "problemas": ["problema 1", "problema 2", "problema 3"], "respuestas": ["respuesta 1", "respuesta 2", "respuesta 3"], "pista": "una pista para quien se atore"}]} con exactamente ' + dias + ' días.']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.6, { max: 10000 }), T = (t, n) => String(t || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+    const D2 = (Array.isArray(j.dias) ? j.dias : []).slice(0, dias).map(x => ({ titulo: L(x && x.titulo, 100), explicacion: T(x && x.explicacion, 900), ejemplo: T(x && x.ejemplo, 900),
+      problemas: (Array.isArray(x && x.problemas) ? x.problemas : []).slice(0, 4).map(y => T(y, 400)).filter(String), respuestas: (Array.isArray(x && x.respuestas) ? x.respuestas : []).slice(0, 4).map(y => T(y, 300)), pista: T(x && x.pista, 300) }))
+      .filter(x => x.explicacion && x.problemas.length);
+    if (!D2.length) throw new Error('Tlami no pudo terminar los retos. Intente de nuevo.');
+    return { r: { titulo: L(j.titulo, 100), familia: T(j.familia, 600), dias: D2 } };
   }
   throw new Error('No reconozco lo que se pidió.');
 }
