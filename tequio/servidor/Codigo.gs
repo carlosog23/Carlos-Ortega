@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 98;   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 99;   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -611,6 +611,11 @@ function doPost(e) {
     if (VIN_ACCIONES[q.accion]) return json_(Object.assign({ ok: true }, VIN_ACCIONES[q.accion](q.datos || {})));
     // Tlamatini · enlace personal de cada trabajador de la zona: entrega solo sus datos y los de su escuela o escuelas
     if (q.accion === 'tlpPerfil') return json_(Object.assign({ ok: true }, tlpPerfil_(q.datos || {})));
+    // Tlamatini Aula · el docente corrige su grado y grupo; se corrige también en el padrón del personal (Personal de la zona)
+    if (q.accion === 'tlpGrupo') {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { return json_(Object.assign({ ok: true }, tlpGrupo_(q.datos || {}))); } finally { lock.releaseLock(); }
+    }
     // Tlamatini Aula · Censo por lluvias: el docente se inscribe, sale o confirma con su enlace personal cómo trabajará a distancia
     if (LL_PUBLICAS[q.accion]) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -5321,6 +5326,7 @@ function vidDiaria_() {
 
 function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
+  try { grupoCorreccion_(); } catch (e) {}
   try { limpiarCorreosNoEnviar_(); } catch (e) {}
   try { tlpEnvioDiario_(); } catch (e) { bitacora_('tlamatini', '', [], 'Enlaces personales de Tlamatini', 'error: ' + e.message); }
   try { revisarEvidencias_({ desdeCero: true, limite: 150000 }); } catch (e) { bitacora_('evidencias', '', [], 'Revisión diaria del Drive', 'error: ' + e.message); }
@@ -6311,6 +6317,7 @@ function tlpTrato_(t) { const f = tlpActivas_(t).map(p => String(p.funcion || ''
 function tlpNombre_(t) { return [tlpTitulo_(t.nombre), tlpTitulo_(t.paterno), tlpTitulo_(t.materno)].filter(Boolean).join(' '); }
 /** Público: Tlamatini entra con el enlace personal y recibe solo lo de esa persona */
 function tlpPerfil_(d) {
+  try { grupoCorreccion_(); } catch (e) {}
   const tok = String(d.tok || '');
   if (tok.length < 20) throw new Error('El enlace está incompleto.');
   const id = tlpProps_().getProperty('tlpH-' + sha_(tok));
@@ -7301,3 +7308,46 @@ const SOL_ACCIONES = {
   }
 };
 Object.assign(ACCIONES, SOL_ACCIONES);
+
+/* ===================== Grado y grupo del docente (v99) =====================
+   Tlamatini y Tlamatini Aula toman el grado y grupo de la plaza del docente en el padrón del personal (hoja «Personal de la zona»).
+   Si está mal, el propio docente lo corrige desde Tlamatini Aula con su enlace personal: se cambia su plaza en esa escuela
+   y queda anotado en su historial de movimientos. */
+function tlpGrupo_(d) {
+  const tok = String(d.tok || '');
+  if (tok.length < 20) throw new Error('El enlace está incompleto.');
+  const id = tlpProps_().getProperty('tlpH-' + sha_(tok)), x = id ? tlpDe_(id) : null;
+  if (!x || x.anulado) throw new Error('anulado: Este enlace ya no es válido. Pida uno nuevo a la Supervisión.');
+  const cache = CacheService.getScriptCache(), kk = 'tlpGrupo-' + id, n = (parseInt(cache.get(kk), 10) || 0) + 1;
+  if (n > 10) throw new Error('Hizo muchos cambios seguidos. Intente más tarde.'); cache.put(kk, String(n), 3600);
+  const t = leer_('trb').find(r => r.id === id);
+  if (!t || t.estado === 'baja') throw new Error('anulado: Su enlace ya no está vigente. Comuníquese con la Supervisión.');
+  const grupo = String(d.grupo || '').replace(/\s+/g, ' ').trim().slice(0, 30), cct = String(d.cct || '').toUpperCase().trim(), turno = String(d.turno || '').trim();
+  if (!/[1-6]/.test(grupo)) throw new Error('Escriba el grado y el grupo, por ejemplo 4.° B.');
+  const pl = tlpActivas_(t).filter(p => p.cct === cct), pp = pl.find(p => turno && p.turno === turno && /frente|grupo|docente/i.test(p.funcion || '')) || pl.find(p => /frente|grupo|docente/i.test(p.funcion || '')) || pl[0];
+  if (!pp) throw new Error('No se encontró su plaza en esa escuela. Comuníquese con la Supervisión.');
+  const antes = pp.grupo || '';
+  if (antes !== grupo) {
+    pp.grupo = grupo;
+    t.historial = (Array.isArray(t.historial) ? t.historial : []).concat([{ f: ahora_(), tipo: 'cambio', por: 'El docente desde Tlamatini Aula', txt: 'Corrigió su grado y grupo' + (antes ? ' (antes: ' + antes + ')' : '') + ': ' + grupo }]);
+    t.actualizado = ahora_(); t.actualizadoPor = 'Tlamatini Aula'; guardar_('trb', t);
+  }
+  return tlpPerfil_({ tok: tok });
+}
+/* Corrección de una sola vez pedida por la Supervisión (29 de noviembre de 2026): una docente de la escuela Belisario Domínguez
+   tiene 4.° B y en el padrón aparecía otro grupo. Se reconoce por la huella de su nombre (el nombre no se escribe en el código). */
+function grupoCorreccion_() {
+  const P = PropertiesService.getScriptProperties(), K = 'fix-grupo-2026-11-29';
+  if (P.getProperty(K)) return;
+  const huella = t => sha_([t.paterno, t.materno, t.nombre].join(' ').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(String).sort().join(' ')).slice(0, 16);
+  const t = leer_('trb').find(r => r.estado !== 'baja' && huella(r) === '7c4b34e13b9a5f73');
+  if (!t) { P.setProperty(K, 'no se encontró'); bitacora_('personal', '02DPR0210Z', [], 'Corrección de grupo', 'no se encontró a la docente'); return; }
+  const pl = tlpActivas_(t).filter(p => p.cct === '02DPR0210Z'), pp = pl.find(p => /frente|grupo|docente/i.test(p.funcion || '')) || pl[0];
+  if (!pp) { P.setProperty(K, 'sin plaza'); bitacora_('personal', '02DPR0210Z', [], 'Corrección de grupo', 'sin plaza activa en la escuela'); return; }
+  const antes = pp.grupo || '';
+  pp.grupo = '4.° B';
+  t.historial = (Array.isArray(t.historial) ? t.historial : []).concat([{ f: ahora_(), tipo: 'cambio', por: 'Supervisión', txt: 'Corrección de grado y grupo' + (antes ? ' (antes: ' + antes + ')' : '') + ': 4.° B' }]);
+  t.actualizado = ahora_(); t.actualizadoPor = 'Supervisión'; guardar_('trb', t);
+  P.setProperty(K, 'hecho: ' + (antes || 'vacío') + ' → 4.° B');
+  bitacora_('personal', '02DPR0210Z', [], 'Corrección de grupo', 'hecho: ' + (antes || 'vacío') + ' → 4.° B');
+}

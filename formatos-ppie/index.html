@@ -3885,7 +3885,7 @@ function tlpAplicar(j){const p=j.persona||{},E=j.escuelas||[];if(!E.length)retur
     if(typeof logoOficialCargar==="function"&&!store.get("logo-escuela",null))setTimeout(()=>logoOficialCargar(mia.cct),50)}
   if(p.nombre&&!perfil.minombre)perfil.minombre=[p.trato,p.nombre].filter(Boolean).join(" ");
   if(p.correo&&!perfil.micorreo)perfil.micorreo=p.correo;
-  if(mia.funcion&&!perfil.micargo)perfil.micargo=mia.funcion+(mia.grupo?" "+mia.grupo:"");
+  {const auto=mia.funcion?mia.funcion+(mia.grupo?" "+mia.grupo:""):"";/* si el padrón corrigió el grupo, se actualiza el cargo que se llenó solo (no el que escribió el docente) */if(auto&&(!perfil.micargo||(perfil.micargo!==auto&&(perfil.micargo===perfil.micargoAuto||(!perfil.micargoAuto&&mia.grupo&&perfil.micargo.indexOf(mia.funcion+" ")===0)))))perfil.micargo=auto;if(auto)perfil.micargoAuto=auto}
   ["curp","rfc"].forEach(k=>{if(p[k]&&!perfil["mi"+k])perfil["mi"+k]=p[k]});
   store.set("ppie-perfil",perfil)}
 /* Pase de Tequio: Tequio (mismo sitio, mismo almacenamiento) lo deja a ATP y directores con sesión real;
