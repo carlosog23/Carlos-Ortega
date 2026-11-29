@@ -11,6 +11,7 @@ const CU_TIPOS = {
 const CU_DEF = ["lectura", "problemas", "familia", "timbiriche", "gato", "secreto", "sopa", "sinpapel"];
 const CU_AVISO = `<b>Antes de generar, recuerde:</b> este material es para días en que sus alumnos no podrán llegar a la escuela por la lluvia. En casa puede no haber luz ni internet, y la familia puede estar preocupada por el arroyo, los caminos o su casa. Por eso las actividades deben ser <b>pocas, sencillas y entretenidas</b>, para hacerse con lápiz, papel y lo que hay en casa. El propósito es que la niña o el niño pase un rato tranquilo y siga en contacto con lo que aprende, no avanzar en el programa. Si algo no lo puede hacer, no pasa nada: se revisa al regresar.`;
 const cuAplica = g => !!g && !APP_PRE && !APP_ESP && !esSec(g) && !esPre(g);
+const cuMaestro = () => { try { const n = (typeof yo === "function" ? yo().nombre : "") || ""; return !n ? "" : /^(Mtr[oa]\.|Profr?a?\.)/.test(n) ? n : "Mtro(a). " + n; } catch (e) { return ""; } };
 const cuLista = () => (D.cuadernos = D.cuadernos || []);
 const cuDe = id => cuLista().find(c => c.id === id);
 const cuNom = t => { for (const k in CU_TIPOS) { const x = CU_TIPOS[k].find(y => y[0] === t); if (x) return x[1]; } return t; };
@@ -158,14 +159,14 @@ function cuRespuestasApp(R) { const out = []; (R.dias || []).forEach((d, i) => {
     if (a.tipo === "sopa") L.push(`sopa de letras: ${c.palabras.join(", ")}`);
     if (a.tipo === "crucigrama") L.push(`crucigrama: ${c.P.map(p => p.n + (p.h ? "→" : "↓") + " " + p.w).join(", ")}`); });
   if (L.length) out.push(`Día ${i + 1} (calculado por la app): ${L.join("; ")}.`); }); return out; }
-function cuHTML(c, g) { const R = c.r, gr = c.grado;
+function cuHTML(c, g) { const R = c.r, gr = c.grado, mae = c.maestro || cuMaestro(), maeT = mae ? " · " + esc(mae) : "";
   const dias = (R.dias || []).map((d, i) => `<div class="cu-pag">
-   <div class="cu-top"><div><span class="cu-dia">Día ${i + 1}</span><h2>${esc(d.titulo)}</h2><div class="cu-nom">Nombre: ____________________________ &nbsp; ${gr}.° grado</div></div>${cuMascota(R.mascota, 118)}</div>
+   <div class="cu-top"><div><span class="cu-dia">Día ${i + 1}</span><h2>${esc(d.titulo)}</h2><div class="cu-nom">Nombre: ______________________ &nbsp; ${gr}.° grado${maeT}</div></div>${cuMascota(R.mascota, 118)}</div>
    <div class="cu-bub"><b>${esc(R.nombre || "Tu amigo")}:</b> ${esc(d.saludo)}</div>
    ${(d.acts || []).map(a => cuAct(a, gr)).join("")}${cuInsignia(i, d.insignia)}</div>`).join("");
   const resp = (R.respuestas || []).concat(cuRespuestasApp(R));
   return `<div class="cu-pag cu-port">${g ? encabezado(g, `Cuaderno para días de lluvia · ${gr}.° grado`) : ""}
-   <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno de días de lluvia")}</h1><p class="cu-con">Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
+   <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno de días de lluvia")}</h1><p class="cu-con">${mae ? "Maestra(o): <b>" + esc(mae) + "</b><br>" : ""}Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
    <div class="cu-fam"><b>Para la familia:</b> ${esc(R.familia || "")} Hagan una hoja por día, con calma. Si algo no sale, no pasa nada: lo revisamos juntos al regresar a la escuela.<br><b>Por su seguridad, no salgan durante las tormentas ni se acerquen al arroyo.</b></div></div>
    ${dias}
    ${resp.length ? `<div class="cu-pag cu-maestro"><h2>Hoja para el maestro · respuestas</h2><p class="cu-q">No se entrega a la familia. Revise el material antes de imprimirlo.</p>${resp.map(x => `<p class="cu-q">${esc(x)}</p>`).join("")}</div>` : ""}`; }
@@ -193,7 +194,7 @@ const CU_CSS = `.cu-doc{font:12pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;
 .cu-vol{display:inline-block;transform:rotate(180deg);font-size:9.5pt;color:#888;margin-left:6px}
 .cu-ins{break-before:avoid;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:10pt;color:#5F5E5A}.cu-ins text{font:bold 10px Arial,sans-serif;text-anchor:middle;fill:#412402}
 .cu-tv{font:14px Arial,sans-serif;text-anchor:middle;fill:#5F5E5A}.cu-n{font:9px Arial,sans-serif;fill:#444}.cu-big{font:bold 15px Arial,sans-serif;text-anchor:middle;fill:#854F0B}.cu-pn{font:6.5px Arial,sans-serif;fill:#222}
-.cu-maestro{background:#fff}
+.cu-maestro{background:#fff}.cu-hoja{height:950px;overflow:hidden;box-sizing:border-box;break-after:page}.cu-hoja.cu-libre{height:auto}.cu-hoja:last-child{break-after:auto}.cu-hoja>.cu-pag{border:0;margin:0;padding:0;background:#fff}.cu-sigue{font-size:10pt;color:#5F5E5A;border-bottom:1px solid #D3D1C7;margin-bottom:4px}.cu-rap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;font-size:12.5pt}.cu-rap i{display:inline-block;width:52px;border-bottom:1.5px solid #555;height:18px;vertical-align:bottom}
 .cu-bn [data-f]{fill:#fff!important}.cu-bn [data-s]{stroke:#444!important;stroke-width:3!important}.cu-bn .cu-gota{fill:#fff;stroke:#222}.cu-bn .cu-pag{background:#fff}
 @media print{.cu-pag{border:0;border-radius:0;margin:0;padding:0;break-after:page;background:#fff}.cu-pag:last-child{break-after:auto}.cu-act{border-width:1.5px}}`;
 function cuCSS() { if (!document.getElementById("cu-css")) { const s = document.createElement("style"); s.id = "cu-css"; s.textContent = CU_CSS; document.head.appendChild(s); } }
@@ -270,7 +271,40 @@ VISTAS.cuaderno = () => { const c = cuDe(S.id); if (!c) return VISTAS.cuadernos(
    <div class="cu-doc" id="cuDoc" contenteditable="true" spellcheck="false">${c.html || cuHTML(c, g)}</div></main>`; };
 ENLAZAR.cuaderno = () => { const c = cuDe(S.id); if (!c || !$("#cuDoc")) return; let t = null;
   $("#cuDoc").oninput = () => { clearTimeout(t); t = setTimeout(() => { c.html = $("#cuDoc").innerHTML; guardar(); }, 600); };
-  const imp = bn => imprimir(`<style>${CU_CSS}</style><div class="cu-doc${bn ? " cu-bn" : ""}">${$("#cuDoc").innerHTML}</div>`);
+  const imp = bn => imprimir(`<style>@page{size:letter;margin:12mm}${CU_CSS}</style><div class="cu-doc${bn ? " cu-bn" : ""}">${cuPaginar($("#cuDoc").innerHTML, c)}</div>`);
   $("#cuImp").onclick = () => imp(false); $("#cuBN").onclick = () => imp(true);
   $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "" }, c); };
   $("#cuB").onclick = async () => { if (!(await confirmar("Se borrará este cuadernillo de su dispositivo.", "Borrar"))) return; D.cuadernos = cuLista().filter(x => x !== c); guardar(); volver(); }; };
+
+/* ---------- hojas completas: si a una hoja le sobra espacio, se llena con algo útil ---------- */
+const CU_HOJA = { w: 725, h: 950 };
+function cuRelleno(tipo, disp, c, n) { const gr = c.grado || 3, R = c.r || {}, nom = esc(R.nombre || "tu amigo"), caja = (et, t, cuerpo) => `<section class="cu-act cu-rel"><div class="cu-ah"><span class="cu-et cu-sin">${et}</span><b>${t}</b></div>${cuerpo}</section>`;
+  if (tipo === "carita") { const car = [["Feliz", "M30 58q14 12 28 0"], ["Tranquilo", "M32 60h24"], ["Triste", "M30 64q14-12 28 0"], ["Preocupado", "M30 62q7-6 14 0t14 0"]];
+    return caja("Para mí", "¿Cómo te sentiste hoy? Colorea tu carita", `<div class="cu-2c" style="text-align:center">${car.map(([t, b]) => `<div style="min-width:0"><svg viewBox="0 0 88 88" width="78" height="78" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="#fff" stroke="#444" stroke-width="2.5"/><circle cx="31" cy="36" r="4" fill="#444"/><circle cx="57" cy="36" r="4" fill="#444"/><path d="${b}" fill="none" stroke="#444" stroke-width="3" stroke-linecap="round"/></svg><br>${t}</div>`).join("")}</div>`); }
+  if (tipo === "retos") { const filas = Math.max(1, Math.min(3, Math.floor((disp - 52) / 30))), ops = [...Array(filas * 4)].map(() => cuOp(gr).t);
+    return caja("Reto rápido", "Resuelve en tu mente y escribe el resultado", `<div class="cu-rap">${ops.map(o => `<div>${esc(o)} = <i></i></div>`).join("")}</div>`); }
+  if (tipo === "gotas") { const k = cuEntre(6, gr <= 2 ? 12 : 18); let g = ""; for (let i = 0; i < k; i++) { const x = 20 + (i % 9) * 72 + cuR(20), y = 14 + Math.floor(i / 9) * 44 + cuR(14); g += `<path d="M${x} ${y}q-11 18 0 22q11-4 0-22z" fill="#fff" stroke="#185FA5" stroke-width="2"/>`; }
+    return caja("Cuento", "¿Cuántas gotas hay? Coloréalas de azul", `<div class="cu-c"><svg viewBox="0 0 680 ${k > 9 ? 100 : 56}" width="100%" aria-hidden="true">${g}</svg></div><p class="cu-q">Hay ______ gotas.</p>`); }
+  if (tipo === "colorea") { const h = Math.max(150, Math.min(disp - 60, 340));
+    return caja("Para colorear", `Colorea a ${nom} con los colores que tú quieras`, `<div class="cu-c cu-bn">${cuMascota(R.mascota, Math.round(h * 1.2))}</div>`); }
+  if (tipo === "letra") { const l = Math.max(1, Math.min(4, Math.floor((disp - 58) / 27)));
+    return caja("Mi mejor letra", "Escribe tu nombre completo y una oración sobre la lluvia", cuLn(l)); }
+  const temas = ["Dibuja a tu familia en un día de lluvia", "Dibuja lo que más te gustó de hoy", `Inventa un amigo para ${nom} y dibújalo`, "Dibuja cómo se ve tu comunidad cuando llueve"], h = Math.max(70, Math.min(disp - 60, 420));
+  return caja("Dibujo libre", temas[n % temas.length], `<div class="cu-dib" style="height:${h}px"></div>`); }
+const CU_REL = [["retos", 85], ["gotas", 130], ["colorea", 220], ["letra", 95], ["dibujo", 140]];
+function cuPaginar(html, c) { const caja = document.createElement("div"); caja.className = "cu-doc"; caja.style.cssText = `position:absolute;left:-20000px;top:0;width:${CU_HOJA.w}px`; cuCSS(); caja.innerHTML = html; document.body.appendChild(caja);
+  const out = document.createElement("div"); caja.appendChild(out); let k = 0;
+  const hoja = () => { const h = document.createElement("div"); h.className = "cu-hoja"; out.appendChild(h); return h; }, usado = h => { const t = h.getBoundingClientRect().top; let m = 0; [...h.children].forEach(x => { m = Math.max(m, x.getBoundingClientRect().bottom - t); }); return m + 12; }, pasa = h => usado(h) > CU_HOJA.h;
+  const llenar = (h, antes, fin) => { if (fin && CU_HOJA.h - usado(h) >= 150) { const d = document.createElement("div"); d.innerHTML = cuRelleno("carita", 0, c, 0); const el = d.firstElementChild; h.insertBefore(el, antes || null); if (pasa(h)) el.remove(); }
+    for (let vuelta = 0; vuelta < 12; vuelta++) { const resto = CU_HOJA.h - usado(h); let puso = false;
+    for (let j = 0; j < CU_REL.length && !puso; j++) { const [t, min] = CU_REL[(k + j) % CU_REL.length]; if (resto < min) continue;
+      const d = document.createElement("div"); d.innerHTML = cuRelleno(t, resto, c, k + j); const el = d.firstElementChild; h.insertBefore(el, antes || null);
+      if (pasa(h)) el.remove(); else { puso = true; k += j + 1; } }
+    if (!puso) break; } };
+  [...caja.querySelectorAll(":scope > .cu-pag")].forEach(pag => { if (pag.classList.contains("cu-maestro")) { const h = hoja(); h.classList.add("cu-libre"); h.appendChild(pag.cloneNode(true)); return; }
+    const bloques = [...pag.children], dia = (pag.querySelector(".cu-dia") || {}).textContent || "", mae = (pag.querySelector(".cu-nom") || {}).textContent || "";
+    let h = hoja();
+    bloques.forEach(b => { const el = b.cloneNode(true); h.appendChild(el);
+      if (pasa(h) && h.children.length > 1) { el.remove(); llenar(h); h = hoja(); if (dia) { const s = document.createElement("div"); s.className = "cu-sigue"; s.textContent = dia + " · continúa"; h.appendChild(s); } h.appendChild(el); } });
+    const ins = h.querySelector(":scope > .cu-ins"); llenar(h, ins, !!dia); });
+  const r = out.innerHTML; caja.remove(); return r; }
