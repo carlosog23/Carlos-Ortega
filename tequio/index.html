@@ -721,6 +721,9 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .pron-d{flex:1 0 92px;min-width:92px;text-align:center;background:var(--arena-2,#f6f1e7);border:2px solid transparent;border-radius:14px;padding:8px 4px;font:inherit;font-size:14px;color:inherit}
 .pron-d[data-pf]{cursor:pointer}.pron-d[data-pf]:hover{filter:brightness(.95)}
 .pron-d:disabled{opacity:1}
+.pron-t{border-collapse:collapse;width:100%;font-size:13px}.pron-t th{font-size:12.5px;padding:4px;white-space:nowrap;text-transform:capitalize}.pron-t td{border-top:1px solid var(--borde,#e2d8c6)}
+.pron-c{width:100%;min-width:52px;border:0;border-radius:10px;padding:4px 2px;background:var(--arena-2,#f6f1e7);font:inherit;font-size:12.5px;color:inherit;line-height:1.25}
+.pron-c[data-pf]{cursor:pointer}.pron-c:disabled{opacity:1}
 .lat-g{margin-bottom:2px}
 .lat-c{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:9px 10px;border-radius:8px;color:var(--tinta);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 .lat-c:hover{background:var(--arena-2)}
@@ -7052,44 +7055,81 @@ function llWa(p, a) { if (!p.celular) return '';
   return `<a class="boton sec chico" href="${waUrl(p.celular, t)}" target="_blank" rel="noopener" title="WhatsApp">${ico('i-wa')}WhatsApp</a>`; }
 /* ---------- pronóstico de 8 días en el censo por lluvias (Open-Meteo: gratis, sin clave) ---------- */
 const PRON_LUG = [['camalu', 'Camalú', 30.845, -116.065], ['vguerrero', 'Vicente Guerrero', 30.727, -115.993], ['sanquintin', 'San Quintín', 30.561, -115.938], ['ensenada', 'Ensenada', 31.866, -116.596]];
+/* cada escuela con su localidad (domicilio de ESC_050) y coordenadas */
+const PRON_ESC = [['02DPR0210Z', 'Belisario Domínguez', 'Camalú', 30.8436, -116.0623], ['02DPR0150B', 'Josefa Ortiz de Domínguez', 'Camalú', 30.8436, -116.0623],
+  ['02DPR0862Z', 'Niños Héroes', 'Camalú', 30.8436, -116.0623], ['02DPR0077J', '13 de Septiembre', 'Camalú', 30.8436, -116.0623],
+  ['02DPR0379E', 'Pdte. Adolfo López Mateos', 'Ej. Mesa de San Jacinto', 30.8825, -116.1255], ['02DPR0425Z', 'Emiliano Zapata', 'Ej. Rubén Jaramillo', 30.9215, -116.1289],
+  ['02DPR0378F', 'Margarita Maza de Juárez', 'Hacienda Sinaloa', 30.9483, -116.0123], ['02DPR0684N', 'Maximino Virgen Flores', 'Lic. Gustavo Díaz Ordaz', 30.9751, -116.1557],
+  ['02DPR0014Y', 'José Vasconcelos', 'Héroes de Chapultepec', 30.9925, -116.2153], ['02DPR0593W', 'James S. Yglesias', 'Punta Colonet', 31.0678, -116.2103],
+  ['02DPR0882N', 'Luis Donaldo Colosio Murrieta', 'Punta Colonet', 31.0678, -116.2103], ['02DPR0012Z', 'Narciso Mendoza', 'Ej. Benito Juárez', 31.0928, -116.0850],
+  ['02DPR0556S', 'Ignacio Allende', 'Ej. Alfredo V. Bonfil', 31.1318, -116.1271], ['02DPR0382S', 'José Ma. Pino Suárez', 'Ej. Rodolfo Sánchez Taboada', 31.7229, -116.5720]];
 const PRON = {};
-const pronLug = () => { let k = 'camalu'; try { k = localStorage.getItem('tequio.pron') || k; } catch (e) {} return PRON_LUG.find(l => l[0] === k) || PRON_LUG[0]; };
+function pronSel() { let k = ''; try { k = localStorage.getItem('tequio.pron') || ''; } catch (e) {}
+  if (!k) k = esDirector() && miCct() && PRON_ESC.some(e => e[0] === miCct()) ? 'cct:' + miCct() : esDirector() ? 'camalu' : 'todas';
+  return k; }
+const pronGuardar = k => { try { localStorage.setItem('tequio.pron', k); } catch (e) {} };
 function pronCielo(c) {
   if (c === 0) return ['☀️', 'Despejado']; if (c <= 2) return ['🌤️', 'Poco nublado']; if (c === 3) return ['☁️', 'Nublado']; if (c === 45 || c === 48) return ['🌫️', 'Niebla'];
   if (c >= 51 && c <= 57) return ['🌦️', 'Llovizna']; if (c === 61 || c === 63) return ['🌧️', 'Lluvia']; if (c === 65) return ['🌧️', 'Lluvia fuerte']; if (c === 66 || c === 67) return ['🌧️', 'Lluvia helada'];
   if (c >= 71 && c <= 77) return ['❄️', 'Nieve']; if (c === 80 || c === 81) return ['🌦️', 'Chubascos']; if (c === 82) return ['⛈️', 'Chubascos fuertes']; if (c >= 95) return ['⛈️', 'Tormenta']; return ['🌥️', ''];
 }
-async function pronCargar(L) {
-  const k = L[0]; if (PRON[k] && Date.now() - PRON[k].t < 3600000) return PRON[k];
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${L[2]}&longitude=${L[3]}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&hourly=precipitation_probability&forecast_days=8&timezone=America%2FTijuana`;
-  const r = await fetch(u); if (!r.ok) throw new Error('sin pronóstico'); const j = await r.json();
-  const H = {}; (j.hourly.time || []).forEach((t, i) => { const d = t.slice(0, 10), h = +t.slice(11, 13), v = j.hourly.precipitation_probability[i] || 0; H[d] = H[d] || { m: 0, v: 0 }; if (h >= 6 && h < 13) H[d].m = Math.max(H[d].m, v); else if (h >= 13 && h < 20) H[d].v = Math.max(H[d].v, v); });
-  const D = j.daily, dias = D.time.map((f, i) => ({ f, c: D.weather_code[i], max: Math.round(D.temperature_2m_max[i]), min: Math.round(D.temperature_2m_min[i]), mm: D.precipitation_sum[i] || 0, p: D.precipitation_probability_max[i] || 0, vi: Math.round(D.wind_speed_10m_max[i] || 0), m: (H[f] || {}).m || 0, v: (H[f] || {}).v || 0 }));
-  return (PRON[k] = { t: Date.now(), dias });
+/* pide el pronóstico de uno o varios puntos en una sola consulta; regresa un arreglo de listas de días */
+async function pronPedir(pts) {
+  const k = pts.map(x => x[0] + ',' + x[1]).join(';'); if (PRON[k] && Date.now() - PRON[k].t < 3600000) return PRON[k].v;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${pts.map(x => x[0]).join(',')}&longitude=${pts.map(x => x[1]).join(',')}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&hourly=precipitation_probability&forecast_days=8&timezone=America%2FTijuana`;
+  const r = await fetch(u); if (!r.ok) throw new Error('sin pronóstico'); let J = await r.json(); if (!Array.isArray(J)) J = [J];
+  const v = J.map(j => { const H = {}; (j.hourly.time || []).forEach((t, i) => { const d = t.slice(0, 10), h = +t.slice(11, 13), x = j.hourly.precipitation_probability[i] || 0; H[d] = H[d] || { m: 0, v: 0 }; if (h >= 6 && h < 13) H[d].m = Math.max(H[d].m, x); else if (h >= 13 && h < 20) H[d].v = Math.max(H[d].v, x); });
+    const D = j.daily; return D.time.map((f, i) => ({ f, c: D.weather_code[i], max: Math.round(D.temperature_2m_max[i]), min: Math.round(D.temperature_2m_min[i]), mm: D.precipitation_sum[i] || 0, p: D.precipitation_probability_max[i] || 0, vi: Math.round(D.wind_speed_10m_max[i] || 0), m: (H[f] || {}).m || 0, v: (H[f] || {}).v || 0 })); });
+  PRON[k] = { t: Date.now(), v }; return v;
 }
+const pronLlueve = d => d.p >= 50 || d.mm >= 5, pronFuerte = d => d.mm >= 15 || d.c === 65 || d.c === 82 || d.c >= 95;
+const pronDiaTxt = f => { const d = new Date(f + 'T12:00'); return f === hoy() ? 'hoy' : 'el ' + DIAS[d.getDay()] + ' ' + d.getDate(); };
 const pronCaja = () => '<div class="tarjeta pad" id="ll-pron" style="margin-bottom:14px"><div class="peq mudo">Cargando el pronóstico…</div></div>';
 async function pronPintar() {
-  const box = $('#ll-pron'); if (!box) return; const L = pronLug();
-  let P; try { P = await pronCargar(L); } catch (e) { if ($('#ll-pron')) $('#ll-pron').innerHTML = '<div class="peq mudo">🌦️ No se pudo cargar el pronóstico (revise la conexión a internet).</div>'; return; }
   if (!$('#ll-pron')) return;
+  const sel = pronSel(), lug = PRON_LUG.find(l => l[0] === sel), escSel = sel.startsWith('cct:') ? PRON_ESC.find(e => e[0] === sel.slice(4)) : null, todas = sel === 'todas' || (!lug && !escSel);
   const puedeAct = esAdmin() && !esDirector() && LLD && !LLD.error && LLD.censo && LLD.censo.length;
-  const lluvia = P.dias.filter(d => d.p >= 50 || d.mm >= 5);
-  const dia = d => { const [e, t] = pronCielo(d.c), dt = new Date(d.f + 'T12:00'), fuerte = d.mm >= 15 || d.c === 65 || d.c === 82 || d.c >= 95, llueve = d.p >= 50 || d.mm >= 5;
-    const fondo = fuerte ? 'background:#24427A;color:#fff;border-color:#24427A' : llueve ? 'background:#E4ECF8;border-color:#24427A' : '';
-    return `<button type="button" class="pron-d" ${puedeAct && llueve ? `data-pf="${d.f}" title="Activar trabajo a distancia para este día"` : 'disabled'} style="${fondo}">
-      <div style="font-weight:700;text-transform:capitalize">${d.f === hoy() ? 'Hoy' : DIAS[dt.getDay()].slice(0, 3)} ${dt.getDate()}</div>
-      <div style="font-size:30px;line-height:1.2">${e}</div><div style="font-size:12px;min-height:15px">${esc(t)}</div>
-      <div><b>${d.max}°</b> <span style="opacity:.75">${d.min}°</span></div>
-      <div style="font-size:13px;margin-top:3px">💧 ${d.p}%${d.mm >= 0.5 ? ' · ' + (Math.round(d.mm * 10) / 10) + ' mm' : ''}</div>
-      ${d.p >= 30 ? `<div style="font-size:11.5px;opacity:.85">Mañana ${d.m}% · Tarde ${d.v}%</div>` : ''}
-      ${d.vi >= 40 ? `<div style="font-size:11.5px">💨 ${d.vi} km/h</div>` : ''}
-      ${fuerte ? '<div style="font-size:11.5px;font-weight:700;margin-top:3px">Lluvia fuerte</div>' : ''}</button>`; };
-  $('#ll-pron').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:16px">🌦️ Pronóstico de los próximos 8 días</b>
-      <span style="flex:1"></span>${PRON_LUG.map(l => `<button type="button" class="boton ${l[0] === L[0] ? '' : 'sec'} chico" data-pl="${l[0]}">${esc(l[1])}</button>`).join('')}</div>
-    <div class="pron-tira">${P.dias.map(dia).join('')}</div>
-    <div class="peq mudo" style="margin-top:8px">${lluvia.length ? `<b style="color:#24427A">Se pronostica lluvia ${lluvia.map(d => d.f === hoy() ? 'hoy' : 'el ' + DIAS[new Date(d.f + 'T12:00').getDay()] + ' ' + new Date(d.f + 'T12:00').getDate()).join(', ')}.</b> ${puedeAct ? 'Toque un día con lluvia para activar el trabajo a distancia en esa fecha. ' : ''}` : 'No se pronostica lluvia en los próximos 8 días. '}«Mañana» y «Tarde» son la probabilidad de lluvia en el horario de cada turno. Pronóstico de Open-Meteo para ${esc(L[1])}; se actualiza cada hora.</div>`;
-  $$('#ll-pron [data-pl]').forEach(b => b.onclick = () => { try { localStorage.setItem('tequio.pron', b.dataset.pl); } catch (e) {} pronPintar(); });
-  $$('#ll-pron [data-pf]').forEach(b => b.onclick = () => llActivarModal(b.dataset.pf));
+  const cab = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:16px;margin-right:6px">🌦️ Pronóstico de los próximos 8 días</b><span style="flex:1"></span>
+      ${PRON_LUG.map(l => `<button type="button" class="boton ${l[0] === sel ? '' : 'sec'} chico" data-pl="${l[0]}">${esc(l[1])}</button>`).join('')}
+      <button type="button" class="boton ${todas ? '' : 'sec'} chico" data-pl="todas">Todas las escuelas</button>
+      <select id="ll-pesc" style="max-width:230px;padding:6px 8px;border-radius:8px"><option value="">Una escuela…</option>${PRON_ESC.map(e => `<option value="cct:${e[0]}"${sel === 'cct:' + e[0] ? ' selected' : ''}>${esc(e[1])}</option>`).join('')}</select></div>`;
+  const enlazar = () => { $$('#ll-pron [data-pl]').forEach(b => b.onclick = () => { pronGuardar(b.dataset.pl); pronPintar(); });
+    $('#ll-pesc').onchange = e => { if (e.target.value) { pronGuardar(e.target.value); pronPintar(); } };
+    $$('#ll-pron [data-pf]').forEach(b => b.onclick = () => llActivarModal(b.dataset.pf, b.dataset.pc || '')); };
+  $('#ll-pron').innerHTML = cab + '<div class="peq mudo">Cargando el pronóstico…</div>'; enlazar();
+  const pie = n => `Pronóstico de Open-Meteo${n ? ' para ' + esc(n) : ''}; se actualiza cada hora.`;
+  try {
+    if (todas) {
+      const uni = []; PRON_ESC.forEach(e => { if (!uni.some(u => u[0] === e[3] && u[1] === e[4])) uni.push([e[3], e[4]]); });
+      const V = await pronPedir(uni); if (!$('#ll-pron') || pronSel() !== sel) return;
+      const de = e => V[uni.findIndex(u => u[0] === e[3] && u[1] === e[4])];
+      const dias = V[0].map(d => d.f), alerta = {};
+      PRON_ESC.forEach(e => de(e).forEach(d => { if (pronLlueve(d)) (alerta[d.f] = alerta[d.f] || []).push(e[1]); }));
+      const celda = (d, cct) => { const [ic] = pronCielo(d.c), ll = pronLlueve(d), fu = pronFuerte(d);
+        return `<td style="text-align:center;padding:4px 2px"><button type="button" class="pron-c" ${puedeAct && ll ? `data-pf="${d.f}" data-pc="${cct}" title="Activar trabajo a distancia para esta escuela y este día"` : 'disabled'} style="${fu ? 'background:#24427A;color:#fff' : ll ? 'background:#E4ECF8' : ''}">
+          <span style="font-size:20px">${ic}</span><br><b>${d.p}%</b>${d.mm >= 0.5 ? `<br><span style="font-size:11px">${Math.round(d.mm * 10) / 10} mm</span>` : ''}</button></td>`; };
+      $('#ll-pron').innerHTML = cab + `<div style="overflow-x:auto"><table class="pron-t"><thead><tr><th style="text-align:left">Escuela</th>${dias.map(f => { const d = new Date(f + 'T12:00'); return `<th>${f === hoy() ? 'Hoy' : DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}</th>`; }).join('')}</tr></thead>
+        <tbody>${PRON_ESC.map(e => `<tr${esDirector() && e[0] === miCct() ? ' style="background:#FFF6DF"' : ''}><td style="min-width:170px"><b>${esc(e[1])}</b><div class="peq mudo">${esc(e[2])}</div></td>${de(e).map(d => celda(d, e[0])).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="peq mudo" style="margin-top:8px">${Object.keys(alerta).length ? `<b style="color:#24427A">Lluvia probable: ${Object.keys(alerta).sort().map(f => pronDiaTxt(f) + ' (' + (alerta[f].length === PRON_ESC.length ? 'todas las escuelas' : alerta[f].length + ' ' + (alerta[f].length === 1 ? 'escuela' : 'escuelas')) + ')').join(', ')}.</b> ` : 'No se pronostica lluvia en ninguna escuela en los próximos 8 días. '}${puedeAct ? 'Toque una casilla con lluvia para activar el trabajo a distancia en esa escuela y ese día. ' : ''}Cada casilla: cielo, probabilidad de lluvia y milímetros. ${pie('cada escuela')}</div>`;
+    } else {
+      const L = lug ? [lug[2], lug[3]] : [escSel[3], escSel[4]], nom = lug ? lug[1] : escSel[1] + ' (' + escSel[2] + ')';
+      const D = (await pronPedir([L]))[0]; if (!$('#ll-pron') || pronSel() !== sel) return;
+      const lluvia = D.filter(pronLlueve), cct = escSel ? escSel[0] : '';
+      const dia = d => { const [e, t] = pronCielo(d.c), dt = new Date(d.f + 'T12:00'), fuerte = pronFuerte(d), llueve = pronLlueve(d);
+        const fondo = fuerte ? 'background:#24427A;color:#fff;border-color:#24427A' : llueve ? 'background:#E4ECF8;border-color:#24427A' : '';
+        return `<button type="button" class="pron-d" ${puedeAct && llueve ? `data-pf="${d.f}" data-pc="${cct}" title="Activar trabajo a distancia para este día"` : 'disabled'} style="${fondo}">
+          <div style="font-weight:700;text-transform:capitalize">${d.f === hoy() ? 'Hoy' : DIAS[dt.getDay()].slice(0, 3)} ${dt.getDate()}</div>
+          <div style="font-size:30px;line-height:1.2">${e}</div><div style="font-size:12px;min-height:15px">${esc(t)}</div>
+          <div><b>${d.max}°</b> <span style="opacity:.75">${d.min}°</span></div>
+          <div style="font-size:13px;margin-top:3px">💧 ${d.p}%${d.mm >= 0.5 ? ' · ' + (Math.round(d.mm * 10) / 10) + ' mm' : ''}</div>
+          ${d.p >= 30 ? `<div style="font-size:11.5px;opacity:.85">Mañana ${d.m}% · Tarde ${d.v}%</div>` : ''}
+          ${d.vi >= 40 ? `<div style="font-size:11.5px">💨 ${d.vi} km/h</div>` : ''}
+          ${fuerte ? '<div style="font-size:11.5px;font-weight:700;margin-top:3px">Lluvia fuerte</div>' : ''}</button>`; };
+      $('#ll-pron').innerHTML = cab + `<div class="pron-tira">${D.map(dia).join('')}</div>
+        <div class="peq mudo" style="margin-top:8px">${lluvia.length ? `<b style="color:#24427A">Se pronostica lluvia ${lluvia.map(d => pronDiaTxt(d.f)).join(', ')}.</b> ${puedeAct ? 'Toque un día con lluvia para activar el trabajo a distancia en esa fecha. ' : ''}` : 'No se pronostica lluvia en los próximos 8 días. '}«Mañana» y «Tarde» son la probabilidad de lluvia en el horario de cada turno. ${pie(nom)}</div>`;
+    }
+    enlazar();
+  } catch (e) { if ($('#ll-pron')) { $('#ll-pron').innerHTML = cab + '<div class="peq mudo">No se pudo cargar el pronóstico (revise la conexión a internet).</div>'; enlazar(); } }
 }
 
 function vLluvias() {
@@ -7159,7 +7199,7 @@ function vLluviasDir() {
     modal('La información no es correcta', `<p style="margin-top:0">Explique brevemente a la Supervisión qué no es correcto en la información de <b>${esc(p.nombre)}</b>.</p><textarea id="ll-dn" style="min-height:90px" placeholder="Ej. Vive a 10 minutos de la escuela, por camino pavimentado."></textarea>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Enviar</button>');
     $('#ll-no').onclick = cerrarModal; $('#ll-si').onclick = () => { const t = $('#ll-dn').value.trim(); if (!t) return aviso('Escriba qué no es correcto.', 'mal'); cerrarModal(); enviar(t); }; });
 }
-function llActivarModal(fecha) {
+function llActivarModal(fecha, cctSolo) {
   const TODOS = LLD.censo.filter(p => p.estado !== 'no'), nPend = TODOS.filter(p => !p.estado).length, porEsc = {};
   TODOS.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, turno: e.turno || '', n: 0 }).n++)); let C = TODOS;
   const ccts = Object.keys(porEsc).sort((a, b) => String(porEsc[a].escuela).localeCompare(String(porEsc[b].escuela), 'es'));
@@ -7178,7 +7218,9 @@ function llActivarModal(fecha) {
   if ($('#ll-pen')) $('#ll-pen').onchange = cuenta;
   $$('#ll-tu [data-tu]').forEach(b => b.onclick = () => { turno = b.dataset.tu; $$('#ll-tu [data-tu]').forEach(x => x.classList.toggle('sec', x !== b)); cuenta(); });
   $('#ll-todas').onchange = e => { $$('#ll-escs input').forEach(x => x.checked = e.target.checked); cuenta(); };
-  $$('#ll-escs input').forEach(x => x.onchange = () => { $('#ll-todas').checked = elegidas().length === ccts.length; cuenta(); }); cuenta();
+  $$('#ll-escs input').forEach(x => x.onchange = () => { $('#ll-todas').checked = elegidas().length === ccts.length; cuenta(); });
+  if (cctSolo && ccts.includes(cctSolo)) { $$('#ll-escs input').forEach(x => x.checked = x.value === cctSolo); $('#ll-todas').checked = ccts.length === 1; }
+  cuenta();
   $('#ll-de').onchange = () => { if ($('#ll-ha').value < $('#ll-de').value) $('#ll-ha').value = $('#ll-de').value; };
   $('#ll-no').onclick = cerrarModal;
   $('#ll-si').onclick = async () => { if (!cuenta()) return; const s = elegidas(), d = { desde: $('#ll-de').value || hoy(), hasta: $('#ll-ha').value || $('#ll-de').value || hoy(), ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value, turno, pendientes: !$('#ll-pen') || $('#ll-pen').checked };
