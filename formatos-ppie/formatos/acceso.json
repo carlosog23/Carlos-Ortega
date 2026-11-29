@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-11-25",
+  "actualizado": "2026-11-29",
   "demoVence": "nunca",
   "enlaces": [
     {
@@ -306,6 +306,19 @@
       "vence": "2027-07-06",
       "nota": "",
       "creado": "2026-11-26T03:29:35.318Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "56ad862f3ad0d669f402204262ced5eb300d55a77a35211b313e7f6f459228b0",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Blanca Liliana Rivera Garibay",
+      "escuela": "Aztlan · Zona undefined",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-11-29T18:40:56.254Z",
       "gen": 1,
       "por": "generador"
     }
