@@ -6078,6 +6078,8 @@ const perVencido = t => perInterino(t) && perFin(t) && perFin(t) < hoy();
 const perEdad = f => { if (!f) return ''; const d = deIso(f), h = new Date(); let e = h.getFullYear() - d.getFullYear(); if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) e--; return e; };
 const perAnios = f => { const e = perEdad(f); return e === '' ? '' : e + ' año' + (e === 1 ? '' : 's'); };
 const perPuede = () => !esDirector();
+/* v104: la dirección corrige los datos del personal activo de su escuela (nombre, grupo, contacto…); altas y bajas siguen en la Mesa Técnica */
+const perEdita = t => !esDirector() || (((S.version || 0) >= 104 || (cfg && cfg.demo)) && t.estado !== 'baja' && (t.plazas || []).some(p => p.cct === miCct() && p.activa !== false));
 
 async function perCargar(forzar) {
   if (S.trb && !forzar) return;
@@ -6110,7 +6112,7 @@ function vPersonal() {
     const pl = perActivas(t), doble = perDoble(t), aqui = c ? (t.plazas || []).filter(p => p.cct === c.cct) : pl;
     const otras = c ? pl.filter(p => p.cct !== c.cct || aqui.indexOf(p) < 0) : [];
     return `<tr class="${doble ? 'per-doble' : ''}${t.estado === 'baja' ? ' per-baja' : ''}">
-      <th class="esc-col"><button class="enlace per-nom" data-trb="${esc(t.id)}">${esc(perNombre(t))}</button>${doble ? '<span class="chip morado">Doble plaza</span>' : ''}${(() => { const o = t.estado !== 'baja' && perPuede() ? perObservaciones(t) : []; return o.length ? ` <button class="chip mal" data-pcor="${esc(t.id)}" title="${esc(o.join(' · '))}" style="border:0;cursor:pointer">⚠ ${o.length} · Corregir</button>` : ''; })()}</th>
+      <th class="esc-col"><button class="enlace per-nom" data-trb="${esc(t.id)}">${esc(perNombre(t))}</button>${doble ? '<span class="chip morado">Doble plaza</span>' : ''}${(() => { const o = t.estado !== 'baja' && perEdita(t) ? perObservaciones(t) : []; return o.length ? ` <button class="chip mal" data-pcor="${esc(t.id)}" title="${esc(o.join(' · '))}" style="border:0;cursor:pointer">⚠ ${o.length} · Corregir</button>` : ''; })()}</th>
       <td>${c ? (aqui.length ? aqui : pl).map(p => esc(p.funcion || '—') + (p.grupo ? ' <span class="mudo">· ' + esc(p.grupo) + '</span>' : '')).join('<br>') : pl.map(p => esc(p.funcion || '—')).join('<br>') || '—'}</td>
       ${c ? '' : `<td style="text-align:left">${pl.map(p => esc(perCentro(p.cct).escuela)).join('<br>') || '—'}</td>`}
       <td>${(c ? (aqui.length ? aqui : pl) : pl).map(p => esc(p.turno || '—')).join('<br>') || '—'}</td>
@@ -6132,7 +6134,7 @@ function vPersonal() {
   $('#vista').innerHTML = `
   <div class="titulo-vista"><h1>${esDirector() ? 'Personal de su escuela' : 'Personal de la zona'}</h1>
     <div class="acciones">${esAdmin() ? `<button class="boton" id="pe-tlp">${ico('i-correo')}Enlaces de Tlamatini</button>` : ''}<button class="boton sec" id="pe-xls">${ico('i-carpeta')}Descargar Excel</button>${esAdmin() ? `<button class="boton sec" id="pe-imp">${ico('i-mas')}Cargar expedientes</button>` : ''}${perPuede() ? `<button class="boton sec" id="pe-plant">${ico('i-act')}Plantilla oficial</button>` : ''}${perPuede() ? `<button class="boton sec" id="pe-inc">${ico('i-graf')}Informe de inconsistencias</button>` : ''}${perPuede() ? `<button class="boton terra" id="pe-alta">${ico('i-mas')}Alta de trabajador</button>` : ''}</div></div>
-  <div class="aviso-caja peq">Datos personales confidenciales. ${esDirector() ? 'Usted ve solo al personal de su escuela.' : 'La Supervisión y la Mesa Técnica ven a todo el personal; cada dirección, solo al de su escuela.'} Úselos solo para trámites de la zona y no los comparta.</div>
+  <div class="aviso-caja peq">Datos personales confidenciales. ${esDirector() ? 'Usted ve solo al personal de su escuela. Si encuentra un error (nombre, grado y grupo, turno, contacto…), abra la ficha de la persona y pulse <b>Editar</b>; para altas y bajas avise a la Supervisión.' : 'La Supervisión y la Mesa Técnica ven a todo el personal; cada dirección, solo al de su escuela.'} Úselos solo para trámites de la zona y no los comparta.</div>
   <div class="pen-cifras per-cifras">${cif.map(c => `<button class="tarjeta pen-cifra ${f.est === c[3] || (c[3] === 'doble' && f.doble) || (c[3] === 'sinclave' && f.sinClave) || (c[3] === 'inc' && f.inc) ? 'sel' : ''}" data-pcif="${c[3]}"><b class="${c[0] ? c[2] : ''}">${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>
   <div class="filtros">
     ${esDirector() ? '' : `<select id="pf-modo" aria-label="Ver"><option value="escuela">Por escuela</option><option value="zona">Lista de toda la zona</option></select>
@@ -6174,7 +6176,7 @@ function perFicha(id) {
   const pl = (t.plazas || []);
   modal(esc(perNombre(t)), `
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${t.estado === 'baja' ? `<span class="chip">Baja · ${fechaCorta(t.fechaBaja)}</span>` : '<span class="chip ok">Activo</span>'}${perDoble(t) ? '<span class="chip morado">Doble plaza</span>' : ''}${perInterino(t) ? `<span class="chip ${perVencido(t) ? 'mal' : 'aviso'}">Interino${perFin(t) ? ' hasta el ' + fechaCorta(perFin(t)) : ''}${perVencido(t) ? ' · vencido' : ''}</span>` : ''}</div>
-    ${(() => { const o = t.estado !== 'baja' ? perObservaciones(t) : []; return o.length ? `<div class="aviso-caja peq"><b>Inconsistencias (${o.length}):</b><ul style="margin:4px 0 0 18px;padding:0">${o.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>${perPuede() ? '<div style="margin-top:6px">Pulse <b>Editar</b> para corregirlas.</div>' : ''}</div>` : ''; })()}
+    ${(() => { const o = t.estado !== 'baja' ? perObservaciones(t) : []; return o.length ? `<div class="aviso-caja peq"><b>Inconsistencias (${o.length}):</b><ul style="margin:4px 0 0 18px;padding:0">${o.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>${perEdita(t) ? '<div style="margin-top:6px">Pulse <b>Editar</b> para corregirlas.</div>' : ''}</div>` : ''; })()}
     ${t.estado === 'baja' ? `<div class="aviso-caja peq"><b>Motivo de la baja:</b> ${esc(t.motivoBaja || '—')}</div>` : ''}
     <div class="seccion-t" style="padding:4px 0">Plazas</div>
     ${pl.length ? `<div class="matriz-caja"><table class="matriz per-tabla"><thead><tr><th class="esc-col">Centro</th><th>Función</th><th>Turno</th><th>Clave</th><th>Nombramiento</th><th>Vigencia</th></tr></thead><tbody>${pl.map(p => `<tr class="${p.activa === false ? 'per-baja' : ''}"><th class="esc-col">${esc(perCentro(p.cct).escuela)}<div class="ayuda">${esc(p.cct)}</div></th><td>${esc(p.funcion || '—')}${p.grupo ? '<div class="ayuda">' + esc(p.grupo) + '</div>' : ''}</td><td>${esc(p.turno || '—')}</td><td>${esc(p.clave || '—')}${p.horas ? '<div class="ayuda">' + esc(p.horas) + ' h</div>' : ''}</td><td>${esc(p.nombramiento || '—')}${p.sustituye ? '<div class="ayuda">Cubre a ' + esc(p.sustituye) + '</div>' : ''}</td><td class="peq">${p.desde ? 'Desde ' + fechaCorta(p.desde) : ''}${p.hasta ? '<br>Hasta ' + fechaCorta(p.hasta) : ''}${p.activa === false ? '<br>Inactiva' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="peq mudo">Sin plazas registradas.</p>'}
@@ -6185,7 +6187,7 @@ function perFicha(id) {
     <div class="seccion-t" style="padding:12px 0 4px">Trayectoria</div>
     <table class="per-datos">${dato('Ingreso al servicio', t.fechaIngreso ? fechaCorta(t.fechaIngreso) + ' (' + perAnios(t.fechaIngreso) + ' de servicio)' : '')}${dato('Último grado de estudios', [t.estudios, t.estudiosStatus].filter(Boolean).join(' · '))}${dato('Observaciones', t.observaciones)}</table>
     ${(t.historial || []).length ? `<details class="sis-mas" style="margin-top:10px"><summary>Historial de movimientos (${t.historial.length})</summary><div class="peq" style="padding:6px 4px;line-height:1.7">${t.historial.slice().reverse().map(h => `${fechaHora(h.f)} · ${esc(h.txt)}${h.por ? ' · ' + esc(nombreCorto(h.por)) : ''}`).join('<br>')}</div></details>` : ''}`,
-    `<button class="boton sec" id="pt-cerrar">Cerrar</button>${perPuede() ? (t.estado === 'baja' ? '<button class="boton sec" id="pt-react">Reactivar</button>' : '<button class="boton peligro" id="pt-baja">Dar de baja</button>') + (esAdmin() ? '<button class="boton sec" id="pt-elim" title="Para quien no pertenece a la zona">Eliminar</button>' : '') + `<button class="boton terra" id="pt-editar">${ico('i-lapiz')}Editar</button>` : ''}`);
+    `<button class="boton sec" id="pt-cerrar">Cerrar</button>${perPuede() ? (t.estado === 'baja' ? '<button class="boton sec" id="pt-react">Reactivar</button>' : '<button class="boton peligro" id="pt-baja">Dar de baja</button>') + (esAdmin() ? '<button class="boton sec" id="pt-elim" title="Para quien no pertenece a la zona">Eliminar</button>' : '') : ''}${perEdita(t) ? `<button class="boton terra" id="pt-editar">${ico('i-lapiz')}Editar</button>` : ''}`);
   $('#pt-cerrar').onclick = cerrarModal;
   if ($('#pt-editar')) $('#pt-editar').onclick = () => perForm(t);
   if ($('#pt-baja')) $('#pt-baja').onclick = () => perBaja(t);
@@ -6215,7 +6217,9 @@ function perBaja(t) {
 /* Alta o edición */
 function perForm(t0, volver) {
   const t = JSON.parse(JSON.stringify(t0 || { plazas: [{ cct: '', turno: 'Matutino', funcion: 'Docente frente a grupo', nombramiento: 'Base (definitiva)', activa: true }], tipoAlta: 'definitiva', entidad: 'Baja California' }));
-  const cen = perCentros();
+  const dirM = esDirector();   // la dirección solo ve y corrige las plazas de su escuela; las demás las conserva el servidor
+  if (dirM) t.plazas = (t.plazas || []).filter(p => p.cct === miCct());
+  const cen = dirM ? perCentros().filter(c => c.cct === miCct()) : perCentros();
   const v = (k, ph, tipo) => `<input id="pf-${k}" ${tipo ? 'type="' + tipo + '"' : ''} value="${esc(t[k] || '')}" ${ph ? 'placeholder="' + esc(ph) + '"' : ''}>`;
   const plazaHtml = (p, i) => `<div class="tarjeta pad per-plaza" data-pl="${i}" style="margin-bottom:10px;box-shadow:none">
     <div style="display:flex;justify-content:space-between;align-items:center"><b>Plaza ${i + 1}</b>${i ? `<button type="button" class="boton sec chico" data-plq="${i}">Quitar</button>` : ''}</div>
@@ -6233,7 +6237,8 @@ function perForm(t0, volver) {
   const obsF = t0 ? perObservaciones(t0) : [];
   modal(t0 ? 'Editar trabajador' : 'Alta de trabajador', `
     ${obsF.length ? `<div class="aviso-caja peq" style="margin-top:0"><b>Por corregir (${obsF.length}):</b><ul style="margin:4px 0 0 18px;padding:0">${obsF.map(x => '<li>' + esc(x) + '</li>').join('')}</ul><div class="mudo" style="margin-top:4px">Complete o corrija los datos abajo. Cuando lo marcado «Por revisar» ya esté resuelto, borre ese texto al final del formulario.</div></div>` : ''}
-    <div class="fila dos"><div class="campo"><label for="pf-tipoAlta">Tipo de alta</label><select id="pf-tipoAlta">${Object.entries(PER_NOMB).map(([k, n]) => `<option value="${k}" ${t.tipoAlta === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    ${dirM ? '<div class="aviso-caja peq" style="margin-top:0">Corrija lo que esté mal y guarde: el cambio queda registrado en el historial de la persona y la Supervisión lo ve. Las plazas en otras escuelas no se tocan.</div>' : ''}
+    <div class="fila dos" ${dirM ? 'style="display:none"' : ''}><div class="campo"><label for="pf-tipoAlta">Tipo de alta</label><select id="pf-tipoAlta">${Object.entries(PER_NOMB).map(([k, n]) => `<option value="${k}" ${t.tipoAlta === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <div class="campo"><label for="pf-fechaAlta">Fecha de alta en la zona</label>${v('fechaAlta', '', 'date')}</div></div>
     <div class="seccion-t" style="padding:6px 0">Datos personales</div>
     <div class="fila dos"><div class="campo"><label for="pf-paterno">Apellido paterno</label>${v('paterno')}</div><div class="campo"><label for="pf-materno">Apellido materno</label>${v('materno')}</div></div>
@@ -6262,7 +6267,7 @@ function perForm(t0, volver) {
   const repintar = l => { $('#pf-plazas').innerHTML = l.map(plazaHtml).join(''); ligar(); };
   const ligar = () => $$('[data-plq]').forEach(b => b.onclick = () => { const l = leerPlazas(); l.splice(+b.dataset.plq, 1); repintar(l); });
   ligar();
-  $('#pf-add').onclick = () => { const l = leerPlazas(); l.push({ cct: '', turno: 'Vespertino', funcion: (l[0] || {}).funcion || 'Docente frente a grupo', nombramiento: 'Base (definitiva)', activa: true }); repintar(l); };
+  $('#pf-add').onclick = () => { const l = leerPlazas(); l.push({ cct: dirM ? miCct() : '', turno: 'Vespertino', funcion: (l[0] || {}).funcion || 'Docente frente a grupo', nombramiento: 'Base (definitiva)', activa: true }); repintar(l); };
   $('#pf-tipoAlta').onchange = e => { if (e.target.value === 'interino') $$('#pf-plazas [data-k="nombramiento"]').forEach(s => { s.value = 'Interino (temporal)'; }); };
   $('#pf-no').onclick = () => volver ? (cerrarModal(), volver()) : t0 ? perFicha(t0.id) : cerrarModal();
   $('#pf-si').onclick = () => {

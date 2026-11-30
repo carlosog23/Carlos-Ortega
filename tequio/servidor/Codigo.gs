@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 103;   // v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 104;   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -643,7 +643,7 @@ function doPost(e) {
 }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
 const SIN_BLOQUEO = ['cpeLeer', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
@@ -1750,7 +1750,7 @@ const ACCIONES = {
 
   // Palomea (o despalomea) acuerdos por escuela. Lo puede hacer la Supervisión o cualquier ATP.
   /* ---- Personal de la zona ----
-     La Supervisión y la Mesa Técnica ven y modifican a todo el personal; la dirección solo consulta al de su escuela
+     La Supervisión y la Mesa Técnica ven y modifican a todo el personal; la dirección ve al de su escuela y (v104) corrige sus datos
      (quien tiene o tuvo una plaza en su C.C.T.). Los datos nunca se mandan con «datos»: se piden al abrir la pestaña. */
   personal: (yo) => {
     const l = leer_('trb');
@@ -1760,10 +1760,23 @@ const ACCIONES = {
   },
   // Alta o corrección de un trabajador (el mismo CURP no se repite)
   personalGuardar: (yo, d) => {
-    soloMesa_(yo);
+    const dirCct = yo.rol === 'director' ? cctDe_(yo) : '';
+    if (yo.rol === 'director') { if (!dirCct) throw new Error('Su usuario no está ligado a una escuela. Avise a la Supervisión.'); }
+    else soloMesa_(yo);
     const t = limpiarTrabajador_(d.trabajador || {});
     const l = leer_('trb');
     const previo = t.id ? l.find(x => x.id === t.id) : null;
+    // v104: la dirección solo corrige al personal activo de su escuela; las plazas de otros centros quedan como están. Altas y bajas, solo la Mesa Técnica.
+    if (dirCct) {
+      if (!previo || previo.estado === 'baja' || !(previo.plazas || []).some(p => p.cct === dirCct && p.activa !== false))
+        throw new Error('Solo puede corregir los datos del personal activo de su escuela. Para altas y bajas, avise a la Supervisión.');
+      const mias = t.plazas.map(p => Object.assign(p, { cct: dirCct }));
+      if (!mias.length) throw new Error('Debe quedar al menos una plaza en su escuela. Si la persona ya no trabaja ahí, avise a la Supervisión para la baja.');
+      t.plazas = (previo.plazas || []).filter(p => p.cct !== dirCct).concat(mias);
+      t.tipoAlta = previo.tipoAlta; t.fechaAlta = previo.fechaAlta;
+    }
+    const vistos = {};
+    t.plazas.forEach(p => { if (!p.id || vistos[p.id]) p.id = 'pl-' + Utilities.getUuid().slice(0, 6); vistos[p.id] = 1; });
     if (t.curp && l.some(x => x.curp === t.curp && x.id !== t.id)) throw new Error('Ya hay un trabajador con la CURP ' + t.curp + '.');
     // v103: el correo institucional siempre es @bcedu.mx
     t.correoInst = String(t.correoInst || '').replace(/\s+/g, '').toLowerCase();
@@ -1776,10 +1789,11 @@ const ACCIONES = {
       t.historial = [{ f: ahora, tipo: 'alta', por: yo.nombre, txt: (t.tipoAlta === 'interino' ? 'Alta temporal (interino)' : 'Alta') + (t.plazas[0] ? ' · ' + t.plazas[0].cct : '') }];
     } else {
       ['estado', 'fechaBaja', 'motivoBaja', 'creadoPor'].forEach(k => { t[k] = previo[k]; });
-      t.historial = (previo.historial || []).concat([{ f: ahora, tipo: 'cambio', por: yo.nombre, txt: 'Datos actualizados' }]).slice(-80);
+      t.historial = (previo.historial || []).concat([{ f: ahora, tipo: 'cambio', por: yo.nombre, txt: dirCct ? 'Datos corregidos por la dirección' : 'Datos actualizados' }]).slice(-80);
     }
     t.actualizado = ahora; t.actualizadoPor = yo.nombre;
     guardar_('trb', t);
+    if (dirCct) { try { bitacora_('personal', dirCct, [], 'La dirección corrigió datos del personal', [t.paterno, t.materno, t.nombre].join(' ') + ' · ' + yo.nombre); } catch (e) {} }
     return { trabajador: t };
   },
   // Eliminar a quien no pertenece a la zona (p. ej., personal de USAER que solo apoya): se borra el registro completo
