@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enviar propuesta · Mesa de Inteligencia Artificial · XIII Congreso Seccional</title>
+<meta name="description" content="Envíe su propuesta o ponencia a la mesa de trabajo «Inteligencia Artificial en el Ámbito Educativo y Sindical».">
+<meta name="theme-color" content="#5e1f2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+:root{--vino:#5e1f2b;--vino2:#3a1519;--coral:#e98a68;--coral2:#b4532f;--tinta:#241418;--gris:#6b5a5d;--linea:#e8ddd9;--suave:#f8eeea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.55 "Public Sans",system-ui,sans-serif;color:var(--tinta);background:#f6f1ef}
+.tri{height:8px;background:linear-gradient(90deg,var(--coral) 0 50%,#fff 50% 55%,var(--vino2) 55%)}
+header{background:linear-gradient(160deg,#6b2432,var(--vino2));color:#fff;padding:26px 20px 30px}
+header div{max-width:640px;margin:0 auto}
+header small{display:block;font-weight:700;color:#f7c2ad;font-size:14px}
+header h1{font:700 clamp(26px,6vw,36px)/1.1 "Source Serif 4",Georgia,serif;margin:8px 0 10px;text-wrap:balance}
+header p{margin:0;color:#f1dcd6}
+main{max-width:640px;margin:-14px auto 0;padding:0 14px 40px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:22px 18px;box-shadow:0 12px 30px -22px rgba(0,0,0,.4)}
+label,.lbl{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.opc{font-weight:400;color:var(--gris)}
+input[type=text],textarea{width:100%;font:17px/1.4 "Public Sans",system-ui,sans-serif;border:1.5px solid var(--linea);border-radius:10px;padding:12px;min-height:48px;color:var(--tinta);background:#fff}
+textarea{min-height:150px;resize:vertical}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.campo{margin-bottom:16px}
+.seg{display:flex;border:1.5px solid var(--linea);border-radius:10px;overflow:hidden}
+.seg label{flex:1;margin:0;text-align:center;padding:12px 8px;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--vino);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--coral);outline-offset:-3px}
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bt{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center;border:2px dashed #d9a99a;background:var(--suave);border-radius:12px;padding:16px 8px;cursor:pointer;font-weight:700;color:var(--vino);min-height:96px;text-align:center;font-size:15px}
+.bt svg{width:30px;height:30px}
+.lista{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.lista li{display:flex;gap:8px;align-items:center;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font-size:15px}
+.lista li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista button{border:0;background:none;color:var(--coral2);font:700 14px "Public Sans",sans-serif;cursor:pointer;min-height:40px;padding:0 8px}
+.ayuda{font-size:14px;color:var(--gris);margin-top:6px}
+.enviar{width:100%;margin-top:8px;background:var(--vino);color:#fff;border:0;border-radius:12px;font:800 18px "Public Sans",sans-serif;min-height:56px;cursor:pointer}
+.enviar:disabled{opacity:.6;cursor:wait}
+.msg{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px}
+.msg.err{background:#fdeceb;color:#8c1d18}
+.msg[hidden]{display:none}
+.ok{text-align:center;padding:30px 10px}
+.ok svg{width:72px;height:72px}
+.ok h2{font:700 26px "Source Serif 4",Georgia,serif;margin:10px 0 6px;color:var(--vino)}
+.ok button{margin-top:16px;background:#fff;border:1.5px solid var(--vino);color:var(--vino);border-radius:10px;font:700 16px "Public Sans",sans-serif;min-height:48px;padding:0 18px;cursor:pointer}
+.priv{font-size:13px;color:var(--gris);margin:16px 4px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="tri"></div>
+<header><div>
+  <small>XIII Congreso Seccional Extraordinario · Sección 2</small>
+  <h1>Envíe su propuesta a la mesa de Inteligencia Artificial</h1>
+  <p>Mesa de trabajo «Inteligencia Artificial en el Ámbito Educativo y Sindical». Su propuesta llega directo a la relatoría para integrarse al compendio que se presentará en plenaria.</p>
+</div></header>
+
+<main>
+  <form class="card" id="form" novalidate>
+    <div class="campo"><span class="lbl" id="lt">¿Qué envía?</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lt">
+        <label><input type="radio" name="tipo" value="propuesta" checked>Propuesta</label>
+        <label><input type="radio" name="tipo" value="ponencia">Ponencia</label>
+      </div>
+    </div>
+    <div class="campo"><label for="nombre">Nombre del autor, autora o ponente</label><input type="text" id="nombre" autocomplete="name" required placeholder="Si son varios, sepárelos con comas"></div>
+    <div class="campo"><label for="escuela">Escuela, delegación o región <span class="opc">(opcional)</span></label><input type="text" id="escuela" placeholder="Ej. Delegación D-1-49"></div>
+    <div class="campo"><label for="titulo">Título <span class="opc">(opcional)</span></label><input type="text" id="titulo"></div>
+
+    <div class="campo"><span class="lbl">Su documento</span>
+      <div class="botones">
+        <label class="bt" for="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Tomar foto de las hojas</label>
+        <label class="bt" for="arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Elegir archivo (PDF, Word o fotos)</label>
+      </div>
+      <input type="file" id="foto" accept="image/*" capture="environment" hidden>
+      <input type="file" id="arch" accept=".pdf,.docx,.txt,image/*,application/pdf" multiple hidden>
+      <ul class="lista" id="lista"></ul>
+      <p class="ayuda">Si su propuesta tiene varias hojas, tome una foto de cada hoja, en orden.</p>
+    </div>
+
+    <div class="campo"><label for="texto">O escriba o pegue aquí su propuesta <span class="opc">(opcional si adjuntó archivo)</span></label><textarea id="texto"></textarea></div>
+
+    <button class="enviar" id="enviar" type="submit">Enviar a la mesa</button>
+    <div class="msg err" id="err" role="alert" hidden></div>
+  </form>
+
+  <div class="card ok" id="ok" hidden>
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#5e1f2b"/><path d="M22 37l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>¡Recibida!</h2>
+    <p>Su propuesta ya está en la mesa. Gracias por su participación.</p>
+    <p class="ayuda" id="okId"></p>
+    <button type="button" id="otra">Enviar otra propuesta</button>
+  </div>
+  <p class="priv">Sus datos se usan solo para integrar la relatoría de la mesa.</p>
+</main>
+
+<script>
+(function () {
+  var SERVIDOR = "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec";
+  var MESA = (new URLSearchParams(location.search).get('mesa') || '1').slice(0, 4);
+  var $ = function (id) { return document.getElementById(id); };
+  var files = [];
+  function pintar() {
+    $('lista').innerHTML = '';
+    files.forEach(function (f, i) {
+      var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+      s.textContent = (f.type.indexOf('image/') === 0 ? '📷 Hoja ' + (files.slice(0, i + 1).filter(function (x) { return x.type.indexOf('image/') === 0; }).length) + ' · ' : '📄 ') + f.name;
+      b.type = 'button'; b.textContent = 'Quitar'; b.onclick = function () { files.splice(i, 1); pintar(); };
+      li.appendChild(s); li.appendChild(b); $('lista').appendChild(li);
+    });
+  }
+  function agregar(e) { Array.prototype.forEach.call(e.target.files, function (f) { files.push(f); }); e.target.value = ''; pintar(); }
+  $('foto').onchange = agregar; $('arch').onchange = agregar;
+  function err(m) { $('err').textContent = m; $('err').hidden = !m; }
+  function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  function reducir(f) {
+    if (f.type.indexOf('image/') !== 0) return Promise.resolve(f);
+    return createImageBitmap(f).then(function (bmp) {
+      var k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res(b ? new File([b], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.85); });
+    }).catch(function () { return f; });
+  }
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); err('');
+    var nombre = $('nombre').value.trim(), texto = $('texto').value.trim();
+    if (!nombre) { err('Escriba su nombre.'); $('nombre').focus(); return; }
+    if (!texto && !files.length) { err('Adjunte su documento (foto, PDF o Word) o escriba su propuesta.'); return; }
+    if (files.some(function (f) { return /\.doc$/i.test(f.name); })) { err('Los archivos .doc antiguos no se pueden leer: guárdelo como .docx o PDF, o tome foto de las hojas.'); return; }
+    var bt = $('enviar'); bt.disabled = true; bt.textContent = 'Preparando…';
+    Promise.all(files.map(reducir)).then(function (fs) {
+      var total = fs.reduce(function (a, f) { return a + f.size; }, 0);
+      if (total > 28 * 1024 * 1024) throw new Error('Los archivos pesan demasiado. Envíe menos fotos o un PDF más ligero.');
+      return Promise.all(fs.map(function (f) { return b64(f).then(function (d) { return { nombre: f.name, mime: f.type || 'application/octet-stream', b64: d }; }); }));
+    }).then(function (arch) {
+      bt.textContent = 'Enviando…';
+      var tipo = document.querySelector('input[name=tipo]:checked').value;
+      return fetch(SERVIDOR, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'cgpEnviar', datos: { mesa: MESA, tipo: tipo, nombre: nombre, escuela: $('escuela').value.trim(), titulo: $('titulo').value.trim(), texto: texto, archivos: arch } }) });
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.mensaje) || 'No se pudo enviar.');
+      $('form').hidden = true; $('ok').hidden = false; $('okId').textContent = 'Comprobante: ' + r.id; window.scrollTo(0, 0);
+    }).catch(function (e2) {
+      err((e2 && e2.message && !/fetch|network/i.test(e2.message) ? e2.message : 'No se pudo enviar. Revise su conexión e intente de nuevo.'));
+    }).then(function () { bt.disabled = false; bt.textContent = 'Enviar a la mesa'; });
+  };
+  $('otra').onclick = function () { files = []; pintar(); ['titulo', 'texto'].forEach(function (k) { $(k).value = ''; }); $('ok').hidden = true; $('form').hidden = false; };
+})();
+</script>
+</body>
+</html>

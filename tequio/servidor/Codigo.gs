@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 104;   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 105;   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -620,6 +620,11 @@ function doPost(e) {
     if (LL_PUBLICAS[q.accion]) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { return json_(Object.assign({ ok: true }, LL_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
+    }
+    // XIII Congreso Seccional (SNTE Sección 2): el ponente envía su propuesta desde el QR, sin enlace personal
+    if (q.accion === 'cgpEnviar') {
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      try { return json_(Object.assign({ ok: true }, cgpEnviar_(q.datos || {}))); } finally { lock.releaseLock(); }
     }
     // Suspensión oficial de clases vigente: es información pública (comunicado oficial); la ven Tlamatini Aula y Tablet-Tini sin enlace personal
     if (q.accion === 'susZona') return json_({ ok: true, suspensiones: susVigentes_() });
@@ -7442,4 +7447,42 @@ function correosCorreccion_() {
     P.setProperty(K, res.join(' | ').slice(0, 8000));
     bitacora_('personal', '', [], 'Corrección de correos institucionales', res.join(' | '));
   } finally { lock.releaseLock(); }
+}
+
+
+/* ===================== XIII Congreso Seccional · propuestas por QR (v105) =====================
+   El ponente llena la página pública congreso/ (GitHub Pages) y adjunta fotos, PDF o Word.
+   Aquí solo se guardan: los archivos y un registro «CGP1-…» (texto con los datos codificados) en la carpeta
+   «Congreso SNTE · Propuestas recibidas» del Drive de la Supervisión. La app de relatoría de la mesa
+   (artifact de Claude) lee esa carpeta con el conector de Google Drive, transcribe y registra cada folio. */
+function cgpCarpeta_() {
+  const P = PropertiesService.getScriptProperties();
+  const id = P.getProperty('CGP_CARPETA');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const f = DriveApp.createFolder('Congreso SNTE · Propuestas recibidas');
+  P.setProperty('CGP_CARPETA', f.getId());
+  return f;
+}
+function cgpEnviar_(d) {
+  const txt = (v, n) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, n);
+  const o = { v: 1, id: Utilities.getUuid().slice(0, 8), fecha: new Date().toISOString(), mesa: txt(d.mesa, 4) || '1',
+    nombre: txt(d.nombre, 200), escuela: txt(d.escuela, 200), tipo: d.tipo === 'ponencia' ? 'ponencia' : 'propuesta',
+    titulo: txt(d.titulo, 300), texto: txt(d.texto, 60000), archivos: [] };
+  if (!o.nombre) throw new Error('Escriba su nombre.');
+  const arch = Array.isArray(d.archivos) ? d.archivos.slice(0, 12) : [];
+  if (!o.texto && !arch.length) throw new Error('Escriba su propuesta o adjunte al menos un archivo.');
+  const f = cgpCarpeta_();
+  let total = 0;
+  arch.forEach((a, i) => {
+    const bytes = Utilities.base64Decode(String(a.b64 || ''));
+    total += bytes.length;
+    if (total > 30 * 1024 * 1024) throw new Error('Los archivos pesan demasiado (máximo 30 MB en total).');
+    const nom = txt(a.nombre, 120).replace(/[\\/]/g, '-') || ('archivo-' + (i + 1));
+    const file = f.createFile(Utilities.newBlob(bytes, txt(a.mime, 100) || 'application/octet-stream', o.id + ' · ' + nom));
+    o.archivos.push({ id: file.getId(), nombre: nom, mime: file.getMimeType() });
+  });
+  const cod = Utilities.base64EncodeWebSafe(Utilities.newBlob(JSON.stringify(o), 'application/json').getBytes()).replace(/=+$/, '');
+  const nombreReg = 'CGP1-' + o.fecha.slice(0, 19).replace(/[-:T]/g, '') + '-' + o.id + '.txt';
+  f.createFile(nombreReg, 'Propuesta recibida · XIII Congreso Seccional · ' + o.nombre + '\nCGP1:' + cod + ':FIN\n', MimeType.PLAIN_TEXT);
+  return { id: o.id };
 }
