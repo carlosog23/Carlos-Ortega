@@ -4120,42 +4120,70 @@ function dictadoIA_(d) {
 /* Gemini (Google AI Studio). La clave se guarda solo en las propiedades del servidor. */
 function gemini_(prompt, op) {
   op = op || {};
-  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
+  const p = PropertiesService.getScriptProperties();
+  const key = p.getProperty('GEMINI_KEY');
   if (!key) throw new Error('Falta configurar la clave de Gemini en Oficios → Configuración.');
-  let sinThink = false, saturado = 0, cambios = 0;
+  // sinThink: sin la opción de apagar el «razonamiento»; tope: salida limitada a 8192; otroModelo: modelos de respaldo ya probados por un 400
+  let sinThink = false, tope = false, saturado = 0, cambios = 0, forzado = '';
+  const probados400 = [];
   const RESPALDO = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
   for (let intento = 0; intento < 2; intento++) {
     // Si el modelo está saturado (5xx), se espera un poco y se prueba con modelos de respaldo
-    const modelo = saturado ? RESPALDO[(saturado - 1) % RESPALDO.length] : modeloGemini_(key, false);
+    const modelo = forzado || (saturado ? RESPALDO[(saturado - 1) % RESPALDO.length] : modeloGemini_(key, false));
+    const gen = { temperature: op.temperatura == null ? 0.4 : op.temperatura, maxOutputTokens: tope ? Math.min(op.max || 8192, 8192) : (op.max || 8192) };
+    if (op.json) gen.responseMimeType = 'application/json';
+    if (op.sinPensar && !sinThink) gen.thinkingConfig = { thinkingBudget: 0 };
     const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent?key=' + encodeURIComponent(key), {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       payload: JSON.stringify({ contents: [{ role: 'user', parts: (op.archivos ? op.archivos.map(x => ({ inline_data: { mime_type: x.tipo, data: x.data } })) : op.archivo ? [{ inline_data: { mime_type: op.tipo || 'application/pdf', data: op.archivo } }] : []).concat([{ text: prompt }]) }],
-        generationConfig: Object.assign({ temperature: op.temperatura == null ? 0.4 : op.temperatura, maxOutputTokens: op.max || 8192 }, op.json ? { responseMimeType: 'application/json' } : {}, op.sinPensar && !sinThink ? { thinkingConfig: { thinkingBudget: 0 } } : {}) })
+        generationConfig: gen })
     });
-    const c = r.getResponseCode();
-    // Algunos modelos no aceptan apagar el «razonamiento»: se repite sin esa opción
-    if (c === 400 && op.sinPensar && !sinThink && /think/i.test(r.getContentText())) { sinThink = true; intento--; continue; }
+    const c = r.getResponseCode(), cuerpo = String(r.getContentText());
+    let j = {};
+    try { j = JSON.parse(cuerpo); } catch (e) {}
+    const msg = (j.error && j.error.message) || '';
+    // ¿De verdad es la clave? Google lo dice con API_KEY_INVALID, «API key …» o un 403 de permisos
+    const esClave = c === 403 || /API_KEY_INVALID|API key|API_KEY/i.test(cuerpo);
+    if (c === 400 && !esClave) {
+      // Petición que el modelo no acepta («Request contains an invalid argument»): se ajusta y se repite, sin contar como intento
+      if (op.sinPensar && !sinThink) { sinThink = true; intento--; continue; }        // 1) sin apagar el razonamiento
+      if (!tope && (op.max || 8192) > 8192) { tope = true; intento--; continue; }      // 2) con una salida más corta
+      probados400.push(modelo);                                                         // 3) con otro modelo
+      const sig = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(n => probados400.indexOf(n) < 0)[0];
+      if (sig && probados400.length < 4) { forzado = sig; saturado = 0; intento--; continue; }
+      registrarErrorGemini_(modelo, c, cuerpo, op);
+      throw new Error('Gemini no aceptó la petición (modelo «' + modelo + '»). Intente de nuevo en un momento; si sigue, avise a la Supervisión.' + (msg ? ' (' + msg + ')' : ''));
+    }
     if (c === 404) {  // el modelo guardado ya no existe: se prueban los que ofrece la clave hasta dar con uno que conteste
-      const sug = (String(r.getContentText()).match(/use models\/([\w.-]+)/) || [])[1];
+      const sug = (cuerpo.match(/use models\/([\w.-]+)/) || [])[1];
       const otro = modeloGeminiProbar_(key, modelo, sug);
       // se vuelve a intentar con el modelo que sí respondió (hasta 3 veces), sin contar como intento
-      if (otro && cambios < 3) { cambios++; saturado = 0; intento--; continue; }
-      throw new Error('Gemini no tiene disponible el modelo «' + modelo + '» para esta clave. Revise la clave en Oficios → Configuración.' + ' (' + String(r.getContentText()).replace(/\s+/g, ' ').slice(0, 220) + ')');
+      if (otro && cambios < 3) { cambios++; saturado = 0; forzado = ''; intento--; continue; }
+      throw new Error('Gemini no tiene disponible el modelo «' + modelo + '» para esta clave. Revise la clave en Oficios → Configuración.' + ' (' + cuerpo.replace(/\s+/g, ' ').slice(0, 220) + ')');
     }
-    let j = {};
-    try { j = JSON.parse(r.getContentText()); } catch (e) {}
     if (c === 429) {   // el límite gratuito es por modelo: se prueba otro antes de rendirse
-      if (cambios < 3) { const otro = modeloGeminiProbar_(key, modelo); if (otro && otro !== modelo) { cambios++; saturado = 0; intento--; continue; } }
+      if (cambios < 3) { const otro = modeloGeminiProbar_(key, modelo); if (otro && otro !== modelo) { cambios++; saturado = 0; forzado = ''; intento--; continue; } }
       throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espere un minuto e intente de nuevo.');
     }
-    if (c === 400 || c === 403) throw new Error('Gemini rechazó la clave. Revísela en Oficios → Configuración.' + (j.error && j.error.message ? ' (' + j.error.message + ')' : ''));
-    if (c >= 500 && saturado < 4) { saturado++; Utilities.sleep(1500 * saturado); intento--; continue; }
-    if (c !== 200) throw new Error('Gemini no respondió (' + c + '). Intente de nuevo.');
+    if (esClave && (c === 400 || c === 403)) { registrarErrorGemini_(modelo, c, cuerpo, op); throw new Error('Gemini rechazó la clave. Revísela en Oficios → Configuración.' + (msg ? ' (' + msg + ')' : '')); }
+    if (c >= 500 && saturado < 4) { saturado++; forzado = ''; Utilities.sleep(1500 * saturado); intento--; continue; }
+    if (c !== 200) { registrarErrorGemini_(modelo, c, cuerpo, op); throw new Error('Gemini no respondió (' + c + '). Intente de nuevo.'); }
+    // Si funcionó con un modelo de respaldo por un 400, se queda ese modelo para las siguientes veces
+    if (forzado && probados400.length) p.setProperty('GEMINI_MODELO', forzado);
     const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-    const texto = partes.map(x => x.text || '').join('').replace(/\*\*/g, '').trim();
+    const texto = partes.filter(x => !x.thought).map(x => x.text || '').join('').replace(/\*\*/g, '').trim();
     if (!texto) throw new Error('Gemini no devolvió texto. Agregue más detalles en las notas e intente de nuevo.');
     return texto;
   }
+}
+// Guarda el último error de Gemini (sin la clave ni el contenido) para poder revisarlo en Propiedades del script
+function registrarErrorGemini_(modelo, c, cuerpo, op) {
+  try {
+    PropertiesService.getScriptProperties().setProperty('GEMINI_ULTIMO_ERROR', JSON.stringify({
+      fecha: Utilities.formatDate(new Date(), 'America/Tijuana', 'yyyy-MM-dd HH:mm'), modelo: modelo, codigo: c,
+      archivos: op.archivos ? op.archivos.map(x => x.tipo + ' ' + Math.round(String(x.data || '').length / 1024) + 'KB') : op.archivo ? [op.tipo] : [],
+      max: op.max || 8192, respuesta: String(cuerpo).replace(/\s+/g, ' ').slice(0, 600) }));
+  } catch (e) {}
 }
 
 // Elige el modelo «Flash» más reciente disponible para la clave y lo recuerda
