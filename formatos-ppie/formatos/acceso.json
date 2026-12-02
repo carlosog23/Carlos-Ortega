@@ -412,6 +412,19 @@
       "creado": "2026-12-02T21:11:04.098Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "0fe08d550e28cc12e497a9cb512133aa3f2f7eb36ecd95ded10748add65af1f2",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Alejandra Lopez",
+      "escuela": "Jardín Niños Club Rotario No.1 · Zona 51",
+      "correo": "raquellopezl@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:11.389Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
