@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 107;   // v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 108;   // v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -648,7 +648,7 @@ function doPost(e) {
 }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
 const SIN_BLOQUEO = ['cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
@@ -1834,6 +1834,33 @@ const ACCIONES_CPE_ = {
     if (dirCct) { try { bitacora_('personal', dirCct, [], 'La dirección corrigió datos del personal', [t.paterno, t.materno, t.nombre].join(' ') + ' · ' + yo.nombre); } catch (e) {} }
     return { trabajador: t };
   },
+  // v108: grado, grupo y número de alumnos de los docentes de una escuela, todos de una vez (cambian durante el ciclo).
+  // La dirección, solo los de su escuela; la Mesa Técnica, los de cualquier escuela.
+  personalGrupos: (yo, d) => {
+    const cct = String(d.cct || '').toUpperCase().trim();
+    if (yo.rol === 'director') { if (cctDe_(yo) !== cct) throw new Error('Solo puede actualizar los grupos de su escuela.'); }
+    else soloMesa_(yo);
+    const cambios = Array.isArray(d.cambios) ? d.cambios.slice(0, 80) : [];
+    if (!cambios.length) throw new Error('No hay cambios que guardar.');
+    const l = leer_('trb'), ahora = ahora_(), out = [];
+    cambios.forEach(c => {
+      const t = l.find(x => x.id === String(c.id || ''));
+      if (!t || t.estado === 'baja') return;
+      const p = (t.plazas || []).find(q => q.id === String(c.plaza || '') && q.cct === cct);
+      if (!p || p.activa === false) return;
+      const grupo = String(c.grupo || '').replace(/\s+/g, ' ').trim().slice(0, 20), alumnos = String(c.alumnos == null ? '' : c.alumnos).replace(/\D/g, '').slice(0, 3);
+      if ((p.grupo || '') === grupo && String(p.alumnos || '') === alumnos) return;
+      const txt = [];
+      if ((p.grupo || '') !== grupo) txt.push('grado y grupo: ' + (grupo || '(sin grupo)') + (p.grupo ? ' (antes: ' + p.grupo + ')' : ''));
+      if (String(p.alumnos || '') !== alumnos) txt.push('alumnos: ' + (alumnos || '—') + (p.alumnos ? ' (antes: ' + p.alumnos + ')' : ''));
+      p.grupo = grupo; p.alumnos = alumnos;
+      t.historial = (Array.isArray(t.historial) ? t.historial : []).concat([{ f: ahora, tipo: 'cambio', por: yo.nombre, txt: 'Actualizó ' + txt.join(' · ') }]).slice(-80);
+      t.actualizado = ahora; t.actualizadoPor = yo.nombre;
+      if (out.indexOf(t) < 0) out.push(t);
+    });
+    if (out.length) guardarVarios_('trb', out);
+    return { trabajadores: out };
+  },
   // Eliminar a quien no pertenece a la zona (p. ej., personal de USAER que solo apoya): se borra el registro completo
   personalEliminar: (yo, d) => {
     soloAdmin_(yo);
@@ -1879,6 +1906,9 @@ const ACCIONES_CPE_ = {
       const previo = l.find(y => t.curp && y.curp === t.curp) || out.find(y => t.curp && y.curp === t.curp);
       if (previo) {
         t.id = previo.id; t.estado = previo.estado; t.fechaBaja = previo.fechaBaja; t.motivoBaja = previo.motivoBaja; t.creadoPor = previo.creadoPor;
+        // v108: el expediente no trae el número de alumnos; se conserva el que ya estaba capturado (y el grupo, si el expediente no lo trae)
+        t.plazas.forEach(p => { const a = (previo.plazas || []).find(q => q.cct === p.cct && q.turno === p.turno && q.funcion === p.funcion) || (previo.plazas || []).find(q => q.cct === p.cct);
+          if (a) { if (!p.alumnos && a.alumnos) p.alumnos = a.alumnos; if (!p.grupo && a.grupo) p.grupo = a.grupo; } });
         t.historial = (previo.historial || []).concat([{ f: ahora, tipo: 'cambio', por: yo.nombre, txt: 'Actualizado con el expediente' }]).slice(-80);
         actualizados++;
       } else {
@@ -4303,7 +4333,7 @@ function limpiarTrabajador_(d) {
   t.tipoAlta = ['definitiva', 'interino', 'provisional'].indexOf(d.tipoAlta) >= 0 ? d.tipoAlta : 'definitiva';
   t.observaciones = txt(d.observaciones, 1500); t.revisar = txt(d.revisar, 1500);
   t.plazas = (Array.isArray(d.plazas) ? d.plazas : []).slice(0, 12).map((p, i) => ({
-    id: txt(p.id, 40) || ('pl' + (i + 1)), cct: may(p.cct, 12), turno: txt(p.turno, 20), funcion: txt(p.funcion, 80), clave: txt(p.clave, 400), horas: txt(p.horas, 6), grupo: txt(p.grupo, 20),
+    id: txt(p.id, 40) || ('pl' + (i + 1)), cct: may(p.cct, 12), turno: txt(p.turno, 20), funcion: txt(p.funcion, 80), clave: txt(p.clave, 400), horas: txt(p.horas, 6), grupo: txt(p.grupo, 20), alumnos: String(p.alumnos == null ? '' : p.alumnos).replace(/\D/g, '').slice(0, 3),
     nombramiento: txt(p.nombramiento, 40), desde: fecha(p.desde), hasta: fecha(p.hasta), sustituye: txt(p.sustituye, 120), activa: p.activa !== false
   })).filter(p => p.cct || p.funcion);
   return t;

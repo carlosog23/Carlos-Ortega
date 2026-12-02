@@ -378,6 +378,10 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .per-tabla tr.per-doble th,.per-tabla tr.per-doble td{background:#F4ECFC}
 .per-tabla tr.per-doble th.esc-col{box-shadow:inset 5px 0 0 #7A4BC2,1px 0 0 var(--borde)}
 .per-tabla tr.per-baja{opacity:.6}
+.per-tot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--arena-2);border:1px solid var(--borde);font-size:15px}
+.per-tot b{font-size:18px}.per-tot-t{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--gris)}
+.per-tot-zona{margin-bottom:16px}
+.per-gr input{width:100%;min-width:70px;box-sizing:border-box}.per-gr td{min-width:90px}.per-gr tfoot th,.per-gr tfoot td{border-top:2px solid var(--borde)}
 .per-nom{text-decoration:none;color:var(--tinta);font-size:15px;text-align:left;white-space:normal;font-weight:600;margin-right:6px}
 .per-datos{width:100%;border-collapse:collapse;font-size:14.5px}.per-datos td{padding:5px 6px;border-bottom:1px solid var(--borde);vertical-align:top}
 .sem-ley{display:flex;gap:6px 14px;flex-wrap:wrap;padding:0 14px 12px;font-size:12.5px;color:var(--gris)}
@@ -6088,6 +6092,13 @@ const perVencido = t => perInterino(t) && perFin(t) && perFin(t) < hoy();
 const perEdad = f => { if (!f) return ''; const d = deIso(f), h = new Date(); let e = h.getFullYear() - d.getFullYear(); if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) e--; return e; };
 const perAnios = f => { const e = perEdad(f); return e === '' ? '' : e + ' año' + (e === 1 ? '' : 's'); };
 const perPuede = () => !esDirector();
+/* Grado, grupo y alumnos: solo para quien atiende grupo (docente frente a grupo o director con grupo); no aplica a Educación Física, Inglés, USAER, etc. */
+const perConGrupo = p => /frente a grupo|con grupo/i.test((p && p.funcion) || '');
+const perGruposDe = cct => { const r = []; (S.trb || []).forEach(t => { if (t.estado === 'baja') return; (t.plazas || []).forEach(p => { if (p.cct === cct && p.activa !== false && perConGrupo(p)) r.push({ t, p }); }); });
+  return r.sort((a, b) => perGrupoOrden(a.p.grupo) - perGrupoOrden(b.p.grupo) || String(a.p.grupo || '').localeCompare(String(b.p.grupo || ''), 'es') || perNombre(a.t).localeCompare(perNombre(b.t), 'es')); };
+const perGrupoOrden = g => { const m = String(g || '').match(/[1-6]/); return m ? +m[0] : 9; };
+const perTotales = cct => { const g = perGruposDe(cct); return { grupos: g.length, alumnos: g.reduce((s, x) => s + (parseInt(x.p.alumnos, 10) || 0), 0), faltan: g.filter(x => !x.p.grupo || x.p.alumnos === '' || x.p.alumnos == null).length }; };
+const perEditaGrupos = cct => !esDirector() || ((((S.version || 0) >= 108) || (cfg && cfg.demo)) && cct === miCct());
 /* v104: la dirección corrige los datos del personal activo de su escuela (nombre, grupo, contacto…); altas y bajas siguen en la Mesa Técnica */
 const perEdita = t => !esDirector() || (((S.version || 0) >= 104 || (cfg && cfg.demo)) && t.estado !== 'baja' && (t.plazas || []).some(p => p.cct === miCct() && p.activa !== false));
 
@@ -6123,7 +6134,9 @@ function vPersonal() {
     const otras = c ? pl.filter(p => p.cct !== c.cct || aqui.indexOf(p) < 0) : [];
     return `<tr class="${doble ? 'per-doble' : ''}${t.estado === 'baja' ? ' per-baja' : ''}">
       <th class="esc-col"><button class="enlace per-nom" data-trb="${esc(t.id)}">${esc(perNombre(t))}</button>${doble ? '<span class="chip morado">Doble plaza</span>' : ''}${(() => { const o = t.estado !== 'baja' && perEdita(t) ? perObservaciones(t) : []; return o.length ? ` <button class="chip mal" data-pcor="${esc(t.id)}" title="${esc(o.join(' · '))}" style="border:0;cursor:pointer">⚠ ${o.length} · Corregir</button>` : ''; })()}</th>
-      <td>${c ? (aqui.length ? aqui : pl).map(p => esc(p.funcion || '—') + (p.grupo ? ' <span class="mudo">· ' + esc(p.grupo) + '</span>' : '')).join('<br>') : pl.map(p => esc(p.funcion || '—')).join('<br>') || '—'}</td>
+      <td>${c ? (aqui.length ? aqui : pl).map(p => esc(p.funcion || '—')).join('<br>') : pl.map(p => esc(p.funcion || '—') + (perConGrupo(p) && p.grupo ? ' <span class="mudo">· ' + esc(p.grupo) + '</span>' : '')).join('<br>') || '—'}</td>
+      ${c ? `<td style="white-space:nowrap">${(aqui.length ? aqui : pl).map(p => !perConGrupo(p) ? '<span class="mudo" title="No atiende grupo">—</span>' : p.grupo ? '<b>' + esc(p.grupo) + '</b>' : '<span class="chip aviso">Falta</span>').join('<br>')}</td>
+      <td style="text-align:center">${(aqui.length ? aqui : pl).map(p => !perConGrupo(p) ? '<span class="mudo">—</span>' : (p.alumnos !== '' && p.alumnos != null) ? '<b>' + esc(p.alumnos) + '</b>' : '<span class="chip aviso">Falta</span>').join('<br>')}</td>` : ''}
       ${c ? '' : `<td style="text-align:left">${pl.map(p => esc(perCentro(p.cct).escuela)).join('<br>') || '—'}</td>`}
       <td>${(c ? (aqui.length ? aqui : pl) : pl).map(p => esc(p.turno || '—')).join('<br>') || '—'}</td>
       <td class="peq" style="white-space:nowrap">${(c ? (aqui.length ? aqui : pl) : pl).map(p => normClave(p.clave) ? perClaves(p).map(esc).join('<br>') : '<span class="chip aviso">Sin clave</span>').join('<br>') || '—'}</td>
@@ -6131,7 +6144,7 @@ function vPersonal() {
       ${c ? `<td class="peq" style="text-align:left">${otras.length ? 'También: ' + otras.map(p => esc(perCentro(p.cct).escuela) + (p.turno ? ' (' + esc(p.turno.toLowerCase()) + ')' : '')).join(', ') : ''}</td>` : ''}
       <td>${t.celular ? `<a href="tel:${esc(String(t.celular).replace(/\D/g, ''))}">${esc(t.celular)}</a>` : '—'}</td></tr>`;
   };
-  const tabla = (filas, c) => `<div class="matriz-caja"><table class="matriz per-tabla"><thead><tr><th class="esc-col">Nombre</th><th>Función</th>${c ? '' : '<th>Centro(s) de trabajo</th>'}<th>Turno</th><th>Clave</th><th>Tipo</th>${c ? '<th>Otra plaza</th>' : ''}<th>Celular</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  const tabla = (filas, c) => `<div class="matriz-caja"><table class="matriz per-tabla"><thead><tr><th class="esc-col">Nombre</th><th>Función</th>${c ? '<th>Grado y grupo</th><th style="text-align:center">Alumnos</th>' : '<th>Centro(s) de trabajo</th>'}<th>Turno</th><th>Clave</th><th>Tipo</th>${c ? '<th>Otra plaza</th>' : ''}<th>Celular</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   let cuerpo;
   if (!S.trb.length) cuerpo = `<div class="tarjeta vacio">${perPuede() ? 'Todavía no hay personal registrado. Use <b>Cargar expedientes</b> con el archivo que le preparó Claude, o <b>Alta de trabajador</b> para registrar uno por uno.' : 'La Supervisión todavía no ha registrado al personal de su escuela.'}</div>`;
   else if (f.modo === 'zona' && !esDirector()) cuerpo = lista.length ? `<div class="tarjeta">${tabla(lista.map(t => fila(t)).join(''))}</div>` : '<div class="tarjeta vacio">No hay trabajadores con estos filtros.</div>';
@@ -6139,12 +6152,16 @@ function vPersonal() {
     const bloques = vis.map(c => ({ c, l: lista.filter(t => enCentro(t, c)) })).filter(b => b.l.length || (f.cct === b.c.cct));
     cuerpo = bloques.length ? bloques.map(({ c, l }) => `<div class="tarjeta" style="margin-bottom:16px">
       <div class="seccion-t" style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline">${esc(c.escuela)} <span class="mudo" style="text-transform:none;letter-spacing:0;font-weight:400">· ${esc(c.cct)} · ${esc(c.municipio)} · ${esc(c.turno)}${c.sup ? '' : ' · ' + (c.multigrado ? 'Multigrado' : 'Organización completa')} · ${l.length} trabajador${l.length === 1 ? '' : 'es'}${l.filter(perDoble).length ? ' · ' + l.filter(perDoble).length + ' con doble plaza' : ''}</span></div>
-      ${l.length ? tabla(l.map(t => fila(t, c)).join(''), c) : '<div class="vacio peq">Sin trabajadores con estos filtros.</div>'}</div>`).join('') : '<div class="tarjeta vacio">No hay trabajadores con estos filtros.</div>';
+      ${l.length ? tabla(l.map(t => fila(t, c)).join(''), c) : '<div class="vacio peq">Sin trabajadores con estos filtros.</div>'}
+      ${c.sup ? '' : perTotHtml(c)}</div>`).join('') : '<div class="tarjeta vacio">No hay trabajadores con estos filtros.</div>';
+    const conTot = bloques.filter(b => !b.c.sup);
+    if (!esDirector() && conTot.length > 1) { const T = conTot.reduce((a, b) => { const x = perTotales(b.c.cct); a.g += x.grupos; a.a += x.alumnos; a.f += x.faltan; return a; }, { g: 0, a: 0, f: 0 });
+      cuerpo += `<div class="tarjeta pad per-tot per-tot-zona"><span class="per-tot-t">Total de las ${conTot.length} escuelas mostradas</span><span><b>${T.g}</b> grupo${T.g === 1 ? '' : 's'}</span><span><b>${T.a.toLocaleString('es-MX')}</b> alumno${T.a === 1 ? '' : 's'}</span>${T.f ? `<span class="chip aviso">${T.f} docente${T.f === 1 ? '' : 's'} sin grupo o alumnos capturados</span>` : ''}</div>`; }
   }
   $('#vista').innerHTML = `
   <div class="titulo-vista"><h1>${esDirector() ? 'Personal de su escuela' : 'Personal de la zona'}</h1>
     <div class="acciones">${esAdmin() ? `<button class="boton" id="pe-tlp">${ico('i-correo')}Enlaces de Tlamatini</button>` : ''}<button class="boton sec" id="pe-xls">${ico('i-carpeta')}Descargar Excel</button>${esAdmin() ? `<button class="boton sec" id="pe-imp">${ico('i-mas')}Cargar expedientes</button>` : ''}${perPuede() ? `<button class="boton sec" id="pe-plant">${ico('i-act')}Plantilla oficial</button>` : ''}${perPuede() ? `<button class="boton sec" id="pe-inc">${ico('i-graf')}Informe de inconsistencias</button>` : ''}${perPuede() ? `<button class="boton terra" id="pe-alta">${ico('i-mas')}Alta de trabajador</button>` : ''}</div></div>
-  <div class="aviso-caja peq">Datos personales confidenciales. ${esDirector() ? 'Usted ve solo al personal de su escuela. Si encuentra un error (nombre, grado y grupo, turno, contacto…), abra la ficha de la persona y pulse <b>Editar</b>; para altas y bajas avise a la Supervisión.' : 'La Supervisión y la Mesa Técnica ven a todo el personal; cada dirección, solo al de su escuela.'} Úselos solo para trámites de la zona y no los comparta.</div>
+  <div class="aviso-caja peq">Datos personales confidenciales. ${esDirector() ? 'Usted ve solo al personal de su escuela. Al final de su padrón está el total de grupos y alumnos; para actualizarlos durante el ciclo use <b>Actualizar grupos y alumnos</b>. Si encuentra otro error (nombre, turno, contacto…), abra la ficha de la persona y pulse <b>Editar</b>; para altas y bajas avise a la Supervisión.' : 'La Supervisión y la Mesa Técnica ven a todo el personal; cada dirección, solo al de su escuela.'} Úselos solo para trámites de la zona y no los comparta.</div>
   <div class="pen-cifras per-cifras">${cif.map(c => `<button class="tarjeta pen-cifra ${f.est === c[3] || (c[3] === 'doble' && f.doble) || (c[3] === 'sinclave' && f.sinClave) || (c[3] === 'inc' && f.inc) ? 'sel' : ''}" data-pcif="${c[3]}"><b class="${c[0] ? c[2] : ''}">${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>
   <div class="filtros">
     ${esDirector() ? '' : `<select id="pf-modo" aria-label="Ver"><option value="escuela">Por escuela</option><option value="zona">Lista de toda la zona</option></select>
@@ -6171,12 +6188,45 @@ function vPersonal() {
   let tq; $('#pf-q').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { f.q = e.target.value; re(); const i = $('#pf-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); };
   $$('[data-pcif]').forEach(b => b.onclick = () => { const k = b.dataset.pcif; if (k === 'doble') { f.doble = !f.doble; f.est = 'activos'; } else if (k === 'sinclave') { f.sinClave = !f.sinClave; f.est = 'activos'; } else if (k === 'inc') { f.inc = !f.inc; f.est = 'activos'; } else { f.est = f.est === k && k !== 'activos' ? 'activos' : k; f.doble = false; } re(); });
   $$('[data-trb]').forEach(b => b.onclick = () => perFicha(b.dataset.trb));
+  $$('[data-pgr]').forEach(b => b.onclick = () => perGrupos(b.dataset.pgr));
   $('#pe-xls').onclick = () => perExcel(lista);
   if ($('#pe-alta')) $('#pe-alta').onclick = () => perForm();
   if ($('#pe-imp')) $('#pe-imp').onclick = perImportar;
   if ($('#pe-tlp')) $('#pe-tlp').onclick = () => { vista.tlp = { sel: {} }; vTlp(); };
   if ($('#pe-plant')) $('#pe-plant').onclick = perPlantilla;
   if ($('#pe-inc')) $('#pe-inc').onclick = perInformeInc;
+}
+
+/* Totales de la escuela (al final de su padrón) */
+function perTotHtml(c) {
+  const T = perTotales(c.cct);
+  return `<div class="per-tot"><span class="per-tot-t">Total de la escuela</span><span><b>${T.grupos}</b> grupo${T.grupos === 1 ? '' : 's'}</span><span><b>${T.alumnos.toLocaleString('es-MX')}</b> alumno${T.alumnos === 1 ? '' : 's'}</span>${T.faltan ? `<span class="chip aviso">Falta el grupo o los alumnos de ${T.faltan} docente${T.faltan === 1 ? '' : 's'}</span>` : ''}
+    ${perEditaGrupos(c.cct) ? `<button class="boton sec chico" data-pgr="${esc(c.cct)}" style="margin-left:auto">${ico('i-lapiz')}Actualizar grupos y alumnos</button>` : ''}</div>`;
+}
+
+/* Actualizar de una vez el grado, grupo y alumnos de los docentes de una escuela (cambian durante el ciclo) */
+function perGrupos(cct) {
+  const L = perGruposDe(cct), c = perCentro(cct);
+  if (!L.length) return aviso('En esta escuela no hay docentes frente a grupo registrados. Revise la función de cada persona (botón Editar en su ficha).', 'mal', 7000);
+  modal('Grupos y alumnos · ' + esc(c.escuela || cct), `
+    <p class="peq mudo" style="margin-top:0">Escriba el grado y grupo de cada docente y cuántos alumnos atiende hoy. Cambie lo que se haya movido durante el ciclo (altas, bajas, cambios de grupo) y guarde. No aparecen Educación Física, Inglés ni USAER porque no atienden un grupo propio.</p>
+    <div class="matriz-caja"><table class="matriz per-tabla per-gr"><thead><tr><th class="esc-col">Docente</th><th>Grado y grupo</th><th>Alumnos</th></tr></thead><tbody>
+    ${L.map((x, i) => `<tr data-gi="${i}"><th class="esc-col">${esc(perNombre(x.t))}${x.p.turno && c.turno && x.p.turno !== c.turno ? '<div class="ayuda">' + esc(x.p.turno) + '</div>' : ''}${/director/i.test(x.p.funcion) ? '<div class="ayuda">' + esc(x.p.funcion) + '</div>' : ''}</th>
+      <td><input data-g="grupo" value="${esc(x.p.grupo || '')}" placeholder="Ej. 3.° A" maxlength="20" aria-label="Grado y grupo de ${esc(perNombre(x.t))}"></td>
+      <td><input data-g="alumnos" type="number" min="0" max="99" inputmode="numeric" value="${esc(x.p.alumnos == null ? '' : x.p.alumnos)}" aria-label="Alumnos de ${esc(perNombre(x.t))}"></td></tr>`).join('')}
+    </tbody><tfoot><tr><th class="esc-col">Total</th><td id="pg-tg"></td><td id="pg-ta"></td></tr></tfoot></table></div>`,
+    '<button class="boton sec" id="pg-no">Cancelar</button><button class="boton terra" id="pg-si">Guardar</button>');
+  const leer = () => $$('.per-gr [data-gi]').map(f => ({ x: L[+f.dataset.gi], grupo: f.querySelector('[data-g=grupo]').value.replace(/\s+/g, ' ').trim(), alumnos: f.querySelector('[data-g=alumnos]').value.replace(/\D/g, '') }));
+  const sumar = () => { const v = leer(); $('#pg-tg').innerHTML = '<b>' + v.length + '</b> grupo' + (v.length === 1 ? '' : 's'); const a = v.reduce((s, r) => s + (parseInt(r.alumnos, 10) || 0), 0); $('#pg-ta').innerHTML = '<b>' + a + '</b> alumno' + (a === 1 ? '' : 's'); };
+  $$('.per-gr input').forEach(i => i.oninput = sumar); sumar();
+  $('#pg-no').onclick = cerrarModal;
+  $('#pg-si').onclick = () => {
+    const v = leer(), mal = v.find(r => r.alumnos !== '' && +r.alumnos > 99);
+    if (mal) return aviso('Revise el número de alumnos de ' + esc(perNombre(mal.x.t)) + '.', 'mal');
+    const cambios = v.filter(r => r.grupo !== (r.x.p.grupo || '') || r.alumnos !== String(r.x.p.alumnos == null ? '' : r.x.p.alumnos)).map(r => ({ id: r.x.t.id, plaza: r.x.p.id, grupo: r.grupo, alumnos: r.alumnos }));
+    if (!cambios.length) { cerrarModal(); return aviso('No hubo cambios.', '', 2000); }
+    accion('personalGrupos', { cct, cambios }, r => { (r.trabajadores || []).forEach(t => poner(S.trb, t)); cerrarModal(); vPersonal(); aviso('Grupos y alumnos actualizados.', 'ok', 2500); });
+  };
 }
 
 /* Ficha del trabajador */
@@ -6189,7 +6239,7 @@ function perFicha(id) {
     ${(() => { const o = t.estado !== 'baja' ? perObservaciones(t) : []; return o.length ? `<div class="aviso-caja peq"><b>Inconsistencias (${o.length}):</b><ul style="margin:4px 0 0 18px;padding:0">${o.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>${perEdita(t) ? '<div style="margin-top:6px">Pulse <b>Editar</b> para corregirlas.</div>' : ''}</div>` : ''; })()}
     ${t.estado === 'baja' ? `<div class="aviso-caja peq"><b>Motivo de la baja:</b> ${esc(t.motivoBaja || '—')}</div>` : ''}
     <div class="seccion-t" style="padding:4px 0">Plazas</div>
-    ${pl.length ? `<div class="matriz-caja"><table class="matriz per-tabla"><thead><tr><th class="esc-col">Centro</th><th>Función</th><th>Turno</th><th>Clave</th><th>Nombramiento</th><th>Vigencia</th></tr></thead><tbody>${pl.map(p => `<tr class="${p.activa === false ? 'per-baja' : ''}"><th class="esc-col">${esc(perCentro(p.cct).escuela)}<div class="ayuda">${esc(p.cct)}</div></th><td>${esc(p.funcion || '—')}${p.grupo ? '<div class="ayuda">' + esc(p.grupo) + '</div>' : ''}</td><td>${esc(p.turno || '—')}</td><td>${esc(p.clave || '—')}${p.horas ? '<div class="ayuda">' + esc(p.horas) + ' h</div>' : ''}</td><td>${esc(p.nombramiento || '—')}${p.sustituye ? '<div class="ayuda">Cubre a ' + esc(p.sustituye) + '</div>' : ''}</td><td class="peq">${p.desde ? 'Desde ' + fechaCorta(p.desde) : ''}${p.hasta ? '<br>Hasta ' + fechaCorta(p.hasta) : ''}${p.activa === false ? '<br>Inactiva' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="peq mudo">Sin plazas registradas.</p>'}
+    ${pl.length ? `<div class="matriz-caja"><table class="matriz per-tabla"><thead><tr><th class="esc-col">Centro</th><th>Función</th><th>Turno</th><th>Clave</th><th>Nombramiento</th><th>Vigencia</th></tr></thead><tbody>${pl.map(p => `<tr class="${p.activa === false ? 'per-baja' : ''}"><th class="esc-col">${esc(perCentro(p.cct).escuela)}<div class="ayuda">${esc(p.cct)}</div></th><td>${esc(p.funcion || '—')}${p.grupo || p.alumnos ? '<div class="ayuda">' + [p.grupo ? esc(p.grupo) : '', p.alumnos !== '' && p.alumnos != null ? esc(p.alumnos) + ' alumnos' : ''].filter(Boolean).join(' · ') + '</div>' : ''}</td><td>${esc(p.turno || '—')}</td><td>${esc(p.clave || '—')}${p.horas ? '<div class="ayuda">' + esc(p.horas) + ' h</div>' : ''}</td><td>${esc(p.nombramiento || '—')}${p.sustituye ? '<div class="ayuda">Cubre a ' + esc(p.sustituye) + '</div>' : ''}</td><td class="peq">${p.desde ? 'Desde ' + fechaCorta(p.desde) : ''}${p.hasta ? '<br>Hasta ' + fechaCorta(p.hasta) : ''}${p.activa === false ? '<br>Inactiva' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="peq mudo">Sin plazas registradas.</p>'}
     <div class="seccion-t" style="padding:12px 0 4px">Datos personales</div>
     <table class="per-datos">${dato('CURP', t.curp)}${dato('RFC', t.rfc)}${dato('Fecha de nacimiento', t.fechaNac ? fechaCorta(t.fechaNac) + ' (' + perAnios(t.fechaNac) + ')' : '')}${dato('Lugar de nacimiento', t.lugarNac)}${dato('Sexo', { H: 'Hombre', M: 'Mujer' }[t.sexo])}${dato('Estado civil', t.estadoCivil)}${dato('Hijos', t.hijos !== '' ? t.hijos + (t.hijosGuarderia && t.hijosGuarderia !== '0' ? ' (' + t.hijosGuarderia + ' en guardería)' : '') : '')}${dato('Afiliación ISSSTECALI / ISSSTE', t.afiliacion)}</table>
     <div class="seccion-t" style="padding:12px 0 4px">Contacto y domicilio</div>
@@ -6239,7 +6289,8 @@ function perForm(t0, volver) {
     <div class="campo"><label>Clave de la plaza</label><input data-k="clave" value="${esc(p.clave || '')}" placeholder="Ej. 02-E00281-116924 (varias, separadas por coma)"></div></div>
     <div class="fila dos"><div class="campo"><label>Nombramiento</label><select data-k="nombramiento">${['Base (definitiva)', 'Interino (temporal)', 'Provisional', 'Comisión'].concat(['Base (definitiva)', 'Interino (temporal)', 'Provisional', 'Comisión'].includes(p.nombramiento) || !p.nombramiento ? [] : [p.nombramiento]).map(x => `<option ${p.nombramiento === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
     <div class="campo"><label>Horas (si aplica)</label><input data-k="horas" value="${esc(p.horas || '')}" inputmode="numeric"></div></div>
-    <div class="campo"><label>Grado y grupo <span class="mudo">(si atiende grupo)</span></label><input data-k="grupo" value="${esc(p.grupo || '')}" placeholder="Ej. 3.° A" maxlength="20"></div>
+    <div class="fila dos"><div class="campo"><label>Grado y grupo <span class="mudo">(si atiende grupo)</span></label><input data-k="grupo" value="${esc(p.grupo || '')}" placeholder="Ej. 3.° A" maxlength="20"></div>
+    <div class="campo"><label>Alumnos que atiende <span class="mudo">(si atiende grupo)</span></label><input data-k="alumnos" type="number" min="0" max="99" inputmode="numeric" value="${esc(p.alumnos == null ? '' : p.alumnos)}"></div></div>
     <div class="fila dos"><div class="campo"><label>Desde</label><input type="date" data-k="desde" value="${esc(p.desde || '')}"></div>
     <div class="campo"><label>Hasta <span class="mudo">(interinos)</span></label><input type="date" data-k="hasta" value="${esc(p.hasta || '')}"></div></div>
     <div class="campo"><label>Cubre a <span class="mudo">(interinos: a quién sustituye)</span></label><input data-k="sustituye" value="${esc(p.sustituye || '')}"></div>
@@ -6516,7 +6567,7 @@ async function perExcel(lista) {
     pl.forEach(p => { const c = p.cct ? perCentro(p.cct) : {};
       filas.push({ 'Apellido paterno': t.paterno, 'Apellido materno': t.materno, 'Nombre(s)': t.nombre, 'Doble plaza': perDoble(t) ? 'SÍ' : '', 'Situación': t.estado === 'baja' ? 'Baja' : 'Activo',
         'Centro de trabajo': c.escuela || '', 'C.C.T.': p.cct || '', 'Municipio': c.municipio || '', 'Organización': c.sup ? 'Supervisión' : c.cct ? (c.multigrado ? 'Multigrado' : 'Completa') : '', 'Turno': p.turno || '',
-        'Función': p.funcion || '', 'Clave de plaza': p.clave || '', 'Grado y grupo': p.grupo || '', 'Horas': p.horas || '', 'Nombramiento': p.nombramiento || '', 'Desde': p.desde || '', 'Hasta': p.hasta || '', 'Cubre a': p.sustituye || '', 'Plaza activa': p.activa === false ? 'No' : 'Sí',
+        'Función': p.funcion || '', 'Clave de plaza': p.clave || '', 'Grado y grupo': p.grupo || '', 'Alumnos': perConGrupo(p) && p.alumnos !== '' && p.alumnos != null ? +p.alumnos : '', 'Horas': p.horas || '', 'Nombramiento': p.nombramiento || '', 'Desde': p.desde || '', 'Hasta': p.hasta || '', 'Cubre a': p.sustituye || '', 'Plaza activa': p.activa === false ? 'No' : 'Sí',
         'CURP': t.curp, 'RFC': t.rfc, 'Fecha de nacimiento': t.fechaNac, 'Sexo': { H: 'Hombre', M: 'Mujer' }[t.sexo] || '', 'Lugar de nacimiento': t.lugarNac, 'Estado civil': t.estadoCivil, 'Hijos': t.hijos, 'Hijos en guardería': t.hijosGuarderia,
         'Afiliación': t.afiliacion, 'Celular': t.celular, 'Teléfono de casa': t.telCasa, 'Correo institucional': t.correoInst, 'Correo personal': t.correoPers,
         'Domicilio': [t.calle, t.numero].filter(Boolean).join(' '), 'Colonia': t.colonia, 'C.P.': t.cp, 'Municipio de residencia': t.municipio, 'Entidad': t.entidad,
@@ -12487,12 +12538,12 @@ const Demo = (() => {
     return [
       P('trb-d1', 'EJEMPLO', 'UNO', 'ANA', 'M', [pl('02FIZ0094X', 'Supervisor(a)', 'Matutino')]),
       P('trb-d2', 'EJEMPLO', 'DOS', 'LUIS', 'H', [pl('02FIZ0094X', 'ATP', 'Matutino')]),
-      P('trb-d3', 'EJEMPLO', 'TRES', 'MARTA', 'M', [pl('02DPR0210Z', 'Docente frente a grupo', 'Matutino'), pl('02DPR0150B', 'Docente frente a grupo', 'Vespertino')], { observaciones: 'Doble plaza de ejemplo.' }),
+      P('trb-d3', 'EJEMPLO', 'TRES', 'MARTA', 'M', [pl('02DPR0210Z', 'Docente frente a grupo', 'Matutino', { grupo: '3.° A', alumnos: '24' }), pl('02DPR0150B', 'Docente frente a grupo', 'Vespertino', { grupo: '5.° B', alumnos: '27' })], { observaciones: 'Doble plaza de ejemplo.' }),
       P('trb-d4', 'EJEMPLO', 'CUATRO', 'JORGE', 'H', [pl('02DPR0210Z', 'Director(a)', 'Matutino')]),
-      P('trb-d5', 'EJEMPLO', 'CINCO', 'ROSA', 'M', [pl('02DPR0684N', 'Docente frente a grupo', 'Matutino', { nombramiento: 'Interino (temporal)', hasta: sumarDias(h, 40), sustituye: 'Docente con licencia' })], { tipoAlta: 'interino' }),
-      P('trb-d6', 'EJEMPLO', 'SEIS', 'PEDRO', 'H', [pl('02DPR0684N', 'Director(a)', 'Matutino'), pl('02DPR0684N', 'Docente frente a grupo', 'Vespertino')]),
+      P('trb-d5', 'EJEMPLO', 'CINCO', 'ROSA', 'M', [pl('02DPR0684N', 'Docente frente a grupo', 'Matutino', { grupo: '2.° A', alumnos: '22', nombramiento: 'Interino (temporal)', hasta: sumarDias(h, 40), sustituye: 'Docente con licencia' })], { tipoAlta: 'interino' }),
+      P('trb-d6', 'EJEMPLO', 'SEIS', 'PEDRO', 'H', [pl('02DPR0684N', 'Director(a)', 'Matutino'), pl('02DPR0684N', 'Docente frente a grupo', 'Vespertino', { grupo: '4.° A' })]),
       P('trb-d7', 'EJEMPLO', 'SIETE', 'LAURA', 'M', [pl('02DPR0150B', 'Docente de educación física', 'Vespertino', { activa: false, hasta: sumarDias(h, -20) })], { estado: 'baja', fechaBaja: sumarDias(h, -20), motivoBaja: 'Cambio de centro de trabajo' }),
-      P('trb-d8', 'EJEMPLO', 'OCHO', 'RAÚL', 'H', [pl('02DPR0382S', 'Director(a) con grupo', 'Matutino')], { revisar: 'Falta la orden de presentación en el expediente.' })
+      P('trb-d8', 'EJEMPLO', 'OCHO', 'RAÚL', 'H', [pl('02DPR0382S', 'Director(a) con grupo', 'Matutino', { grupo: '1.° a 6.°', alumnos: '18' })], { revisar: 'Falta la orden de presentación en el expediente.' })
     ];
   }
 
@@ -12906,6 +12957,7 @@ const Demo = (() => {
       D.ctr = D.ctr.filter(x => x.id !== o.id).concat([o]); return { ctr: copia(o), nota: '(Demostración: no se envió ningún correo.)' }; },
     personal: () => ({ trb: copia(cfg.dir ? D.trb.filter(t => (t.plazas || []).some(p => p.cct === '02DPR0684N')) : D.trb) }),
     firmaLista: () => ({ firma: '' }),
+    personalGrupos: d => { const out = []; (d.cambios || []).forEach(c => { const t = D.trb.find(x => x.id === c.id), p = t && (t.plazas || []).find(q => q.id === c.plaza); if (!p) return; p.grupo = c.grupo; p.alumnos = c.alumnos; t.historial = (t.historial || []).concat([{ f: ahora(), tipo: 'cambio', por: D.yo.nombre, txt: 'Actualizó grupo y alumnos' }]); if (out.indexOf(t) < 0) out.push(t); }); return { trabajadores: JSON.parse(JSON.stringify(out)) }; },
     personalGuardar: d => { const t = Object.assign({ historial: [] }, d.trabajador); if (!t.id) { t.id = uid('trb'); t.estado = 'activo'; t.historial = [{ f: ahora(), tipo: 'alta', por: D.yo.nombre, txt: 'Alta' }]; } else { const p = D.trb.find(x => x.id === t.id); t.estado = p.estado; t.fechaBaja = p.fechaBaja; t.motivoBaja = p.motivoBaja; t.historial = (p.historial || []).concat([{ f: ahora(), tipo: 'cambio', por: D.yo.nombre, txt: 'Datos actualizados' }]); }
       ['paterno', 'materno', 'nombre', 'curp', 'rfc'].forEach(k => { t[k] = String(t[k] || '').toUpperCase(); }); t.plazas = (t.plazas || []).map(p => Object.assign({}, p, { activa: p.activa !== false })); poner(D.trb, t); return { trabajador: copia(t) }; },
     personalEliminar: d => { D.trb = D.trb.filter(x => x.id !== d.id); return { id: d.id }; },
