@@ -21,6 +21,12 @@ jobs:
           echo "::notice title=GET::$G"
           P=$(curl -s -L --max-time 60 -H 'Content-Type: text/plain;charset=utf-8' -d '{"accion":"vinCrear","datos":{}}' "$U" | python3 -c "import sys,re,html;t=sys.stdin.read();m=re.search(r'<title>(.*?)</title>',t,re.S);b=re.sub(r'<script.*?</script>|<style.*?</style>','',t,flags=re.S);b=re.sub(r'<[^>]+>',' ',b);print((m.group(1) if m else '')+' || '+html.unescape(' '.join(b.split()))[:600])")
           echo "::notice title=vinCrear::$P"
+          T0=$(date +%s); A=$(curl -s -L --max-time 90 -H 'Content-Type: text/plain;charset=utf-8' -d '{"k":"prueba-invalida","accion":"datos","datos":{}}' "$U" | head -c 500 | tr '\n' ' '); T1=$(date +%s)
+          echo "::notice title=datos con clave falsa ($((T1-T0)) s)::$A"
+          S=$(curl -s -L --max-time 90 -H 'Content-Type: text/plain;charset=utf-8' -d '{"accion":"susZona"}' "$U" | head -c 300 | tr '\n' ' ')
+          echo "::notice title=susZona::$S"
+          W=$(curl -s -L --max-time 60 -o /dev/null -w '%{http_code}' "https://carlosog23.github.io/Carlos-Ortega/tequio/")
+          echo "::notice title=Pagina Tequio::$W"
           printf '%s' "$CLASPRC" > ~/.clasprc.json
           mkdir p && cd p
           printf '{"scriptId":"1clFSU8f45Jg_mQFqd6alXtcKgALI3Vo8XfyFIjesbFpgMLHUy59VnhMm","rootDir":".","fileExtension":"gs"}' > .clasp.json
@@ -28,4 +34,4 @@ jobs:
           echo "::notice title=manifest::$(tr '\n' ' ' < appsscript.json 2>/dev/null)"
           D=$(npx -y @google/clasp@2.4.2 deployments 2>&1 | tr '\n' ' ' | head -c 900)
           echo "::notice title=deployments::$D"
-# prueba 1795293599
+# prueba 2026-12-02 acceso
