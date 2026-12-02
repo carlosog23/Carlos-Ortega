@@ -169,7 +169,7 @@ async function evRedactar(objetivos) {
 function evImprimir() {
   const t = evT(), gr = { 1: "1.°", 2: "2.°", 3: "3.°", multi: "Multigrado" }[EV.grado];
   let v = $("#impresion"); if (!v) { v = document.createElement("div"); v.id = "impresion"; document.body.appendChild(v); }
-  v.innerHTML = `<header><img src="../formatos-ppie/img/isep.png" alt="ISEP"><div><b>${esc(escuela())}</b><span>Evaluación cualitativa · ${esc(gr)} grado · ${esc(EP_TRI[EV.tri])} · Ciclo ${esc(EV.ciclo)}${PERFIL.nombre ? " · " + esc(PERFIL.nombre) : ""}</span></div></header>
+  v.innerHTML = `<header><img src="../formatos-ppie/img/isep.png" alt="ISEP">${/sarita\s+muro/i.test(escuela()) ? '<img src="img/jardin-sarita-muro.png" alt="Jardín de Niños Sarita Muro">' : ""}<div><b>${esc(escuela())}</b><span>Evaluación cualitativa · ${esc(gr)} grado · ${esc(EP_TRI[EV.tri])} · Ciclo ${esc(EV.ciclo)}${PERFIL.nombre ? " · " + esc(PERFIL.nombre) : ""}</span></div></header>
     ${EV.alumnos.filter(a => EP_CK.some(c => ((t.textos[a.id] || {})[c] || "").trim())).map(a => `<section><h3>${esc(a.nombre)}</h3>${EP_CK.filter(c => ((t.textos[a.id] || {})[c] || "").trim()).map(c => `<p><b>${EP_N[c]}.</b> ${esc(t.textos[a.id][c])}</p>`).join("")}</section>`).join("")}`;
   setTimeout(() => window.print(), 300);
 }

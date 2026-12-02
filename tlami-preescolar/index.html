@@ -38,7 +38,9 @@ button{cursor:pointer}
 .cab .fam{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:6px;text-align:left;cursor:pointer}
 .cab .fam svg{width:14px;height:14px;flex:none;opacity:.85}
 .cab .fam:hover span{text-decoration:underline}
-.elaborado{font-size:15px;color:var(--tinta);margin-bottom:6px}
+.elaborado{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;color:var(--tinta);margin-bottom:10px}
+.elaborado img{width:120px;height:auto;border-radius:14px;background:#fff;padding:4px}
+.elaborado span{display:block;font-size:13px;color:var(--gris);margin-top:2px}
 .cab p{margin:2px 0 0;font-size:14.5px;color:#D9E2F2}
 .cab .fam{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--maiz);font-weight:700}
 .cab nav{margin-left:auto;display:flex;gap:6px}
@@ -271,7 +273,7 @@ ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;b
 <main class="envoltura" id="app"></main>
 <footer class="envoltura pie">
   <div class="priv"><svg><use href="#i-candado"/></svg><div><b>Tome foto solo de los materiales, no de los niños.</b> Las fotos se usan únicamente para crear la actividad y no se guardan. Lo que usted guarde, incluidas sus listas y evaluaciones, se queda en su celular.</div></div>
-  <div class="elaborado">Elaborado por el <b>Jardín de Niños «Sarita Muro»</b></div>
+  <div class="elaborado"><img src="img/jardin-sarita-muro.png" alt="Logo del Jardín de Niños Sarita Muro" width="120" height="115"><div>Elaborado por el <b>Jardín de Niños «Sarita Muro»</b><span>C.C.T. 02DJN0126L · Directora: Mtra. Meliza Ávila Márquez</span></div></div>
   <div class="firma-autor"><span>En colaboración con</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>
   <div>De la familia Tlamatini · <a href="#demo" id="verDemo" style="color:var(--noche)">Ver demostración</a></div>
 </footer>
@@ -609,7 +611,7 @@ async function demoRespuesta(d) {
 }
 
 </script>
-<script src="evaluacion.js?v=2026-12-02a"></script>
+<script src="evaluacion.js?v=2026-12-02b"></script>
 <script>
 "use strict";
 /* ---------- Inicio ---------- */
