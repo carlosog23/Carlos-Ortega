@@ -7,7 +7,13 @@
 const AV_MEDIOS = ["Llamada", "Mensaje", "En persona", "Nota escrita"];
 const AV_PARENT = ["Mamá", "Papá", "Abuela", "Abuelo", "Tutor(a)", "Otro familiar", "Otra persona"];
 const AV_ASUNTOS = ["Está enfermo(a)", "No asistirá", "Llegará tarde", "Lo recoge otra persona", "Se retira temprano", "Medicamento o cuidado especial", "Se lastimó en casa", "Cambio de datos o teléfono", "Otro"];
-const AV_PUESTOS = ["Directora", "Maestra", "Maestro", "Personal de apoyo", "Administrativo", "Otro"];
+const AV_PUESTOS = ["Docente", "Directora", "Administrativa", "Intendente"];
+// La función de cada persona (también convierte nombres anteriores: Maestra → Docente, Administrativo → Administrativa…)
+function avFun(p) { const x = String((p && p.puesto) || "").toLowerCase();
+  return /maestr|docente|educador/.test(x) ? "Docente" : /direct/.test(x) ? "Directora" : /administr|secretar/.test(x) ? "Administrativa" : /intend|apoyo|conserj|limpieza/.test(x) ? "Intendente" : (p && p.puesto) || ""; }
+// Directora y Administrativa registran y envían avisos; Docente e Intendente los reciben y confirman
+const avRolDe = (fun, actual) => actual === "direccion" ? "direccion" : fun === "Directora" || fun === "Administrativa" ? "admin" : fun === "Intendente" ? "apoyo" : "docente";
+const avQuien = id => { const p = avPer(id); return p.nombre + (avFun(p) ? " (" + avFun(p) + ")" : ""); };
 const AV = { cfg: ls.get("sala", null), d: null, carga: false, err: "", tab: "nuevo", f: null, nuevo: null, sel: null, filtro: "todos", q: "", pers: null, inst: false, extra: null, enlaceDir: null };
 const avF0 = () => ({ medio: "Llamada", deQuien: "", parentesco: "Mamá", telefono: "", alumno: "", grupo: "", asunto: "", detalle: "", para: [] });
 AV.f = avF0();
@@ -57,7 +63,7 @@ function avTexto(a) {
   return [`*Aviso · ${AV.d.jardin.nombre || escuela()}*`, `Folio ${String(a.folio).padStart(4, "0")} · ${avFecha(a.fecha)}`, "",
     `*${a.asunto || "Aviso"}*`, a.alumno ? `Alumno(a): ${a.alumno}${a.grupo ? " (" + a.grupo + ")" : ""}` : "",
     `${a.medio}${a.deQuien ? " de " + a.deQuien : ""}${a.parentesco ? " (" + a.parentesco.toLowerCase() + ")" : ""}${a.telefono ? " · Tel. " + a.telefono : ""}`,
-    a.detalle ? "\n" + a.detalle : "", "", `Registró: ${a.registroNombre}`, "", "Por favor responda *RECIBIDO* a este mensaje."].filter(x => x !== "").join("\n").replace(/\n{3,}/g, "\n\n");
+    a.detalle ? "\n" + a.detalle : "", "", `Registró: ${a.registro ? avQuien(a.registro) : a.registroNombre}`, "", "Por favor responda *RECIBIDO* a este mensaje."].filter(x => x !== "").join("\n").replace(/\n{3,}/g, "\n\n");
 }
 // Abre WhatsApp (debe ser en el mismo toque) y registra el envío
 function avEnviar(a, pid) {
@@ -75,7 +81,7 @@ function vAvisos() {
     return vol + (AV.err ? `<section class="tarjeta"><div class="aviso rojo"><svg><use href="#i-aviso"/></svg><div>${esc(AV.err)}</div></div><div class="botones"><button class="btn n" id="avReint">Intentar de nuevo</button><button class="btn" id="avSalir">Usar otro enlace</button></div></section>`
       : `<section class="tarjeta cargando"><img class="tlami" src="img/icono.svg" alt=""><h2>Abriendo la bitácora del jardín…</h2><div class="puntos"><span></span><span></span><span></span></div></section>`); }
   const d = AV.d, reg = avRegistra(), pend = d.avisos.filter(a => a.estado !== "anulado" && a.estado !== "confirmado").length;
-  let h = vol + `<section class="tarjeta av-cab"><div><b>${esc(d.jardin.nombre)}</b><span>${esc(d.yo.nombre)} · ${esc(d.yo.puesto)}</span></div><button class="btn chico" id="avAct"><svg><use href="#i-otra"/></svg>Actualizar</button></section>`;
+  let h = vol + `<section class="tarjeta av-cab"><div><b>${esc(d.jardin.nombre)}</b><span>${esc(d.yo.nombre)} · ${esc(avFun(d.yo))}</span></div><button class="btn chico" id="avAct"><svg><use href="#i-otra"/></svg>Actualizar</button></section>`;
   if (AV.enlaceDir) h += `<div class="aviso noche"><svg><use href="#i-candado"/></svg><div><b>Guarde su enlace de dirección.</b> Con él entra a la bitácora desde otro celular o computadora. No lo comparta.<div class="botones" style="margin-top:8px"><button class="btn chico n" id="avDirCop">Copiar mi enlace</button><button class="btn chico" id="avDirOk">Ya lo guardé</button></div></div></div>`;
   if (reg) h += `<nav class="nav sub" aria-label="Avisos">${[["nuevo", "Nuevo aviso"], ["bitacora", "Bitácora" + (pend ? ` <span class="badge">${pend}</span>` : "")], ["personal", "Personal"]].map(([k, n]) => `<button class="btn chico${AV.tab === k ? " n" : ""}" data-avt="${k}" aria-pressed="${AV.tab === k}">${n}</button>`).join("")}</nav>`;
   const tab = reg ? AV.tab : "bitacora";
@@ -132,7 +138,7 @@ function vAvNuevo() {
   </section>
   <section class="tarjeta">
     <div class="paso"><span class="num">3</span><div><h2>¿A quién se le avisa?</h2><p>Se le enviará por WhatsApp.</p></div></div>
-    ${per.length ? chipsAv(per.map(p => [p.id, p.nombre + (p.grupo ? " · " + p.grupo : "")]), f.para, "avd", true) : `<div class="aviso maiz"><svg><use href="#i-aviso"/></svg><div>Primero dé de alta al personal en la pestaña <b>Personal</b>.</div></div>`}
+    ${per.length ? chipsAv(per.map(p => [p.id, p.nombre + " · " + avFun(p) + (p.grupo ? " " + p.grupo : "")]), f.para, "avd", true) : `<div class="aviso maiz"><svg><use href="#i-aviso"/></svg><div>Primero dé de alta al personal en la pestaña <b>Personal</b>.</div></div>`}
   </section>
   <button class="btn p grande" id="avReg"><svg><use href="#i-cierre"/></svg>Registrar aviso</button>`;
 }
@@ -147,7 +153,7 @@ function avEstadoChip(a) { return a.estado === "anulado" ? `<span class="chip-e 
 function avFiltrados() {
   const d = AV.d, q = AV.q.trim().toLowerCase(), hoy = new Date().toISOString().slice(0, 10);
   return d.avisos.filter(a => (AV.filtro === "todos" ? a.estado !== "anulado" : AV.filtro === "pend" ? a.estado === "registrado" || a.estado === "enviado" : AV.filtro === "hoy" ? String(a.fecha).slice(0, 10) === hoy : a.estado === "anulado")
-    && (!q || [a.alumno, a.deQuien, a.asunto, a.detalle, a.grupo, String(a.folio), a.para.map(id => avPer(id).nombre).join(" ")].join(" ").toLowerCase().includes(q)));
+    && (!q || [a.alumno, a.deQuien, a.asunto, a.detalle, a.grupo, String(a.folio), a.registroNombre, a.para.map(id => avPer(id).nombre).join(" ")].join(" ").toLowerCase().includes(q)));
 }
 function vAvBitacora() {
   const reg = avRegistra(), L = avFiltrados(), yo = AV.d.yo.id;
@@ -158,7 +164,7 @@ function vAvBitacora() {
   </section>
   ${L.length ? L.map(a => { const conf = reg ? a.para.filter(pid => avEventos(a, pid, "Confirmó").length).length : avEventos(a, yo, "Confirmó").length;
     return `<button class="op av-item" data-avver="${a.id}"><svg class="ir"><use href="#i-der"/></svg><div class="et-op"><span>Folio ${String(a.folio).padStart(4, "0")}</span>${avEstadoChip(a)}</div>
-      <h3>${esc(a.asunto || "Aviso")}${a.alumno ? " · " + esc(a.alumno) : ""}</h3><p>${esc(avFecha(a.fecha))} · ${esc(a.medio)}${a.deQuien ? " de " + esc(a.deQuien) : ""}${reg ? " · para " + esc(a.para.map(id => avPer(id).nombre.split(" ").slice(0, 2).join(" ")).join(", ")) + (a.para.length > 1 ? ` (${conf}/${a.para.length} confirmaron)` : "") : ""}</p></button>`; }).join("")
+      <h3>${esc(a.asunto || "Aviso")}${a.alumno ? " · " + esc(a.alumno) : ""}</h3><p>${esc(avFecha(a.fecha))} · ${esc(a.medio)}${a.deQuien ? " de " + esc(a.deQuien) : ""}${reg ? " · registró " + esc(a.registro ? avQuien(a.registro) : a.registroNombre) : ""}${reg ? " · para " + esc(a.para.map(id => avPer(id).nombre.split(" ").slice(0, 2).join(" ")).join(", ")) + (a.para.length > 1 ? ` (${conf}/${a.para.length} confirmaron)` : "") : ""}</p></button>`; }).join("")
     : `<section class="tarjeta vacio"><svg><use href="#i-lista"/></svg><p>${AV.d.avisos.length ? "No hay avisos con este filtro." : "Todavía no hay avisos."}</p></section>`}`;
 }
 function vAvDetalle() {
@@ -168,7 +174,7 @@ function vAvDetalle() {
   return `<button class="volver" id="avVolverB"><svg><use href="#i-izq"/></svg>Bitácora</button>
   <article class="tarjeta">
     <div class="et-op" style="display:flex;gap:6px;flex-wrap:wrap"><span class="folio">Folio ${String(a.folio).padStart(4, "0")}</span>${avEstadoChip(a)}</div>
-    <h2 style="font-size:24px;margin:6px 0 2px">${esc(a.asunto || "Aviso")}</h2><p class="peq mudo" style="margin:0">${esc(avFecha(a.fecha))} · registró ${esc(a.registroNombre)}</p>
+    <h2 style="font-size:24px;margin:6px 0 2px">${esc(a.asunto || "Aviso")}</h2><p class="peq mudo" style="margin:0">${esc(avFecha(a.fecha))} · registró ${esc(a.registro ? avQuien(a.registro) : a.registroNombre)}</p>
     <div class="datos" style="grid-template-columns:repeat(2,minmax(0,1fr))">${dato("Alumno(a)", [a.alumno, a.grupo].filter(Boolean).join(" · "))}${dato("Medio", a.medio)}${dato("Quién avisó", [a.deQuien, a.parentesco].filter(Boolean).join(" · "))}${dato("Teléfono", a.telefono)}</div>
     ${a.detalle ? `<div class="sec"><h3><svg><use href="#i-boca"/></svg>Lo que dijo</h3><p style="white-space:pre-wrap">${esc(a.detalle)}</p></div>` : ""}
     <div class="sec"><h3><svg><use href="#i-comp"/></svg>${reg ? "A quién se le avisó" : "Su confirmación"}</h3>
@@ -177,7 +183,7 @@ function vAvDetalle() {
           ${an ? "" : reg ? `<span class="botones" style="gap:6px">${cf.length ? "" : `<button class="btn chico" data-avcf="${pid}">Marcar que confirmó</button>`}<button class="btn chico ${env.length ? "" : "wa"}" data-avenv="${a.id}|${pid}" ${p.telefono ? "" : "disabled"}>${env.length ? "Reenviar" : "WhatsApp"}</button></span>`
             : cf.length ? "" : `<button class="btn chico n" data-avcf="${pid}">Recibido</button>`}</div>`; }).join("")}
     </div>
-    <div class="sec"><h3><svg><use href="#i-reloj"/></svg>Historial</h3><ol class="hist">${(a.historial || []).map(h => `<li><span class="hf">${esc(avFecha(h.fecha, true))}</span><b>${esc(h.evento)}</b>${h.detalle && h.evento !== "Aviso registrado" ? " · " + esc(h.detalle) : ""}<span class="hp">${esc(h.por)}</span></li>`).join("")}</ol></div>
+    <div class="sec"><h3><svg><use href="#i-reloj"/></svg>Historial</h3><ol class="hist">${(a.historial || []).map(h => `<li><span class="hf">${esc(avFecha(h.fecha, true))}</span><b>${esc(h.evento)}</b>${h.detalle && h.evento !== "Aviso registrado" ? " · " + esc(h.detalle) : ""}<span class="hp">${esc(avPorFun(h.por))}</span></li>`).join("")}</ol></div>
     ${an ? "" : `<div class="sec"><h3><svg><use href="#i-lapiz"/></svg>Agregar seguimiento</h3><textarea id="avNota" rows="2" maxlength="1500" placeholder="Ej. La mamá volvió a llamar: ya está mejor, regresa mañana."></textarea><div class="botones" style="margin-top:8px"><button class="btn chico n" id="avNotaOk">Guardar seguimiento</button>${reg ? `<button class="btn chico" id="avAnular" style="margin-left:auto;color:var(--rojo)">Anular aviso</button>` : ""}</div>
       ${AV.anular ? `<div class="crisis-caja"><b>¿Por qué se anula?</b> <span class="peq">No se borra: queda en el historial con la razón.</span><input type="text" id="avAnM" style="margin-top:8px" placeholder="Ej. Se capturó dos veces"><div class="botones" style="margin-top:8px"><button class="btn chico" id="avAnNo">Cancelar</button><button class="btn chico" id="avAnSi" style="color:var(--rojo)">Anular</button></div></div>` : ""}</div>`}
   </article>`;
@@ -185,26 +191,28 @@ function vAvDetalle() {
 function vAvPersonal() {
   const L = AV.d.personal, e = AV.pers;
   return `<section class="tarjeta">
-    <div class="paso"><span class="num">👥</span><div><h2>Personal del jardín</h2><p>Directora, maestras, personal de apoyo y administrativo, con su WhatsApp. Puede escribirlos o cargarlos de una lista (PDF o foto).</p></div></div>
+    <div class="paso"><span class="num">👥</span><div><h2>Personal del jardín</h2><p>Docentes, directora, administrativa e intendente, con su función y su WhatsApp. Puede escribirlos o cargarlos de una lista (PDF o foto).</p></div></div>
     <div class="botones"><button class="btn n g" id="avPerN">+ Agregar persona</button><label class="btn g"><svg><use href="#i-gal"/></svg>Cargar de PDF o foto<input type="file" id="avPerArch" accept="image/*,.pdf,.docx" multiple hidden></label></div>
     ${e ? vAvPerForm(e) : ""}
     ${AV.extra ? `<div class="crisis-caja" style="background:var(--noche-s);border-color:#C9D5EA"><b>Tlami leyó ${AV.extra.length} personas.</b> <span class="peq">Revise y quite las que no van.</span>
-      ${AV.extra.map((p, i) => `<label class="chk"><input type="checkbox" data-avx="${i}" ${p.ok ? "checked" : ""}> ${esc(p.nombre)} · ${esc(p.puesto || "")}${p.telefono ? " · " + esc(p.telefono) : ""}${p.grupo ? " · " + esc(p.grupo) : ""}</label>`).join("")}
+      ${AV.extra.map((p, i) => `<label class="chk"><input type="checkbox" data-avx="${i}" ${p.ok ? "checked" : ""}> ${esc(p.nombre)} · <b>${esc(p.puesto || "")}</b>${p.telefono ? " · " + esc(p.telefono) : ""}${p.grupo ? " · " + esc(p.grupo) : ""}</label>`).join("")}
       <div class="botones" style="margin-top:10px"><button class="btn chico" id="avXNo">Cancelar</button><button class="btn chico n" id="avXOk">Guardar</button></div></div>` : ""}
   </section>
-  <section class="tarjeta" style="padding:6px 16px">${L.map(p => `<div class="dest"><div><b>${esc(p.nombre)}</b><span>${esc(p.puesto)}${p.grupo ? " · " + esc(p.grupo) : ""}${p.telefono ? " · " + esc(p.telefono) : " · sin teléfono"}${p.rol === "direccion" ? " · dirección" : p.rol === "admin" ? " · registra avisos" : ""}${p.conEnlace ? " · con enlace" : ""}</span></div>
+  <section class="tarjeta" style="padding:6px 16px">${L.map(p => `<div class="dest"><div><b>${esc(p.nombre)}</b><span><b class="fun">${esc(avFun(p) || "Sin función")}</b>${p.grupo ? " · " + esc(p.grupo) : ""}${p.telefono ? " · " + esc(p.telefono) : " · sin teléfono"}${p.rol === "direccion" || p.rol === "admin" ? " · registra avisos" : ""}${p.conEnlace ? " · con enlace" : ""}</span></div>
     <span class="botones" style="gap:6px"><button class="btn chico" data-avpe="${p.id}">Editar</button>${p.id === AV.d.yo.id && p.rol === "direccion" ? "" : `<button class="btn chico ${p.telefono ? "wa" : ""}" data-avlink="${p.id}" ${p.telefono ? "" : "disabled"}>Enviar su enlace</button>`}</span></div>`).join("")}</section>
-  <p class="peq mudo">El enlace le permite a cada persona ver los avisos que se le enviaron y confirmar «Recibido» en la app. A quien marque «Registra avisos» (administrativos) también le deja registrar y ver la bitácora completa.</p>`;
+  <p class="peq mudo">El enlace le permite a cada persona ver los avisos que se le enviaron y confirmar «Recibido» en la app. La directora y la administrativa también registran y envían avisos y ven la bitácora completa; cada aviso queda con el nombre y la función de quien lo registró y lo envió.</p>`;
 }
 function vAvPerForm(p) {
-  const nuevo = !p.id, dir = p.rol === "direccion";
-  return `<div class="crisis-caja" style="background:var(--hoja);border-color:var(--hilo)"><b>${nuevo ? "Nueva persona" : "Editar"}</b>
+  const nuevo = !p.id, dir = p.rol === "direccion", fun = p.fun !== undefined ? p.fun : avFun(p);
+  return `<div class="crisis-caja" style="background:var(--hoja);border-color:var(--hilo)"><b>${nuevo ? "Dar de alta" : "Editar"}</b>
     <label class="et" for="apN">Nombre completo</label><input type="text" id="apN" value="${esc(p.nombre || "")}" maxlength="90" placeholder="Ej. Mtra. Laura Gómez Ruiz">
-    <label class="et">Puesto</label>${chipsAv(AV_PUESTOS, p.puesto || "Maestra", "app")}
-    <div class="dos-col"><div><label class="et" for="apT">WhatsApp (10 dígitos)</label><input type="text" id="apT" inputmode="tel" value="${esc(p.telefono || "")}" maxlength="14"></div><div><label class="et" for="apG">Grupo <span class="mudo" style="font-weight:400">(si atiende)</span></label><input type="text" id="apG" value="${esc(p.grupo || "")}" maxlength="30" placeholder="Ej. 2.° B"></div></div>
-    ${dir ? "" : `<label class="chk"><input type="checkbox" id="apR" ${p.rol === "admin" ? "checked" : ""}> Registra avisos (dirección o administrativo)</label>`}
+    <label class="et">Función <span style="color:var(--rojo)">*</span></label>${dir ? `<div class="fichas"><button type="button" class="ficha" aria-pressed="true" disabled>Directora</button></div>` : chipsAv(AV_PUESTOS, fun, "app")}
+    <p class="peq mudo" style="margin:6px 0 0">${fun === "Directora" || fun === "Administrativa" ? "Registra y envía avisos; todo lo que haga queda en la bitácora con su nombre." : fun === "Docente" || fun === "Intendente" ? "Recibe los avisos por WhatsApp y confirma de recibido." : "Elija la función de la persona."}</p>
+    <div class="dos-col"><div><label class="et" for="apT">WhatsApp (10 dígitos)</label><input type="text" id="apT" inputmode="tel" value="${esc(p.telefono || "")}" maxlength="14"></div>${fun === "Docente" ? `<div><label class="et" for="apG">Grupo que atiende</label><input type="text" id="apG" value="${esc(p.grupo || "")}" maxlength="30" placeholder="Ej. 2.° B"></div>` : ""}</div>
     <div class="botones" style="margin-top:10px"><button class="btn chico" id="apX">Cancelar</button><button class="btn chico n" id="apOk">Guardar</button>${nuevo || dir || p.id === AV.d.yo.id ? "" : `<button class="btn chico" id="apBaja" style="margin-left:auto;color:var(--rojo)">Dar de baja</button>`}</div></div>`;
 }
+
+function avPorFun(nombre) { const p = AV.d && AV.d.personal.find(x => x.nombre === nombre); return nombre + (p && avFun(p) ? " (" + avFun(p) + ")" : ""); }
 
 /* ---------- Enlazar ---------- */
 function enlazarAvisos() {
@@ -249,12 +257,15 @@ function enlazarAvisos() {
   if ($("#avAnNo")) $("#avAnNo").onclick = () => { AV.anular = false; re(); };
   if ($("#avAnSi")) $("#avAnSi").onclick = () => { const m = $("#avAnM").value.trim(); if (!m) return toast("Escriba por qué se anula."); AV.anular = false; avAccion("avisoAnular", { id: AV.sel, motivo: m }, "Aviso anulado; queda en el historial."); };
   // Personal
-  if ($("#avPerN")) $("#avPerN").onclick = () => { AV.pers = { puesto: "Maestra", rol: "docente" }; re(); };
+  if ($("#avPerN")) $("#avPerN").onclick = () => { AV.pers = { fun: "", rol: "docente" }; re(); };
   $$("[data-avpe]").forEach(b => b.onclick = () => { AV.pers = Object.assign({}, AV.d.personal.find(p => p.id === b.dataset.avpe)); re(); scrollTo({ top: 0, behavior: "smooth" }); });
-  $$("[data-app]").forEach(b => b.onclick = () => { const p = AV.pers; p.nombre = $("#apN").value; p.telefono = $("#apT").value; p.grupo = $("#apG").value; if ($("#apR")) p.rol = $("#apR").checked ? "admin" : "docente"; p.puesto = b.dataset.app; if (/Administrativ/.test(p.puesto) && p.rol !== "direccion") p.rol = "admin"; re(); });
+  const perGuarda = () => { const p = AV.pers; p.nombre = $("#apN").value; p.telefono = $("#apT").value; if ($("#apG")) p.grupo = $("#apG").value; };
+  $$("[data-app]").forEach(b => b.onclick = () => { perGuarda(); AV.pers.fun = b.dataset.app; re(); });
   if ($("#apX")) $("#apX").onclick = () => { AV.pers = null; re(); };
-  if ($("#apOk")) $("#apOk").onclick = async () => { const p = AV.pers, n = $("#apN").value.trim(); if (!n) return toast("Escriba el nombre.");
-    const x = { id: p.id, nombre: n, puesto: p.puesto || "Maestra", telefono: $("#apT").value, grupo: $("#apG").value, rol: p.rol === "direccion" ? "direccion" : $("#apR") && $("#apR").checked ? "admin" : "docente" };
+  if ($("#apOk")) $("#apOk").onclick = async () => { perGuarda(); const p = AV.pers, n = (p.nombre || "").trim(), fun = p.rol === "direccion" ? "Directora" : (p.fun !== undefined ? p.fun : avFun(p));
+    if (!n) return toast("Escriba el nombre.");
+    if (!fun) return toast("Elija la función: Docente, Directora, Administrativa o Intendente.");
+    const x = { id: p.id, nombre: n, puesto: fun, telefono: p.telefono || "", grupo: fun === "Docente" ? (p.grupo || "") : "", rol: avRolDe(fun, p.rol) };
     if (await avAccion("personalGuardar", { personas: [x] }, "Guardado.")) { AV.pers = null; pintar(); } };
   if ($("#apBaja")) $("#apBaja").onclick = async () => { if (await avAccion("personalBaja", { id: AV.pers.id }, "Se dio de baja; su enlace ya no funciona.")) { AV.pers = null; pintar(); } };
   $$("[data-avlink]").forEach(b => b.onclick = () => avMandarEnlace(b.dataset.avlink));
@@ -262,7 +273,7 @@ function enlazarAvisos() {
   $$("[data-avx]").forEach(c => c.onchange = () => { AV.extra[+c.dataset.avx].ok = c.checked; });
   if ($("#avXNo")) $("#avXNo").onclick = () => { AV.extra = null; re(); };
   if ($("#avXOk")) $("#avXOk").onclick = async () => { const L = AV.extra.filter(p => p.ok); if (!L.length) return toast("No marcó a nadie.");
-    if (await avAccion("personalGuardar", { personas: L.map(p => ({ nombre: p.nombre, puesto: p.puesto, telefono: p.telefono, grupo: p.grupo, rol: /Administrativ/.test(p.puesto) ? "admin" : "docente" })) }, `Se guardaron ${L.length} personas.`)) { AV.extra = null; pintar(); } };
+    if (await avAccion("personalGuardar", { personas: L.map(p => ({ nombre: p.nombre, puesto: p.puesto, telefono: p.telefono, grupo: p.grupo, rol: avRolDe(p.puesto) })) }, `Se guardaron ${L.length} personas.`)) { AV.extra = null; pintar(); } };
 }
 
 // El enlace se genera y se manda en el mismo toque: la ventana de WhatsApp se abre primero y luego se llena
@@ -278,14 +289,14 @@ async function avMandarEnlace(pid) {
 /* ---------- Cargar el personal de un PDF o una foto (con Tlami) ---------- */
 async function avLeerPersonal(files) {
   window.DEMO = CLT.demo;
-  if (CLT.demo) { AV.extra = [{ nombre: "Mtra. Rosa Elena Cruz Díaz", puesto: "Maestra", telefono: "6161234567", grupo: "1.° A", ok: true }, { nombre: "Sr. Mario López Soto", puesto: "Personal de apoyo", telefono: "6167654321", grupo: "", ok: true }]; pintar(); return; }
+  if (CLT.demo) { AV.extra = [{ nombre: "Mtra. Rosa Elena Cruz Díaz", puesto: "Docente", telefono: "6161234567", grupo: "1.° A", ok: true }, { nombre: "Sr. Mario López Soto", puesto: "Intendente", telefono: "6167654321", grupo: "", ok: true }]; pintar(); return; }
   espera("Leyendo la lista del personal… Si es foto, puede tardar un par de minutos.");
   try {
     const imgs = files.filter(f => /^image\//.test(f.type));
     const src = imgs.length === files.length ? { text: "", images: imgs.slice(0, 3) } : await epLeer(files.find(f => !/^image\//.test(f.type)));
-    const r = await epPedir('Este documento es una lista o plantilla del personal de un jardín de niños de México. Extrae a cada persona: nombre completo (con su título si lo trae: Mtra., Mtro., Profra., Lic.), puesto (uno de "Directora", "Maestra", "Maestro", "Personal de apoyo", "Administrativo", "Otro"; las educadoras son "Maestra"; intendencia, conserjes y asistentes son "Personal de apoyo"; secretarias y auxiliares administrativos son "Administrativo"), teléfono celular (solo dígitos, si aparece) y grupo que atiende (si aparece, por ejemplo "2.° B"). No inventes datos. Responde solo con JSON {"personas":[{"nombre":"","puesto":"","telefono":"","grupo":""}]}.', src);
+    const r = await epPedir('Este documento es una lista o plantilla del personal de un jardín de niños de México. Extrae a cada persona: nombre completo (con su título si lo trae: Mtra., Mtro., Profra., Lic.), función (una de "Docente", "Directora", "Administrativa" o "Intendente": educadoras, maestras y maestros son "Docente"; secretarias y auxiliares administrativos son "Administrativa"; intendencia, conserjes y personal de limpieza son "Intendente"), teléfono celular (solo dígitos, si aparece) y grupo que atiende (si aparece, por ejemplo "2.° B"). No inventes datos. Responde solo con JSON {"personas":[{"nombre":"","puesto":"","telefono":"","grupo":""}]}.', src);
     const ya = new Set(AV.d.personal.map(p => epNorm(p.nombre)));
-    AV.extra = (Array.isArray(r.personas) ? r.personas : []).filter(p => p && p.nombre && !ya.has(epNorm(p.nombre))).slice(0, 80).map(p => ({ nombre: String(p.nombre).trim(), puesto: AV_PUESTOS.includes(p.puesto) ? p.puesto : "Maestra", telefono: String(p.telefono || "").replace(/\D/g, "").slice(-10), grupo: String(p.grupo || "").trim(), ok: true }));
+    AV.extra = (Array.isArray(r.personas) ? r.personas : []).filter(p => p && p.nombre && !ya.has(epNorm(p.nombre))).slice(0, 80).map(p => ({ nombre: String(p.nombre).trim(), puesto: avFun(p) && AV_PUESTOS.includes(avFun(p)) ? avFun(p) : "Docente", telefono: String(p.telefono || "").replace(/\D/g, "").slice(-10), grupo: String(p.grupo || "").trim(), ok: true }));
     finEspera(); if (!AV.extra.length) { AV.extra = null; toast("No se encontraron personas nuevas en ese documento.", 5000); } pintar();
   } catch (e) { finEspera(); toast(e.message || "No se pudo leer el documento.", 6000); }
 }
@@ -304,8 +315,8 @@ function avImprimir() {
 let AVD = null;
 function avDemoIni() {
   const h = new Date(), f = (dd, hh) => { const x = new Date(h); x.setDate(x.getDate() - dd); x.setHours(hh, 12, 0, 0); return x.toISOString().slice(0, 19); };
-  AVD = { folio: 2, personal: [{ id: "d1", nombre: "Mtra. Meliza Ávila Márquez", puesto: "Directora", rol: "direccion", telefono: "6160000001", grupo: "", conEnlace: true }, { id: "d2", nombre: "Mtra. Laura Gómez Ruiz", puesto: "Maestra", rol: "docente", telefono: "6160000002", grupo: "2.° A", conEnlace: true },
-      { id: "d3", nombre: "Mtra. Ana Torres Leal", puesto: "Maestra", rol: "docente", telefono: "6160000003", grupo: "3.° B", conEnlace: false }, { id: "d4", nombre: "Sra. Carmen Ruiz Peña", puesto: "Administrativo", rol: "admin", telefono: "6160000004", grupo: "", conEnlace: true }],
+  AVD = { folio: 2, personal: [{ id: "d1", nombre: "Mtra. Meliza Ávila Márquez", puesto: "Directora", rol: "direccion", telefono: "6160000001", grupo: "", conEnlace: true }, { id: "d2", nombre: "Mtra. Laura Gómez Ruiz", puesto: "Docente", rol: "docente", telefono: "6160000002", grupo: "2.° A", conEnlace: true },
+      { id: "d3", nombre: "Mtra. Ana Torres Leal", puesto: "Docente", rol: "docente", telefono: "6160000003", grupo: "3.° B", conEnlace: false }, { id: "d4", nombre: "Sra. Carmen Ruiz Peña", puesto: "Administrativa", rol: "admin", telefono: "6160000004", grupo: "", conEnlace: true }],
     avisos: [{ folio: 1, id: "x1", fecha: f(1, 7), medio: "Llamada", deQuien: "Sra. Patricia Leal", parentesco: "Mamá", telefono: "6161112233", alumno: "Santiago (ejemplo)", grupo: "2.° A", asunto: "Está enfermo(a)", detalle: "Tiene fiebre desde anoche. Lo llevará al centro de salud; si mejora regresa el jueves.", para: ["d2"], registro: "d1", registroNombre: "Mtra. Meliza Ávila Márquez", estado: "confirmado",
         historial: [{ fecha: f(1, 7), evento: "Aviso registrado", persona: "", detalle: "", por: "Mtra. Meliza Ávila Márquez" }, { fecha: f(1, 7), evento: "Enviado por WhatsApp", persona: "d2", detalle: "", por: "Mtra. Meliza Ávila Márquez" }, { fecha: f(1, 8), evento: "Confirmó de recibido", persona: "d2", detalle: "Confirmó por WhatsApp", por: "Mtra. Meliza Ávila Márquez" }] },
       { folio: 2, id: "x2", fecha: f(0, 8), medio: "En persona", deQuien: "Sr. Jorge Méndez", parentesco: "Papá", telefono: "", alumno: "Valeria (ejemplo)", grupo: "3.° B", asunto: "Lo recoge otra persona", detalle: "Hoy la recoge su tía, la Sra. Lucía Méndez, con credencial.", para: ["d3"], registro: "d4", registroNombre: "Sra. Carmen Ruiz Peña", estado: "enviado",
