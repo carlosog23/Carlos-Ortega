@@ -221,6 +221,26 @@ ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;b
 .espera[hidden]{display:none}
 .espera-c{background:var(--hoja);border-radius:20px;padding:28px 22px;text-align:center;max-width:380px}
 .espera-c .tlami{width:80px;height:80px;margin:0 auto 10px;animation:flota 2.4s ease-in-out infinite}
+/* Avisos */
+.av-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
+.av-cab b{display:block;font:600 18px/1.2 Fraunces,Georgia,serif}.av-cab span{font-size:14px;color:var(--gris)}
+.nav.sub{margin:0 0 12px}
+.badge{background:var(--barro);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:2px}
+.btn.n .badge{background:var(--maiz);color:#3A2600}
+.folio{font:700 13px/1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--barro)}
+.et-op .folio{background:var(--barro-s);border-radius:999px;padding:4px 9px}
+.dest{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--hilo2);flex-wrap:wrap}
+.dest:first-child{border-top:0}.dest>div{min-width:0;flex:1}.dest b{display:block;font-size:15.5px}.dest span{font-size:13.5px;color:var(--gris)}
+.btn.wa{background:#1F8A4C;border-color:#1F8A4C;color:#fff}
+.chip-e{font-size:12px!important;letter-spacing:.03em!important}
+.et-op .chip-e.ok{background:var(--jade-s);color:var(--jade)}.et-op .chip-e.env{background:var(--maiz-s);color:var(--maiz-d)}.et-op .chip-e.pen{background:var(--rojo-s);color:var(--rojo)}.et-op .chip-e.an{background:var(--hilo2);color:var(--gris)}
+.av-item h3{font-size:18px}
+ol.hist{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--hilo);display:grid;gap:8px}
+ol.hist li{position:relative;font-size:14.5px}ol.hist li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--noche)}
+ol.hist .hf{display:block;font-size:12.5px;color:var(--gris)}ol.hist .hp{display:block;font-size:12.5px;color:var(--gris)}
+.lista-v{margin:10px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.inst-lista{margin:0;padding-left:22px;display:grid;gap:12px}.inst-lista li b{display:block}
+.dos-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:520px){.dos-col{grid-template-columns:1fr}}
 #impresion{display:none}
 @media print{body>*:not(#impresion){display:none!important}#impresion{display:block;font:11.5pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#000}
   #impresion header{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1F3A6B;padding-bottom:8px;margin-bottom:12px}#impresion header img{height:48px}
@@ -250,6 +270,7 @@ ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;b
   <symbol id="i-boca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
   <symbol id="i-cierre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
   <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3z"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
   <symbol id="i-prep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
 </svg>
@@ -261,7 +282,7 @@ ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;b
     <div style="min-width:0">
       <button class="fam" id="perfilBtn" title="Cambiar el jardín y el nombre"><span id="jardinTxt">Jardín de Niños Sarita Muro</span><svg><use href="#i-lapiz"/></svg></button>
       <h1>Tlami Preescolar</h1>
-      <p id="saludoTxt">Actividades con lo que tiene a la mano y evaluación cualitativa.</p>
+      <p id="saludoTxt">Actividades, evaluación cualitativa y avisos del jardín.</p>
     </div>
   </div>
 </header>
@@ -270,12 +291,13 @@ ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;b
     <button class="btn chico" data-nav="inicio">Inicio</button>
     <button class="btn chico" data-nav="nueva"><svg><use href="#i-cam"/></svg>Actividades</button>
     <button class="btn chico" data-nav="evaluacion"><svg><use href="#i-lista"/></svg>Evaluación</button>
+    <button class="btn chico" data-nav="avisos"><svg><use href="#i-boca"/></svg>Avisos</button>
     <button class="btn chico" data-nav="guardadas"><svg><use href="#i-estrella"/></svg>Guardadas <span id="nGuard"></span></button>
   </nav>
 </div>
 <main class="envoltura" id="app"></main>
 <footer class="envoltura pie">
-  <div class="priv"><svg><use href="#i-candado"/></svg><div><b>Tome foto solo de los materiales, no de los niños.</b> Las fotos se usan únicamente para crear la actividad y no se guardan. Lo que usted guarde, incluidas sus listas y evaluaciones, se queda en su celular.</div></div>
+  <div class="priv"><svg><use href="#i-candado"/></svg><div><b>Tome foto solo de los materiales, no de los niños.</b> Las fotos se usan únicamente para crear la actividad y no se guardan. Sus actividades guardadas, listas y evaluaciones se quedan en su celular; los avisos, en el Google Drive del jardín.</div></div>
   <div class="elaborado"><img src="img/jardin-sarita-muro.png" alt="Logo del Jardín de Niños Sarita Muro" width="120" height="115"><div>Elaborado por el <b>Jardín de Niños «Sarita Muro»</b><span>C.C.T. 02DJN0126L · Directora: Mtra. Meliza Ávila Márquez</span></div></div>
   <div class="firma-autor"><span>En colaboración con</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>
   <div>De la familia Tlamatini · <a href="#demo" id="verDemo" style="color:var(--noche)">Ver demostración</a></div>
@@ -427,7 +449,7 @@ function vPerfil() {
     <label class="et" for="pfN">Su nombre <span class="mudo" style="font-weight:400">(opcional)</span></label><input type="text" id="pfN" maxlength="80" value="${esc(PERFIL.nombre)}" placeholder="Ej. Mtra. Laura Gómez Ruiz">
     <div class="botones" style="margin-top:14px"><button class="btn" id="pfX">Cancelar</button><button class="btn n" id="pfOk">Guardar</button></div></section>`;
 }
-function pintarPerfil() { $("#jardinTxt").textContent = escuela(); $("#saludoTxt").textContent = PERFIL.nombre ? "Hola, " + PERFIL.nombre + "." : "Actividades con lo que tiene a la mano y evaluación cualitativa."; }
+function pintarPerfil() { $("#jardinTxt").textContent = escuela(); $("#saludoTxt").textContent = PERFIL.nombre ? "Hola, " + PERFIL.nombre + "." : "Actividades, evaluación cualitativa y avisos del jardín."; }
 
 function vInicio() {
   const t = evT(), nEv = EV.alumnos.length && t.aspectos.length;
@@ -436,6 +458,7 @@ function vInicio() {
   <p class="saludo">¿Qué necesita hoy?</p>
   <button class="opcion" data-ir="nueva"><span class="ic" style="background:var(--barro)"><svg><use href="#i-cam"/></svg></span><span class="tx"><b>Actividad con mis materiales</b><span>Tome foto de lo que tiene a la mano, diga qué quiere lograr y cuántos alumnos tiene: Tlami le propone tres actividades.</span></span><svg class="ir"><use href="#i-der"/></svg></button>
   <button class="opcion" data-ir="evaluacion"><span class="ic" style="background:var(--ciruela)"><svg><use href="#i-lista"/></svg></span><span class="tx"><b>Evaluación cualitativa</b><span>Suba su lista de cotejo y Tlami redacta la observación de cada niña y niño por campo formativo.${nEv ? ` <em>Tiene una lista en curso (${EV.alumnos.length} alumnos).</em>` : ""}</span></span><svg class="ir"><use href="#i-der"/></svg></button>
+  <button class="opcion" data-ir="avisos"><span class="ic" style="background:var(--jade)"><svg><use href="#i-boca"/></svg></span><span class="tx"><b>Avisos del jardín</b><span>Para la dirección y administración: registre la llamada o el mensaje de una familia, envíelo a la maestra por WhatsApp y quede la evidencia en la bitácora del jardín.${AV.cfg && !AV.cfg.demo ? " <em>Bitácora conectada.</em>" : ""}</span></span><svg class="ir"><use href="#i-der"/></svg></button>
   ${CLT.guardadas.length ? `<button class="opcion chica" data-ir="guardadas"><span class="ic" style="background:var(--maiz)"><svg><use href="#i-estrella-l"/></svg></span><span class="tx"><b>Mis actividades guardadas</b><span>${CLT.guardadas.length} en este celular.</span></span><svg class="ir"><use href="#i-der"/></svg></button>` : ""}`;
 }
 
@@ -522,13 +545,14 @@ function instalarHTML() {
 /* ---------- Pintar y enlazar ---------- */
 function pintar() {
   const v = CLT.vista, app = $("#app");
-  const sec = v === "inicio" ? "inicio" : v === "evaluacion" ? "evaluacion" : v === "guardadas" || (v === "detalle" && CLT.selG) ? "guardadas" : "nueva";
+  const sec = v === "inicio" ? "inicio" : v === "evaluacion" ? "evaluacion" : v === "avisos" ? "avisos" : v === "guardadas" || (v === "detalle" && CLT.selG) ? "guardadas" : "nueva";
   $$("[data-nav]").forEach(b => { const on = b.dataset.nav === sec; b.setAttribute("aria-pressed", on); b.classList.toggle("n", on); });
   $("#nGuard").textContent = CLT.guardadas.length ? "(" + CLT.guardadas.length + ")" : "";
   pintarPerfil();
   if (v === "perfil") app.innerHTML = vPerfil();
   else if (v === "inicio") app.innerHTML = vInicio();
   else if (v === "evaluacion") app.innerHTML = vEvaluacion();
+  else if (v === "avisos") app.innerHTML = vAvisos();
   else if (v === "nueva") app.innerHTML = vNueva();
   else if (v === "cargando") app.innerHTML = vCargando();
   else if (v === "resultado") app.innerHTML = vResultado();
@@ -546,6 +570,7 @@ function enlazar() {
   $$("[data-inst]").forEach(x => x.onclick = () => { instOtro = x.dataset.inst; pintar(); });
   $$("[data-ir]").forEach(b => b.onclick = () => ir(b.dataset.ir));
   if (v === "evaluacion") enlazarEvaluacion();
+  if (v === "avisos") enlazarAvisos();
   if (v === "perfil") {
     $("#pfX").onclick = () => ir("inicio");
     $("#pfOk").onclick = () => { PERFIL.jardin = $("#pfJ").value.replace(/\s+/g, " ").trim() || "Jardín de Niños Sarita Muro"; PERFIL.nombre = $("#pfN").value.replace(/\s+/g, " ").trim(); ls.set("perfil", PERFIL); toast("Listo, se guardó."); ir("inicio"); };
@@ -648,14 +673,21 @@ async function demoRespuesta(d) {
 
 </script>
 <script src="evaluacion.js?v=2026-12-02b"></script>
+<script src="avisos.js?v=2026-12-02a"></script>
 <script>
 "use strict";
 /* ---------- Inicio ---------- */
 $("#perfilBtn").onclick = () => ir("perfil");
 $$("[data-nav]").forEach(b => b.onclick = () => { const v = b.dataset.nav; ir(v === "nueva" && CLT.res && CLT.vista === "detalle" && !CLT.selG ? "resultado" : v); });
-function revisarDemo() { CLT.demo = /(^|[#&])demo\b/.test(location.hash); window.DEMO = CLT.demo; $("#demoBanda").classList.toggle("oculto", !CLT.demo); }
+function revisarDemo() {
+  CLT.demo = /(^|[#&])demo\b/.test(location.hash); window.DEMO = CLT.demo; $("#demoBanda").classList.toggle("oculto", !CLT.demo);
+  // En la demostración, la bitácora de avisos es de ejemplo (en la memoria); al salir se vuelve a la del jardín
+  if (CLT.demo && (!AV.cfg || !AV.cfg.demo)) { AV.cfg = { url: avUrl("DEMOdemoDEMOdemoDEMOdemo"), tok: "demo", demo: true }; AV.d = null; }
+  if (!CLT.demo && AV.cfg && AV.cfg.demo) { AV.cfg = ls.get("sala", null); AV.d = null; }
+  if (avLeerHash()) { CLT.vista = "avisos"; AV.tab = "bitacora"; }
+}
 $("#verDemo").onclick = e => { e.preventDefault(); location.hash = "demo"; scrollTo({ top: 0 }); };
-window.addEventListener("hashchange", revisarDemo);
+window.addEventListener("hashchange", () => { revisarDemo(); pintar(); });
 revisarDemo(); pintar();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
