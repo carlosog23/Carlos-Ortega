@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-11-24",
+  "actualizado": "2026-12-02",
   "googleClientId": "702977000979-27u9e8v3mka5hg2jl5f4rateatm173io.apps.googleusercontent.com",
   "enlaces": [
     {
@@ -58,6 +58,22 @@
       "vence": "2027-07-06",
       "nota": "Supervisor de Educación Física · Zona Escolar 041",
       "creado": "2026-11-25T01:52:45.027Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "02fb04789743f67a7fd4b0366109d817b5e58d3fe2d48895dbd88a4f4c77cc69",
+      "rol": "maestro",
+      "app": "ulama",
+      "apps": [
+        "ulama"
+      ],
+      "nombre": "Mtro. Nayeli Sujey Soto Sanchez",
+      "usuario": "",
+      "correo": "nsotos@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:18.090Z",
       "gen": 1,
       "por": "generador"
     }
