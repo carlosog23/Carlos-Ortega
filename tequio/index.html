@@ -1106,12 +1106,19 @@ async function api(accion, datos) {
 }
 async function apiUna(accion, datos) {
   if (cfg.demo) return Demo.llamar(accion, datos || {});
-  let r;
+  let r, res, txt;
   try {
-    const res = await fetch(cfg.s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: cfg.k, accion, datos: datos || {} }) });
-    r = await res.json();
+    res = await fetch(cfg.s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: cfg.k, accion, datos: datos || {} }) });
+    txt = await res.text();
   } catch (e) {
-    throw new Error('No hay conexión con el servidor de Tequio. Revise su internet e intente de nuevo.');
+    const err = new Error('No hay conexión con el servidor de Tequio. Revise su internet e intente de nuevo.');
+    err.sinConexion = true; throw err;
+  }
+  try { r = JSON.parse(txt); }
+  catch (e) {
+    // Google contestó con una página de error (no con datos): se muestra lo que dice para saber qué pasó
+    const t = String(txt || '').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
+    throw new Error('El servidor de Tequio respondió con un error de Google' + (res && res.status ? ' (' + res.status + ')' : '') + (t ? ': «' + t + '»' : '') + '. Avise a la Supervisión.');
   }
   if (!r.ok) {
     if (r.error === 'acceso') { salir(true); throw new Error(r.mensaje); }
@@ -1135,7 +1142,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-11-26-2000b';
+const PUBLICACION = '2026-12-02-1100';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1166,7 +1173,8 @@ async function cargar() {
     if (S.evi && pestanas().some(t => t[0] === 'cte') && !S.cteD) cteCargar();
   } catch (e) {
     // sin conexión: si el dispositivo guardó los datos de la revisión en campo, se abre ahí
-    if (!S) { if (cfg && !cfg.demo && await cmpIntentarSinConexion()) return; portada(e.message); } else aviso(esc(e.message), 'mal', 9000);
+    // solo si de verdad no hay internet se abre lo guardado para la revisión en campo; cualquier otro error se muestra tal cual
+    if (!S) { if (cfg && !cfg.demo && (e.sinConexion || navigator.onLine === false) && await cmpIntentarSinConexion()) return; portada(e.message); } else aviso(esc(e.message), 'mal', 9000);
   } finally { cargando(false); }
 }
 
