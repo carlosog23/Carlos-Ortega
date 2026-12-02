@@ -399,6 +399,19 @@
       "creado": "2026-12-02T21:10:52.746Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "440c9af31ba7b4e5be2f946c58598011cf06e2358ac57a05b2b46e524bbf36d8",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Karen Itzel Nuñez Arroyo",
+      "escuela": "Antonio Meléndrez Ceseña · Zona 064",
+      "correo": "karennuneza@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:04.098Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
