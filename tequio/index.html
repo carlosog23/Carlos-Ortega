@@ -1098,8 +1098,10 @@ async function api(accion, datos) {
   for (let n = 0; ; n++) {
     try { return await apiUna(accion, datos); }
     catch (e) {
-      if (n >= 3 || !/Gemini no respondió \((5\d\d)\)|saturad|overloaded|UNAVAILABLE/i.test(e.message)) throw e;
-      if (n === 0) aviso('Gemini está ocupado en este momento; Tequio lo vuelve a intentar…', '', 6000);
+      // Google a veces responde de momento «No cuentas con el permiso… documento solicitado» aunque sí lo haya: se reintenta solo
+      const google = /permiso necesario para acceder al documento|permission to access the requested document/i.test(e.message);
+      if (n >= 3 || (!google && !/Gemini no respondió \((5\d\d)\)|saturad|overloaded|UNAVAILABLE/i.test(e.message))) throw e;
+      if (n === 0 && !google) aviso('Gemini está ocupado en este momento; Tequio lo vuelve a intentar…', '', 6000);
       await new Promise(ok => setTimeout(ok, [3000, 7000, 12000][n]));
     }
   }
@@ -1142,7 +1144,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-02-1100';
+const PUBLICACION = '2026-12-02-1145';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
