@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 106;   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 107;   // v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -649,9 +649,9 @@ function doPost(e) {
 
 // Lo único que puede hacer un enlace de dirección
 const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
-  'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'llDatos', 'llValidarDir'];
+  'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['cpeLeer', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -774,7 +774,39 @@ const ACCIONES = {
       if (l.reduce((n, x) => n + x.data.length * 0.75, 0) > 18 * 1024 * 1024) throw new Error('Los archivos pesan más de 18 MB en total. Súbalos en partes.');
       op.archivos = l;
     }
-    const ciclo = cpeCiclo_(d.ciclo), a1 = ciclo.slice(0, 4), a2 = ciclo.slice(5);
+    return cpeLeerIA_(que, cpeCiclo_(d.ciclo), texto, op);
+  },
+  // Lee el PMC que la escuela tiene en su carpeta del Drive con el mismo lector del comité (acciones con fechas, periodos,
+  // frecuencia, responsables y evidencia). No guarda acciones: la dirección revisa lo leído antes de guardarlo.
+  cpePmcDrive: (yo, d) => {
+    const cct = cpeCct_(yo, d.cct), ciclo = cpeCiclo_(d.ciclo), r = archivosPmc_(cct);
+    if (!r.pmc.length) throw new Error(r.mensaje || 'La escuela no tiene su PMC en la carpeta del Drive.');
+    const a = r.pmc.find(x => x.id === String(d.archivoId || '')) || r.pmc[0], f = DriveApp.getFileById(a.id);
+    let texto = '';
+    const op = { json: true, temperatura: 0.1, max: 32768 };
+    if (f.getMimeType() === MimeType.PDF) {
+      const b = f.getBlob().getBytes();
+      if (b.length > 18 * 1024 * 1024) throw new Error('El PMC del Drive pesa más de 18 MB. Súbalo por partes con «Subir foto o archivo».');
+      op.archivos = [{ data: Utilities.base64Encode(b), tipo: 'application/pdf' }];
+    } else {
+      texto = textoDocumento_(f);
+      if (texto.length < 80) throw new Error('El PMC del Drive casi no tiene texto. Revise que sea el archivo correcto.');
+    }
+    const res = cpeLeerIA_('pmc', ciclo, texto, op);
+    const marca = { archivoId: a.id, archivo: a.nombre, url: a.url, fecha: a.fecha, leido: ahora_(), por: yo.nombre };
+    PropertiesService.getScriptProperties().setProperty('CPE_PMC_' + ciclo + '_' + cct, JSON.stringify(marca));
+    bitacora_('comite', cct, [], 'PMC ' + ciclo, 'Acciones del PMC leídas del Drive por ' + yo.nombre + ': ' + a.nombre);
+    return Object.assign(res, { drive: marca, otros: r.pmc.slice(0, 5).map(x => ({ id: x.id, nombre: x.nombre, fecha: x.fecha, ruta: x.ruta })) });
+  },
+  // El PMC que la escuela tiene hoy en el Drive y cuándo se trajeron sus acciones al comité (para avisar si cambió)
+  cpePmcEstado: (yo, d) => {
+    const cct = cpeCct_(yo, d.cct), ciclo = cpeCiclo_(d.ciclo), r = archivosPmc_(cct), a = r.pmc[0];
+    let ult = null; try { ult = JSON.parse(PropertiesService.getScriptProperties().getProperty('CPE_PMC_' + ciclo + '_' + cct) || 'null'); } catch (e) {}
+    return { cct: cct, archivo: a ? { id: a.id, nombre: a.nombre, url: a.url, fecha: a.fecha, ruta: a.ruta } : null, mensaje: a ? '' : r.mensaje, ultimo: ult };
+  },
+};
+function cpeLeerIA_(que, ciclo, texto, op) {
+    const a1 = ciclo.slice(0, 4), a2 = ciclo.slice(5);
     const prompt = [
       'Eres un asistente de una supervisión escolar de primaria en Baja California, México. Lee el documento (puede ser una foto, un PDF escaneado, un Word o una tabla de Excel) ' +
       (que === 'integrantes' ? 'con los integrantes del Comité de Planeación y Evaluación de una escuela.' : que === 'acciones' ? 'con las acciones del Programa de Mejora Continua (PMC) de una escuela.' : 'que es el Programa de Mejora Continua (PMC) de una escuela, y saca lo que necesita su Comité de Planeación y Evaluación.'),
@@ -799,7 +831,8 @@ const ACCIONES = {
         tipo: tipo, inicio: f(x.inicio), fin: f(x.fin), frecuencia: CPE_FREC[x.frecuencia] ? x.frecuencia : 'mensual', evidencia: t(x.evidencia, 400), periodoTexto: t(x.periodoTexto, 200) }; }).filter(x => x.accion).slice(0, 80);
     const g = j.datos || {};
     return { integrantes: integrantes, acciones: acciones, datos: { fecha: f(g.fecha), sesion: t(g.sesion, 80), seguimiento: t(g.seguimiento, 400), fuentes: t(g.fuentes, 600), comunicacion: t(g.comunicacion, 600) } };
-  },
+}
+const ACCIONES_CPE_ = {
   // Manda ahora mismo al comité el resumen de lo vencido, lo que está por vencer y lo que falta evaluar
   cpeAvisar: (yo, d) => {
     const cct = cpeCct_(yo, d.cct), r = cpeAvisarEscuela_(cct, cpeCiclo_(d.ciclo), true);
@@ -3133,6 +3166,7 @@ const ACCIONES = {
     return { tla: leer_('tla').filter(x => x.ciclo === ciclo).map(x => ({ id: x.id, cct: x.cct, nivel: x.nivel, grado: x.grado, grupo: x.grupo, publicadoPor: x.publicadoPor, actualizado: x.actualizado })) };
   }
 };
+Object.assign(ACCIONES, ACCIONES_CPE_);
 
 /* ===================== Insumos para Tlamatini ===================== */
 // Dirección de la lista de enlaces de acceso de Tlamatini (la publica la Supervisión en GitHub)

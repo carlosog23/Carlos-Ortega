@@ -25,6 +25,9 @@ const COM_TIPO = { unica: 'En una fecha', periodo: 'En un periodo', permanente: 
 const COM_CARGOS = ['Director(a)', 'Encargado(a) de despacho', 'Subdirector(a)', 'Docente frente a grupo', 'Docente de Educación Física', 'Docente de apoyo (USAER)', 'Otro'];
 const COM_AMB = () => (typeof MIN_AMB !== 'undefined' ? MIN_AMB : []);
 
+const COM_DRV_VER = 107;   // el servidor ya lee del Drive las acciones del PMC con sus fechas
+const comDrvListo = () => !(cfg && cfg.demo) && (S.version || 0) >= COM_DRV_VER;
+const COM_DRV = {};   // cct → { cargando, archivo, ultimo, mensaje }
 const comListo = () => (cfg && cfg.demo) || (S.version || 0) >= COM_VER;
 const comCiclo = () => { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 7 ? y + '-' + (y + 1) : (y - 1) + '-' + y; };
 const comHoy = () => (COM && COM.hoy) || hoy();
@@ -239,15 +242,50 @@ function comListaHTML(cct, puede, pmc) {
       <div class="bt">${puede && s !== 'cancelada' ? `<button class="boton chico" data-cmev="${a.id}">Evaluar</button>` : ''}${puede ? `<button class="boton sec chico" data-cmac="${a.id}" aria-label="Cambiar la acción">${ico('i-lapiz')}</button>` : ''}</div></div>`;
   };
   const vacio = !comAcc(cct).length;
-  return `${puede && (pmc || vacio) ? `<div class="aviso-caja" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${pmc ? `<span>Tequio ya leyó el PMC que la escuela subió al Drive: puede traer sus acciones y solo ponerles fechas.</span><button class="boton sec chico" id="cm-imp-pmc" style="margin-left:auto">Traer las acciones del PMC</button>` : '<span>Agregue las acciones de su PMC con «Nueva acción», o súbalas en foto, PDF, Word o Excel y Tequio las acomoda con sus fechas y responsables.</span>'}<button class="boton sec chico" id="cm-subir2"${pmc ? '' : ' style="margin-left:auto"'}>${ico('i-cam')}Subir foto o archivo</button></div>` : ''}
+  return `${comCajaPmc(cct, puede, pmc, vacio)}
   ${f ? `<p class="peq" style="margin:0 0 8px">Mostrando solo: <b>${esc({ v: 'en verde', a: 'en amarillo', r: 'en rojo', venc: 'no realizadas en tiempo', prox: 'por vencer o por evaluar' }[f])}</b> · <a href="#" id="cm-quitaf">ver todas</a></p>` : ''}
   <div class="tarjeta">${l.length ? amb.map(m => `<div class="com-amb">${esc(m)}</div>` + l.filter(a => (a.ambito || 'Sin ámbito') === m).sort((x, y) => orden[comSit(x)] - orden[comSit(y)] || String(x.fin || x.inicio).localeCompare(String(y.fin || y.inicio))).map(fila).join('')).join('')
     : `<div class="vacio">${vacio ? 'Todavía no hay acciones registradas.' : 'No hay acciones con ese filtro.'}</div>`}</div>`;
 }
+function comCajaPmc(cct, puede, pmc, vacio) {
+  if (!puede) return '';
+  const subir = (ml) => `<button class="boton sec chico" id="cm-subir2"${ml ? ' style="margin-left:auto"' : ''}>${ico('i-cam')}Subir foto o archivo</button>`;
+  if (!comDrvListo()) return (pmc || vacio) ? `<div class="aviso-caja" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${pmc ? `<span>Tequio ya leyó el PMC que la escuela subió al Drive: puede traer sus acciones y solo ponerles fechas.</span><button class="boton sec chico" id="cm-imp-pmc" style="margin-left:auto">Traer las acciones del PMC</button>` : '<span>Agregue las acciones de su PMC con «Nueva acción», o súbalas en foto, PDF, Word o Excel y Tequio las acomoda con sus fechas y responsables.</span>'}${subir(!pmc)}</div>` : '';
+  const e = COM_DRV[cct], fc = v => v ? fechaCorta(String(v).slice(0, 10)) : '';
+  if (!e || e.cargando) return `<div class="aviso-caja" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Buscando el PMC en la carpeta del Drive de la escuela…</span>${subir(true)}</div>`;
+  const a = e.archivo, u = e.ultimo;
+  if (!a) return `<div class="aviso-caja" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>${esc(e.mensaje || 'No se encontró el PMC en la carpeta del Drive de la escuela.')} Súbalo a su carpeta con «PMC» en el nombre del archivo, o use «Subir foto o archivo».</span>${subir(true)}</div>`;
+  const liga = `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`;
+  const cambio = u && (u.archivoId !== a.id || String(a.fecha) > String(u.fecha));
+  const txt = !u ? `En el Drive está el PMC ${liga} (${esc(fc(a.fecha))}). Tequio lo lee y trae sus acciones con fechas, periodos, responsables y evidencia para que usted las revise.`
+    : cambio ? `<b>El PMC del Drive cambió</b> desde que se trajeron sus acciones (${esc(fc(u.leido))}): ${liga}, actualizado el ${esc(fc(a.fecha))}. Vuelva a traerlo; las acciones que ya están registradas no se repiten.`
+    : `Acciones traídas del PMC del Drive (${liga}) el ${esc(fc(u.leido))}${u.por ? ' por ' + esc(nombreCorto(u.por)) : ''}.`;
+  return `<div class="aviso-caja" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap${cambio ? ';border-color:#B7791F;background:#FDF3E1' : ''}"><span style="flex:1 1 260px;min-width:0">${txt}</span><button class="boton${cambio || !u ? '' : ' sec'} chico" id="cm-imp-pmc">${!u ? 'Traer las acciones del PMC' : cambio ? 'Volver a traer del PMC' : 'Volver a leer el PMC'}</button>${subir(false)}</div>`;
+}
+async function comEstadoDrive(cct, forzar) {
+  if (!comDrvListo() || !comPuede(cct) || (COM_DRV[cct] && !forzar)) return;
+  COM_DRV[cct] = { cargando: true };
+  try { const r = await api('cpePmcEstado', { cct, ciclo: COM.ciclo }); COM_DRV[cct] = { archivo: r.archivo, ultimo: r.ultimo, mensaje: r.mensaje }; }
+  catch (er) { COM_DRV[cct] = { archivo: null, mensaje: 'No se pudo revisar el Drive (' + er.message + ').' }; }
+  if (vista.tab === 'comite' && (vista.comEsc === cct || esDirector()) && (vista.comSub || 'acciones') === 'acciones') vComite();
+}
+async function comTraerDrive(cct) {
+  cargando(true);
+  try {
+    aviso('Leyendo el PMC del Drive con IA… puede tardar hasta un minuto.', '', 60000);
+    const r = await api('cpePmcDrive', { cct, ciclo: COM.ciclo });
+    $('#avisos') && ($('#avisos').innerHTML = '');
+    COM_DRV[cct] = Object.assign({}, COM_DRV[cct], { ultimo: r.drive, archivo: Object.assign({}, (COM_DRV[cct] || {}).archivo || {}, { id: r.drive.archivoId, nombre: r.drive.archivo, url: r.drive.url, fecha: r.drive.fecha }) });
+    if (!(r.integrantes || []).length && !(r.acciones || []).length) throw new Error('No se encontraron acciones en el PMC del Drive. Revise que sea el archivo correcto o súbalo con «Subir foto o archivo».');
+    comRevisarLeido(cct, r, []);
+  } catch (er) { aviso(esc(er.message), 'mal', 9000); }
+  finally { cargando(false); }
+}
 function comLigarLista(cct) {
   $$('[data-cmev]').forEach(b => b.onclick = () => comFormEvaluar(b.dataset.cmev));
   $$('[data-cmac]').forEach(b => b.onclick = () => comFormAccion(cct, b.dataset.cmac));
-  if ($('#cm-imp-pmc')) $('#cm-imp-pmc').onclick = () => comFormImportar(cct);
+  if ($('#cm-imp-pmc')) $('#cm-imp-pmc').onclick = () => comDrvListo() ? comTraerDrive(cct) : comFormImportar(cct);
+  comEstadoDrive(cct);
   if ($('#cm-quitaf')) $('#cm-quitaf').onclick = e => { e.preventDefault(); vista.comF = ''; vComite(); };
 }
 
