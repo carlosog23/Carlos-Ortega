@@ -372,7 +372,8 @@
       "nota": "Solicitud de Apps para docentes",
       "creado": "2026-11-29T19:13:55.705Z",
       "gen": 1,
-      "por": "generador"
+      "por": "generador",
+      "anulado": "2026-12-02"
     },
     {
       "h": "25488202443b1c8ee3b622f0b4e73b51ca5c13ae3c2c4b0d115829567d818947",
@@ -475,6 +476,19 @@
       "vence": "2027-07-06",
       "nota": "Solicitud de Apps para docentes",
       "creado": "2026-12-02T21:11:34.375Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "85f895981b5cc9fee646303cc4c51df310a0a5b12b4a90fd46e02741073ec00e",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Gilberto Cano Torres",
+      "escuela": "Adolfo López Mateos · Zona ",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:13:55.854Z",
       "gen": 1,
       "por": "generador"
     }
