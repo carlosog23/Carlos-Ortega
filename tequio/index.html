@@ -1148,7 +1148,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-02-1145';
+const PUBLICACION = '2026-12-02-1530';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1936,7 +1936,7 @@ async function cmpIntentarSinConexion() {
 }
 
 /* --- ayudas --- */
-const cmpPersonal = cct => ((CMP.paq && CMP.paq.trb) || []).filter(t => t.cct === cct && (!/^(director|subdirector|intendente|velador|secretari|administrativ|supervisor|atp)/i.test(t.f) || /con grupo/i.test(t.f)));
+const cmpPersonal = cct => ((CMP.paq && CMP.paq.trb) || []).filter(t => t.cct === cct && (!/^(director|subdirector|intendente|velador|secretari|administrativ|supervisor|atp)/i.test(t.f) || /con grupo|^encargad/i.test(t.f)));
 // ATP o subdirector de la propia escuela: acompaña a la dirección en la revisión
 const cmpApoyoDir = cct => ((CMP.paq && CMP.paq.trb) || []).filter(t => t.cct === cct && /^(subdirector|atp)/i.test(t.f));
 const cmpApoyoTxt = cct => { const l = cmpApoyoDir(cct); return l.length ? ' · ' + esc(l.map(t => (/^sub/i.test(t.f) ? 'Subdirección: ' : 'ATP: ') + t.n).join(' · ')) : ''; };
@@ -6092,8 +6092,8 @@ const perVencido = t => perInterino(t) && perFin(t) && perFin(t) < hoy();
 const perEdad = f => { if (!f) return ''; const d = deIso(f), h = new Date(); let e = h.getFullYear() - d.getFullYear(); if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) e--; return e; };
 const perAnios = f => { const e = perEdad(f); return e === '' ? '' : e + ' año' + (e === 1 ? '' : 's'); };
 const perPuede = () => !esDirector();
-/* Grado, grupo y alumnos: solo para quien atiende grupo (docente frente a grupo o director con grupo); no aplica a Educación Física, Inglés, USAER, etc. */
-const perConGrupo = p => /frente a grupo|con grupo/i.test((p && p.funcion) || '');
+/* Grado, grupo y alumnos: solo para quien atiende grupo (docente frente a grupo, director con grupo y encargado de despacho, que siempre tiene grupo); no aplica a Educación Física, Inglés, USAER, etc. */
+const perConGrupo = p => /frente a grupo|con grupo|^encargad/i.test((p && p.funcion) || '');
 const perGruposDe = cct => { const r = []; (S.trb || []).forEach(t => { if (t.estado === 'baja') return; (t.plazas || []).forEach(p => { if (p.cct === cct && p.activa !== false && perConGrupo(p)) r.push({ t, p }); }); });
   return r.sort((a, b) => perGrupoOrden(a.p.grupo) - perGrupoOrden(b.p.grupo) || String(a.p.grupo || '').localeCompare(String(b.p.grupo || ''), 'es') || perNombre(a.t).localeCompare(perNombre(b.t), 'es')); };
 const perGrupoOrden = g => { const m = String(g || '').match(/[1-6]/); return m ? +m[0] : 9; };
