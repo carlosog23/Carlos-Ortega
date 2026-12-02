@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
+     Todos los derechos reservados. Tlami Preescolar, de la familia Tlamatini. Hecha para el Jardín de Niños «Sarita Muro». -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F3A6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tlami Preescolar">
+<meta name="description" content="Tlami para educadoras de preescolar: actividades con los materiales que tienes a la mano y evaluación cualitativa a partir de tu lista de cotejo.">
+<title>Tlami Preescolar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--papel:#FBF6EC;--hoja:#FFFDF8;--tinta:#1B2740;--gris:#5E5446;--hilo:#E2D6C2;--hilo2:#EEE5D6;
+  --noche:#1F3A6B;--noche-s:#E6ECF6;--barro:#C2603A;--barro-s:#F7E3D8;--maiz:#E8A33D;--maiz-d:#8A5A08;--maiz-s:#FAEBCB;
+  --jade:#2F7D5B;--jade-s:#E1F0E8;--ciruela:#6B3F7A;--ciruela-s:#EEE3F2;--rojo:#A3322A;--rojo-s:#F8E1DE;
+  --r:16px;color-scheme:light}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.oculto{display:none!important}
+.envoltura{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Encabezado */
+.cab{background:var(--noche);color:#fff;padding-block:calc(14px + env(safe-area-inset-top,0px)) 18px;position:relative;overflow:hidden}
+.cab::after{content:"";position:absolute;right:-40px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffffff14 0 60%,transparent 61%)}
+.cab .envoltura{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.cab img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 2px 8px #0003}
+.cab h1{font-size:25px;color:#fff}
+.cab .fam{border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:6px;text-align:left;cursor:pointer}
+.cab .fam svg{width:14px;height:14px;flex:none;opacity:.85}
+.cab .fam:hover span{text-decoration:underline}
+.elaborado{font-size:15px;color:var(--tinta);margin-bottom:6px}
+.cab p{margin:2px 0 0;font-size:14.5px;color:#D9E2F2}
+.cab .fam{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--maiz);font-weight:700}
+.cab nav{margin-left:auto;display:flex;gap:6px}
+.cab nav button{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cab nav button[aria-pressed="true"]{background:#fff;color:var(--noche)}
+.cab nav .n{background:var(--maiz);color:#3A2600;border-radius:999px;font-size:12px;padding:0 6px}
+
+main{padding-block:18px 28px}
+.tarjeta{background:var(--hoja);border:1px solid var(--hilo);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.paso{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.paso .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--noche);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.paso h2{font-size:20px;margin-top:3px}
+.paso p{margin:2px 0 0;font-size:14.5px;color:var(--gris)}
+.mudo{color:var(--gris)}
+.peq{font-size:14.5px}
+
+/* Fotos */
+.fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.foto{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--hilo2);border:1px solid var(--hilo)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#1B2740cc;color:#fff;font-size:17px;line-height:1;display:grid;place-items:center}
+.foto.vacia{display:grid;place-items:center;color:#B9AC97;border-style:dashed}
+.foto.vacia svg{width:30px;height:30px}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--hilo);background:var(--hoja);border-radius:12px;padding:11px 16px;font-weight:700;font-size:16px;min-height:48px;text-decoration:none;color:var(--tinta)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.p{background:var(--barro);border-color:var(--barro);color:#fff}
+.btn.n{background:var(--noche);border-color:var(--noche);color:#fff}
+.btn.g{flex:1;min-width:150px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.chico{min-height:38px;padding:7px 12px;font-size:14.5px;border-radius:10px}
+.btn.grande{width:100%;font-size:19px;min-height:58px;border-radius:14px;box-shadow:0 4px 14px #C2603A40}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--hilo);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px}
+textarea{resize:vertical;min-height:52px}
+textarea:focus,input:focus{outline:2px solid var(--noche);outline-offset:1px}
+label.et{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
+
+/* Contador de alumnos */
+.contador{display:flex;align-items:center;gap:10px;margin-top:6px}
+.contador button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--hilo);background:var(--hoja);font-size:26px;font-weight:700;color:var(--noche);display:grid;place-items:center}
+.contador input{width:92px;text-align:center;font:700 34px/1 Fraunces,Georgia,serif;border:0;background:transparent;color:var(--noche);-moz-appearance:textfield}
+.contador input::-webkit-inner-spin-button,.contador input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.contador span{color:var(--gris)}
+
+/* Fichas para elegir */
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.ficha{border:1.5px solid var(--hilo);background:var(--hoja);border-radius:999px;padding:9px 14px;font-weight:700;font-size:15.5px;display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.ficha .e{font-size:19px;line-height:1}
+.ficha[aria-pressed="true"]{background:var(--noche);border-color:var(--noche);color:#fff}
+.fichas.calma .ficha[aria-pressed="true"]{background:var(--jade);border-color:var(--jade)}
+.fichas .ficha.crisis[aria-pressed="true"]{background:var(--ciruela);border-color:var(--ciruela)}
+.fila-op{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px dashed var(--hilo)}
+.fila-op:first-of-type{border-top:0}
+.fila-op b{font-size:15px}
+.fila-op .fichas{gap:6px}
+.fila-op .ficha{min-height:40px;padding:6px 12px;font-size:14.5px}
+@media (max-width:520px){.fila-op{grid-template-columns:1fr}.fotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.crisis-caja{background:var(--ciruela-s);border:1px solid #D9C4E0;border-radius:14px;padding:14px;margin-top:12px}
+.crisis-caja b{color:var(--ciruela)}
+
+/* Aviso */
+.aviso{border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start}
+.aviso svg{width:22px;height:22px;flex:none;margin-top:1px}
+.aviso.maiz{background:var(--maiz-s);border:1px solid #EDD39E;color:#5A3D05}
+.aviso.ciruela{background:var(--ciruela-s);border:1px solid #D9C4E0;color:#432550}
+.aviso.rojo{background:var(--rojo-s);border:1px solid #EBC0BA;color:#6E1F19}
+.aviso.noche{background:var(--noche-s);border:1px solid #C9D5EA;color:#1F3A6B}
+
+/* Cargando */
+.cargando{text-align:center;padding:44px 18px}
+.cargando .tlami{width:96px;height:96px;margin:0 auto 14px;animation:flota 2.4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px) rotate(-3deg)}}
+.cargando h2{font-size:22px}
+.puntos span{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--maiz);margin:14px 3px 0;animation:pt 1.2s infinite}
+.puntos span:nth-child(2){animation-delay:.2s;background:var(--barro)}.puntos span:nth-child(3){animation-delay:.4s;background:var(--noche)}
+@keyframes pt{50%{transform:translateY(-6px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){.cargando .tlami,.puntos span{animation:none}}
+
+/* Resultado */
+.mats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mats span{background:var(--maiz-s);color:#5A3D05;border-radius:999px;padding:3px 10px;font-size:14px}
+.op{display:block;width:100%;text-align:left;border:1.5px solid var(--hilo);background:var(--hoja);border-radius:var(--r);padding:16px 16px 14px;margin-bottom:12px;position:relative;transition:border-color .15s,box-shadow .15s}
+.op:hover{border-color:var(--noche);box-shadow:0 4px 14px #1F3A6B1A}
+.op .et-op{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.et-op span{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:var(--noche-s);color:var(--noche)}
+.et-op span.t{background:var(--barro-s);color:#8A3B1C}
+.op h3{font-size:21px;margin-bottom:4px;padding-right:28px}
+.op p{margin:0;color:var(--gris);font-size:15.5px}
+.op .ir{position:absolute;right:14px;top:16px;color:var(--barro);width:22px;height:22px}
+.op .letra{font:700 13px/1 "Atkinson Hyperlegible",sans-serif;color:var(--gris)}
+
+/* Detalle */
+.det h2{font-size:27px;margin:4px 0 6px}
+.det .resumen{font-size:17px;margin:0 0 12px}
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.datos div{background:var(--papel);border:1px solid var(--hilo2);border-radius:12px;padding:9px 11px;min-width:0}
+.datos b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+.datos span{font-size:15px;font-weight:700}
+@media (max-width:520px){.datos{grid-template-columns:1fr}}
+.sec{margin-top:16px}
+.sec h3{font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--barro);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.sec h3 svg{width:17px;height:17px}
+.sec p{margin:0}
+ol.pasos{margin:0;padding:0;list-style:none;counter-reset:p}
+ol.pasos li{counter-increment:p;position:relative;padding:8px 0 8px 42px;border-top:1px dashed var(--hilo2)}
+ol.pasos li:first-child{border-top:0}
+ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--maiz-s);color:var(--maiz-d);font-weight:700;display:grid;place-items:center;font-size:14.5px}
+.dice{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.dice li{background:var(--noche-s);border-radius:4px 16px 16px 16px;padding:9px 13px;font-size:16.5px;color:#14284D}
+.dice li::before{content:"«"}.dice li::after{content:"»"}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.mini>div{background:var(--papel);border:1px solid var(--hilo2);border-radius:14px;padding:12px 13px;min-width:0}
+.mini h3{margin-bottom:4px}
+@media (max-width:520px){.mini{grid-template-columns:1fr}}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.volver{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--noche);font-weight:700;padding:6px 0;margin-bottom:6px;font-size:15.5px}
+.volver svg{width:18px;height:18px}
+
+/* Guardadas */
+.vacio{text-align:center;padding:34px 16px;color:var(--gris)}
+.vacio svg{width:46px;height:46px;color:#C9BBA4;margin-bottom:8px}
+
+/* Instalar */
+.instalar{display:flex;gap:12px;align-items:center;background:var(--noche-s);border:1px solid #C9D5EA;border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.instalar img{width:44px;height:44px;border-radius:11px;flex:none}
+.instalar div{flex:1;min-width:0;font-size:14.5px}
+.instalar b{display:block;font-size:16px;color:var(--noche)}
+.instalar .x{border:0;background:none;font-size:22px;color:var(--gris);padding:4px 6px}
+
+.pie{text-align:center;color:var(--gris);font-size:13.5px;padding-block:6px 30px}
+.pie .priv{display:flex;gap:8px;align-items:flex-start;text-align:left;background:var(--hoja);border:1px solid var(--hilo);border-radius:14px;padding:12px 14px;margin-bottom:18px;font-size:14px}
+.pie .priv svg{width:20px;height:20px;flex:none;color:var(--jade);margin-top:1px}
+.firma-autor{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px}
+.firma-autor span{font:600 10.5px/1 "Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b7685}
+.demo-banda{background:var(--maiz);color:#3A2600;text-align:center;font-weight:700;font-size:14px;padding:6px 16px}
+.demo-banda a{color:#3A2600}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.nav::-webkit-scrollbar{display:none}.nav .btn{flex:none}
+.nav #nGuard{font-weight:400}
+.saludo{font:600 24px/1.2 Fraunces,Georgia,serif;margin:4px 0 12px}
+.opcion{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--hilo);background:var(--hoja);border-radius:20px;padding:18px 16px;margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
+.opcion:hover{border-color:var(--noche);box-shadow:0 4px 14px #1F3A6B1A}
+.opcion .ic{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.opcion .ic svg{width:30px;height:30px}
+.opcion .tx{flex:1;min-width:0}.opcion .tx b{display:block;font:600 21px/1.2 Fraunces,Georgia,serif;margin-bottom:3px}
+.opcion .tx span{color:var(--gris);font-size:15.5px}.opcion em{font-style:normal;color:var(--ciruela);font-weight:700}
+.opcion .ir{flex:none;width:24px;height:24px;color:var(--barro)}
+.opcion.chica{padding:12px 16px}.opcion.chica .ic{width:44px;height:44px;border-radius:12px}.opcion.chica .ic svg{width:22px;height:22px}.opcion.chica .tx b{font-size:17px}
+/* Evaluación */
+ol.asp{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+ol.asp li{display:grid;grid-template-columns:26px 1fr minmax(0,190px);gap:8px;align-items:center;background:var(--papel);border:1px solid var(--hilo2);border-radius:12px;padding:7px 10px}
+ol.asp .n{width:24px;height:24px;border-radius:50%;background:var(--noche);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+ol.asp .tx{font-size:15px;min-width:0}
+ol.asp select{border:1.5px solid var(--hilo);border-radius:9px;padding:6px 8px;background:#fff;font-size:14px;min-width:0;width:100%}
+@media (max-width:560px){ol.asp li{grid-template-columns:26px 1fr}ol.asp select{grid-column:2}}
+.tabla-c{overflow-x:auto;margin-top:8px;border:1px solid var(--hilo);border-radius:12px}
+.tabla{border-collapse:collapse;width:100%;font-size:14px}
+.tabla th,.tabla td{border-bottom:1px solid var(--hilo2);padding:6px;text-align:left;vertical-align:middle}
+.tabla thead th{background:var(--papel);font-size:13px;position:sticky;top:0}
+.tabla th:not(:first-child){text-align:center;min-width:44px}
+.tabla td:first-child{min-width:190px;position:sticky;left:0;background:var(--hoja);z-index:1}
+.tabla .nom{border:1px solid transparent;background:transparent;padding:3px 5px;border-radius:7px;font-weight:700;font-size:14.5px;width:100%}
+.tabla .nom:hover,.tabla .nom:focus{border-color:var(--hilo);background:#fff}
+.tabla .pila{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--gris);padding-left:5px}
+.tabla .pila input{border:1px solid var(--hilo2);border-radius:6px;padding:1px 5px;font-size:12.5px;width:96px;background:#fff}
+.tabla td.c{text-align:center}
+.tabla td.c button{min-width:40px;min-height:34px;border-radius:8px;border:1.5px solid var(--hilo);background:#fff;font-weight:700;font-size:12.5px;color:var(--gris)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15.5px}.chk input{width:20px;height:20px}
+.prog{height:10px;border-radius:99px;background:var(--hilo2);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ciruela);transition:width .3s}
+.al{border-top:1px dashed var(--hilo);padding-top:12px;margin-top:12px}
+.al-c{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.campo-t{font-weight:700;font-size:14.5px;margin:10px 0 4px;display:flex;align-items:center;gap:6px}
+.mini-b{border:1px solid var(--hilo);background:#fff;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;color:var(--ciruela)}.mini-b svg{width:15px;height:15px}
+.cuenta{margin:2px 0 0;text-align:right;font-size:12.5px;color:var(--gris)}
+.espera{position:fixed;inset:0;background:#1B274088;display:grid;place-items:center;z-index:60;padding:16px}
+.espera[hidden]{display:none}
+.espera-c{background:var(--hoja);border-radius:20px;padding:28px 22px;text-align:center;max-width:380px}
+.espera-c .tlami{width:80px;height:80px;margin:0 auto 10px;animation:flota 2.4s ease-in-out infinite}
+#impresion{display:none}
+@media print{body>*:not(#impresion){display:none!important}#impresion{display:block;font:11.5pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#000}
+  #impresion header{display:flex;gap:14px;align-items:center;border-bottom:2px solid #1F3A6B;padding-bottom:8px;margin-bottom:12px}#impresion header img{height:48px}
+  #impresion header b{display:block;font-size:14pt}#impresion header span{font-size:10.5pt}
+  #impresion section{break-inside:avoid;margin-bottom:12px}#impresion h3{font:700 12pt Arial,sans-serif;margin:0 0 4px;text-transform:uppercase}#impresion p{margin:0 0 5px;text-align:justify}
+  @page{size:letter;margin:16mm}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-gal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-chispa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 5 2 6.4 7 7-5 .6-6.4 2-7 7-.6-5-2-6.4-7-7 5-.6 6.4-2 7-7zM19 15c.3 2.2.9 2.8 3 3-2.1.3-2.7.9-3 3-.3-2.1-.9-2.7-3-3 2.1-.2 2.7-.8 3-3z"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-estrella-l" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-comp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-cora" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-boca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-cierre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3z"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-prep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+</svg>
+
+<div class="demo-banda oculto" id="demoBanda">Demostración con datos de ejemplo: las fotos no se envían. <a href="./" id="salirDemo">Salir</a></div>
+<header class="cab">
+  <div class="envoltura">
+    <img src="img/icono-192.png" alt="" width="52" height="52">
+    <div style="min-width:0">
+      <button class="fam" id="perfilBtn" title="Cambiar el jardín y el nombre"><span id="jardinTxt">Jardín de Niños Sarita Muro</span><svg><use href="#i-lapiz"/></svg></button>
+      <h1>Tlami Preescolar</h1>
+      <p id="saludoTxt">Actividades con lo que tiene a la mano y evaluación cualitativa.</p>
+    </div>
+  </div>
+</header>
+<div class="envoltura" style="padding-block:12px 0">
+  <nav class="nav" aria-label="Secciones">
+    <button class="btn chico" data-nav="inicio">Inicio</button>
+    <button class="btn chico" data-nav="nueva"><svg><use href="#i-cam"/></svg>Actividades</button>
+    <button class="btn chico" data-nav="evaluacion"><svg><use href="#i-lista"/></svg>Evaluación</button>
+    <button class="btn chico" data-nav="guardadas"><svg><use href="#i-estrella"/></svg>Guardadas <span id="nGuard"></span></button>
+  </nav>
+</div>
+<main class="envoltura" id="app"></main>
+<footer class="envoltura pie">
+  <div class="priv"><svg><use href="#i-candado"/></svg><div><b>Tome foto solo de los materiales, no de los niños.</b> Las fotos se usan únicamente para crear la actividad y no se guardan. Lo que usted guarde, incluidas sus listas y evaluaciones, se queda en su celular.</div></div>
+  <div class="elaborado">Elaborado por el <b>Jardín de Niños «Sarita Muro»</b></div>
+  <div class="firma-autor"><span>En colaboración con</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>
+  <div>De la familia Tlamatini · <a href="#demo" id="verDemo" style="color:var(--noche)">Ver demostración</a></div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>var VISTAS = {}, ENLAZAR = {}, S = {}, DEMO = false;</script>
+<script src="../tlamatini-aula/evalpre.js?v=2026-11-22g"></script>
+<script>
+"use strict";
+/* Jardín y nombre de la educadora: viene «Sarita Muro», pero cada quien pone el suyo (se guarda en su celular) */
+const PERFIL = Object.assign({ jardin: "Jardín de Niños Sarita Muro", nombre: "" }, (() => { try { return JSON.parse(localStorage.getItem("clt.perfil")) || {}; } catch (e) { return {}; } })());
+const escuela = () => PERFIL.jardin || "Jardín de Niños Sarita Muro";
+/* ============================================================
+   Con lo que tengo · Tlami para preescolar
+   La educadora toma foto de sus materiales, dice qué quiere lograr y cuántos alumnos tiene;
+   Tlami (servidor de Tequio, acción pública «matIA») propone tres actividades.
+   Pensada para integrarse después a Tlamatini Aula Preescolar: todo vive en el objeto CLT.
+   ============================================================ */
+const SERVIDOR_RESPALDO = "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem("clt." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("clt." + k, JSON.stringify(v)); } catch (e) {} } };
+function toast(t, ms = 2600) { const x = $("#toast"); x.textContent = t; x.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove("ver"), ms); }
+
+const TIPOS = [["juego", "Juego", "🎲"], ["dinamica", "Dinámica", "🙌"], ["cancion", "Canción o ritmo", "🎵"], ["cuento", "Cuento o dramatización", "📖"], ["arte", "Arte o manualidad", "🎨"], ["exploracion", "Exploración o experimento", "🔍"], ["movimiento", "Movimiento", "🤸"], ["tlami", "Que Tlami elija", "✨"]];
+const PROPOSITOS = [["motivar", "Motivarlos", "⚡"], ["calmar", "Calmarlos", "🌙"], ["atencion", "Que pongan atención", "👀"], ["convivir", "Que convivan", "🤝"], ["aprender", "Que aprendan algo", "🌱"], ["recreativa", "Solo divertirse", "🎈"], ["dificil", "Un momento difícil", "💜"]];
+const CRISIS = ["Un niño se lastimó", "Están tristes", "Hubo un pleito", "Se asustaron (ruido, sismo, simulacro)", "Extrañan a mamá o papá", "Llegó un niño nuevo", "Están muy inquietos"];
+const GRADOS = [["1", "1.°"], ["2", "2.°"], ["3", "3.°"], ["multi", "Multigrado"]];
+const TIEMPOS = [["5", "5 min"], ["10", "10 min"], ["20", "20 min"], ["30", "30 min o más"]];
+const ESPACIOS = [["Salón", "Salón"], ["Patio", "Patio"], ["Espacio reducido", "Espacio reducido"]];
+const CAMPOS = [["", "Ninguno en especial"], ["Lenguajes", "Lenguajes"], ["Saberes y pensamiento científico", "Saberes y pensamiento científico"], ["Ética, naturaleza y sociedades", "Ética, naturaleza y sociedades"], ["De lo humano y lo comunitario", "De lo humano y lo comunitario"]];
+const nombreDe = (L, k) => (L.find(x => x[0] === k) || [k, k])[1];
+
+const CLT = {
+  demo: false,
+  vista: "inicio",
+  f: Object.assign({ fotos: [], texto: "", alumnos: 20, tipo: "", prop: "", crisis: "", crisisTxt: "", grado: "", minutos: "10", espacio: "Salón", campo: "" }, ls.get("ultimos", {}), { fotos: [], texto: "", crisis: "", crisisTxt: "" }),
+  res: null, pedido: null, sel: -1,
+  guardadas: ls.get("guardadas", []),
+  disp: ls.get("disp", "") || (() => { const a = new Uint8Array(12); crypto.getRandomValues(a); const id = [...a].map(b => b.toString(16).padStart(2, "0")).join(""); ls.set("disp", id); return id; })()
+};
+
+/* ---------- Servidor ---------- */
+let SERV = null;
+async function servidor() {
+  if (SERV) return SERV;
+  try { const r = await fetch("../formatos-ppie/formatos/acceso.json?t=" + Date.now(), { cache: "no-store" }); const j = await r.json(); if (j && /^https:\/\/script\.google\.com\//.test(j.tequio || "")) SERV = j.tequio; } catch (e) {}
+  return (SERV = SERV || SERVIDOR_RESPALDO);
+}
+async function pedirTlami(datos) {
+  if (CLT.demo) return demoRespuesta(datos);
+  if (navigator.onLine === false) throw new Error("No hay internet en este momento. Conéctese e intente de nuevo.");
+  const url = await servidor(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 120000);
+  try {
+    const r = await fetch(url, { method: "POST", redirect: "follow", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "matIA", datos }) });
+    const j = await r.json(); if (!j || !j.ok) throw new Error((j && (j.mensaje || j.error)) || "Tlami no respondió. Intente de nuevo."); return j;
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("Tlami tardó demasiado. Revise su internet e intente de nuevo.");
+    if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw new Error("No se pudo conectar con Tlami. Revise su internet.");
+    throw e;
+  } finally { clearTimeout(tm); }
+}
+
+/* ---------- Fotos: se achican en el celular antes de enviarse ---------- */
+function achicar(file, max = 1280, q = 0.74) {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer la foto.")); };
+    img.src = url;
+  });
+}
+async function agregarFotos(files) {
+  const libres = 4 - CLT.f.fotos.length; if (libres <= 0) return toast("Ya tiene 4 fotos. Quite una para agregar otra.");
+  const L = [...files].filter(f => /^image\//.test(f.type)).slice(0, libres);
+  if (files.length > libres) toast("Solo caben 4 fotos.");
+  for (const f of L) { try { CLT.f.fotos.push(await achicar(f)); } catch (e) { toast(e.message); } }
+  pintar();
+}
+
+/* ---------- Vistas ---------- */
+function fichas(L, actual, attr, clase) { return `<div class="fichas ${clase || ""}">${L.map(([k, n, e]) => `<button type="button" class="ficha${k === "dificil" ? " crisis" : ""}" data-${attr}="${esc(k)}" aria-pressed="${actual === k}">${e ? `<span class="e" aria-hidden="true">${e}</span>` : ""}${esc(n)}</button>`).join("")}</div>`; }
+
+function vNueva() {
+  const f = CLT.f;
+  const celdas = [0, 1, 2, 3].map(i => f.fotos[i] ? `<div class="foto"><img src="${f.fotos[i]}" alt="Foto ${i + 1} de los materiales"><button type="button" data-quitar="${i}" aria-label="Quitar foto ${i + 1}">×</button></div>` : `<div class="foto vacia" aria-hidden="true"><svg><use href="#i-cam"/></svg></div>`).join("");
+  return `<button class="volver" data-ir="inicio"><svg><use href="#i-izq"/></svg>Inicio</button>
+  <section class="tarjeta">
+    <div class="paso"><span class="num">1</span><div><h2>Tome foto de sus materiales</h2><p>Lo que tenga a la mano: tapas, vasos, listones, pelotas, papel, cajas… Hasta 4 fotos.</p></div></div>
+    <div class="fotos">${celdas}</div>
+    <div class="botones">
+      <label class="btn n g"><svg><use href="#i-cam"/></svg>Tomar foto<input type="file" accept="image/*" capture="environment" id="inCam" hidden></label>
+      <label class="btn g"><svg><use href="#i-gal"/></svg>Elegir de la galería<input type="file" accept="image/*" multiple id="inGal" hidden></label>
+    </div>
+    <label class="et" for="inTxt">¿Algo más que tenga y no salga en la foto? <span class="mudo" style="font-weight:400">(opcional)</span></label>
+    <textarea id="inTxt" rows="2" maxlength="400" placeholder="Ej. una grabadora, gises, la resbaladilla del patio">${esc(f.texto)}</textarea>
+  </section>
+  <section class="tarjeta">
+    <div class="paso"><span class="num">2</span><div><h2>¿Cuántos alumnos tiene ahorita?</h2><p>Los que están en este momento; así la actividad sale a la medida.</p></div></div>
+    <div class="contador"><button type="button" id="menos" aria-label="Uno menos">−</button><input id="inAl" type="number" inputmode="numeric" min="1" max="60" value="${f.alumnos}" aria-label="Número de alumnos"><button type="button" id="mas" aria-label="Uno más">+</button><span>alumnos</span></div>
+  </section>
+  <section class="tarjeta">
+    <div class="paso"><span class="num">3</span><div><h2>¿Qué quiere hacer?</h2></div></div>
+    ${fichas(TIPOS, f.tipo, "tipo")}
+  </section>
+  <section class="tarjeta">
+    <div class="paso"><span class="num">4</span><div><h2>¿Para qué?</h2><p>Lo que quiere lograr con el grupo en este momento.</p></div></div>
+    ${fichas(PROPOSITOS, f.prop, "prop", "calma")}
+    ${f.prop === "dificil" ? `<div class="crisis-caja"><b>¿Qué pasó?</b> <span class="peq">Elija o escriba; Tlami le ayudará a contener al grupo.</span>
+      <div class="fichas" style="margin-top:8px">${CRISIS.map(c => `<button type="button" class="ficha" data-cri="${esc(c)}" aria-pressed="${f.crisis === c}">${esc(c)}</button>`).join("")}</div>
+      <textarea id="inCri" rows="2" maxlength="250" style="margin-top:10px" placeholder="Cuéntele en pocas palabras (sin nombres de los niños)">${esc(f.crisisTxt)}</textarea></div>` : ""}
+  </section>
+  <section class="tarjeta">
+    <div class="paso"><span class="num">5</span><div><h2>Unos detalles</h2><p>Si no los cambia, Tlami usa lo que está marcado.</p></div></div>
+    <div class="fila-op"><b>Grado</b>${fichas(GRADOS, f.grado, "grado")}</div>
+    <div class="fila-op"><b>Tiempo</b>${fichas(TIEMPOS, f.minutos, "min")}</div>
+    <div class="fila-op"><b>Espacio</b>${fichas(ESPACIOS, f.espacio, "esp")}</div>
+    <div class="fila-op"><b>Campo formativo</b>${fichas(CAMPOS, f.campo, "campo")}</div>
+  </section>
+  <button class="btn p grande" id="crear"><svg><use href="#i-chispa"/></svg>Crear actividades</button>`;
+}
+
+function vPerfil() {
+  return `<section class="tarjeta"><h2 style="font-size:22px;margin-bottom:4px">Su jardín y su nombre</h2><p class="peq mudo" style="margin:0 0 6px">Aparecen arriba en la app y en las evaluaciones que imprima. Se guardan solo en este celular.</p>
+    <label class="et" for="pfJ">Jardín de niños</label><input type="text" id="pfJ" maxlength="90" value="${esc(PERFIL.jardin)}" placeholder="Jardín de Niños Sarita Muro">
+    <label class="et" for="pfN">Su nombre <span class="mudo" style="font-weight:400">(opcional)</span></label><input type="text" id="pfN" maxlength="80" value="${esc(PERFIL.nombre)}" placeholder="Ej. Mtra. Laura Gómez Ruiz">
+    <div class="botones" style="margin-top:14px"><button class="btn" id="pfX">Cancelar</button><button class="btn n" id="pfOk">Guardar</button></div></section>`;
+}
+function pintarPerfil() { $("#jardinTxt").textContent = escuela(); $("#saludoTxt").textContent = PERFIL.nombre ? "Hola, " + PERFIL.nombre + "." : "Actividades con lo que tiene a la mano y evaluación cualitativa."; }
+
+function vInicio() {
+  const t = evT(), nEv = EV.alumnos.length && t.aspectos.length;
+  return `${instalarHTML()}
+  ${!ls.get("perfil", null) ? `<div class="aviso noche"><svg><use href="#i-lapiz"/></svg><div>¿Trabaja en otro jardín? <button class="btn chico" data-ir="perfil" style="margin-left:4px">Escriba su jardín y su nombre</button></div></div>` : ""}
+  <p class="saludo">¿Qué necesita hoy?</p>
+  <button class="opcion" data-ir="nueva"><span class="ic" style="background:var(--barro)"><svg><use href="#i-cam"/></svg></span><span class="tx"><b>Actividad con mis materiales</b><span>Tome foto de lo que tiene a la mano, diga qué quiere lograr y cuántos alumnos tiene: Tlami le propone tres actividades.</span></span><svg class="ir"><use href="#i-der"/></svg></button>
+  <button class="opcion" data-ir="evaluacion"><span class="ic" style="background:var(--ciruela)"><svg><use href="#i-lista"/></svg></span><span class="tx"><b>Evaluación cualitativa</b><span>Suba su lista de cotejo y Tlami redacta la observación de cada niña y niño por campo formativo.${nEv ? ` <em>Tiene una lista en curso (${EV.alumnos.length} alumnos).</em>` : ""}</span></span><svg class="ir"><use href="#i-der"/></svg></button>
+  ${CLT.guardadas.length ? `<button class="opcion chica" data-ir="guardadas"><span class="ic" style="background:var(--maiz)"><svg><use href="#i-estrella-l"/></svg></span><span class="tx"><b>Mis actividades guardadas</b><span>${CLT.guardadas.length} en este celular.</span></span><svg class="ir"><use href="#i-der"/></svg></button>` : ""}`;
+}
+
+function vCargando() {
+  return `<section class="tarjeta cargando"><img class="tlami" src="img/icono.svg" alt=""><h2>Tlami está viendo sus materiales…</h2><p class="mudo">Arma tres actividades para sus ${esc(CLT.f.alumnos)} alumnos. Puede tardar un minuto.</p><div class="puntos"><span></span><span></span><span></span></div></section>`;
+}
+
+function opCard(o, i, guardada) {
+  return `<button class="op" data-op="${i}" ${guardada ? 'data-g="1"' : ""}><svg class="ir"><use href="#i-der"/></svg>
+    <div class="et-op"><span class="t">${esc(o.tipo || "Actividad")}</span><span>${esc(o.minutos)} min</span>${guardada && o._fecha ? `<span>${esc(new Date(o._fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" }))}</span>` : ""}</div>
+    <h3>${esc(o.titulo)}</h3><p>${esc(o.resumen)}</p></button>`;
+}
+
+function vResultado() {
+  const r = CLT.res, p = CLT.pedidoVista;
+  return `<button class="volver" id="aNueva"><svg><use href="#i-izq"/></svg>Cambiar materiales o datos</button>
+  <section class="tarjeta" style="padding-bottom:14px">
+    <h2 style="font-size:23px">Tres ideas para sus ${esc(p.alumnos)} alumnos</h2>
+    <p class="peq mudo" style="margin:4px 0 0">${esc([p.tipo || "Tlami eligió el tipo", p.prop, p.minutos ? p.minutos + " min" : "", p.espacio].filter(Boolean).join(" · "))}</p>
+    ${r.materiales && r.materiales.length ? `<div class="mats" aria-label="Materiales que vio Tlami">${r.materiales.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
+  </section>
+  ${r.aviso ? `<div class="aviso maiz"><svg><use href="#i-aviso"/></svg><div>${esc(r.aviso)}</div></div>` : ""}
+  ${r.primero ? `<div class="aviso ciruela"><svg><use href="#i-cora"/></svg><div><b>Antes de empezar.</b> ${esc(r.primero)}</div></div>` : ""}
+  ${r.opciones.map((o, i) => opCard(o, i)).join("")}
+  <div class="botones"><button class="btn g" id="otras"><svg><use href="#i-otra"/></svg>Otras tres ideas</button><button class="btn g" id="aNueva2"><svg><use href="#i-cam"/></svg>Nuevos materiales</button></div>`;
+}
+
+function seccion(ic, titulo, cuerpo) { return cuerpo ? `<div class="sec"><h3><svg><use href="#${ic}"/></svg>${titulo}</h3>${cuerpo}</div>` : ""; }
+function vDetalle(o, guardada) {
+  const ya = CLT.guardadas.some(g => g._id === o._id);
+  return `<button class="volver" id="aLista"><svg><use href="#i-izq"/></svg>${guardada ? "Mis actividades guardadas" : "Ver las tres ideas"}</button>
+  <article class="tarjeta det">
+    <div class="et-op" style="display:flex;gap:6px;flex-wrap:wrap"><span class="t">${esc(o.tipo || "Actividad")}</span><span>${esc(o.minutos)} min</span></div>
+    <h2>${esc(o.titulo)}</h2>
+    <p class="resumen">${esc(o.resumen)}</p>
+    ${o._primero ? `<div class="aviso ciruela"><svg><use href="#i-cora"/></svg><div><b>Antes de empezar.</b> ${esc(o._primero)}</div></div>` : ""}
+    <div class="datos"><div><b>Grupo</b><span>${esc(o.organizacion || "—")}</span></div><div><b>Tiempo</b><span>${esc(o.minutos)} minutos</span></div><div><b>Materiales</b><span>${esc(o.materiales || "—")}</span></div></div>
+    ${seccion("i-prep", "Antes de empezar", o.preparacion ? `<p>${esc(o.preparacion)}</p>` : "")}
+    ${seccion("i-lista", "Paso a paso", `<ol class="pasos">${o.pasos.map(x => `<li>${esc(x.replace(/^\d+[\.\)]\s*/, ""))}</li>`).join("")}</ol>`)}
+    ${seccion("i-boca", "Lo que puede decirles", o.consignas && o.consignas.length ? `<ul class="dice">${o.consignas.map(x => `<li>${esc(x.replace(/^[«"“]|[»"”]$/g, ""))}</li>`).join("")}</ul>` : "")}
+    ${seccion("i-cierre", "Cierre", o.cierre ? `<p>${esc(o.cierre)}</p>` : "")}
+    <div class="mini">
+      ${o.observar ? `<div>${seccion("i-ojo", "Qué observar", `<p class="peq">${esc(o.observar)}</p>`)}</div>` : ""}
+      ${o.variante ? `<div>${seccion("i-otra", "Más fácil o más reto", `<p class="peq">${esc(o.variante)}</p>`)}</div>` : ""}
+      ${o.inclusion ? `<div>${seccion("i-cora", "Para que todos participen", `<p class="peq">${esc(o.inclusion)}</p>`)}</div>` : ""}
+      ${o.cuidado ? `<div>${seccion("i-escudo", "Cuidado", `<p class="peq">${esc(o.cuidado)}</p>`)}</div>` : ""}
+    </div>
+    <div class="acciones">
+      <button class="btn ${ya ? "" : "n"}" id="guardar"><svg><use href="#${ya ? "i-estrella-l" : "i-estrella"}"/></svg>${ya ? "Guardada" : "Guardar"}</button>
+      <button class="btn" id="compartir"><svg><use href="#i-comp"/></svg>Compartir</button>
+      ${guardada ? `<button class="btn" id="borrar" style="margin-left:auto;color:var(--rojo)">Quitar de guardadas</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function vGuardadas() {
+  const L = CLT.guardadas;
+  if (!L.length) return `<section class="tarjeta vacio"><svg><use href="#i-estrella"/></svg><h2 style="font-size:20px;color:var(--tinta)">Aún no guarda actividades</h2><p>Cuando una actividad le guste, pulse <b>Guardar</b> y aquí la tendrá, aunque no haya internet.</p></section>`;
+  return `<p class="peq mudo" style="margin:0 0 10px">${L.length} actividad${L.length === 1 ? "" : "es"} guardada${L.length === 1 ? "" : "s"} en este celular.</p>${L.map((o, i) => opCard(o, i, true)).join("")}`;
+}
+
+/* ---------- Instalar ---------- */
+let instEvento = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvento = e; if (CLT.vista === "inicio") pintar(); });
+const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function instalarHTML() {
+  if (instalada() || ls.get("sinInstalar", false)) return "";
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!instEvento && !ios) return "";
+  return `<div class="instalar"><img src="img/icono-192.png" alt=""><div><b>Tenga la app en su celular</b>${ios ? "En Safari, toque Compartir y luego «Agregar a inicio»." : "Ábrala como app, sin buscar el enlace."}</div>${instEvento ? `<button class="btn chico n" id="instalar">Instalar</button>` : ""}<button class="x" id="noInst" aria-label="Ocultar">×</button></div>`;
+}
+
+/* ---------- Pintar y enlazar ---------- */
+function pintar() {
+  const v = CLT.vista, app = $("#app");
+  const sec = v === "inicio" ? "inicio" : v === "evaluacion" ? "evaluacion" : v === "guardadas" || (v === "detalle" && CLT.selG) ? "guardadas" : "nueva";
+  $$("[data-nav]").forEach(b => { const on = b.dataset.nav === sec; b.setAttribute("aria-pressed", on); b.classList.toggle("n", on); });
+  $("#nGuard").textContent = CLT.guardadas.length ? "(" + CLT.guardadas.length + ")" : "";
+  pintarPerfil();
+  if (v === "perfil") app.innerHTML = vPerfil();
+  else if (v === "inicio") app.innerHTML = vInicio();
+  else if (v === "evaluacion") app.innerHTML = vEvaluacion();
+  else if (v === "nueva") app.innerHTML = vNueva();
+  else if (v === "cargando") app.innerHTML = vCargando();
+  else if (v === "resultado") app.innerHTML = vResultado();
+  else if (v === "detalle") app.innerHTML = vDetalle(CLT.selG ? CLT.guardadas[CLT.sel] : CLT.res.opciones[CLT.sel], !!CLT.selG);
+  else app.innerHTML = vGuardadas();
+  enlazar();
+}
+function ir(v) { CLT.vista = v; pintar(); scrollTo({ top: 0, behavior: "smooth" }); }
+
+function enlazar() {
+  const f = CLT.f, v = CLT.vista;
+  if ($("#instalar")) $("#instalar").onclick = async () => { instEvento.prompt(); await instEvento.userChoice; instEvento = null; pintar(); };
+  if ($("#noInst")) $("#noInst").onclick = () => { ls.set("sinInstalar", true); pintar(); };
+  $$("[data-ir]").forEach(b => b.onclick = () => ir(b.dataset.ir));
+  if (v === "evaluacion") enlazarEvaluacion();
+  if (v === "perfil") {
+    $("#pfX").onclick = () => ir("inicio");
+    $("#pfOk").onclick = () => { PERFIL.jardin = $("#pfJ").value.replace(/\s+/g, " ").trim() || "Jardín de Niños Sarita Muro"; PERFIL.nombre = $("#pfN").value.replace(/\s+/g, " ").trim(); ls.set("perfil", PERFIL); toast("Listo, se guardó."); ir("inicio"); };
+  }
+  if (v === "nueva") {
+    $("#inCam").onchange = e => { agregarFotos(e.target.files); e.target.value = ""; };
+    $("#inGal").onchange = e => { agregarFotos(e.target.files); e.target.value = ""; };
+    $$("[data-quitar]").forEach(b => b.onclick = () => { f.fotos.splice(+b.dataset.quitar, 1); pintar(); });
+    $("#inTxt").oninput = e => f.texto = e.target.value;
+    const al = $("#inAl"), fijar = n => { f.alumnos = Math.max(1, Math.min(60, n || 1)); al.value = f.alumnos; };
+    $("#menos").onclick = () => fijar(f.alumnos - 1); $("#mas").onclick = () => fijar(f.alumnos + 1);
+    al.onchange = () => fijar(parseInt(al.value, 10));
+    const elegir = (attr, k, rehacer) => $$(`[data-${attr}]`).forEach(b => b.onclick = () => { const val = b.dataset[attr]; f[k] = f[k] === val && attr !== "min" && attr !== "esp" && attr !== "campo" ? "" : val; if (rehacer) pintar(); else $$(`[data-${attr}]`).forEach(x => x.setAttribute("aria-pressed", x.dataset[attr] === f[k])); });
+    elegir("tipo", "tipo"); elegir("prop", "prop", true); elegir("grado", "grado"); elegir("min", "minutos"); elegir("esp", "espacio"); elegir("campo", "campo");
+    $$("[data-cri]").forEach(b => b.onclick = () => { f.crisis = f.crisis === b.dataset.cri ? "" : b.dataset.cri; $$("[data-cri]").forEach(x => x.setAttribute("aria-pressed", x.dataset.cri === f.crisis)); });
+    if ($("#inCri")) $("#inCri").oninput = e => f.crisisTxt = e.target.value;
+    $("#crear").onclick = crear;
+  }
+  if (v === "resultado") {
+    $$("[data-op]").forEach(b => b.onclick = () => { CLT.sel = +b.dataset.op; CLT.selG = false; ir("detalle"); });
+    $("#otras").onclick = () => pedir(true);
+    $("#aNueva").onclick = $("#aNueva2").onclick = () => ir("nueva");
+  }
+  if (v === "guardadas") $$("[data-op]").forEach(b => b.onclick = () => { CLT.sel = +b.dataset.op; CLT.selG = true; ir("detalle"); });
+  if (v === "detalle") {
+    const o = CLT.selG ? CLT.guardadas[CLT.sel] : CLT.res.opciones[CLT.sel];
+    $("#aLista").onclick = () => ir(CLT.selG ? "guardadas" : "resultado");
+    $("#guardar").onclick = () => {
+      const i = CLT.guardadas.findIndex(g => g._id === o._id);
+      if (i >= 0) { CLT.guardadas.splice(i, 1); toast("Se quitó de guardadas."); if (CLT.selG) { ls.set("guardadas", CLT.guardadas); return ir("guardadas"); } }
+      else { CLT.guardadas.unshift(Object.assign({}, o, { _fecha: new Date().toISOString() })); toast("Guardada en su celular."); }
+      ls.set("guardadas", CLT.guardadas); pintar();
+    };
+    $("#compartir").onclick = () => compartir(o);
+    if ($("#borrar")) $("#borrar").onclick = () => { CLT.guardadas.splice(CLT.sel, 1); ls.set("guardadas", CLT.guardadas); toast("Se quitó de guardadas."); ir("guardadas"); };
+  }
+}
+
+/* ---------- Pedir actividades ---------- */
+function crear() {
+  const f = CLT.f;
+  if (!f.fotos.length && !f.texto.trim()) return toast("Tome al menos una foto de sus materiales.");
+  if (!f.tipo) return toast("Elija qué quiere hacer (paso 3).");
+  if (!f.prop) return toast("Elija para qué (paso 4).");
+  ls.set("ultimos", { alumnos: f.alumnos, grado: f.grado, minutos: f.minutos, espacio: f.espacio, campo: f.campo, tipo: f.tipo, prop: f.prop === "dificil" ? "" : f.prop });
+  CLT.pedido = {
+    disp: CLT.disp, fotos: f.fotos.map(d => ({ tipo: "image/jpeg", data: d.split(",")[1] })), materialesTxt: f.texto.trim(), alumnos: f.alumnos,
+    tipo: f.tipo === "tlami" ? "" : nombreDe(TIPOS, f.tipo), proposito: f.prop === "dificil" ? "Un momento difícil (crisis)" : f.prop === "recreativa" ? "Solo divertirse (recreativa)" : nombreDe(PROPOSITOS, f.prop),
+    crisis: f.prop === "dificil" ? [f.crisis, f.crisisTxt.trim()].filter(Boolean).join(". ") : "", grado: f.grado, minutos: f.minutos, espacio: f.espacio, campo: f.campo
+  };
+  CLT.pedidoVista = { alumnos: f.alumnos, tipo: f.tipo === "tlami" ? "" : nombreDe(TIPOS, f.tipo), prop: nombreDe(PROPOSITOS, f.prop), minutos: f.minutos, espacio: f.espacio };
+  pedir(false);
+}
+async function pedir(otras) {
+  const p = CLT.pedido; if (!p) return ir("nueva");
+  ir("cargando");
+  try {
+    const datos = Object.assign({}, p);
+    if (otras && CLT.res) datos.materialesTxt = (p.materialesTxt ? p.materialesTxt + ". " : "") + "Ya le propusiste: " + CLT.res.opciones.map(o => o.titulo).join(", ") + "; ahora propón otras diferentes.";
+    const r = await pedirTlami(datos), sello = Date.now().toString(36);
+    r.opciones.forEach((o, i) => { o._id = sello + i; if (r.primero) o._primero = r.primero; });
+    CLT.res = r; ir("resultado");
+  } catch (e) { CLT.vista = otras && CLT.res ? "resultado" : "nueva"; pintar(); toast(e.message, 6000); }
+}
+
+/* ---------- Compartir ---------- */
+function textoActividad(o) {
+  return [`*${o.titulo}*`, `${o.tipo ? o.tipo + " · " : ""}${o.minutos} min`, "", o.resumen, "",
+    o._primero ? "*Antes de empezar:* " + o._primero + "\n" : "",
+    o.organizacion ? "*Grupo:* " + o.organizacion : "", o.materiales ? "*Materiales:* " + o.materiales : "", o.preparacion ? "*Preparación:* " + o.preparacion : "", "",
+    "*Paso a paso:*", ...o.pasos.map((x, i) => `${i + 1}. ${x.replace(/^\d+[\.\)]\s*/, "")}`), "",
+    o.consignas && o.consignas.length ? "*Lo que puede decirles:*\n" + o.consignas.map(x => "– «" + x.replace(/^[«"“]|[»"”]$/g, "") + "»").join("\n") + "\n" : "",
+    o.cierre ? "*Cierre:* " + o.cierre : "", o.observar ? "*Qué observar:* " + o.observar : "", o.variante ? "*Más fácil o más reto:* " + o.variante : "", o.inclusion ? "*Para que todos participen:* " + o.inclusion : "", o.cuidado ? "*Cuidado:* " + o.cuidado : "",
+    "", "_Tlami Preescolar · " + escuela() + "_", location.href.split("#")[0]].filter(x => x !== "").join("\n").replace(/\n{3,}/g, "\n\n");
+}
+async function compartir(o) {
+  const t = textoActividad(o);
+  if (navigator.share) { try { await navigator.share({ title: o.titulo, text: t }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(t); toast("Actividad copiada. Péguela en WhatsApp o donde quiera."); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast("Actividad copiada."); } catch (x) { toast("No se pudo copiar."); } a.remove(); }
+}
+
+/* ---------- Demostración ---------- */
+async function demoRespuesta(d) {
+  await new Promise(r => setTimeout(r, 1600));
+  const n = d.alumnos, eq = Math.max(2, Math.round(n / 4)), dificil = /dif[ií]cil/i.test(d.proposito);
+  return { ok: true, materiales: ["tapas de garrafón de colores (unas 40)", "vasos de plástico (12)", "listones (6)", "una caja de cartón"],
+    aviso: "Las tapas chicas pueden llevarse a la boca: úselas con los de 3 años solo con supervisión cercana.",
+    primero: dificil ? "Atienda primero a quien lo necesite; si alguien se lastimó, dé primeros auxilios y avise a la dirección y a la familia según el protocolo. Siéntense en círculo, baje la voz y dígales que ya están a salvo y que usted los cuida." : "",
+    opciones: [
+      { titulo: dificil ? "La tapa que respira" : "Torres de colores", tipo: dificil ? "Dinámica" : "Juego", resumen: dificil ? "Cada niño sostiene una tapa en la palma y la sube y baja al ritmo de su respiración hasta sentirse tranquilo." : `En ${eq} equipos construyen la torre de vasos más alta y la adornan con tapas del mismo color.`, minutos: 10,
+        organizacion: dificil ? `Todo el grupo en círculo (${n} niños)` : `${eq} equipos de unos 4 niños`, materiales: dificil ? "Una tapa por niño" : "3 vasos y 6 tapas por equipo", preparacion: "Reparta los materiales en charolas o en el piso, uno por equipo.",
+        pasos: dificil ? ["Siéntense en círculo y den a cada niño una tapa.", "Pongan la tapa en la palma abierta.", "Al inhalar la tapa sube despacio; al exhalar baja.", "Repitan cinco veces contando juntos.", "Pregunte cómo se siente su cuerpo ahora."] : ["Explique el reto con un ejemplo.", "Cada equipo elige un color de tapas.", "Construyen su torre con vasos y tapas.", "Cuentan en voz alta cuántos pisos tiene.", "Recorren las torres de los demás."],
+        consignas: dificil ? ["Vamos a respirar como un globo que se infla despacito", "Aquí todos estamos a salvo"] : ["¿Qué torre será la más alta?", "Busquen tapas del mismo color"],
+        cierre: dificil ? "Cada quien guarda su tapa en la caja diciendo una palabra de cómo se siente." : "Asamblea: ¿qué hicieron para que no se cayera?", observar: "Si cuentan, comparan tamaños y se turnan.", variante: "Más fácil: torres de 3 vasos. Más reto: hacer una torre igual a la de otro equipo.", inclusion: "Quien no quiera construir puede ser el que cuenta los pisos.", cuidado: "" },
+      { titulo: "El listón mensajero", tipo: "Movimiento", resumen: "Con listones atados a la muñeca, los niños imitan movimientos de animales y del viento.", minutos: 10, organizacion: `Todo el grupo en el patio (${n} niños), en turnos de 6 con listón`, materiales: "6 listones", preparacion: "Ate los listones flojos para que no aprieten.", pasos: ["Muestre cómo se mueve el listón como viento suave.", "Seis niños pasan al centro con listón.", "Usted dice un animal y todos lo imitan.", "Cambian los listones a otros seis.", "Terminen moviéndose muy lento."], consignas: ["El viento sopla despacito… ¡y ahora fuerte!"], cierre: "Acuéstense y escuchen su corazón.", observar: "Coordinación y respeto de turnos.", variante: "Agregar música lenta y rápida.", inclusion: "Quien use silla de ruedas mueve el listón con los brazos.", cuidado: "No amarrar los listones al cuello." },
+      { titulo: "La caja misteriosa", tipo: "Exploración", resumen: "Meten objetos en la caja y adivinan por el sonido qué hay adentro.", minutos: 15, organizacion: `Todo el grupo sentado en media luna; pasan de 2 en 2`, materiales: "Caja, tapas, un vaso y un listón", preparacion: "Haga un agujero en la caja donde quepa una mano.", pasos: ["Muestre los objetos y su sonido.", "Sin que vean, meta uno en la caja.", "Agite la caja y que adivinen.", "Un niño mete la mano y confirma.", "Cambien de objeto y de niños."], consignas: ["¿Suena fuerte o suave?", "¿Qué crees que hay adentro?"], cierre: "Dibujan el objeto más difícil de adivinar.", observar: "Si describen sonidos con palabras nuevas.", variante: "Usar dos objetos a la vez.", inclusion: "Quien no hable puede señalar el objeto.", cuidado: "" }
+    ] };
+}
+
+</script>
+<script src="evaluacion.js?v=2026-12-02a"></script>
+<script>
+"use strict";
+/* ---------- Inicio ---------- */
+$("#perfilBtn").onclick = () => ir("perfil");
+$$("[data-nav]").forEach(b => b.onclick = () => { const v = b.dataset.nav; ir(v === "nueva" && CLT.res && CLT.vista === "detalle" && !CLT.selG ? "resultado" : v); });
+function revisarDemo() { CLT.demo = /(^|[#&])demo\b/.test(location.hash); window.DEMO = CLT.demo; $("#demoBanda").classList.toggle("oculto", !CLT.demo); }
+$("#verDemo").onclick = e => { e.preventDefault(); location.hash = "demo"; scrollTo({ top: 0 }); };
+window.addEventListener("hashchange", revisarDemo);
+revisarDemo(); pintar();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
