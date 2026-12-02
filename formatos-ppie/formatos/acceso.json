@@ -425,6 +425,19 @@
       "creado": "2026-12-02T21:11:11.389Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "fb8962883ae87af1753fb39b375aabb0096dde79ea77f203b0e19ba9d6f47667",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Francisca Barba Martinez",
+      "escuela": "Plan de Ayala · Zona 041",
+      "correo": "fbarbam@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:24.065Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
