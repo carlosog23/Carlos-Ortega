@@ -464,6 +464,19 @@
       "creado": "2026-12-02T21:11:30.874Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "9b080ad1e2b098233cf65ea36fabe335f0919f9d6d1709f88e2ed33136247551",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. HECTOR RAMON GODOY - VAZQUEZ",
+      "escuela": "15 de Mayo · Zona 041",
+      "correo": "hgodoy@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:34.375Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
