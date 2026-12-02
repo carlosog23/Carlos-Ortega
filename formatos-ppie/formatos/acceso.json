@@ -451,6 +451,19 @@
       "creado": "2026-12-02T21:11:27.474Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "41aecf957178f2f9b2fbcb0f11bb048569da8b1b5c0b9f7522c092a0fd4001ad",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Elizabeth Ponce Hernández",
+      "escuela": "Primaria 15 De Mayo · Zona 041",
+      "correo": "elizabethponce@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:30.874Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
