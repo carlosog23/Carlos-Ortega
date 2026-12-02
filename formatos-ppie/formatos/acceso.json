@@ -491,6 +491,19 @@
       "creado": "2026-12-02T21:13:55.854Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "a4747aed1fe5d43b3cf496bbacd5979da63b08092f7183480b4dc5ab983e5d52",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtra. Nidia Lizeth Soto Nevárez",
+      "escuela": "Emiliano Zapata · Zona 050",
+      "correo": "",
+      "vence": "2027-07-06",
+      "nota": "Enviado a su correo personal",
+      "creado": "2026-12-02T21:45:53.636Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
