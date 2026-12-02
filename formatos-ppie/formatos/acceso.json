@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-11-29",
+  "actualizado": "2026-12-02",
   "demoVence": "nunca",
   "enlaces": [
     {
@@ -384,6 +384,19 @@
       "vence": "2027-07-06",
       "nota": "Generado a petición de la Supervisión",
       "creado": "2026-11-29T19:25:09.000Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "8e1233253d17666674d5cf9ade28f10cab0002c9180d19562bb07b0ec91857a3",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. DAVID CRUZ VARGAS - RODRIGUEZ",
+      "escuela": "Plan de Ayala · Zona 041",
+      "correo": "davidvargasr@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:10:52.746Z",
       "gen": 1,
       "por": "generador"
     }
