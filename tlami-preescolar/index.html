@@ -440,7 +440,7 @@ function vInicio() {
 }
 
 function vCargando() {
-  return `<section class="tarjeta cargando"><img class="tlami" src="img/icono.svg" alt=""><h2>Tlami está viendo sus materiales…</h2><p class="mudo">Arma tres actividades para sus ${esc(CLT.f.alumnos)} alumnos. Puede tardar un minuto.</p><div class="puntos"><span></span><span></span><span></span></div></section>`;
+  return `<section class="tarjeta cargando"><img class="tlami" src="img/icono.svg" alt=""><h2>Tlami está viendo sus materiales…</h2><p class="mudo">Arma tres actividades para sus ${esc(CLT.f.alumnos)} alumnos. ${CLT.f.fotos.length ? "Con fotos tarda de 1 a 3 minutos: no cierre la app." : "Tarda unos segundos."}</p><div class="puntos"><span></span><span></span><span></span></div></section>`;
 }
 
 function opCard(o, i, guardada) {

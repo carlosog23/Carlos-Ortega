@@ -1,5 +1,5 @@
 /* Tlami Preescolar · trabajador de servicio: instalar la app y abrirla sin internet (las guardadas se ven sin internet). Al publicar cambios, subir VERSION. */
-const VERSION = "tlpre-2026-12-02c";
+const VERSION = "tlpre-2026-12-02d";
 const BASE = "tlpre-base-" + VERSION;
 const NUCLEO = ["./", "index.html", "evaluacion.js?v=2026-12-02b", "../tlamatini-aula/evalpre.js?v=2026-11-22g", "manifest.webmanifest", "firma-autor.svg", "img/icono.svg", "img/icono-180.png", "img/icono-192.png", "img/icono-512.png", "img/jardin-sarita-muro.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(BASE).then(c => Promise.all(NUCLEO.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });
