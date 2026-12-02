@@ -438,6 +438,19 @@
       "creado": "2026-12-02T21:11:24.065Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "aa5a8214835e78da965cbafc44dd07cea626f30053e840fb531c4a4a985bebec",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Marharena Cortez Soto",
+      "escuela": "Sec. Gral Diurna 2 · Zona 01",
+      "correo": "ninfa.marita@gmail.com",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-02T21:11:27.474Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
