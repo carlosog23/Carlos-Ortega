@@ -7208,6 +7208,32 @@ async function pronPintar() {
 const SUS_VER = 94;
 let SUSD = null;
 const SUS_MSJ = 'Por indicación del Gobierno del Estado, con base en la recomendación de Protección Civil por las lluvias intensas, se suspenden las clases en las escuelas de la zona. Por su seguridad, permanezcan en casa y atiendan las indicaciones oficiales.';
+/* «¿Para qué día aplica?»: el trabajo a distancia y la suspensión oficial se pueden avisar desde un día antes,
+   así que el día se elige siempre a propósito: hoy, el siguiente día de clases u otras fechas. */
+const sigClase = f => { let d = sumarDias(f, 1); while ([0, 6].includes(deIso(d).getDay())) d = sumarDias(d, 1); return d; };
+const diaAplHtml = p => { const h = hoy(), m = sigClase(h); return `<div class="campo" id="${p}-dia" style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px"><span class="et">¿Para qué día aplica?</span>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="boton sec chico" data-dia="${h}">Hoy · ${esc(fechaMedia(h))}</button><button type="button" class="boton sec chico" data-dia="${m}">${m === sumarDias(h, 1) ? 'Mañana' : 'Siguiente día de clases'} · ${esc(fechaMedia(m))}</button><button type="button" class="boton sec chico" data-dia="otro">Otra fecha o varios días</button></div>
+  <div id="${p}-fechas" style="display:none;gap:10px;flex-wrap:wrap;margin-top:8px"><div class="campo" style="margin:0"><label for="${p}-de">Desde</label><input type="date" id="${p}-de" min="${h}"></div><div class="campo" style="margin:0"><label for="${p}-ha">Hasta</label><input type="date" id="${p}-ha" min="${h}"></div></div>
+  <p class="peq" id="${p}-res" style="margin:8px 0 0;font-weight:600"></p></div>`; };
+function diaAplEnlazar(p, inicial) {
+  const de = $('#' + p + '-de'), ha = $('#' + p + '-ha'), caja = $('#' + p + '-fechas'), res = $('#' + p + '-res'), bs = $$('#' + p + '-dia [data-dia]');
+  let elegido = false;
+  const pintarRes = () => {
+    if (!elegido || !de.value) { res.style.color = '#C2410C'; res.textContent = 'Elija el día para que el aviso lleve la fecha correcta.'; return; }
+    if (!ha.value || ha.value < de.value) ha.value = de.value;
+    res.style.color = '#15803D'; res.textContent = '✔ Aplica ' + llCuandoT({ desde: de.value, hasta: ha.value }) + (de.value > hoy() ? ' (no es para hoy).' : '.');
+  };
+  const marcar = v => {
+    elegido = true; bs.forEach(b => b.classList.toggle('sec', b.dataset.dia !== v));
+    if (v === 'otro') { caja.style.display = 'flex'; if (!de.value) { de.value = sigClase(hoy()); ha.value = de.value; } }
+    else { caja.style.display = 'none'; de.value = v; ha.value = v; }
+    pintarRes();
+  };
+  bs.forEach(b => b.onclick = () => marcar(b.dataset.dia));
+  de.onchange = pintarRes; ha.onchange = pintarRes;
+  if (inicial) { if (bs.some(b => b.dataset.dia === inicial)) marcar(inicial); else { de.value = inicial; ha.value = inicial; marcar('otro'); } } else pintarRes();
+  return () => elegido && de.value ? { desde: de.value, hasta: ha.value || de.value } : null;
+}
 async function susCargar() {
   try { const r = cfg && cfg.demo ? { suspensiones: (SUSD && SUSD.l) || [], cuota: 100 } : await api('susDatos', {}); SUSD = { l: r.suspensiones || [], cuota: r.cuota }; }
   catch (e) { SUSD = { error: e.message }; }
@@ -7242,8 +7268,8 @@ function susPintar() {
 }
 function susModal() {
   modal('📢 Publicar suspensión oficial de clases', `<p class="peq mudo" style="margin-top:0">Para cuando el Gobierno del Estado suspende clases por recomendación de Protección Civil. Le llega a <b>todo el personal activo de la zona</b>.</p>
+    ${diaAplHtml('sus')}
     <div class="campo"><label for="sus-t">Título</label><input id="sus-t" value="Suspensión de clases por lluvias intensas" maxlength="120"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="campo"><label for="sus-de">Sin clases desde</label><input type="date" id="sus-de" value="${hoy()}" min="${hoy()}"></div><div class="campo"><label for="sus-ha">Hasta</label><input type="date" id="sus-ha" value="${hoy()}" min="${hoy()}"></div></div>
     <div class="campo"><span class="et">Turno</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="sus-tu">${[['', 'Todos los turnos'], ['M', 'Solo matutino'], ['V', 'Solo vespertino']].map(([k, t]) => `<button type="button" class="boton ${k ? 'sec' : ''} chico" data-tu="${k}">${t}</button>`).join('')}</div></div>
     <div class="campo"><label for="sus-m">Mensaje</label><textarea id="sus-m" style="min-height:100px">${esc(SUS_MSJ)}</textarea></div>
     <div class="campo"><label for="sus-f">Comunicado oficial <span class="ayuda">· imagen o PDF, hasta 15 MB</span></label><input type="file" id="sus-f" accept="image/*,application/pdf"></div>
@@ -7252,10 +7278,11 @@ function susModal() {
     '<button class="boton sec" id="sus-no">Cancelar</button><button class="boton" id="sus-si">Publicar y avisar</button>');
   let turno = '';
   $$('#sus-tu [data-tu]').forEach(b => b.onclick = () => { turno = b.dataset.tu; $$('#sus-tu [data-tu]').forEach(x => x.classList.toggle('sec', x !== b)); });
-  $('#sus-de').onchange = () => { if ($('#sus-ha').value < $('#sus-de').value) $('#sus-ha').value = $('#sus-de').value; };
+  const susDia = diaAplEnlazar('sus');
   $('#sus-no').onclick = cerrarModal;
   $('#sus-si').onclick = async () => {
-    const f = $('#sus-f').files[0], d = { titulo: $('#sus-t').value.trim(), desde: $('#sus-de').value || hoy(), hasta: $('#sus-ha').value || $('#sus-de').value || hoy(), turno, mensaje: $('#sus-m').value.trim(), correo: $('#sus-c').checked };
+    const dia = susDia(); if (!dia) { $('#sus-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día aplica la suspensión.', 'mal'); }
+    const f = $('#sus-f').files[0], d = { titulo: $('#sus-t').value.trim(), desde: dia.desde, hasta: dia.hasta, turno, mensaje: $('#sus-m').value.trim(), correo: $('#sus-c').checked };
     if (d.hasta < d.desde) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
     if (f) { if (!/^image\/|^application\/pdf$/.test(f.type)) return aviso('El comunicado debe ser una imagen o un PDF.', 'mal'); if (f.size > 15 * 1048576) return aviso('El comunicado pesa más de 15 MB.', 'mal');
       try { d.archivo = { nombre: f.name, tipo: f.type, datos: await blobAB64(f) }; } catch (e) { return aviso('No se pudo leer el archivo.', 'mal'); } }
@@ -7378,14 +7405,14 @@ function llActivarModal(fecha, cctSolo) {
   TODOS.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, turno: e.turno || '', n: 0 }).n++)); let C = TODOS;
   const ccts = Object.keys(porEsc).sort((a, b) => String(porEsc[a].escuela).localeCompare(String(porEsc[b].escuela), 'es'));
   modal('Activar trabajo a distancia por lluvia', `<p class="peq mudo" style="margin-top:0">A cada docente le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a cada dirección, la lista de su personal.</p>
+    ${diaAplHtml('ll')}
     <div class="campo"><span class="et">Turno</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="ll-tu">${[['', 'Todos los turnos'], ['M', 'Solo matutino'], ['V', 'Solo vespertino']].map(([k, t]) => `<button type="button" class="boton ${k ? 'sec' : ''} chico" data-tu="${k}">${t}</button>`).join('')}</div><span class="ayuda">Las escuelas de tiempo completo o sin turno registrado entran en los dos.</span></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="campo"><label for="ll-de">Desde</label><input type="date" id="ll-de" value="${hoy()}" min="${hoy()}"></div><div class="campo"><label for="ll-ha">Hasta</label><input type="date" id="ll-ha" value="${hoy()}" min="${hoy()}"></div></div>
     ${nPend ? `<label class="casilla" style="margin-bottom:8px"><input type="checkbox" id="ll-pen" checked><span>Incluir a los ${nPend} que aún están por validar <span class="ayuda">· por seguridad, mejor avisarles también</span></span></label>` : ''}
     <div class="campo"><span class="et">Escuelas</span><label class="casilla"><input type="checkbox" id="ll-todas" checked><span><b>Todo el censo</b> (${C.length})</span></label>
       <div class="casillas" id="ll-escs">${ccts.map(c => `<label class="casilla"><input type="checkbox" value="${esc(c)}" checked><span>${esc(porEsc[c].escuela)}${porEsc[c].turno ? ' · ' + esc(porEsc[c].turno) : ''} (${porEsc[c].n})</span></label>`).join('')}</div></div>
     <div class="campo"><label for="ll-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="ll-msj" style="min-height:90px" placeholder="Ej. Por el pronóstico de lluvias fuertes para hoy, quienes estén en el censo trabajen desde casa. Cuídense."></textarea></div>
     <p class="peq" id="ll-n"></p>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Activar y avisar</button>');
-  if (fecha && $('#ll-de')) { $('#ll-de').value = fecha; $('#ll-ha').value = fecha; }
+  const llDia = diaAplEnlazar('ll', fecha || '');
   const elegidas = () => $$('#ll-escs input').filter(x => x.checked).map(x => x.value);
   let turno = '';
   const cuenta = () => { C = $('#ll-pen') && !$('#ll-pen').checked ? TODOS.filter(p => p.estado === 'validado') : TODOS; const s = elegidas(), n = C.filter(p => (p.escuelas || []).some(e => s.includes(e.cct) && (!turno || !llTurno(e) || llTurno(e) === turno))).length; $('#ll-n').innerHTML = n ? `Se avisará a <b>${n}</b> ${n === 1 ? 'docente' : 'docentes'}${turno === 'M' ? ' del turno matutino' : turno === 'V' ? ' del turno vespertino' : ''}.` : (elegidas().length ? 'No hay docentes del censo en ese turno.' : 'Elija al menos una escuela.'); return n; };
@@ -7395,9 +7422,8 @@ function llActivarModal(fecha, cctSolo) {
   $$('#ll-escs input').forEach(x => x.onchange = () => { $('#ll-todas').checked = elegidas().length === ccts.length; cuenta(); });
   if (cctSolo && ccts.includes(cctSolo)) { $$('#ll-escs input').forEach(x => x.checked = x.value === cctSolo); $('#ll-todas').checked = ccts.length === 1; }
   cuenta();
-  $('#ll-de').onchange = () => { if ($('#ll-ha').value < $('#ll-de').value) $('#ll-ha').value = $('#ll-de').value; };
   $('#ll-no').onclick = cerrarModal;
-  $('#ll-si').onclick = async () => { if (!cuenta()) return; const s = elegidas(), d = { desde: $('#ll-de').value || hoy(), hasta: $('#ll-ha').value || $('#ll-de').value || hoy(), ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value, turno, pendientes: !$('#ll-pen') || $('#ll-pen').checked };
+  $('#ll-si').onclick = async () => { const dia = llDia(); if (!dia) { $('#ll-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día aplica el trabajo a distancia.', 'mal'); } if (!cuenta()) return; const s = elegidas(), d = { desde: dia.desde, hasta: dia.hasta, ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value, turno, pendientes: !$('#ll-pen') || $('#ll-pen').checked };
     if (d.hasta < d.desde) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
     cerrarModal(); if (cfg && cfg.demo) return aviso('En la demostración no se envían avisos.');
     const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso('<b>Trabajo a distancia activado.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 8000); };
