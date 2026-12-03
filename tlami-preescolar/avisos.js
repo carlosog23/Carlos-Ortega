@@ -209,6 +209,7 @@ function vAvPerForm(p) {
     <label class="et" for="apN">Nombre completo</label><input type="text" id="apN" value="${esc(p.nombre || "")}" maxlength="90" placeholder="Ej. Mtra. Laura Gómez Ruiz">
     <label class="et">Función <span style="color:var(--rojo)">*</span></label>${dir ? `<div class="fichas"><button type="button" class="ficha" aria-pressed="true" disabled>Directora</button></div>` : chipsAv(AV_PUESTOS, fun, "app")}
     <p class="peq mudo" style="margin:6px 0 0">${fun === "Directora" || fun === "Administrativa" ? "Registra y envía avisos; todo lo que haga queda en la bitácora con su nombre." : fun === "Docente" || fun === "Intendente" ? "Recibe los avisos por WhatsApp y confirma de recibido." : "Elija la función de la persona."}</p>
+    ${fun === "Docente" ? `<label class="chk"><input type="checkbox" id="apReg" ${(p.reg !== undefined ? p.reg : p.rol === "admin") ? "checked" : ""}> También registra y envía avisos (queda en la bitácora con su nombre)</label>` : ""}
     <div class="dos-col"><div><label class="et" for="apT">WhatsApp (10 dígitos)</label><input type="text" id="apT" inputmode="tel" value="${esc(p.telefono || "")}" maxlength="14"></div>${fun === "Docente" ? `<div><label class="et" for="apG">Grupo que atiende</label><input type="text" id="apG" value="${esc(p.grupo || "")}" maxlength="30" placeholder="Ej. 2.° B"></div>` : ""}</div>
     <div class="botones" style="margin-top:10px"><button class="btn chico" id="apX">Cancelar</button><button class="btn chico n" id="apOk">Guardar</button>${nuevo || dir || p.id === AV.d.yo.id ? "" : `<button class="btn chico" id="apBaja" style="margin-left:auto;color:var(--rojo)">Eliminar</button>`}</div></div>${AV.borrar ? `<div class="aviso rojo" style="margin-top:12px"><svg><use href="#i-aviso"/></svg><div><b>¿Eliminar a ${esc(p.nombre || "esta persona")}?</b> Dejará de aparecer en la app y su enlace dejará de funcionar. Los avisos que ya se le enviaron se conservan en la bitácora como evidencia.<div class="botones" style="margin-top:8px"><button class="btn chico" id="apBorNo">Cancelar</button><button class="btn chico" id="apBorSi" style="background:var(--rojo);border-color:var(--rojo);color:#fff">Sí, eliminar</button></div></div></div>` : ""}`;
 }
@@ -260,14 +261,14 @@ function enlazarAvisos() {
   // Personal
   if ($("#avPerN")) $("#avPerN").onclick = () => { AV.pers = { fun: "", rol: "docente" }; re(); };
   $$("[data-avpe]").forEach(b => b.onclick = () => { AV.pers = Object.assign({}, AV.d.personal.find(p => p.id === b.dataset.avpe)); re(); scrollTo({ top: 0, behavior: "smooth" }); });
-  const perGuarda = () => { const p = AV.pers; p.nombre = $("#apN").value; p.telefono = $("#apT").value; if ($("#apG")) p.grupo = $("#apG").value; };
+  const perGuarda = () => { const p = AV.pers; p.nombre = $("#apN").value; p.telefono = $("#apT").value; if ($("#apG")) p.grupo = $("#apG").value; if ($("#apReg")) p.reg = $("#apReg").checked; };
   $$("[data-app]").forEach(b => b.onclick = () => { perGuarda(); AV.pers.fun = b.dataset.app; re(); });
   if ($("#apX")) $("#apX").onclick = () => { AV.pers = null; AV.borrar = false; re(); };
   if ($("#apOk")) $("#apOk").onclick = async () => { perGuarda(); const p = AV.pers, n = (p.nombre || "").trim(), fun = p.rol === "direccion" ? "Directora" : (p.fun !== undefined ? p.fun : avFun(p));
     if (!n) return toast("Escriba el nombre.");
     if (!fun) return toast("Elija la función: Docente, Directora, Administrativa o Intendente.");
     if (!p.id && AV.d.personal.some(x => epNorm(x.nombre) === epNorm(n))) return toast(n + " ya está dada de alta. Búsquela en la lista y use Editar.", 6000);
-    const x = { id: p.id, nombre: n, puesto: fun, telefono: p.telefono || "", grupo: fun === "Docente" ? (p.grupo || "") : "", rol: avRolDe(fun, p.rol) };
+    const x = { id: p.id, nombre: n, puesto: fun, telefono: p.telefono || "", grupo: fun === "Docente" ? (p.grupo || "") : "", rol: fun === "Docente" && (p.reg !== undefined ? p.reg : p.rol === "admin") && p.rol !== "direccion" ? "admin" : avRolDe(fun, p.rol) };
     if (await avAccion("personalGuardar", { personas: [x] }, "Guardado.")) { AV.pers = null; pintar(); } };
   if ($("#apBaja")) $("#apBaja").onclick = () => { perGuarda(); AV.borrar = true; re(); };
   if ($("#apBorNo")) $("#apBorNo").onclick = () => { AV.borrar = false; re(); };

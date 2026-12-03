@@ -1,7 +1,7 @@
 /* Tlami Preescolar · trabajador de servicio: instalar la app y abrirla sin internet (las guardadas se ven sin internet). Al publicar cambios, subir VERSION. */
-const VERSION = "tlpre-2026-12-02h";
+const VERSION = "tlpre-2026-12-02i";
 const BASE = "tlpre-base-" + VERSION;
-const NUCLEO = ["./", "index.html", "evaluacion.js?v=2026-12-02b", "avisos.js?v=2026-12-02c", "../tlamatini-aula/evalpre.js?v=2026-11-22g", "manifest.webmanifest", "firma-autor.svg", "img/icono.svg", "img/icono-180.png", "img/icono-192.png", "img/icono-512.png", "img/jardin-sarita-muro.png"];
+const NUCLEO = ["./", "index.html", "evaluacion.js?v=2026-12-02b", "avisos.js?v=2026-12-02d", "../tlamatini-aula/evalpre.js?v=2026-11-22g", "manifest.webmanifest", "firma-autor.svg", "img/icono.svg", "img/icono-180.png", "img/icono-192.png", "img/icono-512.png", "img/jardin-sarita-muro.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(BASE).then(c => Promise.all(NUCLEO.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("tlpre-base-") && n !== BASE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
