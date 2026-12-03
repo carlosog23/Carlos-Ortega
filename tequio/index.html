@@ -1148,7 +1148,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-02-1530';
+const PUBLICACION = '2026-12-03-1140';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1250,6 +1250,12 @@ function portada(mensaje) {
     <div class="sub">Asesoría y seguimiento · Zona ${esc(ZONA.numero)}</div>
     ${mensaje ? `<div class="aviso-caja" style="margin-top:18px;text-align:left">${esc(mensaje)}</div>` : ''}
     <p style="margin-top:18px">Tequio es el calendario de asesoría y seguimiento de la ${esc(ZONA.nombre)}. Para entrar, abra el <b>enlace personal</b> que le envió la Supervisión.</p>
+    <div class="tarjeta" style="margin-top:14px;padding:14px;text-align:left">
+      <label for="b-enl" style="font-weight:600;display:block;margin-bottom:6px">¿Ya tiene su enlace personal? Péguelo aquí:</label>
+      <div style="display:flex;gap:8px"><input id="b-enl" placeholder="Pegue aquí su enlace personal" autocomplete="off" style="flex:1;min-width:0;border:1px solid var(--borde);border-radius:8px;padding:9px 10px;font:inherit;background:#fff">
+      <button type="button" class="boton" id="b-enl-ok" style="flex:none">Entrar</button></div>
+      <div class="peq mudo" id="b-enl-m" style="margin-top:6px">Mantenga el dedo sobre el cuadro y elija «Pegar». Sirve también si pega el mensaje completo donde venía el enlace.</div>
+    </div>
     <div class="botones">
       <a class="boton" href="#demo" id="b-demo">Ver una demostración</a>
       <a class="boton sec" href="#demo" id="b-demo-dir">Demostración como director</a>
@@ -1261,6 +1267,13 @@ function portada(mensaje) {
     <p class="peq" style="margin-top:18px">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}<br>${esc(ZONA.lugar)}${esc(ZONA.lemaTxt)}</p>
     <div class="firma-autor" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 22px"><span style="font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b7685">Desarrollada por</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>
   </div></div>`;
+  // entrar pegando el enlace personal (p. ej. en la app instalada, que abre sin el enlace)
+  $('#b-enl-ok').onclick = () => {
+    const txt = $('#b-enl').value, i = txt.indexOf('#s=');
+    if (i < 0) { $('#b-enl-m').innerHTML = '<b style="color:var(--terra-d)">Ese no es el enlace personal.</b> El enlace personal es largo y lo envió la Supervisión; no es el de la guía de instalación.'; return; }
+    const h = txt.slice(i).split(/\s/)[0];
+    location.hash = h.slice(1); location.reload();
+  };
   $('#b-demo').onclick = ev => { ev.preventDefault(); cfg = { demo: true }; cargar(); };
   $('#b-demo-dir').onclick = ev => { ev.preventDefault(); cfg = { demo: true, dir: true }; cargar(); };
 }
