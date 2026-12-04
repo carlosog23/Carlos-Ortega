@@ -3934,10 +3934,14 @@ function bloqueoView(){S.view="bloqueo";setBar("");const e=ACC_YO,st=e?accEstado
      Para solicitar un enlace, escriba a ${CONTACTO}.</p>
     <div class="field"><label for="pegar">¿Ya tiene un enlace? Péguelo aquí</label><input type="url" id="pegar" autocomplete="off"></div>
     <button class="btn primary" id="usar">Entrar con este enlace</button><div id="msg"></div></section>
+   <section class="card"><h3>${st==="vencido"||st==="anulado"?"Pida un enlace nuevo":"¿No tiene enlace?"}</h3>
+    <p>Llene un formulario breve con su nombre y su escuela. La solicitud llega directamente a la Supervisión y le enviamos su enlace por correo o WhatsApp.</p>
+    <a class="btn primary" id="pedirEnl" href="../docentes/#tlamatini" target="_blank" rel="noopener">Pedir mi enlace</a></section>
    <button class="btn link adminlink" id="sup">Soy Supervisión</button><div class="firma-autor" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 22px"><span style="font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b7685">Desarrollada por</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>`;
   document.getElementById("usar").onclick=async()=>{const v=document.getElementById("pegar").value.trim();const mm=v.match(/acceso=([A-Za-z0-9_-]{10,})/);
     if(!mm){document.getElementById("msg").innerHTML=`<div class="alert">Ese texto no parece un enlace de acceso. Copie el enlace completo que le enviaron.</div>`;return}
     store.set("acc-token",mm[1]);if(await accesoGate()){if(!irDirecto())home()}else bloqueoView()};
+  try{usoContar("acceso/"+st,"Acceso bloqueado · "+({vencido:"enlace vencido",anulado:"enlace anulado",no:"sin enlace"}[st]||st),true);const pe=document.getElementById("pedirEnl");if(pe)pe.addEventListener("click",()=>usoContar("acceso/pedir","Acceso bloqueado · pidió enlace",true))}catch(x){}
   document.getElementById("sup").onclick=accAdminView;window.scrollTo(0,0)}
 function accPie(){if(!ACC||!ACC.activo||!ACC_YO)return"";const e=ACC_YO;
   return`<br>Acceso ${e.tipo==="escuela"?"de la escuela":"de"} ${esc(e.tipo==="escuela"?e.escuela:e.nombre)} · vigente hasta el ${esc(fechaLarga(e.vence))}`}
