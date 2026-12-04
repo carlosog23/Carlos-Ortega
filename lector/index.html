@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lector Data Matrix y QR</title>
+<meta name="theme-color" content="#0f3d5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<style>
+  :root{--azul:#0f3d5e;--azul2:#1b6a9c;--fondo:#f3f6f9;--texto:#14212b;--gris:#5b6b78;--ok:#1f8a4c;--borde:#d7e0e7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:var(--azul);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top))}
+  header h1{margin:0;font-size:1.15rem}
+  header p{margin:2px 0 0;font-size:.82rem;opacity:.85}
+  main{max-width:560px;margin:0 auto;padding:14px}
+  .visor{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+  video{width:100%;height:100%;object-fit:cover;display:none}
+  .marco{position:absolute;width:62%;aspect-ratio:1;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);display:none}
+  .marco.ok{border-color:#3ee07f}
+  .aviso{color:#cfd8df;text-align:center;padding:20px;font-size:.95rem;line-height:1.4}
+  .botones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;display:block}
+  .prim{background:var(--azul2);color:#fff}
+  .sec{background:#fff;color:var(--azul);border:1.5px solid var(--borde)}
+  .ancho{grid-column:1/-1}
+  button:disabled{opacity:.45}
+  input[type=file]{display:none}
+  .estado{font-size:.85rem;color:var(--gris);margin:10px 2px 0;min-height:1.2em}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;margin-top:14px}
+  .tarjeta h2{font-size:1rem;margin:0 0 8px}
+  .resultado{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;white-space:pre-wrap;word-break:break-all;background:var(--fondo);border-radius:10px;padding:10px;max-height:220px;overflow:auto}
+  .tipo{display:inline-block;font-size:.72rem;font-weight:700;background:#e3eef6;color:var(--azul);padding:3px 8px;border-radius:999px;margin-bottom:8px}
+  .acciones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .acciones button,.acciones a{flex:1;min-width:110px;padding:11px 8px;font-size:.9rem;text-decoration:none}
+  ul{list-style:none;margin:0;padding:0}
+  li{border-top:1px solid var(--borde);padding:9px 0;font-size:.88rem;word-break:break-all;cursor:pointer}
+  li:first-child{border-top:0}
+  li small{display:block;color:var(--gris);font-size:.74rem}
+  .vacio{color:var(--gris);font-size:.88rem}
+  .consejos{font-size:.84rem;color:var(--gris);line-height:1.45;margin:0;padding-left:18px}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lector Data Matrix y QR</h1>
+  <p>Lee Data Matrix, QR, Aztec, PDF417 y códigos de barras</p>
+</header>
+<main>
+  <div class="visor" id="visor">
+    <video id="video" playsinline muted></video>
+    <div class="marco" id="marco"></div>
+    <div class="aviso" id="aviso">Toca <b>Abrir cámara</b> y apunta al código.<br>Si no lo lee, usa <b>Tomar foto</b>.</div>
+  </div>
+
+  <div class="botones">
+    <button class="prim ancho" id="btnCamara">Abrir cámara</button>
+    <label class="btn sec" for="tomar">Tomar foto</label>
+    <input type="file" id="tomar" accept="image/*" capture="environment">
+    <label class="btn sec" for="foto">Foto de galería</label>
+    <input type="file" id="foto" accept="image/*">
+    <button class="sec oculto" id="btnLinterna">Linterna</button>
+    <button class="sec oculto" id="btnCambiar">Cambiar cámara</button>
+  </div>
+  <p class="estado" id="estado"></p>
+
+  <div class="tarjeta oculto" id="tarjetaRes">
+    <h2>Resultado</h2>
+    <span class="tipo" id="tipo"></span>
+    <div class="resultado" id="texto"></div>
+    <div class="acciones">
+      <button class="prim" id="btnCopiar">Copiar</button>
+      <a class="btn sec oculto" id="btnAbrir" target="_blank" rel="noopener">Abrir enlace</a>
+      <button class="sec" id="btnOtra">Leer otro</button>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Historial</h2>
+    <ul id="historial"></ul>
+    <p class="vacio" id="vacio">Aún no hay lecturas.</p>
+    <div class="acciones"><button class="sec" id="btnBorrar">Borrar historial</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Consejos para Data Matrix</h2>
+    <ul class="consejos" style="list-style:disc">
+      <li style="border:0;padding:2px 0;cursor:default">Acerca el celular hasta que el código llene casi todo el recuadro.</li>
+      <li style="border:0;padding:2px 0;cursor:default">Con buena luz; si está oscuro, prende la linterna.</li>
+      <li style="border:0;padding:2px 0;cursor:default">Si es muy pequeño o está en papel brillante, toma una foto nítida y usa <b>Leer desde foto</b> (puedes recortar la foto alrededor del código).</li>
+      <li style="border:0;padding:2px 0;cursor:default">Deja un pequeño margen blanco alrededor del código.</li>
+    </ul>
+  </div>
+  <div class="firma-autor" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 10px"><span style="font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b7685">Desarrollada por</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const video=$('video'), marco=$('marco'), aviso=$('aviso'), estado=$('estado');
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+
+  const FORMATOS_NATIVOS=['data_matrix','qr_code','aztec','pdf417','code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf','codabar'];
+  const NOMBRES={data_matrix:'Data Matrix',qr_code:'QR',aztec:'Aztec',pdf417:'PDF417',code_128:'Code 128',code_39:'Code 39',ean_13:'EAN-13',ean_8:'EAN-8',upc_a:'UPC-A',upc_e:'UPC-E',itf:'ITF',codabar:'Codabar'};
+
+  let detectorNativo=null, lectorZX=null;
+  let stream=null, track=null, corriendo=false, linterna=false, usarFrontal=false, ocupado=false;
+
+  // ---- Detector nativo (Chrome Android lo trae y lee muy bien Data Matrix)
+  async function prepararNativo(){
+    if(!('BarcodeDetector' in window)) return;
+    try{
+      const soportados=await BarcodeDetector.getSupportedFormats();
+      const usar=FORMATOS_NATIVOS.filter(f=>soportados.includes(f));
+      if(usar.length) detectorNativo=new BarcodeDetector({formats:usar});
+    }catch(e){ detectorNativo=null; }
+  }
+
+  // ---- Lector ZXing (respaldo para iPhone y otros navegadores)
+  function prepararZX(){
+    if(!window.ZXing) return;
+    const Z=window.ZXing;
+    const hints=new Map();
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.AZTEC,Z.BarcodeFormat.PDF_417,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.ITF]);
+    hints.set(Z.DecodeHintType.TRY_HARDER,true);
+    lectorZX=new Z.MultiFormatReader();
+    lectorZX.setHints(hints);
+  }
+
+  function nombreZX(fmt){
+    const Z=window.ZXing; if(!Z) return 'Código';
+    const n=Z.BarcodeFormat[fmt]||String(fmt);
+    return ({DATA_MATRIX:'Data Matrix',QR_CODE:'QR',AZTEC:'Aztec',PDF_417:'PDF417',CODE_128:'Code 128',CODE_39:'Code 39',EAN_13:'EAN-13',EAN_8:'EAN-8',ITF:'ITF'})[n]||n;
+  }
+
+  function leerZXCanvas(c, invertir){
+    if(!lectorZX) return null;
+    const Z=window.ZXing;
+    try{
+      let src=new Z.HTMLCanvasElementLuminanceSource(c);
+      if(invertir) src=src.invert();
+      const bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(src));
+      const r=lectorZX.decode(bmp);
+      return {texto:r.getText(), tipo:nombreZX(r.getBarcodeFormat())};
+    }catch(e){
+      try{ // segundo intento con otro binarizador
+        let src=new Z.HTMLCanvasElementLuminanceSource(c);
+        if(invertir) src=src.invert();
+        const r=lectorZX.decode(new Z.BinaryBitmap(new Z.GlobalHistogramBinarizer(src)));
+        return {texto:r.getText(), tipo:nombreZX(r.getBarcodeFormat())};
+      }catch(e2){ return null; }
+    }finally{ try{lectorZX.reset();}catch(e){} }
+  }
+
+  async function leerCanvas(c, intensivo){
+    if(detectorNativo){
+      try{
+        const r=await detectorNativo.detect(c);
+        if(r && r.length) return {texto:r[0].rawValue, tipo:NOMBRES[r[0].format]||r[0].format};
+      }catch(e){}
+    }
+    let r=leerZXCanvas(c,false);
+    if(!r && intensivo) r=leerZXCanvas(c,true); // códigos claros sobre fondo oscuro
+    return r;
+  }
+
+  // ---- Cámara
+  async function abrirCamara(){
+    detenerCamara();
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      estado.textContent='Este navegador no permite usar la cámara aquí. Usa "Leer desde foto".';
+      return;
+    }
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:usarFrontal?'user':{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    }catch(e){
+      estado.textContent='No se pudo abrir la cámara ('+(e.name||'error')+'). Usa "Tomar foto".';
+      return;
+    }
+    track=stream.getVideoTracks()[0];
+    try{ // enfoque continuo si el teléfono lo permite
+      const cap=track.getCapabilities?track.getCapabilities():{};
+      if(cap.focusMode && cap.focusMode.includes('continuous')) await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+      $('btnLinterna').classList.toggle('oculto',!cap.torch);
+    }catch(e){}
+    video.srcObject=stream;
+    await video.play().catch(()=>{});
+    video.style.display='block'; marco.style.display='block'; aviso.style.display='none';
+    $('btnCambiar').classList.remove('oculto');
+    $('btnCamara').textContent='Detener cámara';
+    estado.textContent='Buscando código… acerca el celular hasta llenar el recuadro.';
+    corriendo=true; ciclo();
+  }
+
+  function detenerCamara(){
+    corriendo=false;
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); }
+    stream=null; track=null; linterna=false;
+    video.style.display='none'; marco.style.display='none'; aviso.style.display='block';
+    $('btnLinterna').classList.add('oculto'); $('btnCambiar').classList.add('oculto');
+    $('btnCamara').textContent='Abrir cámara';
+  }
+
+  let alterna=0;
+  async function ciclo(){
+    if(!corriendo) return;
+    if(!ocupado && video.readyState>=2 && video.videoWidth){
+      ocupado=true;
+      const vw=video.videoWidth, vh=video.videoHeight;
+      // Se analiza la zona central (donde está el recuadro), alternando con el cuadro completo
+      alterna++;
+      const completo = alterna%3===0;
+      const lado=Math.min(vw,vh)*(completo?1:0.75);
+      const sx=completo?0:(vw-lado)/2, sy=completo?0:(vh-lado)/2;
+      const sw=completo?vw:lado, sh=completo?vh:lado;
+      const escala=Math.min(1,1000/Math.max(sw,sh));
+      canvas.width=Math.round(sw*escala); canvas.height=Math.round(sh*escala);
+      ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+      const r=await leerCanvas(canvas, alterna%4===0);
+      ocupado=false;
+      if(r && r.texto){ exito(r); return; }
+    }
+    setTimeout(ciclo, 120);
+  }
+
+  // ---- Foto
+  async function leerFoto(archivo){
+    if(!archivo) return;
+    estado.textContent='Analizando la foto…';
+    const img=new Image();
+    const url=URL.createObjectURL(archivo);
+    img.onload=async()=>{
+      const tamanos=[1600,1100,800,2400];
+      let r=null;
+      for(const t of tamanos){
+        const k=Math.min(1,t/Math.max(img.width,img.height));
+        canvas.width=Math.round(img.width*k); canvas.height=Math.round(img.height*k);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        r=await leerCanvas(canvas,true);
+        if(r) break;
+      }
+      URL.revokeObjectURL(url);
+      if(r) exito(r);
+      else estado.textContent='No encontré un código en la foto. Prueba una foto más cercana, nítida y con buena luz (o recórtala alrededor del código).';
+    };
+    img.onerror=()=>{estado.textContent='No se pudo abrir la imagen.';};
+    img.src=url;
+  }
+
+  // ---- Resultado
+  function exito(r){
+    if(navigator.vibrate) navigator.vibrate(120);
+    marco.classList.add('ok');
+    setTimeout(()=>marco.classList.remove('ok'),600);
+    detenerCamara();
+    mostrar(r);
+    guardar(r);
+    estado.textContent='¡Código leído!';
+  }
+
+  function mostrar(r){
+    $('tarjetaRes').classList.remove('oculto');
+    $('tipo').textContent=r.tipo||'Código';
+    $('texto').textContent=r.texto;
+    const esLiga=/^(https?:\/\/|www\.)/i.test(r.texto.trim());
+    const a=$('btnAbrir');
+    if(esLiga){ a.href=r.texto.trim().startsWith('www.')?'https://'+r.texto.trim():r.texto.trim(); a.classList.remove('oculto'); }
+    else a.classList.add('oculto');
+    $('tarjetaRes').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  // ---- Historial (se guarda solo en este celular)
+  const CLAVE='lector_dm_historial';
+  let hist=[];
+  try{ hist=JSON.parse(localStorage.getItem(CLAVE)||'[]'); }catch(e){ hist=[]; }
+  function guardar(r){
+    hist.unshift({texto:r.texto,tipo:r.tipo,fecha:new Date().toLocaleString('es-MX')});
+    hist=hist.slice(0,50);
+    try{ localStorage.setItem(CLAVE,JSON.stringify(hist)); }catch(e){}
+    pintarHist();
+  }
+  function pintarHist(){
+    const ul=$('historial'); ul.innerHTML='';
+    $('vacio').style.display=hist.length?'none':'block';
+    hist.forEach(h=>{
+      const li=document.createElement('li');
+      li.textContent=h.texto.length>120?h.texto.slice(0,120)+'…':h.texto;
+      const s=document.createElement('small'); s.textContent=(h.tipo||'')+' · '+h.fecha; li.appendChild(s);
+      li.onclick=()=>mostrar(h);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---- Botones
+  $('btnCamara').onclick=()=>{ stream?detenerCamara():abrirCamara(); };
+  $('btnCambiar').onclick=()=>{ usarFrontal=!usarFrontal; abrirCamara(); };
+  $('btnLinterna').onclick=async()=>{
+    if(!track) return;
+    try{ linterna=!linterna; await track.applyConstraints({advanced:[{torch:linterna}]}); }catch(e){ estado.textContent='La linterna no está disponible en este navegador.'; }
+  };
+  const alElegir=e=>{ detenerCamara(); leerFoto(e.target.files[0]); e.target.value=''; };
+  $('foto').onchange=alElegir; $('tomar').onchange=alElegir;
+  $('btnCopiar').onclick=async()=>{
+    const t=$('texto').textContent;
+    try{ await navigator.clipboard.writeText(t); estado.textContent='Copiado.'; }
+    catch(e){
+      const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); estado.textContent='Copiado.'; }catch(e2){ estado.textContent='No se pudo copiar; mantén presionado el texto para copiarlo.'; }
+      ta.remove();
+    }
+  };
+  $('btnOtra').onclick=()=>{ $('tarjetaRes').classList.add('oculto'); abrirCamara(); };
+  $('btnBorrar').onclick=()=>{ hist=[]; try{localStorage.removeItem(CLAVE);}catch(e){} pintarHist(); };
+
+  prepararNativo(); prepararZX(); pintarHist();
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
+</script>
+</body>
+</html>

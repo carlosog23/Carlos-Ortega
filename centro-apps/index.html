@@ -285,7 +285,8 @@ const ICONO={
  amoxcalli:["amoxcalli-192.png","full"],
  ixiptla:["ixiptla-192.png","full"],
  mesa:["../mesa-tecnica/img/icono-192.png","full"],
- juego:["../tlamatini-juego/img/icono-192.png","full"]
+ juego:["../tlamatini-juego/img/icono-192.png","full"],
+ lector:["../lector/icono-192.png","full"]
 };
 const svg=(id)=>{const [src,fit]=ICONO[id];return`<img class="ic-img ${fit}" src="${src}" alt="" loading="lazy" decoding="async">`};
 
@@ -380,6 +381,10 @@ const APPS=[
   url:"https://claude.ai/artifact/GkKoD91qS8Bpt3xbXmQBRf",admin:"",repo:"https://drive.google.com/drive/folders/1JRQLZATP8_b0tWrJmDcD7xIIsKrqDyl1",folder:"Drive · Ixiptla · Fotos",
   users:"Solo para mí · álbumes guardados en mi cuenta de Claude",stack:"App en Claude (artifact) · fotos en Google Drive (carlosog23)",
   tags:[{t:"Encuentra viajes por fecha y lugar"},{t:"Álbumes sin mover las fotos"},{t:"Presentación y descarga en .zip"}],rel:[]},
+ {id:"lector",name:"Lector Data Matrix y QR",tag:"Lee Data Matrix, QR y códigos de barras",g:"otros",c:"#0f3d5e",
+  url:GH+"lector/",admin:"",repo:REPO+"lector",folder:"lector",
+  users:"Cualquiera con el enlace · historial guardado en el celular",stack:"GitHub Pages · sin servidor",
+  tags:[{t:"Instalable en el celular"},{t:"Cámara en vivo o foto"}],rel:[]},
  {id:"fuerza",name:"Mi Fuerza",tag:"Mi rutina de ejercicio diaria",g:"otros",c:"#0f3b5f",
   url:GH+"fuerza/",admin:"",repo:REPO+"fuerza",folder:"fuerza",
   users:"Solo para mí · datos guardados en el celular",stack:"GitHub Pages · sin servidor",
