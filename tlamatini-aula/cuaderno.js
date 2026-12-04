@@ -1,4 +1,4 @@
-/* Tlamatini Aula · Material para días de lluvia (primaria)
+/* Tlamatini Aula · Cuadernillos para contingencias (primaria): lluvia, frío, calor, otra contingencia o trabajo a distancia
    El docente elige grado, días, actividades y (opcional) un contenido para repasar; Tlami arma un cuadernillo ilustrado,
    con juegos para jugar en casa sin luz ni internet. Se imprime antes de los días de lluvia y se entrega a las familias.
    Lo que se genera se guarda solo en el dispositivo del docente. */
@@ -9,7 +9,23 @@ const CU_TIPOS = {
   sin: [["sinpapel", "Adivinanzas, trabalenguas y «veo, veo»"]]
 };
 const CU_DEF = ["lectura", "problemas", "familia", "timbiriche", "gato", "secreto", "sopa", "sinpapel"];
-const CU_AVISO = `<b>Antes de generar, recuerde:</b> este material es para días en que sus alumnos no podrán llegar a la escuela por la lluvia. En casa puede no haber luz ni internet, y la familia puede estar preocupada por el arroyo, los caminos o su casa. Por eso las actividades deben ser <b>pocas, sencillas y entretenidas</b>, para hacerse con lápiz, papel y lo que hay en casa. El propósito es que la niña o el niño pase un rato tranquilo y siga en contacto con lo que aprende, no avanzar en el programa. Si algo no lo puede hacer, no pasa nada: se revisa al regresar.`;
+/* por qué no hay clases: [ícono, nombre, «Cuaderno para…», aviso de seguridad para la familia] */
+const CU_MOT = { lluvia: ["🌧️", "Lluvia", "días de lluvia", "Por su seguridad, no salgan durante las tormentas ni se acerquen al arroyo."],
+  frio: ["❄️", "Frío intenso", "días de frío", "Abríguense bien y no usen braseros ni anafres dentro de la casa cerrada."],
+  calor: ["☀️", "Calor extremo", "días de calor", "Tomen agua seguido y no salgan al sol en las horas de más calor."],
+  contingencia: ["⚠️", "Otra contingencia", "días sin clases", "Sigan las indicaciones de las autoridades y no salgan de casa sin un adulto."],
+  distancia: ["🏠", "Trabajo a distancia", "trabajar en casa", "Guarden las hojas en un lugar seco para entregarlas al regresar a la escuela."] };
+const cuMot = c => CU_MOT[(c && c.motivo) || "lluvia"] || CU_MOT.lluvia;
+/* el sentido que quiere el docente: cada enfoque elige de una vez las actividades (luego se pueden ajustar una por una) */
+const CU_ENF = [["equilibrado", "⚖️ Equilibrado", CU_DEF],
+  ["lectura", "📖 Más lectura", ["lectura", "escritura", "familia", "ahorcado", "basta", "secreto", "sopa", "crucigrama", "sinpapel"]],
+  ["matematicas", "🔢 Más matemáticas", ["problemas", "lectura", "timbiriche", "gato", "loteria", "memorama", "laberinto", "cuadrado", "sinpapel"]],
+  ["escritura", "✏️ Escritura", ["escritura", "lectura", "familia", "basta", "ahorcado", "secreto", "crucigrama", "sinpapel"]],
+  ["juegos", "🎲 Diversión y juegos", ["lectura", "problemas", "timbiriche", "gato", "barquitos", "serpientes", "memorama", "loteria", "secreto", "laberinto", "sopa", "puntos", "sinpapel"]],
+  ["ciencias", "🔬 Ciencias y naturaleza", ["naturaleza", "lectura", "problemas", "familia", "barquitos", "memorama", "sopa", "crucigrama", "sinpapel"]],
+  ["emociones", "💛 Emociones y convivencia", ["familia", "escritura", "lectura", "gato", "serpientes", "secreto", "puntos", "sinpapel"]]];
+const CU_DIAS = [1, 2, 3, 4, 5, 10];
+const CU_AVISO = `<b>Antes de generar, recuerde:</b> este material es para días en que sus alumnos no podrán llegar a la escuela: por lluvia, frío o calor extremo, alguna otra contingencia o porque se trabaja a distancia. En casa puede no haber luz ni internet, y la familia puede estar preocupada por su casa, los caminos o el trabajo. Por eso las actividades deben ser <b>pocas, sencillas y entretenidas</b>, para hacerse con lápiz, papel y lo que hay en casa. El propósito es que la niña o el niño pase un rato tranquilo y siga en contacto con lo que aprende, no avanzar en el programa. Si algo no lo puede hacer, no pasa nada: se revisa al regresar.`;
 const cuAplica = g => !!g && !APP_PRE && !APP_ESP && !esSec(g) && !esPre(g);
 const cuMaestro = () => { try { const n = (typeof yo === "function" ? yo().nombre : "") || ""; return !n ? "" : /^(Mtr[oa]\.|Profr?a?\.)/.test(n) ? n : "Mtro(a). " + n; } catch (e) { return ""; } };
 const cuLista = () => (D.cuadernos = D.cuadernos || []);
@@ -162,7 +178,7 @@ function cuRespuestasApp(R) { const out = []; (R.dias || []).forEach((d, i) => {
 const cuLugar = g => { if (!g) return ""; const L = [g.loc, g.mun].filter(Boolean).join(", "); if (L) return L; const k = typeof CLIMA_ESC !== "undefined" && CLIMA_ESC[String(g.cct || "").toUpperCase()]; return k ? k[0] : ""; };
 function cuEncabezado(g, c) { const z = typeof es050 === "function" ? es050() : true, gg = c.grado + ".° grado" + (g.grupo ? " «" + esc(g.grupo) + "»" : ""), mae = c.maestro || cuMaestro();
   const lado = (src, alt) => `<td style="width:84px;${alt === "ISEP" ? "" : "text-align:right"}"><img src="${src}" alt="${alt}" style="height:56px" onerror="this.remove()"></td>`;
-  return `<table class="cu-enc"><tr>${lado(ISEP, "ISEP")}<td style="text-align:center"><b style="font-size:13pt">${esc(g.escuela || "")}</b><br><span>${g.cct ? "C.C.T. " + esc(g.cct) : ""}${g.turno ? " · Turno " + esc(g.turno) : ""}${cuLugar(g) ? " · " + esc(cuLugar(g)) : ""}${z ? " · Zona Escolar 050" : ""}</span><br><b>Cuaderno para días de lluvia · ${gg}</b>${mae ? `<br><span>${esc(mae)}</span>` : ""}</td>${z ? lado("../zona050/img/zona050.png", "Zona Escolar 050") : g.cct ? lado(ESC_IMG + esc(g.cct) + ".png", "") : "<td></td>"}</tr></table>`; }
+  return `<table class="cu-enc"><tr>${lado(ISEP, "ISEP")}<td style="text-align:center"><b style="font-size:13pt">${esc(g.escuela || "")}</b><br><span>${g.cct ? "C.C.T. " + esc(g.cct) : ""}${g.turno ? " · Turno " + esc(g.turno) : ""}${cuLugar(g) ? " · " + esc(cuLugar(g)) : ""}${z ? " · Zona Escolar 050" : ""}</span><br><b>Cuaderno para ${cuMot(c)[2]} · ${gg}</b>${mae ? `<br><span>${esc(mae)}</span>` : ""}</td>${z ? lado("../zona050/img/zona050.png", "Zona Escolar 050") : g.cct ? lado(ESC_IMG + esc(g.cct) + ".png", "") : "<td></td>"}</tr></table>`; }
 function cuHTML(c, g) { const R = c.r, gr = c.grado, mae = c.maestro || cuMaestro(), maeT = mae ? " · " + esc(mae) : "";
   const dias = (R.dias || []).map((d, i) => `<div class="cu-pag">
    <div class="cu-top"><div><span class="cu-dia">Día ${i + 1}</span><h2>${esc(d.titulo)}</h2><div class="cu-nom">Nombre: ______________________ &nbsp; ${gr}.° grado${maeT}</div></div>${cuMascota(R.mascota, 118)}</div>
@@ -170,8 +186,8 @@ function cuHTML(c, g) { const R = c.r, gr = c.grado, mae = c.maestro || cuMaestr
    ${(d.acts || []).map(a => cuAct(a, gr)).join("")}${cuInsignia(i, d.insignia)}</div>`).join("");
   const resp = (R.respuestas || []).concat(cuRespuestasApp(R));
   return `<div class="cu-pag cu-port">${g ? cuEncabezado(g, c) : ""}
-   <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno de días de lluvia")}</h1><p class="cu-con">${mae ? "Maestra(o): <b>" + esc(mae) + "</b><br>" : ""}Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
-   <div class="cu-fam"><b>Para la familia:</b> ${esc(R.familia || "")} Hagan una hoja por día, con calma. Si algo no sale, no pasa nada: lo revisamos juntos al regresar a la escuela.<br><b>Por su seguridad, no salgan durante las tormentas ni se acerquen al arroyo.</b></div></div>
+   <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno para " + cuMot(c)[2])}</h1><p class="cu-con">${mae ? "Maestra(o): <b>" + esc(mae) + "</b><br>" : ""}Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
+   <div class="cu-fam"><b>Para la familia:</b> ${esc(R.familia || "")} Hagan una hoja por día, con calma. Si algo no sale, no pasa nada: lo revisamos juntos al regresar a la escuela.<br><b>${cuMot(c)[3]}</b></div></div>
    ${dias}
    ${resp.length ? `<div class="cu-pag cu-maestro"><h2>Hoja para el maestro · respuestas</h2><p class="cu-q">No se entrega a la familia. Revise el material antes de imprimirlo.</p>${resp.map(x => `<p class="cu-q">${esc(x)}</p>`).join("")}</div>` : ""}`; }
 const CU_CSS = `.cu-doc{font:12pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#1d1d1b}
@@ -223,62 +239,86 @@ function cuDemo(plan, gr, mae) { const ej = {
   cuadrado: { titulo: "El cuadrado mágico" }, puntos: { titulo: "¿Qué se esconde?" },
   sinpapel: { titulo: "Para cuando se va la luz", adivinanzas: [{ t: "Salto sin resortes y canto sin guitarra; vivo en el agua y también en la tierra.", r: "la rana" }, { t: "Llevo mi casa a cuestas y camino muy despacio.", r: "el caracol" }], trabalenguas: "Tres ranas tristes trepan tres troncos tras la tormenta.", veoveo: "Uno dice «veo, veo algo que empieza con…» y los demás adivinan qué cosa de la casa es." } };
   const ins = ["Saltarín", "Detective", "Equipo", "Valiente", "Curioso"], tit = ["La ranita Tlali y su charco", "Detectives de la lluvia", "Juntos como hormigas", "El arcoíris de Tlali", "¡Ya casi salimos!"];
-  return { tema: "Los animalitos de la lluvia", mascota: "rana", nombre: "Tlali", familia: "Estas actividades son para los días en que no habrá clases por la lluvia. Acompañen a su hija o hijo con paciencia y, si pueden, jueguen con él." + (mae ? " " + mae + " revisará todo con gusto al regresar." : ""),
-    dias: plan.map((p, i) => ({ titulo: tit[i], saludo: i ? "¡Qué gusto verte otra vez! Hoy tenemos más retos y juegos." : "¡Hola! Soy Tlali. Cuando llueve, ¡yo salgo a cantar! ¿Me acompañas?", insignia: ins[i], acts: p.map(t => Object.assign({ tipo: t, min: cuCat(t) === "sin" ? 10 : 15 }, JSON.parse(JSON.stringify(ej[t])))) })),
+  return { tema: "Los animalitos de la lluvia", mascota: "rana", nombre: "Tlali", familia: "Estas actividades son para los días en que no habrá clases. Acompañen a su hija o hijo con paciencia y, si pueden, jueguen con él." + (mae ? " " + mae + " revisará todo con gusto al regresar." : ""),
+    dias: plan.map((p, i) => ({ titulo: tit[i % 5] + (i > 4 ? " (segunda parte)" : ""), saludo: i ? "¡Qué gusto verte otra vez! Hoy tenemos más retos y juegos." : "¡Hola! Soy Tlali. Cuando llueve, ¡yo salgo a cantar! ¿Me acompañas?", insignia: ins[i % 5], acts: p.map(t => Object.assign({ tipo: t, min: cuCat(t) === "sin" ? 10 : 15 }, JSON.parse(JSON.stringify(ej[t])))) })),
     respuestas: ["Día 1 (ejemplo): 270 cm; 30 renacuajos. Timbiriche y gato: revise con las tablas."] }; }
 
 /* ---------- las vistas ---------- */
 function cuTarjeta(g) { if (!cuAplica(g)) return ""; const n = cuLista().filter(c => c.gid === g.id).length;
-  return `<section class="card mt" style="border:2px solid #378ADD;background:#F3F8FD"><h3>🌧️ Material para días de lluvia</h3><p class="small">Cuando se pronostiquen días de lluvia y sus alumnos no puedan llegar, imprima un cuadernillo ilustrado con actividades y juegos para trabajar en casa, sin luz ni internet.</p><div class="fila mt"><button class="btn p" id="cuIr">${ic("chispa", 16)} ${n ? `Mis cuadernillos (${n})` : "Preparar material"}</button></div></section>`; }
+  return `<section class="card mt" style="border:2px solid #378ADD;background:#F3F8FD"><h3>🌧️ Cuadernillos para contingencias</h3><p class="small">Lluvia, frío, calor, otra contingencia o trabajo a distancia: imprima un cuadernillo ilustrado con actividades y juegos para trabajar en casa, sin luz ni internet. Puede elegir el enfoque y un PDA del programa.</p><div class="fila mt"><button class="btn p" id="cuIr">${ic("chispa", 16)} ${n ? `Mis cuadernillos (${n})` : "Preparar material"}</button></div></section>`; }
 function cuEnlazar() { $("#cuIr") && ($("#cuIr").onclick = () => ir("cuadernos")); }
 VISTAS.cuadernos = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const L = cuLista().filter(c => c.gid === g.id).sort((a, b) => b.f.localeCompare(a.f));
-  return barra("Planeación · " + esc(grNom(g)), "Material para días de lluvia", `<button class="btn s p" id="cuN">${ic("mas", 16)} Nuevo</button>`) + `<main class="wrap">
+  return barra("Planeación · " + esc(grNom(g)), "Cuadernillos para contingencias", `<button class="btn s p" id="cuN">${ic("mas", 16)} Nuevo</button>`) + `<main class="wrap">
    <section class="card mt" style="background:#FFF8EC;border:2px solid #E8A33D"><p class="small">${CU_AVISO}</p></section>
-   <div class="lista mt">${L.map(c => `<button class="it btnit" data-cu="${c.id}"><span class="av" style="background:#E6F1FB">🌧️</span><span class="tx"><b>${esc((c.r && c.r.tema) || "Cuadernillo")}</b><small>${c.grado}.° grado · ${c.dias} ${c.dias === 1 ? "día" : "días"} · ${fCorta(c.f)}${c.repaso ? " · repaso: " + esc(c.repaso) : ""}</small></span>${ic("sig", 18)}</button>`).join("") || `<div class="vacio">Aún no ha preparado material. Toque «Nuevo», elija cuántos días y qué actividades quiere, y Tlami se lo arma listo para imprimir.</div>`}</div>
+   <div class="lista mt">${L.map(c => `<button class="it btnit" data-cu="${c.id}"><span class="av" style="background:#E6F1FB">${cuMot(c)[0]}</span><span class="tx"><b>${esc((c.r && c.r.tema) || "Cuadernillo")}</b><small>${c.grado}.° grado · ${c.dias} ${c.dias === 1 ? "día" : "días"} · ${fCorta(c.f)}${c.motivo && c.motivo !== "lluvia" ? " · " + cuMot(c)[1].toLowerCase() : ""}${c.pda ? " · con PDA" : c.repaso ? " · repaso: " + esc(c.repaso) : ""}</small></span>${ic("sig", 18)}</button>`).join("") || `<div class="vacio">Aún no ha preparado material. Toque «Nuevo», elija cuántos días y qué actividades quiere, y Tlami se lo arma listo para imprimir.</div>`}</div>
    <p class="small muted mt">${ic("check", 14)} Lo que prepare aquí se queda en su celular o su computadora.</p></main>`; };
 ENLAZAR.cuadernos = () => { if (!$("#cuN")) return; $("#cuN").onclick = () => { S.CU = null; ir("cuNuevo"); }; $$("[data-cu]").forEach(b => b.onclick = () => ir("cuaderno", { id: b.dataset.cu })); };
-VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, tipos: CU_DEF.slice(), repaso: "", tema: "", maestro: cuMaestro() };
+/* ---------- PDA del programa (opcional): campo → contenido → PDA del grado ---------- */
+const cuPdaHTML = F => { const P = F.pda || {}; if (typeof PDA === "undefined" || !PDA) return `<p class="small muted">Cargando el programa de estudio…</p>`;
+  const f = faseDe(F.grado), camp = `<div class="chips" id="cuCampo">${CAMPOS.map(c => `<button type="button" class="chip" data-campo="${esc(c)}" aria-pressed="${P.campo === c}">${esc(c)}</button>`).join("")}${P.campo ? `<button type="button" class="chip" data-campo="" aria-pressed="false">✕ Sin PDA</button>` : ""}</div>`;
+  if (!P.campo) return camp; const L = PDA_TXT(PDA, P.campo, f);
+  const sel = `<label class="campo mt"><span>Contenido del Programa Sintético</span><select id="cuCont"><option value="">Elija un contenido…</option>${L.map((c, i) => `<option value="${i}"${P.ci === i ? " selected" : ""}>${esc(c.c)}</option>`).join("")}</select></label>`;
+  if (P.ci == null || !L[P.ci]) return camp + sel; const todos = pdaLista((L[P.ci].pda || {})[F.grado]);
+  return camp + sel + `<div class="campo"><span>PDA de ${F.grado}.° grado <small>· marque uno o varios; si no marca ninguno, se trabaja todo el contenido</small></span>${todos.map((t, i) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--linea,#ddd);border-radius:10px;margin:6px 0;font-size:.92rem"><input type="checkbox" data-pk="${i}"${(P.pk || []).includes(i) ? " checked" : ""} style="margin-top:2px;width:20px;height:20px;min-height:0;flex:none;padding:0"> <span>${esc(t)}</span></label>`).join("") || `<p class="small muted">Este contenido no tiene PDA escritos para el grado; se trabajará el contenido.</p>`}</div>`; };
+const cuPdaTxt = F => { const P = F.pda; if (!P || !P.campo || P.ci == null || typeof PDA === "undefined" || !PDA) return ""; const c = PDA_TXT(PDA, P.campo, faseDe(F.grado))[P.ci]; if (!c) return "";
+  const todos = pdaLista((c.pda || {})[F.grado]), s = (P.pk || []).map(i => todos[i]).filter(Boolean); return `Campo formativo: ${P.campo}. Contenido: ${String(c.c).replace(/[.\s]+$/, "")}.${s.length ? " PDA: " + s.join(" ") : todos.length ? " PDA: " + todos.join(" ") : ""}`; };
+function cuPdaEnlazar(F) { const pintar = () => { $("#cuPda").innerHTML = cuPdaHTML(F); cuPdaEnlazar(F); };
+  $$("#cuCampo [data-campo]").forEach(b => b.onclick = () => { F.pda = b.dataset.campo ? { campo: b.dataset.campo, ci: null, pk: [] } : null; pintar(); });
+  $("#cuCont") && ($("#cuCont").onchange = e => { F.pda.ci = e.target.value === "" ? null : +e.target.value; F.pda.pk = []; pintar(); });
+  $$("#cuPda [data-pk]").forEach(x => x.onchange = () => { const i = +x.dataset.pk, L = F.pda.pk; x.checked ? L.includes(i) || L.push(i) : L.splice(L.indexOf(i), 1); }); }
+VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, motivo: "lluvia", enfoque: "equilibrado", tipos: CU_DEF.slice(), pda: null, repaso: "", tema: "", maestro: cuMaestro() };
   const chips = k => `<div class="chips" data-cat="${k}">${CU_TIPOS[k].map(([t, n]) => `<button type="button" class="chip" data-t="${t}" aria-pressed="${F.tipos.includes(t)}">${esc(n)}</button>`).join("")}</div>`;
-  return barra("Material para días de lluvia", "Preparar cuadernillo") + `<main class="wrap mt">
+  return barra("Cuadernillos para contingencias", "Preparar cuadernillo") + `<main class="wrap mt">
    <section class="card" style="background:#FFF8EC;border:2px solid #E8A33D"><p class="small">${CU_AVISO}</p></section>
-   <section class="card"><h3>¿Para quién y cuántos días?</h3>
+   <section class="card"><h3>1. ¿Por qué no habrá clases?</h3><p class="small muted mb">Con esto Tlami ajusta las historias, el tema y el aviso de seguridad para la familia.</p>
+    <div class="chips" id="cuMot">${Object.keys(CU_MOT).map(k => `<button type="button" class="chip" data-m="${k}" aria-pressed="${k === F.motivo}">${CU_MOT[k][0]} ${CU_MOT[k][1]}</button>`).join("")}</div></section>
+   <section class="card"><h3>2. ¿Para quién y cuántos días?</h3>
     ${g.grados.length > 1 ? `<div class="campo"><span>Grado</span><div class="chips" id="cuG">${g.grados.map(x => `<button type="button" class="chip" data-g="${x}" aria-pressed="${x === F.grado}">${x}.° grado</button>`).join("")}</div></div>` : `<p class="small">${F.grado}.° grado · ${esc(g.escuela || "")}</p>`}
-    <div class="campo mt"><span>Días sin clases que se esperan</span><div class="chips" id="cuD">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip" data-d="${n}" aria-pressed="${n === F.dias}">${n} ${n === 1 ? "día" : "días"}</button>`).join("")}</div></div></section>
-   <section class="card"><h3>¿Qué actividades quiere?</h3><p class="small muted mb">Cada día lleva pocas cosas (unos 60 minutos): dos actividades, un juego para dos y un reto para jugar solo. Toque para quitar o agregar.</p>
+    <div class="campo mt"><span>Días de actividades</span><div class="chips" id="cuD">${CU_DIAS.map(n => `<button type="button" class="chip" data-d="${n}" aria-pressed="${n === F.dias}">${n} ${n === 1 ? "día" : "días"}${n === 10 ? " · 2 semanas" : ""}</button>`).join("")}</div></div>
+    <p class="small muted">Cada día trae unos 60 minutos de trabajo. Con 10 días, Tlami lo prepara en dos partes y tarda un poco más.</p></section>
+   <section class="card"><h3>3. ¿Hacia dónde lo quiere?</h3><p class="small muted mb">Elija el sentido del cuadernillo: Tlami escoge las actividades y los juegos que van con él.</p>
+    <div class="chips" id="cuEnf">${CU_ENF.map(([k, n]) => `<button type="button" class="chip" data-e="${k}" aria-pressed="${k === F.enfoque}">${n}</button>`).join("")}</div>
+    <details class="mt"><summary class="small" style="cursor:pointer;font-weight:600">Ajustar las actividades una por una</summary><p class="small muted mb">Cada día lleva pocas cosas: dos actividades, un juego para dos y un reto para jugar solo. Toque para quitar o agregar.</p>
     <div class="campo"><span>Actividades</span>${chips("acad")}</div><div class="campo"><span>Juegos para dos o más <small>· con un hermano, primo o adulto</small></span>${chips("dos")}</div>
-    <div class="campo"><span>Retos para jugar solo</span>${chips("solo")}</div><div class="campo"><span>Sin papel <small>· para cuando se va la luz</small></span>${chips("sin")}</div></section>
-   <section class="card"><h3>Lo que quiere repasar <small class="muted">· opcional</small></h3>
+    <div class="campo"><span>Retos para jugar solo</span>${chips("solo")}</div><div class="campo"><span>Sin papel <small>· para cuando se va la luz</small></span>${chips("sin")}</div></details></section>
+   <section class="card"><h3>4. Trabajar un PDA del programa <small class="muted">· opcional</small></h3><p class="small muted mb">Si elige un PDA, todas las actividades del cuadernillo (lecturas, problemas y juegos) giran en torno a él.</p><div id="cuPda">${cuPdaHTML(F)}</div></section>
+   <section class="card"><h3>5. Últimos detalles <small class="muted">· opcional</small></h3>
     <label class="campo"><span>Maestro(a) del grupo <small>· sale en la portada y en cada hoja</small></span><input id="cuMae" maxlength="80" value="${esc(F.maestro)}" placeholder="Ej. Mtra. Verónica Ortega Ortega"></label>
-    <label class="campo"><span>Contenido para repasar</span><input id="cuRep" maxlength="200" value="${esc(F.repaso)}" placeholder="Ej. fracciones equivalentes, uso de mayúsculas, tablas del 6 al 9"></label>
+    <label class="campo"><span>Algo más que quiera repasar</span><input id="cuRep" maxlength="200" value="${esc(F.repaso)}" placeholder="Ej. fracciones equivalentes, uso de mayúsculas, tablas del 6 al 9"></label>
     <label class="campo"><span>Tema o mascota <small>· si lo deja vacío, Tlami propone uno</small></span><input id="cuTem" maxlength="120" value="${esc(F.tema)}" placeholder="Ej. los animales del campo, una tortuguita del mar"></label>
     <div class="fila fin mt"><button class="btn p tlami-b" id="cuGen">${ic("chispa", 18)} Generar cuadernillo</button></div></section></main>`; };
-ENLAZAR.cuNuevo = () => { const F = S.CU; if (!F || !$("#cuGen")) return; const toggle = (sel, k, f) => $$(sel).forEach(b => b.onclick = () => { f(b); });
-  toggle("#cuG [data-g]", "g", b => { F.grado = +b.dataset.g; $$("#cuG [data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
-  toggle("#cuD [data-d]", "d", b => { F.dias = +b.dataset.d; $$("#cuD [data-d]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+ENLAZAR.cuNuevo = () => { const F = S.CU; if (!F || !$("#cuGen")) return; const uno = (sel, b) => $$(sel).forEach(x => x.setAttribute("aria-pressed", x === b));
+  $$("#cuMot [data-m]").forEach(b => b.onclick = () => { F.motivo = b.dataset.m; uno("#cuMot [data-m]", b); });
+  $$("#cuG [data-g]").forEach(b => b.onclick = () => { const f0 = faseDe(F.grado); F.grado = +b.dataset.g; uno("#cuG [data-g]", b); if (F.pda) { if (faseDe(F.grado) !== f0) F.pda.ci = null; F.pda.pk = []; } $("#cuPda").innerHTML = cuPdaHTML(F); cuPdaEnlazar(F); });
+  $$("#cuD [data-d]").forEach(b => b.onclick = () => { F.dias = +b.dataset.d; uno("#cuD [data-d]", b); });
+  $$("#cuEnf [data-e]").forEach(b => b.onclick = () => { F.enfoque = b.dataset.e; uno("#cuEnf [data-e]", b); F.tipos = (CU_ENF.find(x => x[0] === F.enfoque) || CU_ENF[0])[2].slice(); $$("[data-t]").forEach(x => x.setAttribute("aria-pressed", F.tipos.includes(x.dataset.t))); });
   $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t, i = F.tipos.indexOf(t); i >= 0 ? F.tipos.splice(i, 1) : F.tipos.push(t); b.setAttribute("aria-pressed", i < 0); });
   $("#cuRep").oninput = e => F.repaso = e.target.value; $("#cuMae").oninput = e => F.maestro = e.target.value; $("#cuTem").oninput = e => F.tema = e.target.value;
+  cuPdaEnlazar(F); if (typeof PDA === "undefined" || !PDA) programa().then(() => { if ($("#cuPda")) { $("#cuPda").innerHTML = cuPdaHTML(F); cuPdaEnlazar(F); } });
   $("#cuGen").onclick = () => cuGenerar(gAct(), F); };
 async function cuGenerar(g, F, previo) { if (!F.tipos.some(t => cuCat(t) === "acad")) return toast("Elija al menos una actividad (lectura, problemas…).");
   if (!F.tipos.some(t => ["dos", "solo"].includes(cuCat(t)))) return toast("Elija al menos un juego: así el material es más entretenido.");
-  const plan = cuPlan(F.tipos, F.dias); let R;
-  tlamiEspera(`Tlami está preparando ${F.dias} ${F.dias === 1 ? "día" : "días"} de actividades y juegos para ${F.grado}.° grado. Puede tardar hasta un minuto.`);
-  try { if (DEMO) { await new Promise(r => setTimeout(r, 1200)); R = cuDemo(plan, F.grado, F.maestro); }
-    else { const j = await aulaPost("aulaIA", { modo: "lluvia", grado: F.grado, dias: F.dias, plan, repaso: F.repaso, tema: F.tema, maestro: (F.maestro || "").trim(), escuela: g.escuela || "", lugar: cuLugar(g) }, 180000); R = j.r; } }
-  catch (e) { cerrarDlg(); return tlamiError(e); }
-  cerrarDlg(); if (!R || !(R.dias || []).length) return toast("Tlami no pudo terminar el cuadernillo. Intente de nuevo.");
-  cuArmar(R, F.grado); const c = previo || { id: uid(), gid: g.id }; Object.assign(c, { f: hoy(), grado: F.grado, dias: F.dias, tipos: F.tipos.slice(), repaso: F.repaso.trim(), tema: F.tema.trim(), maestro: (F.maestro || "").trim(), r: R, html: null });
+  const plan = cuPlan(F.tipos, F.dias), pda = cuPdaTxt(F), partes = F.dias > 5 ? [[0, 5], [5, F.dias]] : [[0, F.dias]]; let R = null;
+  try { for (let k = 0; k < partes.length; k++) { const [a, b] = partes[k];
+      tlamiEspera(`Tlami está preparando ${partes.length > 1 ? `la ${k ? "segunda" : "primera"} parte (días ${a + 1} a ${b}) de ` : ""}${F.dias} ${F.dias === 1 ? "día" : "días"} de actividades y juegos para ${F.grado}.° grado. Puede tardar hasta un minuto${partes.length > 1 ? " por parte" : ""}.`);
+      let r; if (DEMO) { await new Promise(x => setTimeout(x, 1200)); r = cuDemo(plan.slice(a, b), F.grado, F.maestro); if (a) r.dias.forEach((d, i) => { d.titulo = cuDemo(plan, F.grado, F.maestro).dias[a + i].titulo; }); }
+      else { const j = await aulaPost("aulaIA", { modo: "lluvia", motivo: F.motivo || "lluvia", enfoque: F.enfoque || "equilibrado", pda, grado: F.grado, dias: b - a, desde: a, plan: plan.slice(a, b), repaso: F.repaso, tema: R ? `${R.tema} (la mascota es ${R.nombre}, ${R.mascota})` : F.tema, previo: R ? R.dias.map(d => d.titulo).join("; ") : "", maestro: (F.maestro || "").trim(), escuela: g.escuela || "", lugar: cuLugar(g) }, 180000); r = j.r; }
+      cerrarDlg(); if (!r || !(r.dias || []).length) { if (!R) return toast("Tlami no pudo terminar el cuadernillo. Intente de nuevo."); toast("Tlami solo pudo preparar la primera parte. Puede generar otra vez para completar.", 6000); break; }
+      if (!R) R = r; else { R.dias = R.dias.concat(r.dias); R.respuestas = (R.respuestas || []).concat(r.respuestas || []); } } }
+  catch (e) { cerrarDlg(); if (!R) return tlamiError(e); toast("Tlami solo pudo preparar la primera parte. Puede generar otra vez para completar.", 6000); }
+  cuArmar(R, F.grado); const c = previo || { id: uid(), gid: g.id }; Object.assign(c, { f: hoy(), grado: F.grado, dias: R.dias.length, motivo: F.motivo || "lluvia", enfoque: F.enfoque || "equilibrado", pda, pdaSel: F.pda && F.pda.ci != null ? JSON.parse(JSON.stringify(F.pda)) : null, tipos: F.tipos.slice(), repaso: F.repaso.trim(), tema: F.tema.trim(), maestro: (F.maestro || "").trim(), r: R, html: null });
   if (!previo) cuLista().push(c); guardar(); if (previo) re(); else ir("cuaderno", { id: c.id }, true);
   toast("<b>Listo.</b> Revíselo antes de imprimir: puede tocar cualquier texto para corregirlo.", 5000); }
 VISTAS.cuaderno = () => { const c = cuDe(S.id); if (!c) return VISTAS.cuadernos(); const g = grDe(c.gid); cuCSS();
-  return barra("Material para días de lluvia", esc((c.r && c.r.tema) || "Cuadernillo"), `<button class="btn s p" id="cuImp">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap mt">
-   <section class="card"><p class="small">${c.grado}.° grado · ${c.dias} ${c.dias === 1 ? "día" : "días"}${c.repaso ? " · repaso: " + esc(c.repaso) : ""}. <b>Revíselo antes de imprimir</b>: toque cualquier texto para corregirlo, sobre todo las respuestas de los problemas.</p>
+  return barra("Cuadernillos para contingencias", esc((c.r && c.r.tema) || "Cuadernillo"), `<button class="btn s p" id="cuImp">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap mt">
+   <section class="card"><p class="small">${c.grado}.° grado · ${c.dias} ${c.dias === 1 ? "día" : "días"}${c.motivo && c.motivo !== "lluvia" ? " · " + cuMot(c)[1].toLowerCase() : ""}${c.pda ? " · con PDA" : c.repaso ? " · repaso: " + esc(c.repaso) : ""}. <b>Revíselo antes de imprimir</b>: toque cualquier texto para corregirlo, sobre todo las respuestas de los problemas.</p>
     <div class="fila mt"><button class="btn s" id="cuBN">${ic("impr", 16)} Imprimir en blanco y negro (para colorear)</button><button class="btn s tlami-b" id="cuOtra">${ic("chispa", 16)} Generar otro</button><button class="btn s r" id="cuB">${ic("basura", 16)} Borrar</button></div></section>
    <div class="cu-doc" id="cuDoc" contenteditable="true" spellcheck="false">${c.html || cuHTML(c, g)}</div></main>`; };
 ENLAZAR.cuaderno = () => { const c = cuDe(S.id); if (!c || !$("#cuDoc")) return; let t = null;
   $("#cuDoc").oninput = () => { clearTimeout(t); t = setTimeout(() => { c.html = $("#cuDoc").innerHTML; guardar(); }, 600); };
   const imp = bn => imprimir(`<style>@page{size:letter;margin:12mm}${CU_CSS}</style><div class="cu-doc${bn ? " cu-bn" : ""}">${cuPaginar($("#cuDoc").innerHTML, c)}</div>`);
   $("#cuImp").onclick = () => imp(false); $("#cuBN").onclick = () => imp(true);
-  $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "", maestro: c.maestro || cuMaestro() }, c); };
+  $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, motivo: c.motivo || "lluvia", enfoque: c.enfoque || "equilibrado", pda: c.pdaSel ? JSON.parse(JSON.stringify(c.pdaSel)) : null, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "", maestro: c.maestro || cuMaestro() }, c); };
   $("#cuB").onclick = async () => { if (!(await confirmar("Se borrará este cuadernillo de su dispositivo.", "Borrar"))) return; D.cuadernos = cuLista().filter(x => x !== c); guardar(); volver(); }; };
 
 /* ---------- hojas completas: si a una hoja le sobra espacio, se llena con algo útil ---------- */
@@ -293,8 +333,8 @@ function cuRelleno(tipo, disp, c, n) { const gr = c.grado || 3, R = c.r || {}, n
   if (tipo === "colorea") { const h = Math.max(150, Math.min(disp - 60, 340));
     return caja("Para colorear", `Colorea a ${nom} con los colores que tú quieras`, `<div class="cu-c cu-bn">${cuMascota(R.mascota, Math.round(h * 1.2))}</div>`); }
   if (tipo === "letra") { const l = Math.max(1, Math.min(4, Math.floor((disp - 58) / 27)));
-    return caja("Mi mejor letra", "Escribe tu nombre completo y una oración sobre la lluvia", cuLn(l)); }
-  const temas = ["Dibuja a tu familia en un día de lluvia", "Dibuja lo que más te gustó de hoy", `Inventa un amigo para ${nom} y dibújalo`, "Dibuja cómo se ve tu comunidad cuando llueve"], h = Math.max(70, Math.min(disp - 60, 420));
+    return caja("Mi mejor letra", "Escribe tu nombre completo y una oración sobre " + ((c.motivo || "lluvia") === "lluvia" ? "la lluvia" : "lo que hiciste hoy"), cuLn(l)); }
+  const ll = (c.motivo || "lluvia") === "lluvia", temas = [ll ? "Dibuja a tu familia en un día de lluvia" : "Dibuja a tu familia en casa", "Dibuja lo que más te gustó de hoy", `Inventa un amigo para ${nom} y dibújalo`, ll ? "Dibuja cómo se ve tu comunidad cuando llueve" : "Dibuja tu lugar favorito de tu comunidad"], h = Math.max(70, Math.min(disp - 60, 420));
   return caja("Dibujo libre", temas[n % temas.length], `<div class="cu-dib" style="height:${h}px"></div>`); }
 const CU_REL = [["retos", 85], ["gotas", 130], ["colorea", 220], ["letra", 95], ["dibujo", 140]];
 function cuPaginar(html, c) { const caja = document.createElement("div"); caja.className = "cu-doc"; caja.style.cssText = `position:absolute;left:-20000px;top:0;width:${CU_HOJA.w}px`; cuCSS(); caja.innerHTML = html; document.body.appendChild(caja);
