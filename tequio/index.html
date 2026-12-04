@@ -3378,7 +3378,8 @@ function solPintar() {
    Aquí se ordena por escuela y por persona, de todo el tiempo o de un mes. */
 let MED = null, MEDTQ = null;
 async function medCargar() {
-  try { const r = await api('medallero'); MED = r.uso || []; MEDTQ = r.tequio || []; }
+  try { const r = await api('medallero'); MED = r.uso || []; MEDTQ = r.tequio || [];
+    if (!Array.isArray(S.trb)) { try { const r2 = await api('personal'); S.trb = Array.isArray(r2.trb) ? r2.trb : []; } catch (e2) {} } }
   catch (e) {
     const c = $('#med') || $('#medtq'); if (!c) return;
     const app = c.id === 'med' ? 'Tlamatini' : 'Tequio';
@@ -3414,7 +3415,14 @@ function medPintar() {
   const per = MED.map(x => Object.assign({ n: cuenta(x) }, x)).filter(x => x.n > 0).sort((a, b) => b.n - a.n || b.dias - a.dias || a.nombre.localeCompare(b.nombre));
   const porEsc = {};
   per.forEach(x => { const k = x.cct || x.escuela, e = porEsc[k] = porEsc[k] || { escuela: x.escuela, zona: !!x.cct, n: 0, gente: 0 }; e.n += x.n; e.gente++; });
-  const esc_ = Object.values(porEsc).sort((a, b) => b.n - a.n || b.gente - a.gente || a.escuela.localeCompare(b.escuela));
+  /* Proporción: cuántas personas de su plantilla (directivos y docentes, sin personal de apoyo) usan Tlamatini.
+     Así una escuela unitaria o bidocente no queda en desventaja frente a una de organización completa. */
+  const plantilla = {};
+  (Array.isArray(S.trb) ? S.trb : []).filter(t => t.estado !== 'baja').forEach(t => perActivas(t).forEach(pz => {
+    if (!pz.cct || /intend|apoyo|admin|vigil|secretar|conserj|limpieza/i.test(pz.funcion || '')) return;
+    (plantilla[pz.cct] = plantilla[pz.cct] || new Set()).add(t.id); }));
+  Object.entries(porEsc).forEach(([k, e]) => { const tot = plantilla[k] ? plantilla[k].size : 0; e.total = tot; e.prop = tot ? Math.min(1, e.gente / tot) : null; e.porPersona = e.gente ? e.n / e.gente : 0; });
+  const esc_ = Object.values(porEsc).sort((a, b) => (b.prop == null ? -1 : b.prop) - (a.prop == null ? -1 : a.prop) || b.porPersona - a.porPersona || a.escuela.localeCompare(b.escuela));
   const fila = (i, t, sub, n) => `<div class="med-f"><span class="med-p ${i < 3 ? 'o' + (i + 1) : ''}">${i + 1}</span><div class="med-n"><b>${esc(t)}</b><span>${esc(sub)}</span></div><div class="med-c">${n}<small>${n === 1 ? 'documento' : 'documentos'}</small></div></div>`;
   const todos = vista.medTodos, tope = todos ? per.length : 10;
   /* Nombres claros para apartados que Tlamatini registró con su nombre interno */
@@ -3423,7 +3431,7 @@ function medPintar() {
   c.innerHTML = `<div class="med-top"><div><h2>Medallero de Tlamatini</h2><div class="peq mudo">Solo lo ve la Supervisión · documentos generados${mes ? ' en ' + nomMes(mes).toLowerCase() : ' desde que se activó el conteo'}</div></div>
     <select id="med-mes" aria-label="Periodo"><option value="">Todo el tiempo</option>${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${esc(nomMes(m))}</option>`).join('')}</select></div>
     ${per.length ? `<div class="med-cols">
-      <div><h3>Escuelas</h3>${esc_.map((e, i) => fila(i, e.escuela, (e.gente === 1 ? '1 persona' : e.gente + ' personas') + (e.zona ? '' : ' · fuera del directorio de la zona'), e.n)).join('')}</div>
+      <div><h3>Escuelas</h3><p class="peq mudo" style="margin:0 0 6px">Ordenadas por la proporción de su personal que usa Tlamatini, para no poner en desventaja a las escuelas unitarias, bidocentes y multigrado.</p>${esc_.map((e, i) => fila(i, e.escuela, (e.total ? e.gente + ' de ' + e.total + (e.total === 1 ? ' persona' : ' personas') + ' (' + Math.round(e.prop * 100) + ' %)' : (e.gente === 1 ? '1 persona' : e.gente + ' personas') + (e.zona ? ' · plantilla sin capturar' : '')) + (e.zona ? '' : ' · fuera del directorio de la zona'), e.n)).join('')}</div>
       <div><h3>Personas</h3>${per.slice(0, tope).map((x, i) => fila(i, x.nombre, x.escuela + (x.cargo ? ' · ' + x.cargo : '') + ' · ' + (x.dias === 1 ? '1 día de uso' : x.dias + ' días de uso') + (mes ? '' : fav(x)), x.n)).join('')}
         ${per.length > 10 ? `<button class="boton sec" id="med-todos" style="margin-top:10px">${todos ? 'Ver solo los 10 primeros' : 'Ver a las ' + per.length + ' personas'}</button>` : ''}</div>
     </div>` : `<p style="margin:10px 0 0">Aún no hay documentos registrados${mes ? ' en este mes' : ''}. El conteo empieza cuando el personal genera documentos en Tlamatini con su nombre y escuela capturados.</p>`}`;
