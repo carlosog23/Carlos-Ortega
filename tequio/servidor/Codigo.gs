@@ -278,7 +278,8 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 114;   // v114: cuadernillos para contingencias (lluvia, frío, calor, contingencia o trabajo a distancia), con enfoque, PDA del programa y hasta 10 días
+const VERSION = 115;   // v115: los correos de Tlamatini Aula que no alcanzan la cuota del día salen solos al día siguiente a las 6:00
+  //   // v114: cuadernillos para contingencias (lluvia, frío, calor, contingencia o trabajo a distancia), con enfoque, PDA del programa y hasta 10 días
   //   // v113: reenvío del enlace personal en Tlamatini Aula, con descripción y lo más nuevo   // v112: respaldo semanal automático de la hoja de datos (carpeta «Tequio · Respaldos», últimas 8 copias)   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
@@ -6609,7 +6610,16 @@ function tlpEnvioLote_(n) {
   try { bitacora_('tlamatini', '', [], 'Enlaces personales de Tlamatini', enviados + ' enviados, ' + quedan + ' por enviar' + (errores.length ? ' · errores: ' + errores.slice(0, 3).join('; ') : '')); } catch (e) {}
   return { enviados: enviados, quedan: quedan, errores: errores.slice(0, 10) };
 }
-function tlpEnvioDiario_() { const cfg = JSON.parse(tlpProps_().getProperty('TLP_AUTO') || 'null'); if (cfg && cfg.activo) tlpEnvioLote_(cfg.porDia); }
+function tlpEnvioDiario_() { const cfg = JSON.parse(tlpProps_().getProperty('TLP_AUTO') || 'null'); if (cfg && cfg.activo) tlpEnvioLote_(cfg.porDia); tlpAulaCola_(); }
+// v115: envía los correos de Tlamatini Aula que quedaron pendientes por la cuota del día anterior
+function tlpAulaCola_() { const P = tlpProps_(), cola = JSON.parse(P.getProperty('TLP_AULA_COLA') || '[]'); if (!cola.length) return;
+  const l = leer_('trb'), quedan = [], hechos = [];
+  cola.forEach(id => { const t = l.find(r => r.id === id); let x = tlpDe_(id); if (!t || t.estado === 'baja' || !x || x.anulado || x.aula) return;
+    if (MailApp.getRemainingDailyQuota() < 1) return quedan.push(id);
+    try { tlpCorreo_(Object.assign({}, t, { correoInst: String(t.correoInst || '').trim() }), x.tok, 'aula'); x.aula = new Date().toISOString(); P.setProperty('tlpT-' + id, JSON.stringify(x)); hechos.push(tlpNombre_(t)); }
+    catch (e) { quedan.push(id); bitacora_('tlamatini', '', [], 'Correo de Tlamatini Aula', tlpNombre_(t) + ': ' + e.message); } });
+  P.setProperty('TLP_AULA_COLA', JSON.stringify(quedan));
+  if (hechos.length) bitacora_('tlamatini', '', [], 'Correo de Tlamatini Aula (envío automático)', hechos.length + ' enviados: ' + hechos.join(', ')); }
 function escuelasTlp_(t) { const dir = leer_('dir'); return tlpActivas_(t).map(p => { const c = dir.find(r => r.tipo === 'director' && r.cct === p.cct) || {}; return String(c.escuela || p.cct).replace(/^(escuela\s+primaria|esc\.?\s*prim\.?)\s+/i, 'Esc. Prim. '); }).filter((v, i, a) => a.indexOf(v) === i); }
 const TLP_ACCIONES = {
   // Estado de los enlaces de todo el personal activo
@@ -6635,6 +6645,9 @@ const TLP_ACCIONES = {
       catch (e) { errores.push(tlpNombre_(t) + ': ' + e.message); }
       P.setProperty('tlpT-' + id, JSON.stringify(x));
     });
+    // v115: los correos de Tlamatini Aula que no alcanzaron la cuota del día salen solos al día siguiente (tarea diaria de las 6:00)
+    if (d.app === 'aula') { const cola = JSON.parse(P.getProperty('TLP_AULA_COLA') || '[]'), pend = ids.filter(id => { const x = tlpDe_(id); return !(x && x.aula); });
+      P.setProperty('TLP_AULA_COLA', JSON.stringify(cola.concat(pend).filter((v, i, a) => a.indexOf(v) === i).filter(id => pend.indexOf(id) >= 0 || cola.indexOf(id) >= 0).filter(id => { const x = tlpDe_(id); return !(x && x.aula); }))); }
     return Object.assign({ enviados: enviados, pendientes: pendientes, sinCorreo: sinCorreo, errores: errores.slice(0, 10) }, TLP_ACCIONES.tlpEstado(yo));
   },
   // Copia el enlace de una persona (para mandarlo por WhatsApp si no tiene correo)
