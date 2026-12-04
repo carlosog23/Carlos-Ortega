@@ -26,6 +26,11 @@ function llEstadoTxt(c) { if (!c) return ""; return c.estado === "validado" ? "Q
   : "Su información está en validación por su director(a) y por el supervisor escolar."; }
 const llDia = k => { const d = dF(k); return DSEM_L[d.getDay()] + " " + fLarga(k); };
 const llCuando = a => (a.hasta && a.hasta !== a.desde ? `del ${llDia(a.desde)} al ${llDia(a.hasta)}` : (a.desde === hoy() ? "hoy, " : "el ") + llDia(a.desde)) + (a.turno === "M" ? ", turno matutino" : a.turno === "V" ? ", turno vespertino" : "");
+/* v116: clases a distancia por una contingencia en la escuela (inundación, daños…): los alumnos no asisten y el docente atiende a su grupo a distancia */
+const llEsc = a => a && a.tipo === "escuela", llMotT = a => String(a.motivo || "una contingencia").toLowerCase();
+const llTit = a => llEsc(a) ? "⚠️ Clases a distancia por " + llMotT(a) : "🌧️ Trabajo a distancia por lluvia";
+const llTxt = a => llEsc(a) ? `Por <b>${esc(llMotT(a))}</b> en la escuela${a.escuelas ? " (" + esc(a.escuelas) + ")" : ""}, los alumnos <b>no asistirán ${esc(llCuando(a))}</b>, para no ponerlos en riesgo. Usted <b>${a.lugar === "casa" ? "trabajará desde casa" : "trabajará en la escuela"}</b> y atenderá a su grupo con actividades a distancia.`
+  : `Por su seguridad, la Supervisión le indica <b>quedarse a trabajar a distancia ${esc(llCuando(a))}</b>. No se arriesgue a salir.`;
 function llGuardarLocal() { try { localStorage.setItem(LL_CLAVE, JSON.stringify(LL)); } catch (e) {} }
 async function llCargar(repintar) { if (!llAplica() || DEMO || navigator.onLine === false) return;
   try { const r = await aulaPost("llMio", {}, 30000); const antes = JSON.stringify(LL && [LL.censo, LL.avisos]); LL = { perfil: r.perfil, censo: r.censo, avisos: r.avisos || [], f: Date.now() }; llGuardarLocal();
@@ -35,11 +40,11 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ---------- tarjeta del inicio ---------- */
 function llTarjeta() { if (!llAplica() || !LL) return ""; const p = llPend(), h = llHechos();
-  if (p.length) { const a = p[0]; return `<section class="card mt" style="border:2px solid #24427A;background:#EEF3FA"><h3>🌧️ Trabajo a distancia por lluvia</h3>
-    <p>Por su seguridad, la Supervisión le indica <b>quedarse a trabajar a distancia ${esc(llCuando(a))}</b>. No se arriesgue a salir.</p>
+  if (p.length) { const a = p[0]; return `<section class="card mt" style="border:2px solid #24427A;background:#EEF3FA"><h3>${llTit(a)}</h3>
+    <p>${llTxt(a)}</p>
     ${a.mensaje ? `<p class="small mt" style="white-space:pre-line;background:#fff;border-radius:12px;padding:10px 12px">${esc(a.mensaje)}</p>` : ""}
     <div class="fila mt"><button class="btn p" id="llAv" data-ll="${esc(a.id)}">${ic("lapiz", 16)} Registrar cómo trabajaré</button></div></section>`; }
-  if (h.length) { const a = h[0]; return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>🌧️ Trabaja a distancia ${esc(llCuando(a))}</b><p class="small muted">Ya registró cómo trabajará. La Supervisión ya lo vio en Tequio.</p></div><button class="btn s" id="llAv" data-ll="${esc(a.id)}">Ver o cambiar</button></section>`; }
+  if (h.length) { const a = h[0]; return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${llEsc(a) ? "⚠️ Clases a distancia" : "🌧️ Trabaja a distancia"} ${esc(llCuando(a))}</b><p class="small muted">Ya registró cómo trabajará. La Supervisión ya lo vio en Tequio.</p></div><button class="btn s" id="llAv" data-ll="${esc(a.id)}">Ver o cambiar</button></section>`; }
   if (LL.censo && DEMO) return `<section class="card mt" style="border-left:5px dashed #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Demostración</b><p class="small muted">Así le llegaría el aviso el día que la Supervisión active el trabajo a distancia por lluvia.</p></div><button class="btn s" id="llDemoAv">Ver el aviso</button></section>`;
   if (LL.censo || D.cfg.llNo) return "";
   return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>¿Se le dificulta llegar a su escuela cuando llueve mucho?</b><p class="small muted">Inscríbase en el censo por lluvias de la Supervisión: si las condiciones no son favorables, le avisaremos para que trabaje a distancia, por su seguridad. Su información será validada por su director(a) y por el supervisor escolar.</p></div>
@@ -84,18 +89,18 @@ ENLAZAR.lluvia = () => { $("#llRe") && ($("#llRe").onclick = async () => { toast
 
 /* ---------- el aviso: cómo trabajará a distancia ---------- */
 function llPlanDe(a) { const out = []; D.planes.forEach(p => (p.sesiones || []).forEach((s, i) => { if (s.fecha >= a.desde && s.fecha <= (a.hasta || a.desde)) out.push(`${fCorta(s.fecha)}: ${p.titulo} (sesión ${i + 1}${s.fase ? " · " + s.fase : ""})`); })); return out; }
-VISTAS.llAviso = () => { const a = ((LL && LL.avisos) || []).find(x => x.id === S.id), cab = barra("Censo por lluvias", "Trabajo a distancia");
+VISTAS.llAviso = () => { const a = ((LL && LL.avisos) || []).find(x => x.id === S.id), cab = barra(llEsc(a) ? "Contingencia en la escuela" : "Censo por lluvias", "Trabajo a distancia");
   if (!a) return cab + `<main class="wrap mt"><section class="card"><p>Este aviso ya no está vigente.</p></section></main>`;
   const mo = new Set(a.modos || []), pl = llPlanDe(a);
-  return cab + `<main class="wrap mt"><section class="card" style="border:2px solid #24427A;background:#EEF3FA"><h3>🌧️ Quédese a trabajar a distancia</h3><p>Por su seguridad, la Supervisión le indica trabajar a distancia <b>${esc(llCuando(a))}</b>.</p>${a.mensaje ? `<p class="small mt" style="white-space:pre-line">${esc(a.mensaje)}</p>` : ""}</section>
+  return cab + `<main class="wrap mt"><section class="card" style="border:2px solid #24427A;background:#EEF3FA"><h3>${llEsc(a) ? llTit(a) : "🌧️ Quédese a trabajar a distancia"}</h3><p>${llEsc(a) ? llTxt(a) : `Por su seguridad, la Supervisión le indica trabajar a distancia <b>${esc(llCuando(a))}</b>.`}</p>${a.mensaje ? `<p class="small mt" style="white-space:pre-line">${esc(a.mensaje)}</p>` : ""}</section>
    <section class="card"><h3>¿Cómo va a trabajar con su grupo?</h3>
     <div class="campo"><span>Forma de trabajo <small>· puede tocar varias</small></span><div class="chips" id="llMo">${LL_MOD.map(([k, t]) => `<button type="button" class="chip" data-mo="${k}" aria-pressed="${mo.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Qué trabajará y cómo dará seguimiento</span><textarea class="area" id="llFo" maxlength="900" style="min-height:120px" placeholder="Ej. Envío por WhatsApp a las familias la lectura de la página 34 y dos problemas de fracciones; los alumnos mandan foto de su trabajo y lo reviso en la tarde.">${esc(a.forma || "")}</textarea></label>
-    ${pl.length ? `<button class="btn s" id="llPl">${ic("plan", 16)} Usar mi planeación de esos días</button>` : ""}${typeof cuAplica === "function" && cuAplica(gAct()) ? ` <button class="btn s" id="llCu">🌧️ Preparar cuadernillo para mis alumnos</button>` : ""}
+    ${pl.length ? `<button class="btn s" id="llPl">${ic("plan", 16)} Usar mi planeación de esos días</button>` : ""}${typeof cuAplica === "function" && cuAplica(gAct()) ? ` <button class="btn s" id="llCu">📒 Preparar cuadernillo para mis alumnos</button>` : ""}
     <div class="fila fin mt"><button class="btn p" id="llEn">${ic("check", 18)} ${a.enterado ? "Guardar cambios" : "Enterado, así trabajaré"}</button></div></section></main>`; };
 ENLAZAR.llAviso = () => { if (!$("#llEn")) return; const a = LL.avisos.find(x => x.id === S.id), mo = new Set(a.modos || []);
   $$("#llMo [data-mo]").forEach(b => b.onclick = () => { const k = b.dataset.mo; mo.has(k) ? mo.delete(k) : mo.add(k); b.setAttribute("aria-pressed", mo.has(k)); });
-  $("#llCu") && ($("#llCu").onclick = () => ir("cuadernos"));
+  $("#llCu") && ($("#llCu").onclick = () => { const a = ((LL && LL.avisos) || []).find(x => x.id === S.id); window.CU_PRE = { motivo: llEsc(a) ? "contingencia" : "lluvia" }; S.CU = null; ir("cuNuevo"); });
   $("#llPl") && ($("#llPl").onclick = () => { const t = $("#llFo"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + "Trabajaré lo planeado:\n" + llPlanDe(a).join("\n"); t.focus(); });
   $("#llEn").onclick = async () => { if (!mo.size) return toast("Toque cómo va a trabajar a distancia."); if (val("llFo").trim().length < 15) return toast("Describa en unas líneas lo que trabajará con su grupo.");
     const b = $("#llEn"); b.disabled = true; toast("Enviando a la Supervisión…", 8000);

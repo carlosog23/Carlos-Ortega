@@ -1298,7 +1298,7 @@ function pestanasTodas() {
   l.push(['relweb', 'Claves RELweb', 'i-candado']);
   if (esAdmin()) l.push(['correos', 'Correo de la Supervisión', 'i-correo']);
   if (esAdmin()) l.push(['permisos', 'Permisos', 'i-reloj']);
-  if (esAdmin()) l.push(['lluvias', 'Censo por lluvias', 'i-pend']);
+  if (esAdmin()) l.push(['lluvias', 'Lluvias y contingencias', 'i-pend']);
   if (esMesa()) l.push(['consultas', 'Consultas', 'i-chk']);
   l.push(['ppie', 'Protocolos PPIE', 'i-pend']);
   if (esAdmin()) l.push(['responder', 'Responder mensajes', 'i-wa']);
@@ -7159,7 +7159,8 @@ async function llCargarT() {
   if (vista.tab === 'lluvias') vLluvias();
 }
 function llWa(p, a) { if (!p.celular) return '';
-  const t = a ? `${p.nombre}: por las condiciones del tiempo y por su seguridad, la Supervisión le indica quedarse a trabajar a distancia ${llCuandoT(a)}. No se arriesgue a salir. Por favor, abra Tlamatini Aula y registre cómo va a trabajar con su grupo: ${LL_AULA}`
+  const t = a && a.tipo === 'escuela' ? `${p.nombre}: por ${String(a.motivo || 'una contingencia').toLowerCase()} en la escuela, los alumnos no asistirán ${llCuandoT(a)}; usted ${a.lugar === 'casa' ? 'trabajará desde casa' : 'trabajará en la escuela'} con actividades a distancia para su grupo. Por favor, abra Tlamatini Aula y registre cómo va a trabajar: ${LL_AULA}`
+    : a ? `${p.nombre}: por las condiciones del tiempo y por su seguridad, la Supervisión le indica quedarse a trabajar a distancia ${llCuandoT(a)}. No se arriesgue a salir. Por favor, abra Tlamatini Aula y registre cómo va a trabajar con su grupo: ${LL_AULA}`
     : `${p.nombre}: le escribe la Supervisión por el censo por lluvias.`;
   return `<a class="boton sec chico" href="${waUrl(p.celular, t)}" target="_blank" rel="noopener" title="WhatsApp">${ico('i-wa')}WhatsApp</a>`; }
 /* ---------- pronóstico de 8 días en el censo por lluvias (Open-Meteo: gratis, sin clave) ---------- */
@@ -7339,7 +7340,7 @@ function susModal() {
 function vLluvias() {
   if (esDirector()) return vLluviasDir();
   if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
-  const listo = LLD && !LLD.error, cab = `<div class="titulo-vista"><h1>Censo por lluvias</h1><div class="acciones">${listo ? `<button class="boton sec" id="ll-ins">${ico('i-mas')}Inscribir a alguien</button>` : ''}${listo && LLD.censo.length ? `<button class="boton" id="ll-act">${ico('i-mas')}Activar trabajo a distancia</button>` : ''}<button class="boton sec" id="ll-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
+  const listo = LLD && !LLD.error, cab = `<div class="titulo-vista"><h1>Lluvias y contingencias</h1><div class="acciones">${listo ? `<button class="boton" id="ll-esc">${ico('i-mas')}Clases a distancia en una escuela</button><button class="boton sec" id="ll-ins">${ico('i-mas')}Inscribir a alguien</button>` : ''}${listo && LLD.censo.length ? `<button class="boton" id="ll-act">${ico('i-mas')}Activar trabajo a distancia</button>` : ''}<button class="boton sec" id="ll-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
   if (!(cfg && cfg.demo) && (S.version || 0) < LL_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${LL_VER}) para el censo por lluvias.</div>`; return; }
   if (!LLD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando el censo…</div>'; llCargarT(); return; }
   if (LLD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><p style="margin-top:0">${esc(LLD.error)}</p></div>`; $('#ll-rec').onclick = () => { LLD = null; vLluvias(); }; return; }
@@ -7348,8 +7349,8 @@ function vLluvias() {
   const escOrden = Object.keys(porEsc).sort((a, b) => String(porEsc[a].escuela).localeCompare(String(porEsc[b].escuela), 'es'));
   const tarjAct = a => { const P = a.personas || [], ok = P.filter(p => p.enterado).length;
     return `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid #24427A">
-      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:17px">🌧️ Trabajo a distancia ${esc(llCuandoT(a))}</b>
-        <div class="peq mudo">${a.ccts && a.ccts.length ? esc(a.ccts.map(nombreEscuela).join(', ')) : 'Todo el censo'} · activó ${esc(a.creadoNombre || '')} · ${esc(fechaHora(a.creado))}${a.avisados ? ' · avisados: ' + esc(a.avisados) : ''}</div>
+      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:17px">${a.tipo === 'escuela' ? `⚠️ Clases a distancia por ${esc(String(a.motivo || 'contingencia').toLowerCase())} ${esc(llCuandoT(a))}` : `🌧️ Trabajo a distancia ${esc(llCuandoT(a))}`}</b>
+        <div class="peq mudo">${a.ccts && a.ccts.length ? esc(a.ccts.map(nombreEscuela).join(', ')) : 'Todo el censo'}${a.tipo === 'escuela' ? ' · alumnos en casa · el personal trabaja ' + (a.lugar === 'casa' ? 'desde casa' : 'en la escuela') : ''} · activó ${esc(a.creadoNombre || '')} · ${esc(fechaHora(a.creado))}${a.avisados ? ' · avisados: ' + esc(a.avisados) : ''}</div>
         ${a.mensaje ? `<div class="peq" style="margin-top:6px;white-space:pre-line">${esc(a.mensaje)}</div>` : ''}</div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip ${ok === P.length ? 'ok' : 'aviso'}">${ok} de ${P.length} confirmaron</span>${llVigente(a) ? `<button class="boton sec chico" data-llc="${esc(a.id)}">Cancelar</button>` : a.cancelada ? '<span class="chip">Cancelada</span>' : ''}</div></div>
       <div style="margin-top:10px">${P.map(p => `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuelas || '')}${p.comunidad ? ' · ' + esc(p.comunidad) : ''}</span>
@@ -7367,6 +7368,7 @@ function vLluvias() {
     ${pasadas.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Historial · ${pasadas.length}</summary><div style="margin-top:10px">${pasadas.map(tarjAct).join('')}</div></details>` : ''}`;
   $('#ll-rec').onclick = () => { LLD = null; vLluvias(); };
   if ($('#ll-act')) $('#ll-act').onclick = () => llActivarModal();
+  if ($('#ll-esc')) $('#ll-esc').onclick = () => llEscuelaModal();
   if ($('#ll-ins')) $('#ll-ins').onclick = () => llInscribirModal();
   pronPintar(); susPintar();
   const conDemo = fn => cfg && cfg.demo ? aviso('En la demostración no se envían avisos.') : fn();
@@ -7437,6 +7439,33 @@ function llInscribirForm(x) { if (!x) return; const c = LLD.censo.find(p => p.id
     if (cfg && cfg.demo) { cerrarModal(); return aviso('En la demostración no se guarda ni se envía nada.'); }
     const r = await conCarga(() => api('llInscribir', { id: x.id, censo })); if (!r) return; cerrarModal(); LL_PADRON = null;
     LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso(`<b>${esc(x.nombre)}</b> quedó inscrito(a) en el censo.${r.avisado ? ' Le llegó un correo a ' + esc(r.avisado) + '.' : ''} Su dirección recibió el aviso para validar.`, 'ok', 7000); }; }
+/* ---------- clases a distancia en una o varias escuelas completas por una contingencia (servidor v116) ---------- */
+const LLE_VER = 116, LLE_APOYO = /intend|apoyo|admin|vigil|secretar|conserj|limpieza/i;
+async function llEscuelaModal() {
+  if (!(cfg && cfg.demo) && (S.version || 0) < LLE_VER) return aviso(`Falta actualizar el servidor de Tequio (versión ${LLE_VER}).`, 'mal');
+  if (!Array.isArray(S.trb)) { const ok = await conCarga(async () => { const r = await api('personal'); S.trb = Array.isArray(r.trb) ? r.trb : []; return true; }); if (!ok) return; }
+  const escs = directores(), gente = (cct, tu) => S.trb.filter(t => t.estado !== 'baja' && perActivas(t).some(p => p.cct === cct && !LLE_APOYO.test(p.funcion || '') && (!tu || !p.turno || String(p.turno).charAt(0).toUpperCase() === tu))).length;
+  modal('Clases a distancia en una escuela', `<p class="peq mudo" style="margin-top:0">Para una contingencia en la escuela (inundación, daño en el edificio, falta de agua o de luz…): <b>los alumnos no asisten</b> y <b>todo el personal</b> (directivos y docentes) atiende a sus grupos con actividades a distancia. A cada quien le llega un correo y un aviso en Tlamatini Aula para registrar cómo trabajará; a la dirección, la lista y la indicación de avisar a las familias.</p>
+    <div class="campo"><span class="et">Escuela o escuelas</span><div class="casillas" id="lle-escs">${escs.map(e => `<label class="casilla"><input type="checkbox" value="${esc(e.cct)}"><span>${esc(e.escuela)}${e.turno ? ' · ' + esc(e.turno) : ''} <span class="mudo">(${gente(e.cct, '')})</span></span></label>`).join('')}</div></div>
+    <div class="campo"><label for="lle-mot">Motivo</label><input id="lle-mot" maxlength="120" value="Inundación" list="lle-mots"><datalist id="lle-mots"><option value="Inundación"><option value="Daños en el edificio"><option value="Falta de agua"><option value="Falta de luz"><option value="Fumigación"><option value="Riesgo en la comunidad"></datalist></div>
+    ${diaAplHtml('lle')}
+    <div class="campo"><span class="et">¿Dónde trabajará el personal?</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="lle-lu"><button type="button" class="boton chico" data-lu="escuela">En la escuela (área segura)</button><button type="button" class="boton sec chico" data-lu="casa">Desde casa</button></div></div>
+    <div class="campo"><span class="et">Turno</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="lle-tu">${[['', 'Todos los turnos'], ['M', 'Solo matutino'], ['V', 'Solo vespertino']].map(([k, t]) => `<button type="button" class="boton ${k ? 'sec' : ''} chico" data-tu="${k}">${t}</button>`).join('')}</div></div>
+    <div class="campo"><label for="lle-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="lle-msj" style="min-height:90px" placeholder="Ej. La mitad del patio y dos aulas están inundadas. Mientras baja el agua, los alumnos se quedan en casa; preparen un cuadernillo para cada grupo y avisen a las familias."></textarea></div>
+    <p class="peq" id="lle-n"></p>`, '<button class="boton sec" id="lle-no">Cancelar</button><button class="boton" id="lle-si">Activar y avisar</button>');
+  const dia = diaAplEnlazar('lle', ''); let turno = '', lugar = 'escuela';
+  const elegidas = () => $$('#lle-escs input').filter(x => x.checked).map(x => x.value);
+  const cuenta = () => { const s = elegidas(), n = s.reduce((k, c) => k + gente(c, turno), 0); $('#lle-n').innerHTML = s.length ? (n ? `Se avisará a <b>${n}</b> ${n === 1 ? 'persona' : 'personas'} del personal y a ${s.length === 1 ? 'la dirección' : 'las ' + s.length + ' direcciones'}.` : 'No hay personal registrado en esa escuela y turno.') : 'Elija al menos una escuela.'; return s.length && n; };
+  $$('#lle-escs input').forEach(x => x.onchange = cuenta);
+  $$('#lle-tu [data-tu]').forEach(b => b.onclick = () => { turno = b.dataset.tu; $$('#lle-tu [data-tu]').forEach(x => x.classList.toggle('sec', x !== b)); cuenta(); });
+  $$('#lle-lu [data-lu]').forEach(b => b.onclick = () => { lugar = b.dataset.lu; $$('#lle-lu [data-lu]').forEach(x => x.classList.toggle('sec', x !== b)); });
+  cuenta(); $('#lle-no').onclick = cerrarModal;
+  $('#lle-si').onclick = async () => { const dd = dia(); if (!dd) { $('#lle-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día o días aplica.', 'mal'); }
+    if (!cuenta()) return aviso('Elija la escuela.', 'mal'); const mot = $('#lle-mot').value.trim(); if (mot.length < 3) return aviso('Escriba el motivo.', 'mal');
+    const d = { tipo: 'escuela', ccts: elegidas(), motivo: mot, lugar, turno, desde: dd.desde, hasta: dd.hasta, mensaje: $('#lle-msj').value };
+    cerrarModal(); if (cfg && cfg.demo) return aviso('En la demostración no se envían avisos.');
+    const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vista.tab = 'lluvias'; vLluvias(); aviso('<b>Clases a distancia activadas.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 9000); };
+}
 function llActivarModal(fecha, cctSolo) {
   const TODOS = LLD.censo.filter(p => p.estado !== 'no'), nPend = TODOS.filter(p => !p.estado).length, porEsc = {};
   TODOS.forEach(p => (p.escuelas || []).forEach(e => (porEsc[e.cct] = porEsc[e.cct] || { escuela: e.escuela, turno: e.turno || '', n: 0 }).n++)); let C = TODOS;

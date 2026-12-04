@@ -267,7 +267,7 @@ function cuPdaEnlazar(F) { const pintar = () => { $("#cuPda").innerHTML = cuPdaH
   $$("#cuCampo [data-campo]").forEach(b => b.onclick = () => { F.pda = b.dataset.campo ? { campo: b.dataset.campo, ci: null, pk: [] } : null; pintar(); });
   $("#cuCont") && ($("#cuCont").onchange = e => { F.pda.ci = e.target.value === "" ? null : +e.target.value; F.pda.pk = []; pintar(); });
   $$("#cuPda [data-pk]").forEach(x => x.onchange = () => { const i = +x.dataset.pk, L = F.pda.pk; x.checked ? L.includes(i) || L.push(i) : L.splice(L.indexOf(i), 1); }); }
-VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, motivo: "lluvia", enfoque: "equilibrado", tipos: CU_DEF.slice(), pda: null, repaso: "", tema: "", maestro: cuMaestro() };
+VISTAS.cuNuevo = () => { const g = gAct(); if (!cuAplica(g)) return VISTAS.planes(); const F = S.CU = S.CU || { grado: g.grados[0], dias: 3, motivo: (window.CU_PRE && window.CU_PRE.motivo) || "lluvia", enfoque: "equilibrado", tipos: CU_DEF.slice(), pda: null, repaso: "", tema: "", maestro: cuMaestro() };
   const chips = k => `<div class="chips" data-cat="${k}">${CU_TIPOS[k].map(([t, n]) => `<button type="button" class="chip" data-t="${t}" aria-pressed="${F.tipos.includes(t)}">${esc(n)}</button>`).join("")}</div>`;
   return barra("Cuadernillos para contingencias", "Preparar cuadernillo") + `<main class="wrap mt">
    <section class="card" style="background:#FFF8EC;border:2px solid #E8A33D"><p class="small">${CU_AVISO}</p></section>
