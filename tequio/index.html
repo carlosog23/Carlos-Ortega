@@ -1366,7 +1366,7 @@ function campoShell(offline) {
     <header class="barra"><div class="envoltura"><a class="marca" href="#" id="ap-inicio"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>Visitas</b><small>Tequio · ${esc(ZONA.nombreNo || '')}</small></div></a>
     <div class="yo"><b>${esc(nombreCorto(S.yo.nombre))}</b><span>${S.yo.rol === 'admin' ? 'Supervisión Escolar' : 'Mesa Técnica'}</span></div></div></header>
     <main><div class="envoltura" style="max-width:760px;margin:0 auto;padding:14px 16px 28px"><div id="vista"></div></div></main>
-    <footer style="text-align:center;color:#6A5C4C;font-size:13px;line-height:1.5;padding:6px 16px 0">${ZONA.logoZona && (!/^data:/.test(ZONA.logoZona) || ZONA.logoZona.length > 300) ? `<img src="${esc(ZONA.logoZona)}" alt="" style="height:44px;width:auto;display:block;margin:0 auto 6px">` : ''}<b style="color:var(--indigo)">${esc(ZONA.nombreNo)}</b><br>${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${ZONA.lemaZona ? ' · «' + esc(ZONA.lemaZona) + '»' : ''}</footer>
+    <footer style="text-align:center;color:#6A5C4C;font-size:13px;line-height:1.5;padding:6px 16px 0">${ZONA.logoZona && (!/^data:/.test(ZONA.logoZona) || ZONA.logoZona.length > 300) ? `<img src="${esc(ZONA.logoZona)}" alt="" style="height:44px;width:auto;display:block;margin:0 auto 6px">` : ''}<b style="color:var(--indigo)">${esc(ZONA.nombreNo)}</b><br>${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${ZONA.lemaZona ? ' · «' + esc(ZONA.lemaZona) + '»' : ''}<br><a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></footer>
     <div class="firma-autor" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px 26px"><span style="font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b7685">Desarrollada por</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></div>`;
   $('#ap-inicio').onclick = e => { e.preventDefault(); cmpIr({ pant: 'inicio' }); };
   vista.tab = 'campo'; if (!vista.cmp) vista.cmp = { pant: 'inicio' };
@@ -1392,7 +1392,7 @@ function pintar() {
   <aside class="lateral" id="lateral" aria-label="Secciones">${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
   <div><main><div class="envoltura">${migasSec(tabs)}<div id="vista"></div></div></main>
-  <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)}</div>
+  <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)} · <a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></div>
   </div></div>`;
   $$('[data-grp]').forEach(b => b.onclick = () => { const g = b.parentElement, ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', ab); ab ? latAbiertos.add(b.dataset.grp) : latAbiertos.delete(b.dataset.grp); try { localStorage.setItem('tequio.lat', JSON.stringify([...latAbiertos])); } catch (e) {} });
   $('#b-menu').onclick = () => $('#marco').classList.add('lat-abierta');

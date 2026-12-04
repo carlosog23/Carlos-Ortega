@@ -442,7 +442,7 @@ function largoTxt(){ const o=S.op; return o.largo==="breve"?"2 a 3 oraciones (de
 function promptCampo(campo,lote,tri,evitar){
   const C=CAMPOS[campo], t=S.tris[tri], asp=t.aspectos.filter(a=>a.campo===campo), o=S.op;
   const momento = {1:"Primer periodo: describe el punto de partida y los primeros avances observados.",2:"Segundo periodo: describe los avances y lo que continúa en proceso a mitad del ciclo.",3:"Tercer periodo: describe los logros alcanzados al cierre del ciclo escolar y lo que conviene seguir fortaleciendo."}[tri];
-  const datos = lote.map(al=>{ const i=S.alumnos.indexOf(al); const d={id:al.id,nombre_de_pila:al.pila,nombre_completo:al.nombre,apertura:APERTURAS[(i*5+CK.indexOf(campo)*3)%APERTURAS.length],valoraciones:Object.fromEntries(resumenVal(al,campo,tri).map(x=>[x.a.id,VL[x.v]]))};
+  const datos = lote.map(al=>{ const i=S.alumnos.indexOf(al); const d={id:al.id,nombre_de_pila:al.pila||String(al.nombre||"").trim().split(/\s+/)[0],apertura:APERTURAS[(i*5+CK.indexOf(campo)*3)%APERTURAS.length],valoraciones:Object.fromEntries(resumenVal(al,campo,tri).map(x=>[x.a.id,VL[x.v]]))};
     if(t.notas[al.id]) d.nota_de_la_docente=t.notas[al.id];
     if(o.comparar&&tri>1){ const p=(S.tris[tri-1].textos[al.id]||{})[campo]; if(p) d.observacion_del_periodo_anterior=p; }
     return d; });
