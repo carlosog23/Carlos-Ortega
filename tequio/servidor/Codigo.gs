@@ -6566,7 +6566,7 @@ function tlpCorreoAulaArmar_(t, tok) {
     '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;font-size:14px"><b>Este enlace es personal.</b> Por favor no lo comparta. Guarde este correo: si cambia de teléfono, vuelva a abrir el enlace desde aquí. ' +
     'Cuando use la inteligencia artificial (Tlami), evite escribir nombres completos de sus alumnos.</p>' +
     '<p style="font-size:13px;color:#6A5C4C">Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>' +
-    '<p>Atentamente,<br>' + esc_(z.supervisor || 'Supervisión Escolar') + '<br>' + esc_(z.cargoSupervisor || 'Supervisor Escolar') + esc_(zn) + '</p>' +
+    '<p style="text-align:center;margin-top:24px">Atentamente,<br><b>' + esc_(z.supervisor || 'Supervisión Escolar') + '</b><br>' + esc_(z.cargoSupervisor || 'Supervisor Escolar') + esc_(zn) + '</p>' +
     '<div style="margin-top:22px;padding-top:14px;border-top:1px solid #E7DDCF;text-align:center"><div style="font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#6b7685;margin-bottom:6px">Desarrollada por</div>' +
     '<img src="' + FIRMA_AUTOR_CORREO_ + '" alt="Maestro Carlos Ortega" width="200" height="66" style="width:200px;height:auto;border:0"></div></div>';
   return { para: String(t.correoInst || '').trim(), asunto: 'Su enlace personal a Tlamatini Aula y lo más nuevo · Supervisión Escolar' + zn, html: html,
