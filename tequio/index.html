@@ -7351,7 +7351,7 @@ function vLluvias() {
     return `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid #24427A">
       <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:17px">${a.tipo === 'escuela' ? `⚠️ Clases a distancia por ${esc(String(a.motivo || 'contingencia').toLowerCase())} ${esc(llCuandoT(a))}` : `🌧️ Trabajo a distancia ${esc(llCuandoT(a))}`}</b>
         <div class="peq mudo">${a.ccts && a.ccts.length ? esc(a.ccts.map(nombreEscuela).join(', ')) : 'Todo el censo'}${a.tipo === 'escuela' ? ' · alumnos en casa · el personal trabaja ' + (a.lugar === 'casa' ? 'desde casa' : 'en la escuela') : ''} · activó ${esc(a.creadoNombre || '')} · ${esc(fechaHora(a.creado))}${a.avisados ? ' · avisados: ' + esc(a.avisados) : ''}</div>
-        ${a.mensaje ? `<div class="peq" style="margin-top:6px;white-space:pre-line">${esc(a.mensaje)}</div>` : ''}</div>
+        ${a.mensaje ? `<div class="peq" style="margin-top:6px;white-space:pre-line">${esc(a.mensaje)}</div>` : ''}${(a.instrucciones || []).length ? `<details style="margin-top:6px"><summary class="peq" style="cursor:pointer;font-weight:700">Instrucciones enviadas (${a.instrucciones.length})</summary><ol class="peq" style="margin:6px 0 0;padding-left:20px">${a.instrucciones.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip ${ok === P.length ? 'ok' : 'aviso'}">${ok} de ${P.length} confirmaron</span>${llVigente(a) ? `<button class="boton sec chico" data-llc="${esc(a.id)}">Cancelar</button>` : a.cancelada ? '<span class="chip">Cancelada</span>' : ''}</div></div>
       <div style="margin-top:10px">${P.map(p => `<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuelas || '')}${p.comunidad ? ' · ' + esc(p.comunidad) : ''}</span>
         ${p.enterado ? `<div class="peq"><span class="chip ok">Enterado · ${esc(fechaHora(p.enterado))}</span> ${(p.modos || []).map(m => `<span class="chip">${esc(LL_MOD_T[m] || m)}</span>`).join(' ')}</div><div class="peq" style="white-space:pre-line;margin-top:4px">${esc(p.forma)}</div>` : '<div class="peq"><span class="chip aviso">Aún no confirma</span></div>'}</div>
@@ -7440,7 +7440,15 @@ function llInscribirForm(x) { if (!x) return; const c = LLD.censo.find(p => p.id
     const r = await conCarga(() => api('llInscribir', { id: x.id, censo })); if (!r) return; cerrarModal(); LL_PADRON = null;
     LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso(`<b>${esc(x.nombre)}</b> quedó inscrito(a) en el censo.${r.avisado ? ' Le llegó un correo a ' + esc(r.avisado) + '.' : ''} Su dirección recibió el aviso para validar.`, 'ok', 7000); }; }
 /* ---------- clases a distancia en una o varias escuelas completas por una contingencia (servidor v116) ---------- */
-const LLE_VER = 116, LLE_APOYO = /intend|apoyo|admin|vigil|secretar|conserj|limpieza/i;
+const LLE_INS = lugar => [lugar === 'casa' ? 'Trabaje desde casa en su horario habitual y manténgase localizable por teléfono o WhatsApp.' : 'Preséntese en la escuela en su horario habitual y trabaje solo en las áreas que la dirección indique como seguras.',
+  'Hoy mismo avise a las familias de su grupo (WhatsApp o llamada) que sus hijos no asistirán y cómo recibirán las actividades.',
+  'Prepare en Tlamatini Aula un cuadernillo para contingencias de los días que dure la suspensión y hágalo llegar a las familias (impreso o por WhatsApp).',
+  'Registre en Tlamatini Aula cómo trabajará con su grupo.',
+  'Dé seguimiento diario: resuelva dudas de las familias y reciba evidencias del trabajo (una foto basta).',
+  'Lleve un registro de los alumnos que entregan y de quienes no tienen contacto, e infórmelo a la dirección.',
+  'Al regresar a clases, revise con su grupo las actividades realizadas.'].map((x, i) => (i + 1) + '. ' + x).join('\n');
+const llInsCampo = (p, ph) => `<div class="campo"><label for="${p}-ins">Instrucciones para el personal <span class="ayuda">· una por renglón; van en el comunicado y en Tlamatini Aula</span></label><textarea id="${p}-ins" style="min-height:150px" placeholder="${esc(ph)}"></textarea><button type="button" class="boton sec chico" id="${p}-insug" style="margin-top:6px">Usar instrucciones sugeridas</button></div>`;
+const LLE_VER = 117, LLE_APOYO = /intend|apoyo|admin|vigil|secretar|conserj|limpieza/i;
 async function llEscuelaModal() {
   if (!(cfg && cfg.demo) && (S.version || 0) < LLE_VER) return aviso(`Falta actualizar el servidor de Tequio (versión ${LLE_VER}).`, 'mal');
   if (!Array.isArray(S.trb)) { const ok = await conCarga(async () => { const r = await api('personal'); S.trb = Array.isArray(r.trb) ? r.trb : []; return true; }); if (!ok) return; }
@@ -7451,7 +7459,8 @@ async function llEscuelaModal() {
     ${diaAplHtml('lle')}
     <div class="campo"><span class="et">¿Dónde trabajará el personal?</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="lle-lu"><button type="button" class="boton chico" data-lu="escuela">En la escuela (área segura)</button><button type="button" class="boton sec chico" data-lu="casa">Desde casa</button></div></div>
     <div class="campo"><span class="et">Turno</span><div style="display:flex;gap:6px;flex-wrap:wrap" id="lle-tu">${[['', 'Todos los turnos'], ['M', 'Solo matutino'], ['V', 'Solo vespertino']].map(([k, t]) => `<button type="button" class="boton ${k ? 'sec' : ''} chico" data-tu="${k}">${t}</button>`).join('')}</div></div>
-    <div class="campo"><label for="lle-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="lle-msj" style="min-height:90px" placeholder="Ej. La mitad del patio y dos aulas están inundadas. Mientras baja el agua, los alumnos se quedan en casa; preparen un cuadernillo para cada grupo y avisen a las familias."></textarea></div>
+    <div class="campo"><label for="lle-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="lle-msj" style="min-height:80px" placeholder="Ej. La mitad del patio y dos aulas están inundadas. Mientras baja el agua, los alumnos se quedan en casa."></textarea></div>
+    ${llInsCampo('lle', 'Ej.\n1. Preséntese en la escuela a las 8:00 y trabaje en la biblioteca.\n2. Avise hoy a las familias de su grupo.\n3. Entregue el cuadernillo impreso el lunes a las 9:00.')}
     <p class="peq" id="lle-n"></p>`, '<button class="boton sec" id="lle-no">Cancelar</button><button class="boton" id="lle-si">Activar y avisar</button>');
   const dia = diaAplEnlazar('lle', ''); let turno = '', lugar = 'escuela';
   const elegidas = () => $$('#lle-escs input').filter(x => x.checked).map(x => x.value);
@@ -7459,10 +7468,11 @@ async function llEscuelaModal() {
   $$('#lle-escs input').forEach(x => x.onchange = cuenta);
   $$('#lle-tu [data-tu]').forEach(b => b.onclick = () => { turno = b.dataset.tu; $$('#lle-tu [data-tu]').forEach(x => x.classList.toggle('sec', x !== b)); cuenta(); });
   $$('#lle-lu [data-lu]').forEach(b => b.onclick = () => { lugar = b.dataset.lu; $$('#lle-lu [data-lu]').forEach(x => x.classList.toggle('sec', x !== b)); });
+  $('#lle-insug').onclick = () => { const t = $('#lle-ins'); if (t.value.trim() && !confirm('¿Reemplazar lo que escribió por las instrucciones sugeridas?')) return; t.value = LLE_INS(lugar); t.focus(); };
   cuenta(); $('#lle-no').onclick = cerrarModal;
   $('#lle-si').onclick = async () => { const dd = dia(); if (!dd) { $('#lle-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día o días aplica.', 'mal'); }
     if (!cuenta()) return aviso('Elija la escuela.', 'mal'); const mot = $('#lle-mot').value.trim(); if (mot.length < 3) return aviso('Escriba el motivo.', 'mal');
-    const d = { tipo: 'escuela', ccts: elegidas(), motivo: mot, lugar, turno, desde: dd.desde, hasta: dd.hasta, mensaje: $('#lle-msj').value };
+    const d = { tipo: 'escuela', ccts: elegidas(), motivo: mot, lugar, turno, desde: dd.desde, hasta: dd.hasta, mensaje: $('#lle-msj').value, instrucciones: $('#lle-ins').value };
     cerrarModal(); if (cfg && cfg.demo) return aviso('En la demostración no se envían avisos.');
     const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vista.tab = 'lluvias'; vLluvias(); aviso('<b>Clases a distancia activadas.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 9000); };
 }
@@ -7477,6 +7487,7 @@ function llActivarModal(fecha, cctSolo) {
     <div class="campo"><span class="et">Escuelas</span><label class="casilla"><input type="checkbox" id="ll-todas" checked><span><b>Todo el censo</b> (${C.length})</span></label>
       <div class="casillas" id="ll-escs">${ccts.map(c => `<label class="casilla"><input type="checkbox" value="${esc(c)}" checked><span>${esc(porEsc[c].escuela)}${porEsc[c].turno ? ' · ' + esc(porEsc[c].turno) : ''} (${porEsc[c].n})</span></label>`).join('')}</div></div>
     <div class="campo"><label for="ll-msj">Mensaje <span class="ayuda">· opcional</span></label><textarea id="ll-msj" style="min-height:90px" placeholder="Ej. Por el pronóstico de lluvias fuertes para hoy, quienes estén en el censo trabajen desde casa. Cuídense."></textarea></div>
+    ${llInsCampo('ll', 'Ej.\n1. No salga de casa mientras llueva.\n2. Avise a las familias de su grupo.\n3. Envíe las actividades por WhatsApp antes de las 10:00.')}
     <p class="peq" id="ll-n"></p>`, '<button class="boton sec" id="ll-no">Cancelar</button><button class="boton" id="ll-si">Activar y avisar</button>');
   const llDia = diaAplEnlazar('ll', fecha || '');
   const elegidas = () => $$('#ll-escs input').filter(x => x.checked).map(x => x.value);
@@ -7489,7 +7500,8 @@ function llActivarModal(fecha, cctSolo) {
   if (cctSolo && ccts.includes(cctSolo)) { $$('#ll-escs input').forEach(x => x.checked = x.value === cctSolo); $('#ll-todas').checked = ccts.length === 1; }
   cuenta();
   $('#ll-no').onclick = cerrarModal;
-  $('#ll-si').onclick = async () => { const dia = llDia(); if (!dia) { $('#ll-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día aplica el trabajo a distancia.', 'mal'); } if (!cuenta()) return; const s = elegidas(), d = { desde: dia.desde, hasta: dia.hasta, ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value, turno, pendientes: !$('#ll-pen') || $('#ll-pen').checked };
+  $('#ll-insug').onclick = () => { const t = $('#ll-ins'); if (t.value.trim() && !confirm('¿Reemplazar lo que escribió por las instrucciones sugeridas?')) return; t.value = LLE_INS('casa').replace('Trabaje desde casa en su horario habitual', 'No se arriesgue a salir: trabaje desde casa en su horario habitual'); t.focus(); };
+  $('#ll-si').onclick = async () => { const dia = llDia(); if (!dia) { $('#ll-dia').scrollIntoView({ block: 'center' }); return aviso('Elija para qué día aplica el trabajo a distancia.', 'mal'); } if (!cuenta()) return; const s = elegidas(), d = { desde: dia.desde, hasta: dia.hasta, ccts: s.length === ccts.length ? [] : s, mensaje: $('#ll-msj').value, instrucciones: $('#ll-ins').value, turno, pendientes: !$('#ll-pen') || $('#ll-pen').checked };
     if (d.hasta < d.desde) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
     cerrarModal(); if (cfg && cfg.demo) return aviso('En la demostración no se envían avisos.');
     const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso('<b>Trabajo a distancia activado.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 8000); };

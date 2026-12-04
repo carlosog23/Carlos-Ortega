@@ -278,7 +278,8 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 116;   // v116: clases a distancia en una o varias escuelas completas por una contingencia (inundación, daño en el edificio…): avisa a todo su personal y a la dirección
+const VERSION = 117;   // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
+  //   // v116: clases a distancia en una o varias escuelas completas por una contingencia (inundación, daño en el edificio…): avisa a todo su personal y a la dirección
   //   // v115: los correos de Tlamatini Aula que no alcanzan la cuota del día salen solos al día siguiente a las 6:00
   //   // v114: cuadernillos para contingencias (lluvia, frío, calor, contingencia o trabajo a distancia), con enfoque, PDA del programa y hasta 10 días
   //   // v113: reenvío del enlace personal en Tlamatini Aula, con descripción y lo más nuevo   // v112: respaldo semanal automático de la hoja de datos (carpeta «Tequio · Respaldos», últimas 8 copias)   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
@@ -7380,9 +7381,12 @@ function llEscuelas_(t) { const dir = leer_('dir').filter(c => c.tipo === 'direc
 const llCel_ = x => String(x || '').replace(/[^\d]/g, '').slice(-10);
 function llPublico_(a, id) { const p = (a.personas || []).find(x => x.id === id) || {};
   return { id: a.id, desde: a.desde, hasta: a.hasta, turno: a.turno || '', mensaje: a.mensaje, enterado: p.enterado || '', modos: p.modos || [], forma: p.forma || '',
-    tipo: a.tipo || 'lluvia', motivo: a.motivo || '', lugar: a.lugar || '', escuelas: p.escuelas || '' }; }
+    tipo: a.tipo || 'lluvia', motivo: a.motivo || '', lugar: a.lugar || '', escuelas: p.escuelas || '', instrucciones: a.instrucciones || [] }; }
 /* v116: suspensión de clases presenciales en una o varias escuelas por una contingencia (inundación, daño en el edificio…):
    las alumnas y los alumnos no asisten y TODO el personal (directivos y docentes) atiende a sus grupos con actividades a distancia */
+// v117: instrucciones precisas para el personal (una por renglón), que van en el comunicado y en Tlamatini Aula
+const llInstr_ = x => String(x || '').split(/\r?\n/).map(l => l.replace(/^\s*(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean).slice(0, 25).map(l => l.slice(0, 400));
+const llInstrHtml_ = L => L.length ? '<div style="border:2px solid #24427A;border-radius:10px;padding:12px 14px;margin:14px 0"><p style="margin:0 0 6px;font-weight:bold;color:#24427A">Instrucciones para el personal</p><ol style="margin:0;padding-left:22px">' + L.map(l => '<li style="margin:5px 0">' + esc_(l) + '</li>').join('') + '</ol></div>' : '';
 const LL_APOYO = /intend|apoyo|admin|vigil|secretar|conserj|limpieza/i;
 const llLugarTxt_ = l => l === 'casa' ? 'trabajará desde casa' : 'trabajará en la escuela, en un área segura,';
 function llPersonalEscuela_(ccts, turno) {
@@ -7417,26 +7421,26 @@ function llActivar_(yo, d) {
   if (d.tipo === 'escuela') return llActivarEscuela_(yo, d);
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(d.desde || '') ? d.desde : hoy_(), hasta = /^\d{4}-\d{2}-\d{2}$/.test(d.hasta || '') && d.hasta >= desde ? d.hasta : desde;
   if (hasta < hoy_()) throw new Error('Las fechas ya pasaron.');
-  const ccts = (d.ccts || []).map(c => String(c).toUpperCase()), mensaje = String(d.mensaje || '').trim().slice(0, 1500), turno = d.turno === 'M' || d.turno === 'V' ? d.turno : '';
+  const ccts = (d.ccts || []).map(c => String(c).toUpperCase()), mensaje = String(d.mensaje || '').trim().slice(0, 1500), instrucciones = llInstr_(d.instrucciones), ins = llInstrHtml_(instrucciones), turno = d.turno === 'M' || d.turno === 'V' ? d.turno : '';
   const aplica = e => (!ccts.length || ccts.indexOf(e.cct) >= 0) && llTurnoOk_(e, turno);
   const censo = leer_('llc').filter(o => o.activo && o.estado !== 'no' && (o.estado === 'validado' || d.pendientes !== false) && (o.escuelas || []).some(aplica));
   if (!censo.length) throw new Error('No hay docentes del censo (validados' + (d.pendientes !== false ? ' o por validar' : '') + ') en esas escuelas' + (turno ? ' del ' + llTurnoTxt_(turno) : '') + '.');
   const personas = censo.map(o => { const es = (o.escuelas || []).filter(aplica);
     return { id: o.id, nombre: o.nombre, ccts: es.map(e => e.cct), escuelas: es.map(e => e.escuela).join(' y '), comunidad: o.comunidad, celular: o.celular, correo: o.correo, enterado: '', modos: [], forma: '' }; });
-  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '', turno: turno };
+  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, instrucciones: instrucciones, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '', turno: turno };
   const cuando = llFechas_(a), asunto = '🌧️ Trabajo a distancia por lluvia · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde)) + (turno ? ' · ' + llTurnoTxt_(turno) : '');
   const msj = mensaje ? '<p style="background:#EEF3FA;border-radius:8px;padding:10px 12px;white-space:pre-line">' + esc_(mensaje) + '</p>' : '';
   let nM = 0, nD = 0; const errores = [];
   personas.forEach(p => { if (!/@/.test(p.correo || '')) return;
     const cuerpo = '<p>' + esc_(p.nombre) + ':</p><p>Por las condiciones del tiempo y <b>por su seguridad</b>, la Supervisión le indica <b>quedarse a trabajar a distancia ' + esc_(cuando) + '</b>' +
-      (p.escuelas ? ' (' + esc_(p.escuelas) + ')' : '') + '. No se arriesgue a salir.</p>' + msj +
+      (p.escuelas ? ' (' + esc_(p.escuelas) + ')' : '') + '. No se arriesgue a salir.</p>' + msj + ins +
       '<p>Por favor, abra Tlamatini Aula y registre <b>cómo va a trabajar a distancia</b> con su grupo.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula') +
       '<p style="font-size:13px;color:#6A5C4C">Recibe este aviso porque está inscrito en el censo por lluvias de Tlamatini Aula.</p>';
     try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Trabajo a distancia por lluvia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   const porEsc = {}; personas.forEach(p => p.ccts.forEach(c => (porEsc[c] = porEsc[c] || []).push(p)));
   Object.keys(porEsc).forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const esc = ((leer_('dir').find(r => r.cct === cct && r.tipo === 'director')) || {}).escuela || cct;
     const cuerpo = '<p>Por las condiciones del tiempo, la Supervisión indicó que el siguiente personal de la <b>' + esc_(esc) + '</b>, inscrito en el censo por lluvias, <b>trabaje a distancia ' + esc_(cuando) + '</b>, por su seguridad:</p>' +
-      '<ul>' + porEsc[cct].map(p => '<li><b>' + esc_(p.nombre) + '</b>' + (p.comunidad ? ' · vive en ' + esc_(p.comunidad) : '') + '</li>').join('') + '</ul>' + msj +
+      '<ul>' + porEsc[cct].map(p => '<li><b>' + esc_(p.nombre) + '</b>' + (p.comunidad ? ' · vive en ' + esc_(p.comunidad) : '') + '</li>').join('') + '</ul>' + msj + ins +
       '<p>Cada docente registrará en Tlamatini Aula cómo trabajará con su grupo; la Supervisión lo ve en Tequio.</p>';
     try { MailApp.sendEmail({ to: para.join(','), subject: asunto + ' · ' + esc, htmlBody: plantilla_('Personal que trabajará a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(esc + ': ' + e.message); } });
   a.avisados = nM + ' docente' + (nM === 1 ? '' : 's') + ' y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');
@@ -7449,22 +7453,22 @@ function llActivarEscuela_(yo, d) {
   const ccts = (d.ccts || []).map(c => String(c).toUpperCase()).filter(Boolean), turno = d.turno === 'M' || d.turno === 'V' ? d.turno : '';
   if (!ccts.length) throw new Error('Elija la escuela (o las escuelas).');
   const motivo = llT_(d.motivo, 120); if (motivo.length < 3) throw new Error('Escriba el motivo (por ejemplo, inundación en la escuela).');
-  const lugar = d.lugar === 'casa' ? 'casa' : 'escuela', mensaje = String(d.mensaje || '').trim().slice(0, 1500);
+  const lugar = d.lugar === 'casa' ? 'casa' : 'escuela', mensaje = String(d.mensaje || '').trim().slice(0, 1500), instrucciones = llInstr_(d.instrucciones), ins = llInstrHtml_(instrucciones);
   const personas = llPersonalEscuela_(ccts, turno);
   if (!personas.length) throw new Error('No hay personal registrado en esa escuela' + (turno ? ' en el ' + llTurnoTxt_(turno) : '') + '.');
-  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), tipo: 'escuela', motivo: motivo, lugar: lugar, desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '', turno: turno };
+  const a = { id: 'lla-' + Utilities.getUuid().slice(0, 13), tipo: 'escuela', motivo: motivo, lugar: lugar, desde: desde, hasta: hasta, ccts: ccts, mensaje: mensaje, instrucciones: instrucciones, personas: personas, creadoPor: yo.id, creadoNombre: yo.nombre, creado: ahora_(), avisados: '', cancelada: '', turno: turno };
   const dir = leer_('dir'), escN = c => ((dir.find(r => r.cct === c && r.tipo === 'director')) || {}).escuela || c;
   const cuando = llFechas_(a), asunto = '⚠️ Clases a distancia por ' + motivo.toLowerCase() + ' · ' + ccts.map(escN).join(' y ') + ' · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde));
   const msj = mensaje ? '<p style="background:#EEF3FA;border-radius:8px;padding:10px 12px;white-space:pre-line">' + esc_(mensaje) + '</p>' : '';
   let nM = 0, nD = 0; const errores = [];
   personas.forEach(p => { if (!/@/.test(p.correo || '')) return;
     const cuerpo = '<p>' + esc_(p.nombre) + ':</p><p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(p.escuelas) + '</b>, y para no poner en riesgo a las niñas y los niños, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>.</p>' +
-      '<p>Durante esos días usted <b>' + esc_(llLugarTxt_(lugar)) + '</b> y atenderá a su grupo con <b>actividades a distancia</b>.</p>' + msj +
+      '<p>Durante esos días usted <b>' + esc_(llLugarTxt_(lugar)) + '</b> y atenderá a su grupo con <b>actividades a distancia</b>.</p>' + msj + ins +
       '<p>Por favor, abra Tlamatini Aula y registre <b>cómo va a trabajar a distancia</b> con su grupo. Ahí mismo puede preparar un <b>cuadernillo para contingencias</b> con actividades y juegos para imprimir y entregar a las familias.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula');
     try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   ccts.forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const L = personas.filter(p => p.ccts.indexOf(cct) >= 0);
     const cuerpo = '<p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(escN(cct)) + '</b>, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>, para no ponerlos en riesgo. El personal ' + esc_(llLugarTxt_(lugar)) + ' y atenderá a sus grupos con actividades a distancia.</p>' + msj +
-      '<p><b>Por favor, avise hoy mismo a las madres y padres de familia</b> que sus hijas e hijos no asistirán y cómo recibirán las actividades (por ejemplo, un cuadernillo impreso o por WhatsApp).</p>' +
+      ins + '<p><b>Por favor, avise hoy mismo a las madres y padres de familia</b> que sus hijas e hijos no asistirán y cómo recibirán las actividades (por ejemplo, un cuadernillo impreso o por WhatsApp).</p>' +
       '<p>Cada docente registrará en Tlamatini Aula cómo trabajará; la Supervisión lo ve en Tequio:</p><ul>' + L.map(p => '<li>' + esc_(p.nombre) + '</li>').join('') + '</ul>';
     try { MailApp.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(escN(cct) + ': ' + e.message); } });
   a.avisados = nM + ' persona' + (nM === 1 ? '' : 's') + ' del personal y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');

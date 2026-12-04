@@ -31,6 +31,7 @@ const llEsc = a => a && a.tipo === "escuela", llMotT = a => String(a.motivo || "
 const llTit = a => llEsc(a) ? "⚠️ Clases a distancia por " + llMotT(a) : "🌧️ Trabajo a distancia por lluvia";
 const llTxt = a => llEsc(a) ? `Por <b>${esc(llMotT(a))}</b> en la escuela${a.escuelas ? " (" + esc(a.escuelas) + ")" : ""}, los alumnos <b>no asistirán ${esc(llCuando(a))}</b>, para no ponerlos en riesgo. Usted <b>${a.lugar === "casa" ? "trabajará desde casa" : "trabajará en la escuela"}</b> y atenderá a su grupo con actividades a distancia.`
   : `Por su seguridad, la Supervisión le indica <b>quedarse a trabajar a distancia ${esc(llCuando(a))}</b>. No se arriesgue a salir.`;
+const llInsHTML = a => (a.instrucciones || []).length ? `<div class="mt" style="background:#fff;border:2px solid #24427A;border-radius:12px;padding:10px 14px"><b style="color:#24427A">Instrucciones de la Supervisión</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${a.instrucciones.map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ol></div>` : "";
 function llGuardarLocal() { try { localStorage.setItem(LL_CLAVE, JSON.stringify(LL)); } catch (e) {} }
 async function llCargar(repintar) { if (!llAplica() || DEMO || navigator.onLine === false) return;
   try { const r = await aulaPost("llMio", {}, 30000); const antes = JSON.stringify(LL && [LL.censo, LL.avisos]); LL = { perfil: r.perfil, censo: r.censo, avisos: r.avisos || [], f: Date.now() }; llGuardarLocal();
@@ -42,7 +43,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function llTarjeta() { if (!llAplica() || !LL) return ""; const p = llPend(), h = llHechos();
   if (p.length) { const a = p[0]; return `<section class="card mt" style="border:2px solid #24427A;background:#EEF3FA"><h3>${llTit(a)}</h3>
     <p>${llTxt(a)}</p>
-    ${a.mensaje ? `<p class="small mt" style="white-space:pre-line;background:#fff;border-radius:12px;padding:10px 12px">${esc(a.mensaje)}</p>` : ""}
+    ${a.mensaje ? `<p class="small mt" style="white-space:pre-line;background:#fff;border-radius:12px;padding:10px 12px">${esc(a.mensaje)}</p>` : ""}${llInsHTML(a)}
     <div class="fila mt"><button class="btn p" id="llAv" data-ll="${esc(a.id)}">${ic("lapiz", 16)} Registrar cómo trabajaré</button></div></section>`; }
   if (h.length) { const a = h[0]; return `<section class="card mt" style="border-left:5px solid #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${llEsc(a) ? "⚠️ Clases a distancia" : "🌧️ Trabaja a distancia"} ${esc(llCuando(a))}</b><p class="small muted">Ya registró cómo trabajará. La Supervisión ya lo vio en Tequio.</p></div><button class="btn s" id="llAv" data-ll="${esc(a.id)}">Ver o cambiar</button></section>`; }
   if (LL.censo && DEMO) return `<section class="card mt" style="border-left:5px dashed #24427A;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Demostración</b><p class="small muted">Así le llegaría el aviso el día que la Supervisión active el trabajo a distancia por lluvia.</p></div><button class="btn s" id="llDemoAv">Ver el aviso</button></section>`;
@@ -92,7 +93,7 @@ function llPlanDe(a) { const out = []; D.planes.forEach(p => (p.sesiones || []).
 VISTAS.llAviso = () => { const a = ((LL && LL.avisos) || []).find(x => x.id === S.id), cab = barra(llEsc(a) ? "Contingencia en la escuela" : "Censo por lluvias", "Trabajo a distancia");
   if (!a) return cab + `<main class="wrap mt"><section class="card"><p>Este aviso ya no está vigente.</p></section></main>`;
   const mo = new Set(a.modos || []), pl = llPlanDe(a);
-  return cab + `<main class="wrap mt"><section class="card" style="border:2px solid #24427A;background:#EEF3FA"><h3>${llEsc(a) ? llTit(a) : "🌧️ Quédese a trabajar a distancia"}</h3><p>${llEsc(a) ? llTxt(a) : `Por su seguridad, la Supervisión le indica trabajar a distancia <b>${esc(llCuando(a))}</b>.`}</p>${a.mensaje ? `<p class="small mt" style="white-space:pre-line">${esc(a.mensaje)}</p>` : ""}</section>
+  return cab + `<main class="wrap mt"><section class="card" style="border:2px solid #24427A;background:#EEF3FA"><h3>${llEsc(a) ? llTit(a) : "🌧️ Quédese a trabajar a distancia"}</h3><p>${llEsc(a) ? llTxt(a) : `Por su seguridad, la Supervisión le indica trabajar a distancia <b>${esc(llCuando(a))}</b>.`}</p>${a.mensaje ? `<p class="small mt" style="white-space:pre-line">${esc(a.mensaje)}</p>` : ""}${llInsHTML(a)}</section>
    <section class="card"><h3>¿Cómo va a trabajar con su grupo?</h3>
     <div class="campo"><span>Forma de trabajo <small>· puede tocar varias</small></span><div class="chips" id="llMo">${LL_MOD.map(([k, t]) => `<button type="button" class="chip" data-mo="${k}" aria-pressed="${mo.has(k)}">${esc(t)}</button>`).join("")}</div></div>
     <label class="campo"><span>Qué trabajará y cómo dará seguimiento</span><textarea class="area" id="llFo" maxlength="900" style="min-height:120px" placeholder="Ej. Envío por WhatsApp a las familias la lectura de la página 34 y dos problemas de fracciones; los alumnos mandan foto de su trabajo y lo reviso en la tarde.">${esc(a.forma || "")}</textarea></label>
