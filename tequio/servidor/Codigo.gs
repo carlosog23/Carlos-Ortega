@@ -7453,14 +7453,14 @@ function llActivar_(yo, d) {
   personas.forEach(p => { if (!/@/.test(p.correo || '')) return;
     const cuerpo = '<p>' + esc_(p.nombre) + ':</p><p>Por las condiciones del tiempo y <b>por su seguridad</b>, la Supervisión le indica <b>quedarse a trabajar a distancia ' + esc_(cuando) + '</b>' +
       (p.escuelas ? ' (' + esc_(p.escuelas) + ')' : '') + '. No se arriesgue a salir.</p>' + msj + ins +
-      '<p>Por favor, abra Tlamatini Aula y registre <b>cómo va a trabajar a distancia</b> con su grupo.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula') +
+      '<p>Le pedimos informar <b>cómo va a trabajar a distancia</b> con su grupo. <b>Como recomendación</b>, puede hacerlo de preferencia en Tlamatini Aula; si no lo usa, basta con informarlo a su dirección.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula (opcional)') +
       '<p style="font-size:13px;color:#6A5C4C">Recibe este aviso porque está inscrito en el censo por lluvias de Tlamatini Aula.</p>';
     try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Trabajo a distancia por lluvia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   const porEsc = {}; personas.forEach(p => p.ccts.forEach(c => (porEsc[c] = porEsc[c] || []).push(p)));
   Object.keys(porEsc).forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const esc = ((leer_('dir').find(r => r.cct === cct && r.tipo === 'director')) || {}).escuela || cct;
     const cuerpo = '<p>Por las condiciones del tiempo, la Supervisión indicó que el siguiente personal de la <b>' + esc_(esc) + '</b>, inscrito en el censo por lluvias, <b>trabaje a distancia ' + esc_(cuando) + '</b>, por su seguridad:</p>' +
       '<ul>' + porEsc[cct].map(p => '<li><b>' + esc_(p.nombre) + '</b>' + (p.comunidad ? ' · vive en ' + esc_(p.comunidad) : '') + '</li>').join('') + '</ul>' + msj + ins +
-      '<p>Cada docente registrará en Tlamatini Aula cómo trabajará con su grupo; la Supervisión lo ve en Tequio.</p>';
+      '<p>Cada docente informará cómo trabajará con su grupo: de preferencia en Tlamatini Aula (la Supervisión lo ve en Tequio) o directamente con usted.</p>';
     try { MailApp.sendEmail({ to: para.join(','), subject: asunto + ' · ' + esc, htmlBody: plantilla_('Personal que trabajará a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(esc + ': ' + e.message); } });
   a.avisados = nM + ' docente' + (nM === 1 ? '' : 's') + ' y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');
   guardar_('lla', a); bitacora_('lluvia', a.id, [], 'Trabajo a distancia por lluvia ' + cuando, personas.length + ' docentes · ' + a.avisados);
@@ -7483,12 +7483,12 @@ function llActivarEscuela_(yo, d) {
   personas.forEach(p => { if (!/@/.test(p.correo || '')) return;
     const cuerpo = '<p>' + esc_(p.nombre) + ':</p><p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(p.escuelas) + '</b>, y para no poner en riesgo a las niñas y los niños, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>.</p>' +
       '<p>Durante esos días usted <b>' + esc_(llLugarTxt_(lugar)) + '</b> y atenderá a su grupo con <b>actividades a distancia</b>.</p>' + msj + ins +
-      '<p>Por favor, abra Tlamatini Aula y registre <b>cómo va a trabajar a distancia</b> con su grupo. Ahí mismo puede preparar un <b>cuadernillo para contingencias</b> con actividades y juegos para imprimir y entregar a las familias.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula');
+      '<p>Le pedimos informar <b>cómo va a trabajar a distancia</b> con su grupo. <b>Como recomendación</b>, puede hacerlo de preferencia en Tlamatini Aula; si no lo usa, basta con informarlo a su dirección. <b>Como sugerencia</b>, si utiliza Tlamatini Aula, ahí puede preparar un <b>cuadernillo para contingencias</b> con actividades y juegos para imprimir y entregar a las familias.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula (opcional)');
     try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   ccts.forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const L = personas.filter(p => p.ccts.indexOf(cct) >= 0);
     const cuerpo = '<p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(escN(cct)) + '</b>, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>, para no ponerlos en riesgo. El personal ' + esc_(llLugarTxt_(lugar)) + ' y atenderá a sus grupos con actividades a distancia.</p>' + msj +
       ins + '<p><b>Por favor, avise hoy mismo a las madres y padres de familia</b> que sus hijas e hijos no asistirán y cómo recibirán las actividades (por ejemplo, un cuadernillo impreso o por WhatsApp).</p>' +
-      '<p>Cada docente registrará en Tlamatini Aula cómo trabajará; la Supervisión lo ve en Tequio:</p><ul>' + L.map(p => '<li>' + esc_(p.nombre) + '</li>').join('') + '</ul>';
+      '<p>Cada docente informará cómo trabajará con su grupo: de preferencia en Tlamatini Aula (la Supervisión lo ve en Tequio) o directamente con usted:</p><ul>' + L.map(p => '<li>' + esc_(p.nombre) + '</li>').join('') + '</ul>';
     try { MailApp.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(escN(cct) + ': ' + e.message); } });
   a.avisados = nM + ' persona' + (nM === 1 ? '' : 's') + ' del personal y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');
   guardar_('lla', a); bitacora_('lluvia', a.id, [], 'Clases a distancia por ' + motivo.toLowerCase() + ' ' + cuando, ccts.map(escN).join(', ') + ' · ' + personas.length + ' personas · ' + a.avisados);

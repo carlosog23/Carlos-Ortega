@@ -31,6 +31,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 - En fotos públicas, **pixelear los rostros de niñas y niños**. No usar personajes con derechos de autor (Disney, Pixar, etc.).
 - En las noticias de la página: el crédito es de las escuelas y sus directores. El Mtro. Carlos aparece como parte de la jornada, nunca como protagonista.
 - En Tequio se usa «Requiere acompañamiento» en lugar de «No cumple».
+- En comunicados y avisos oficiales al personal (correos, WhatsApp, instrucciones), el uso de Tlamatini, Tlamatini Aula u otras apps va siempre **como recomendación o de preferencia**, nunca como obligación, y con una alternativa (por ejemplo, informarlo a la dirección): no todos las usan.
 
 ## Mapa del repositorio
 

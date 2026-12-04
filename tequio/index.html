@@ -7159,8 +7159,8 @@ async function llCargarT() {
   if (vista.tab === 'lluvias') vLluvias();
 }
 function llWa(p, a) { if (!p.celular) return '';
-  const t = a && a.tipo === 'escuela' ? `${p.nombre}: por ${String(a.motivo || 'una contingencia').toLowerCase()} en la escuela, los alumnos no asistirán ${llCuandoT(a)}; usted ${a.lugar === 'casa' ? 'trabajará desde casa' : 'trabajará en la escuela'} con actividades a distancia para su grupo. Por favor, abra Tlamatini Aula y registre cómo va a trabajar: ${LL_AULA}`
-    : a ? `${p.nombre}: por las condiciones del tiempo y por su seguridad, la Supervisión le indica quedarse a trabajar a distancia ${llCuandoT(a)}. No se arriesgue a salir. Por favor, abra Tlamatini Aula y registre cómo va a trabajar con su grupo: ${LL_AULA}`
+  const t = a && a.tipo === 'escuela' ? `${p.nombre}: por ${String(a.motivo || 'una contingencia').toLowerCase()} en la escuela, los alumnos no asistirán ${llCuandoT(a)}; usted ${a.lugar === 'casa' ? 'trabajará desde casa' : 'trabajará en la escuela'} con actividades a distancia para su grupo. Le pedimos informar cómo trabajará; de preferencia en Tlamatini Aula (${LL_AULA}) o, si no lo usa, con su dirección.`
+    : a ? `${p.nombre}: por las condiciones del tiempo y por su seguridad, la Supervisión le indica quedarse a trabajar a distancia ${llCuandoT(a)}. No se arriesgue a salir. Le pedimos informar cómo trabajará con su grupo; de preferencia en Tlamatini Aula (${LL_AULA}) o, si no lo usa, con su dirección.`
     : `${p.nombre}: le escribe la Supervisión por el censo por lluvias.`;
   return `<a class="boton sec chico" href="${waUrl(p.celular, t)}" target="_blank" rel="noopener" title="WhatsApp">${ico('i-wa')}WhatsApp</a>`; }
 /* ---------- pronóstico de 8 días en el censo por lluvias (Open-Meteo: gratis, sin clave) ---------- */
@@ -7442,8 +7442,8 @@ function llInscribirForm(x) { if (!x) return; const c = LLD.censo.find(p => p.id
 /* ---------- clases a distancia en una o varias escuelas completas por una contingencia (servidor v116) ---------- */
 const LLE_INS = lugar => [lugar === 'casa' ? 'Trabaje desde casa en su horario habitual y manténgase localizable por teléfono o WhatsApp.' : 'Preséntese en la escuela en su horario habitual y trabaje solo en las áreas que la dirección indique como seguras.',
   'Hoy mismo avise a las familias de su grupo (WhatsApp o llamada) que sus hijos no asistirán y cómo recibirán las actividades.',
-  'Prepare en Tlamatini Aula un cuadernillo para contingencias de los días que dure la suspensión y hágalo llegar a las familias (impreso o por WhatsApp).',
-  'Registre en Tlamatini Aula cómo trabajará con su grupo.',
+  'Prepare actividades para los días que dure la suspensión y hágalas llegar a las familias (impresas o por WhatsApp). Como sugerencia, Tlamatini Aula puede armarle un cuadernillo para contingencias.',
+  'Informe cómo trabajará con su grupo: de preferencia en Tlamatini Aula o, si no lo usa, directamente a la dirección.',
   'Dé seguimiento diario: resuelva dudas de las familias y reciba evidencias del trabajo (una foto basta).',
   'Lleve un registro de los alumnos que entregan y de quienes no tienen contacto, e infórmelo a la dirección.',
   'Al regresar a clases, revise con su grupo las actividades realizadas.'].map((x, i) => (i + 1) + '. ' + x).join('\n');
