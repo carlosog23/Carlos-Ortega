@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 112;   // v112: respaldo semanal automático de la hoja de datos (carpeta «Tequio · Respaldos», últimas 8 copias)   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 113;   // v113: reenvío del enlace personal en Tlamatini Aula, con descripción y lo más nuevo   // v112: respaldo semanal automático de la hoja de datos (carpeta «Tequio · Respaldos», últimas 8 copias)   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -6544,7 +6544,33 @@ function tlpPerfil_(d) {
   return { persona: { nombre: tlpNombre_(t), trato: tlpTrato_(t), sexo: t.sexo || '', curp: t.curp || '', rfc: t.rfc || '', correo: t.correoInst || '', celular: t.celular || '',
       fechaIngreso: t.fechaIngreso || '', estudios: t.estudios || '', afiliacion: t.afiliacion || '' }, escuelas: escuelas, zona: zonaPublica_().numero, sup: { nombre: Z().supervisor || '', tel: Z().telefono || '' }, fecha: new Date().toISOString() };
 }
-function tlpCorreoArmar_(t, tok) {
+// v113: reenvío del enlace personal abierto en Tlamatini Aula, con una breve descripción y lo más nuevo
+const AULA_URL_ = TLP_URL.replace('/formatos-ppie/', '/tlamatini-aula/');
+function tlpCorreoAulaArmar_(t, tok) {
+  const z = Z(), nombre = tlpNombre_(t), url = AULA_URL_ + '#t=' + tok, zn = z.numero ? ' Zona ' + z.numero : '';
+  const li = x => '<li style="margin:4px 0">' + x + '</li>';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E2A40;max-width:560px">' +
+    '<p>' + esc_(tlpTrato_(t) + ' ' + nombre) + ':</p>' +
+    '<p>La Supervisión Escolar' + esc_(zn) + ' le reenvía su <b>enlace personal a Tlamatini Aula</b>, la herramienta para el trabajo diario con su grupo: ' +
+    'planeación con los contenidos y PDA de su grado, pase de lista, evaluación formativa y calificaciones, exámenes y recursos para su clase. ' +
+    'Sus datos y los de sus alumnos se guardan en su propio teléfono o computadora.</p>' +
+    '<p style="margin-bottom:4px"><b>Lo más nuevo:</b></p><ul style="margin-top:0;padding-left:20px">' +
+    li('<b>Lecturas en tres niveles:</b> todo el grupo lee el mismo tema, cada alumno a su nivel.') +
+    li('<b>Calificar exámenes con una foto</b> de las respuestas de cada alumno.') +
+    li('<b>Retos de matemáticas</b> listos para el grupo.') +
+    li('<b>Dinámicas y juegos</b> que comparten los docentes de la zona.') +
+    li('<b>Censo por lluvias:</b> registre desde la app cómo trabajará cuando se suspendan clases por el clima.') +
+    li('Se <b>instala</b> como app y funciona <b>sin internet</b>.') + '</ul>' +
+    '<p style="text-align:center;margin:26px 0"><a href="' + url + '" style="background:#1F3A6B;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold;display:inline-block">Abrir mi Tlamatini Aula</a></p>' +
+    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;font-size:14px"><b>Este enlace es personal.</b> Por favor no lo comparta. Guarde este correo: si cambia de teléfono, vuelva a abrir el enlace desde aquí. ' +
+    'Cuando use la inteligencia artificial (Tlami), evite escribir nombres completos de sus alumnos.</p>' +
+    '<p style="font-size:13px;color:#6A5C4C">Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>' +
+    '<p>Atentamente,<br>' + esc_(z.supervisor || 'Supervisión Escolar') + '<br>' + esc_(z.cargoSupervisor || 'Supervisor Escolar') + esc_(zn) + '</p></div>';
+  return { para: String(t.correoInst || '').trim(), asunto: 'Su enlace personal a Tlamatini Aula y lo más nuevo · Supervisión Escolar' + zn, html: html,
+    texto: 'Su enlace personal a Tlamatini Aula (no lo comparta): ' + url, de: 'Supervisión Escolar' + zn };
+}
+function tlpCorreoArmar_(t, tok, app) {
+  if (app === 'aula') return tlpCorreoAulaArmar_(t, tok);
   const z = Z(), nombre = tlpNombre_(t), url = TLP_URL + '#t=' + tok, esc = escuelasTlp_(t), zn = z.numero ? ' Zona ' + z.numero : '';
   const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1E2A40;max-width:560px">' +
     '<p>' + esc_(tlpTrato_(t) + ' ' + nombre) + ':</p>' +
@@ -6558,7 +6584,7 @@ function tlpCorreoArmar_(t, tok) {
     '<p>Atentamente,<br>' + esc_(z.supervisor || 'Supervisión Escolar') + '<br>' + esc_(z.cargoSupervisor || 'Supervisor Escolar') + esc_(zn) + '</p></div>';
   return { para: String(t.correoInst || '').trim(), asunto: 'Su enlace personal a Tlamatini · Supervisión Escolar' + zn, html: html, texto: 'Su enlace personal a Tlamatini (no lo comparta): ' + url, de: 'Supervisión Escolar' + zn };
 }
-function tlpCorreo_(t, tok) { const c = tlpCorreoArmar_(t, tok); MailApp.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: c.de }); }
+function tlpCorreo_(t, tok, app) { const c = tlpCorreoArmar_(t, tok, app); MailApp.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: c.de }); }
 function tlpNuevo_(id, P, quien) { const tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
   const x = { tok: tok, h: sha_(tok), creado: new Date().toISOString(), por: quien || '' }; P.setProperty('tlpH-' + x.h, id); return x; }
 const tlpCorreoOk_ = t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(t.correoInst || '').trim());
@@ -6585,7 +6611,7 @@ const TLP_ACCIONES = {
   tlpEstado: (yo) => {
     soloAdmin_(yo);
     const l = leer_('trb').filter(t => t.estado !== 'baja');
-    return { enlaces: l.map(t => { const x = tlpDe_(t.id); return { id: t.id, correo: t.correoInst || '', estado: !x ? 'sin' : x.anulado ? 'anulado' : x.enviado ? 'enviado' : 'pendiente', creado: x && x.creado || '', enviado: x && x.enviado || '', usado: x && x.usado || '', url: x && !x.anulado ? TLP_URL + '#t=' + x.tok : '' }; }),
+    return { enlaces: l.map(t => { const x = tlpDe_(t.id); return { id: t.id, correo: t.correoInst || '', estado: !x ? 'sin' : x.anulado ? 'anulado' : x.enviado ? 'enviado' : 'pendiente', creado: x && x.creado || '', enviado: x && x.enviado || '', aula: x && !x.anulado && x.aula || '', usado: x && x.usado || '', url: x && !x.anulado ? TLP_URL + '#t=' + x.tok : '' }; }),
       cuota: MailApp.getRemainingDailyQuota(), url: TLP_URL, auto: JSON.parse(tlpProps_().getProperty('TLP_AUTO') || 'null') };
   },
   // Genera (si no tiene) y envía el enlace a cada trabajador elegido; los que no alcancen la cuota del día quedan pendientes
@@ -6599,7 +6625,8 @@ const TLP_ACCIONES = {
       if (!x || x.anulado || d.nuevo) { if (x && x.h) P.deleteProperty('tlpH-' + x.h); x = tlpNuevo_(id, P, yo.nombre); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(t.correoInst || '').trim())) { sinCorreo++; P.setProperty('tlpT-' + id, JSON.stringify(x)); return; }
       if (MailApp.getRemainingDailyQuota() < 1) { pendientes++; P.setProperty('tlpT-' + id, JSON.stringify(x)); return; }
-      try { tlpCorreo_(Object.assign({}, t, { correoInst: String(t.correoInst).trim() }), x.tok); x.enviado = new Date().toISOString(); enviados++; }
+      const app = d.app === 'aula' ? 'aula' : '';
+      try { tlpCorreo_(Object.assign({}, t, { correoInst: String(t.correoInst).trim() }), x.tok, app); if (app) x.aula = new Date().toISOString(); else x.enviado = new Date().toISOString(); enviados++; }
       catch (e) { errores.push(tlpNombre_(t) + ': ' + e.message); }
       P.setProperty('tlpT-' + id, JSON.stringify(x));
     });
@@ -6617,7 +6644,7 @@ const TLP_ACCIONES = {
   tlpVista: (yo, d) => {
     soloAdmin_(yo);
     const t = leer_('trb').find(r => r.id === d.id); if (!t) throw new Error('No se encontró al trabajador.');
-    const x = tlpDe_(t.id), c = tlpCorreoArmar_(t, x && !x.anulado ? x.tok : 'EJEMPLO-SU-ENLACE-PERSONAL');
+    const x = tlpDe_(t.id), c = tlpCorreoArmar_(t, x && !x.anulado ? x.tok : 'EJEMPLO-SU-ENLACE-PERSONAL', d.app === 'aula' ? 'aula' : '');
     return { para: c.para, asunto: c.asunto, html: c.html, de: c.de, cuenta: Session.getEffectiveUser().getEmail() };
   },
   // Envío automático: N por día (empieza hoy con el primer lote) hasta terminar; o lo detiene
