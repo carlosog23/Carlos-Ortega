@@ -10,6 +10,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 - **Publica tú directamente** en la rama `main` (se sirve con GitHub Pages en `https://carlosog23.github.io/Carlos-Ortega/`). No les pidas descargar y subir archivos.
 - Al cambiar una app instalable (PWA), sube la constante `VERSION` de su `sw.js` para que los dispositivos se actualicen.
 - Cada app nueva o actualizada debe aparecer también en el **Centro de Apps** (`centro-apps/`), incluidos sus enlaces de demostración.
+- Al publicar una mejora que los usuarios notarán en Tlamatini o Tequio, agrega una entrada al inicio de su lista en `novedades/novedades.json` (id = fecha AAAA-MM-DD, título breve, texto sencillo y «donde» encontrarla). La app la anuncia sola una vez.
 - Si quien escribe dice ser «Tlamatini», es el colaborador, no el Mtro. Carlos.
 - Juntar varias mejoras del servidor de Tequio (`tequio/servidor`, Google Apps Script) y actualizarlo una sola vez.
 
