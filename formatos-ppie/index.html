@@ -3255,7 +3255,7 @@ async function prepararFirmas(){if(OUT&&OUT.letra==="firmas")return OUT;const by
 
 /* Pausa temporal del libro de firmas (ajuste a la Circular 40). Solo la Supervisión (con su clave guardada en el equipo) puede generarlo.
    Para volver a abrirlo a todos, cambiar LF_PAUSA a false. */
-const LF_PAUSA=true;
+const LF_PAUSA=false;
 function lfPausaView(){S.view="firmas";S.letra=null;setBar("");OUT=null;
   app.innerHTML=`<div class="top"><button class="back" id="salir" aria-label="Regresar">←</button><div style="min-width:0"><div class="eyebrow">Dirección</div><h2>Libro de firmas del personal</h2></div></div>
    <section class="card"><h3>En actualización por la Circular 40</h3>

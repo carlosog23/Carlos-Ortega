@@ -1,36 +1,116 @@
 {
   "tlamatini": [
-    { "id": "2026-12-04", "fecha": "2026-12-04", "titulo": "Novedades y aviso de privacidad",
-      "texto": "Ahora Tlamatini le avisa aquí lo nuevo de cada versión. También puede consultar el aviso de privacidad desde el pie de la página de inicio." },
-    { "id": "2026-11-28", "fecha": "2026-11-28", "titulo": "Croquis para el atlas de riesgo",
-      "texto": "Ubique su escuela en el mapa y agregue la señalética, los edificios y las rutas de evacuación para el atlas de riesgo de seguridad escolar, en tamaño carta o doble carta.", "donde": "Seguridad escolar" },
-    { "id": "2026-11-26", "fecha": "2026-11-26", "titulo": "Nuevos formatos para las familias",
-      "texto": "Constancia de asistencia para madres y padres, permiso de salida a eventos (dos por hoja), autorización de salida escolar y autorización de uso de imagen para fotos y videos de los eventos.", "donde": "Comunicación con familias" },
-    { "id": "2026-11-24", "fecha": "2026-11-24", "titulo": "Convenio de la cooperativa escolar",
-      "texto": "El convenio para el expendio de alimentos y bebidas, actualizado a los lineamientos vigentes, con el anexo de productos y precios del expendedor.", "donde": "Dirección" },
-    { "id": "2026-11-20", "fecha": "2026-11-20", "titulo": "«El dinero en México» de Banxico",
-      "texto": "Para 6.° grado: dé su clase con el material de Banxico e imprima solo las hojas que necesiten los alumnos que no tienen libro.", "donde": "Pedagógico" },
-    { "id": "2026-11-18", "fecha": "2026-11-18", "titulo": "Planeación didáctica renovada",
-      "texto": "Una planeación más práctica: elija la duración, use los datos de su grupo, súbala en su propio formato para que se adapte, e incluya ajustes razonables para los alumnos que lo necesiten. También para Educación Física.", "donde": "Pedagógico" },
-    { "id": "2026-11-15", "fecha": "2026-11-15", "titulo": "Nuevo diseño y Mi agenda",
-      "texto": "Tlamatini tiene un inicio renovado, más fácil de usar, y una agenda personal con recordatorios por correo que solo ve usted.", "donde": "Botón «Mi agenda»" },
-    { "id": "2026-11-12", "fecha": "2026-11-12", "titulo": "Riesgo de trabajo (ISSSTE), paso a paso",
-      "texto": "El procedimiento para tramitar un riesgo de trabajo como trabajador, explicado paso por paso, con los documentos oficiales y su fundamento.", "donde": "Laboral" }
+    {
+      "id": "2026-12-04b",
+      "fecha": "2026-12-04",
+      "titulo": "El libro de firmas ya está disponible",
+      "texto": "El libro de firmas del personal regresa, ajustado a la Circular 40 de la DAP sobre el control de asistencia: una hoja por cada día hábil, con las fechas importantes del calendario oficial.",
+      "donde": "Dirección · Libro de firmas del personal"
+    },
+    {
+      "id": "2026-12-04",
+      "fecha": "2026-12-04",
+      "titulo": "Novedades y aviso de privacidad",
+      "texto": "Ahora Tlamatini le avisa aquí lo nuevo de cada versión. También puede consultar el aviso de privacidad desde el pie de la página de inicio."
+    },
+    {
+      "id": "2026-11-28",
+      "fecha": "2026-11-28",
+      "titulo": "Croquis para el atlas de riesgo",
+      "texto": "Ubique su escuela en el mapa y agregue la señalética, los edificios y las rutas de evacuación para el atlas de riesgo de seguridad escolar, en tamaño carta o doble carta.",
+      "donde": "Seguridad escolar"
+    },
+    {
+      "id": "2026-11-26",
+      "fecha": "2026-11-26",
+      "titulo": "Nuevos formatos para las familias",
+      "texto": "Constancia de asistencia para madres y padres, permiso de salida a eventos (dos por hoja), autorización de salida escolar y autorización de uso de imagen para fotos y videos de los eventos.",
+      "donde": "Comunicación con familias"
+    },
+    {
+      "id": "2026-11-24",
+      "fecha": "2026-11-24",
+      "titulo": "Convenio de la cooperativa escolar",
+      "texto": "El convenio para el expendio de alimentos y bebidas, actualizado a los lineamientos vigentes, con el anexo de productos y precios del expendedor.",
+      "donde": "Dirección"
+    },
+    {
+      "id": "2026-11-20",
+      "fecha": "2026-11-20",
+      "titulo": "«El dinero en México» de Banxico",
+      "texto": "Para 6.° grado: dé su clase con el material de Banxico e imprima solo las hojas que necesiten los alumnos que no tienen libro.",
+      "donde": "Pedagógico"
+    },
+    {
+      "id": "2026-11-18",
+      "fecha": "2026-11-18",
+      "titulo": "Planeación didáctica renovada",
+      "texto": "Una planeación más práctica: elija la duración, use los datos de su grupo, súbala en su propio formato para que se adapte, e incluya ajustes razonables para los alumnos que lo necesiten. También para Educación Física.",
+      "donde": "Pedagógico"
+    },
+    {
+      "id": "2026-11-15",
+      "fecha": "2026-11-15",
+      "titulo": "Nuevo diseño y Mi agenda",
+      "texto": "Tlamatini tiene un inicio renovado, más fácil de usar, y una agenda personal con recordatorios por correo que solo ve usted.",
+      "donde": "Botón «Mi agenda»"
+    },
+    {
+      "id": "2026-11-12",
+      "fecha": "2026-11-12",
+      "titulo": "Riesgo de trabajo (ISSSTE), paso a paso",
+      "texto": "El procedimiento para tramitar un riesgo de trabajo como trabajador, explicado paso por paso, con los documentos oficiales y su fundamento.",
+      "donde": "Laboral"
+    }
   ],
   "tequio": [
-    { "id": "2026-12-04", "fecha": "2026-12-04", "titulo": "Novedades, respaldo y privacidad",
-      "texto": "Tequio le avisa aquí lo nuevo de cada versión. Además, los datos se respaldan automáticamente cada semana y, antes de usar la inteligencia artificial, se quitan datos como CURP, RFC y teléfonos. Consulte el aviso de privacidad en el pie de la página." },
-    { "id": "2026-12-02", "fecha": "2026-12-02", "titulo": "Comité del PMC conectado con su Drive",
-      "texto": "El seguimiento del Comité de Planeación y Evaluación trae del Drive las acciones de su PMC, con fechas, frecuencia y responsables, y avisa si el PMC cambió.", "donde": "Seguimiento" },
-    { "id": "2026-11-30", "fecha": "2026-11-30", "titulo": "Padrón de alumnos por docente",
-      "texto": "La dirección registra cuántos alumnos tiene cada docente y ve los totales de grupos y alumnos de la escuela; también puede corregir los datos de su personal.", "donde": "Personal" },
-    { "id": "2026-11-26", "fecha": "2026-11-26", "titulo": "Asistencia en días de contingencia",
-      "texto": "Cuando la Supervisión lo solicita (lluvias, frío o calor extremo), la dirección captura la asistencia del día por grupo y la del personal, con el motivo de cada ausencia.", "donde": "Aviso en el inicio" },
-    { "id": "2026-11-22", "fecha": "2026-11-22", "titulo": "Visitas con informe y fotos",
-      "texto": "Al cerrar una visita se genera un informe con las fotos, para enviarlo por WhatsApp o por correo, o descargarlo.", "donde": "Seguimiento · Visitas" },
-    { "id": "2026-11-20", "fecha": "2026-11-20", "titulo": "Videollamadas con la Mesa Técnica",
-      "texto": "Cuando haya una videollamada activa, la dirección verá un botón para conectarse, con el tema o el orden del día a la vista.", "donde": "Inicio" },
-    { "id": "2026-11-18", "fecha": "2026-11-18", "titulo": "Instale Tequio como app",
-      "texto": "Tequio se puede instalar en la computadora, el celular o la tableta para abrirlo como cualquier aplicación.", "donde": "Botón «Instalar»" }
+    {
+      "id": "2026-12-04",
+      "fecha": "2026-12-04",
+      "titulo": "Novedades, respaldo y privacidad",
+      "texto": "Tequio le avisa aquí lo nuevo de cada versión. Además, los datos se respaldan automáticamente cada semana y, antes de usar la inteligencia artificial, se quitan datos como CURP, RFC y teléfonos. Consulte el aviso de privacidad en el pie de la página."
+    },
+    {
+      "id": "2026-12-02",
+      "fecha": "2026-12-02",
+      "titulo": "Comité del PMC conectado con su Drive",
+      "texto": "El seguimiento del Comité de Planeación y Evaluación trae del Drive las acciones de su PMC, con fechas, frecuencia y responsables, y avisa si el PMC cambió.",
+      "donde": "Seguimiento"
+    },
+    {
+      "id": "2026-11-30",
+      "fecha": "2026-11-30",
+      "titulo": "Padrón de alumnos por docente",
+      "texto": "La dirección registra cuántos alumnos tiene cada docente y ve los totales de grupos y alumnos de la escuela; también puede corregir los datos de su personal.",
+      "donde": "Personal"
+    },
+    {
+      "id": "2026-11-26",
+      "fecha": "2026-11-26",
+      "titulo": "Asistencia en días de contingencia",
+      "texto": "Cuando la Supervisión lo solicita (lluvias, frío o calor extremo), la dirección captura la asistencia del día por grupo y la del personal, con el motivo de cada ausencia.",
+      "donde": "Aviso en el inicio"
+    },
+    {
+      "id": "2026-11-22",
+      "fecha": "2026-11-22",
+      "titulo": "Visitas con informe y fotos",
+      "texto": "Al cerrar una visita se genera un informe con las fotos, para enviarlo por WhatsApp o por correo, o descargarlo.",
+      "donde": "Seguimiento · Visitas"
+    },
+    {
+      "id": "2026-11-20",
+      "fecha": "2026-11-20",
+      "titulo": "Videollamadas con la Mesa Técnica",
+      "texto": "Cuando haya una videollamada activa, la dirección verá un botón para conectarse, con el tema o el orden del día a la vista.",
+      "donde": "Inicio"
+    },
+    {
+      "id": "2026-11-18",
+      "fecha": "2026-11-18",
+      "titulo": "Instale Tequio como app",
+      "texto": "Tequio se puede instalar en la computadora, el celular o la tableta para abrirlo como cualquier aplicación.",
+      "donde": "Botón «Instalar»"
+    }
   ]
 }
