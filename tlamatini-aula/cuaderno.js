@@ -185,11 +185,12 @@ function cuHTML(c, g) { const R = c.r, gr = c.grado, mae = c.maestro || cuMaestr
    <div class="cu-bub"><b>${esc(R.nombre || "Tu amigo")}:</b> ${esc(d.saludo)}</div>
    ${(d.acts || []).map(a => cuAct(a, gr)).join("")}${cuInsignia(i, d.insignia)}</div>`).join("");
   const resp = (R.respuestas || []).concat(cuRespuestasApp(R));
-  return `<div class="cu-pag cu-port">${g ? cuEncabezado(g, c) : ""}
+  const sinGotas = h => (c.motivo || "lluvia") === "lluvia" ? h : h.replace(/<path class="cu-gota"[^>]*\/>/g, "");
+  return sinGotas(`<div class="cu-pag cu-port">${g ? cuEncabezado(g, c) : ""}
    <div class="cu-portada">${cuMascota(R.mascota, 190)}<h1>${esc(R.tema || "Mi cuaderno para " + cuMot(c)[2])}</h1><p class="cu-con">${mae ? "Maestra(o): <b>" + esc(mae) + "</b><br>" : ""}Con ${esc(R.nombre || "mi amigo")} · ${(R.dias || []).length} ${(R.dias || []).length === 1 ? "día" : "días"} de actividades y juegos</p><div class="cu-nom">Nombre: ________________________________________</div></div>
    <div class="cu-fam"><b>Para la familia:</b> ${esc(R.familia || "")} Hagan una hoja por día, con calma. Si algo no sale, no pasa nada: lo revisamos juntos al regresar a la escuela.<br><b>${cuMot(c)[3]}</b></div></div>
    ${dias}
-   ${resp.length ? `<div class="cu-pag cu-maestro"><h2>Hoja para el maestro · respuestas</h2><p class="cu-q">No se entrega a la familia. Revise el material antes de imprimirlo.</p>${resp.map(x => `<p class="cu-q">${esc(x)}</p>`).join("")}</div>` : ""}`; }
+   ${resp.length ? `<div class="cu-pag cu-maestro"><h2>Hoja para el maestro · respuestas</h2><p class="cu-q">No se entrega a la familia. Revise el material antes de imprimirlo.</p>${resp.map(x => `<p class="cu-q">${esc(x)}</p>`).join("")}</div>` : ""}`); }
 const CU_CSS = `.cu-doc{font:12pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;color:#1d1d1b}
 .cu-doc h1{font-size:24pt;margin:8px 0 2px;color:#0F3B33}.cu-doc h2{font-size:17pt;margin:2px 0;color:#0F3B33}
 .cu-pag{background:#FFFDF6;border:1px solid #D3D1C7;border-radius:14px;padding:16px 18px;margin:0 0 16px}
@@ -328,8 +329,8 @@ function cuRelleno(tipo, disp, c, n) { const gr = c.grado || 3, R = c.r || {}, n
     return caja("Para mí", "¿Cómo te sentiste hoy? Colorea tu carita", `<div class="cu-2c" style="text-align:center">${car.map(([t, b]) => `<div style="min-width:0"><svg viewBox="0 0 88 88" width="78" height="78" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="#fff" stroke="#444" stroke-width="2.5"/><circle cx="31" cy="36" r="4" fill="#444"/><circle cx="57" cy="36" r="4" fill="#444"/><path d="${b}" fill="none" stroke="#444" stroke-width="3" stroke-linecap="round"/></svg><br>${t}</div>`).join("")}</div>`); }
   if (tipo === "retos") { const filas = Math.max(1, Math.min(3, Math.floor((disp - 52) / 30))), ops = [...Array(filas * 4)].map(() => cuOp(gr).t);
     return caja("Reto rápido", "Resuelve en tu mente y escribe el resultado", `<div class="cu-rap">${ops.map(o => `<div>${esc(o)} = <i></i></div>`).join("")}</div>`); }
-  if (tipo === "gotas") { const k = cuEntre(6, gr <= 2 ? 12 : 18); let g = ""; for (let i = 0; i < k; i++) { const x = 20 + (i % 9) * 72 + cuR(20), y = 14 + Math.floor(i / 9) * 44 + cuR(14); g += `<path d="M${x} ${y}q-11 18 0 22q11-4 0-22z" fill="#fff" stroke="#185FA5" stroke-width="2"/>`; }
-    return caja("Cuento", "¿Cuántas gotas hay? Coloréalas de azul", `<div class="cu-c"><svg viewBox="0 0 680 ${k > 9 ? 100 : 56}" width="100%" aria-hidden="true">${g}</svg></div><p class="cu-q">Hay ______ gotas.</p>`); }
+  if (tipo === "gotas") { const ll = (c.motivo || "lluvia") === "lluvia", k = cuEntre(6, gr <= 2 ? 12 : 18); let g = ""; for (let i = 0; i < k; i++) { const x = 20 + (i % 9) * 72 + cuR(20), y = 14 + Math.floor(i / 9) * 44 + cuR(14); g += ll ? `<path d="M${x} ${y}q-11 18 0 22q11-4 0-22z" fill="#fff" stroke="#185FA5" stroke-width="2"/>` : `<path d="M${x} ${y}l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z" fill="#fff" stroke="#B7791F" stroke-width="2"/>`; }
+    return caja("Cuento", ll ? "¿Cuántas gotas hay? Coloréalas de azul" : "¿Cuántas estrellas hay? Coloréalas de amarillo", `<div class="cu-c"><svg viewBox="0 0 680 ${k > 9 ? 100 : 56}" width="100%" aria-hidden="true">${g}</svg></div><p class="cu-q">Hay ______ ${ll ? "gotas" : "estrellas"}.</p>`); }
   if (tipo === "colorea") { const h = Math.max(150, Math.min(disp - 60, 340));
     return caja("Para colorear", `Colorea a ${nom} con los colores que tú quieras`, `<div class="cu-c cu-bn">${cuMascota(R.mascota, Math.round(h * 1.2))}</div>`); }
   if (tipo === "letra") { const l = Math.max(1, Math.min(4, Math.floor((disp - 58) / 27)));
