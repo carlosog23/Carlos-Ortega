@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 111;   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 112;   // v112: respaldo semanal automático de la hoja de datos (carpeta «Tequio · Respaldos», últimas 8 copias)   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -5472,6 +5472,43 @@ function vidDiaria_() {
 
 /* ===================== Tarea diaria (6:00 a. m.) ===================== */
 
+/* ===================== Respaldo semanal (v112) =====================
+   Una vez por semana se guarda una copia completa de la hoja de datos de Tequio en la carpeta
+   «Tequio · Respaldos» del Drive de esta cuenta. Se conservan las últimas 8 copias (unos dos meses).
+   La carpeta se comparte, solo para ver, con los correos de administración de la zona, para que el
+   respaldo también se pueda consultar desde otra cuenta. Si falla, se avisa por correo. */
+const RESPALDO_CARPETA_ = 'Tequio · Respaldos';
+const RESPALDO_CONSERVAR_ = 8;
+const RESPALDO_DIAS_ = 7;
+function respaldoSemanal_(forzar) {
+  const p = PropertiesService.getScriptProperties();
+  const ultimo = p.getProperty('RESPALDO_ULTIMO') || '';
+  const hoy = hoy_();
+  if (!forzar && ultimo && sumarDias_(ultimo, RESPALDO_DIAS_) > hoy) return { hecho: false, ultimo: ultimo };
+  const id = p.getProperty('SHEET_ID');
+  if (!id) throw new Error('No se encontró la hoja de datos de Tequio.');
+  const it = DriveApp.getFoldersByName(RESPALDO_CARPETA_);
+  const carpeta = it.hasNext() ? it.next() : DriveApp.createFolder(RESPALDO_CARPETA_);
+  if (!p.getProperty('RESPALDO_COMPARTIDO')) {
+    const yo = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+    String(Z().correosAdmin || '').split(/[,;\s]+/).map(c => c.trim().toLowerCase()).filter(c => /@/.test(c) && c !== yo)
+      .forEach(c => { try { carpeta.addViewer(c); } catch (e) {} });
+    p.setProperty('RESPALDO_COMPARTIDO', '1');
+  }
+  const copia = DriveApp.getFileById(id).makeCopy('Respaldo Tequio · Zona ' + Z().numero + ' · ' + hoy, carpeta);
+  copia.setDescription('Copia automática semanal de los datos de Tequio. No se edita: sirve para recuperar información si algo se pierde.');
+  // Se conservan solo las copias más recientes
+  const copias = [], f = carpeta.getFiles();
+  while (f.hasNext()) { const a = f.next(); if (/^Respaldo Tequio/.test(a.getName())) copias.push(a); }
+  copias.sort((a, b) => b.getDateCreated() - a.getDateCreated());
+  copias.slice(RESPALDO_CONSERVAR_).forEach(a => { try { a.setTrashed(true); } catch (e) {} });
+  p.setProperty('RESPALDO_ULTIMO', hoy);
+  bitacora_('respaldo', copia.getId(), [], 'Respaldo semanal de Tequio', 'ok: ' + copia.getName());
+  return { hecho: true, ultimo: hoy, archivo: copia.getName(), carpeta: carpeta.getUrl() };
+}
+/** Para hacer un respaldo en este momento: ejecute esta función desde el editor de Apps Script. */
+function respaldarAhora() { return respaldoSemanal_(true); }
+
 function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { grupoCorreccion_(); } catch (e) {}
@@ -5485,6 +5522,12 @@ function tareaDiaria() {
   try { asegurarCorreos_(); revisarCorreos_({}); resumenCorreos_(); } catch (e) { bitacora_('correos', '', [], 'Correo de la Supervisión', 'error: ' + e.message); }
   try { asegurarRecordatorios_(); } catch (e) {}
   try { asegurarInformeSemanal_(); } catch (e) { bitacora_('informe semanal', '', [], 'Programar informe semanal', 'error: ' + e.message); }
+  try { respaldoSemanal_(false); } catch (e) {
+    bitacora_('respaldo', '', [], 'Respaldo semanal de Tequio', 'error: ' + e.message);
+    try { const para = String(Z().correosAdmin || '').split(/[,;\s]+/).filter(c => /@/.test(c));
+      enviarCorreo_(para, 'Tequio: no se pudo hacer el respaldo semanal', plantilla_('No se pudo hacer el respaldo semanal',
+        '<p>Hoy no se pudo guardar la copia semanal de los datos de Tequio. Se intentará de nuevo mañana.</p><p style="color:#6A5C4C">Detalle: ' + String(e.message).replace(/[<>&]/g, '') + '</p>'), 'respaldo', ''); } catch (e2) {}
+  }
   if (!CORREOS_APAGADOS.comitePmc) try { cpeAlertasDiarias_(); } catch (e) { bitacora_('comite', '', [], 'Alertas del Comité de Planeación y Evaluación', 'error: ' + e.message); }
   const hoy = hoy_(), manana = sumarDias_(hoy, 1), pasado = sumarDias_(hoy, 2);
   const acts = leer_('act');
