@@ -278,7 +278,7 @@ const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 110;   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
+const VERSION = 111;   // v111: filtro de privacidad: antes de enviar texto a Gemini se quitan CURP, RFC, NSS, correos y teléfonos (salvo directorios y oficios)   // v110: se retira la acción «matIA» de la v109: Tlami Preescolar es una app independiente y usa el servicio de la Evaluación preescolar   // v108: v108: en el padrón, el número de alumnos de cada docente y los totales de grupos y alumnos por escuela; la dirección los actualiza de una vez   // v107: v107: el Comité del PMC trae del Drive las acciones del PMC con sus fechas, periodos, frecuencia y responsables, y avisa si el PMC cambió   // v106: la hoja de datos se abre una sola vez por petición y se reintenta si Google falla de momento (error «No cuentas con el permiso…»)   // v105: los ponentes del XIII Congreso (Sección 2) envían sus propuestas con un QR; se guardan en el Drive para la app de la mesa   // v104: la dirección corrige los datos del personal de su escuela (nombre, grupo, contacto…) en el padrón   // v103: v103: correo institucional siempre @bcedu.mx; corrección de correos del padrón   // v101: las solicitudes de enlace tienen su propia hoja (se habían mezclado con las solicitudes a Tlami)   // v100: la Supervisión inscribe al censo por lluvias a quien lo necesite, buscándolo en el padrón   // v99: el docente corrige su grado y grupo desde Tlamatini Aula y se corrige en el padrón del personal   // v98: solicitudes de enlace desde la página «Apps para docentes»   // v97: Tlami arma lecturas en tres niveles, califica exámenes con foto y prepara retos de matemáticas
 
 // v96 · Menos correos a directores y ATP. Siguen: informe semanal de los lunes, acuerdos de seguimiento por vencer,
 // protocolos PPIE, videollamadas, contingencias y lo que se envía con un botón. Para volver a encender uno, póngalo en false.
@@ -2165,7 +2165,7 @@ const ACCIONES_CPE_ = {
   // No guarda nada: la Supervisión decide qué guardar y las escuelas lo guardan en su dispositivo.
   leerDirectorio: (yo, d) => {
     const texto = String(d.texto || '').slice(0, 200000);
-    let op = { json: true, temperatura: 0.1, max: 32768 };
+    let op = { json: true, temperatura: 0.1, max: 32768, conservarDatos: true };
     if (!texto) {
       const tipo = String(d.tipo || 'application/pdf');
       if (!/^(application\/pdf|image\/(png|jpeg|webp|heic|heif))$/.test(tipo)) throw new Error('Suba el directorio en PDF, Word, Excel o como foto (JPG o PNG).');
@@ -2961,7 +2961,7 @@ const ACCIONES_CPE_ = {
       '- Fecha del oficio: ' + fechaLarga_(d.fecha || hoy_()) + '\n' +
       '- Notas de la Supervisión (información que debe incluirse): ' + (String(d.notas || '').trim() || '(sin notas; redacte con base en el asunto)') + '\n' +
       (String(d.cuerpo || '').trim() ? '- Borrador actual (mejórelo conservando los datos): ' + d.cuerpo + '\n' : '');
-    return { texto: gemini_(prompt) };
+    return { texto: gemini_(prompt, { conservarContacto: true }) };
   },
 
   // Lee con la IA un oficio que recibió la Supervisión (de quien sea: director, docente, padre de familia, autoridad, dependencia...),
@@ -2999,7 +2999,7 @@ const ACCIONES_CPE_ = {
       '\n\n' + instruccionesOficio_().replace('Escriba SOLO el cuerpo del oficio', 'En el campo «cuerpo» escriba SOLO el cuerpo del oficio').replace('Responda únicamente con el texto del cuerpo.', '') +
       '\n\n' + formatoRecibido_();
     let a;
-    const texto = gemini_(prompt, { archivo: String(d.archivo), tipo: tipo, json: true });
+    const texto = gemini_(prompt, { archivo: String(d.archivo), tipo: tipo, json: true, conservarContacto: true });
     try { a = JSON.parse(texto.replace(/^```(json)?\s*/i, '').replace(/```\s*$/, '')); } catch (e) { throw new Error('La IA no pudo leer bien el oficio. Intente de nuevo o revise que el archivo sea legible.'); }
     a.modo = modo;
     a.recibidoId = f.getId();
@@ -4182,8 +4182,25 @@ function dictadoIA_(d) {
 }
 
 /* Gemini (Google AI Studio). La clave se guarda solo en las propiedades del servidor. */
+// Filtro de privacidad (v111): antes de mandar texto a Gemini (plan gratuito) se quitan los datos que la IA nunca necesita.
+// CURP, RFC de persona y NSS siempre; correos y teléfonos también, salvo en oficios (conservarContacto). Los directorios (conservarDatos) van completos porque eso es lo que se extrae.
+function filtrarDatos_(texto, op) {
+  op = op || {};
+  let t = String(texto == null ? '' : texto);
+  if (op.conservarDatos) return t;
+  t = t.replace(/\b[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d\b/gi, '[CURP]')
+    .replace(/\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b/gi, '[RFC]')
+    .replace(/(N\.?\s?S\.?\s?S\.?|n[uú]mero de seguridad social|seguro social)(\D{0,20})\d{11}\b/gi, '$1$2[NSS]');
+  if (!op.conservarContacto) {
+    t = t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[correo]')
+      .replace(/(\+?52[\s.-]?)?(\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/g, '[teléfono]');
+  }
+  return t;
+}
+
 function gemini_(prompt, op) {
   op = op || {};
+  prompt = filtrarDatos_(prompt, op);
   const p = PropertiesService.getScriptProperties();
   const key = p.getProperty('GEMINI_KEY');
   if (!key) throw new Error('Falta configurar la clave de Gemini en Oficios → Configuración.');

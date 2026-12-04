@@ -157,7 +157,7 @@ async function evRedactar(objetivos) {
   for (const job of jobs) {
     if (EV_GEN.ctl.signal.aborted || EV_GEN.err) break;
     try { const r = await epIA(epPrompt(g, EV, job.c, job.lote, tri, usados[job.c], P), { signal: EV_GEN.ctl.signal });
-      for (const al of job.lote) { let x = r && r[al.id]; if (typeof x !== "string" || !x.trim()) continue; x = x.replace(/\s*\n+\s*/g, " ").replace(/\*\*/g, "").trim(); (t.textos[al.id] = t.textos[al.id] || {})[job.c] = x; usados[job.c].push(x.split(/\s+/).slice(0, 4).join(" ")); }
+      for (const al of job.lote) { let x = r && r[al.id]; if (typeof x !== "string" || !x.trim()) continue; x = x.replace(/\s*\n+\s*/g, " ").replace(/\*\*/g, "").trim(); const crudo = x; x = epReponer(x, job.lote.map(epPila)); (t.textos[al.id] = t.textos[al.id] || {})[job.c] = x; usados[job.c].push(crudo.split(/\s+/).slice(0, 4).join(" ")); }
       evGuardar(); } catch (e) { if (!e || e.code !== "cancelled") EV_GEN.err = e; }
     EV_GEN.done += job.lote.length; const pt = $("#evPT"), pb = $("#evPB"); if (pt) pt.textContent = `Redactando… ${Math.min(EV_GEN.done, EV_GEN.total)} de ${EV_GEN.total}`; if (pb) pb.style.width = Math.round(100 * EV_GEN.done / EV_GEN.total) + "%";
   }
