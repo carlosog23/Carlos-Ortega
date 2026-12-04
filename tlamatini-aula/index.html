@@ -4,6 +4,7 @@
 <!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
      Todos los derechos reservados. Tlamatini Aula, de la familia Tlamatini. -->
 <meta charset="utf-8">
+<script>/* tema y tamaño de letra antes de pintar, para que no parpadee */(function(){try{var p=JSON.parse(localStorage.getItem("aula-pref")||"{}"),h=document.documentElement;h.dataset.tema=p.tema==="oscuro"||(p.tema==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"oscuro":"claro";h.dataset.letra=p.letra||"n";}catch(e){}})();</script>
 <script src="../formatos-ppie/vinculo.js?v=2026-11-21a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -319,28 +320,90 @@ details summary{cursor:pointer;padding:6px 0}
 .pie.privado{color:#1E8E5A;font-weight:600}.guia-card{border:2px solid #E8A33D}
 .lec-rec{border:2px solid #E8A33D;background:#FFF8EC}
 .pda-ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed rgba(0,0,0,.12);cursor:pointer}.pda-ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1E8E5A}.pda-ck:has(input:checked) span{font-weight:600;color:#14532d}
+
+/* ===== mejoras dic 2026 (mejoras.js) ===== */
+/* textos pequeños: nada por debajo de 13 px */
+.tag{font-size:13px}.top .eb{font-size:13px}.din-cat{font-size:13px}.ses-cab .d small{font-size:12.5px}.crit-tabs button i{font-size:13px}.niv button small{font-size:11.5px}.calw small{font-size:12.5px}.lnk{font-size:13px}.foto span{font-size:13px}.tabla th{font-size:13px}.leyenda{font-size:14px}
+/* tamaño de letra */
+html[data-letra="g"] #app,html[data-letra="g"] .dlg{zoom:1.1}html[data-letra="xg"] #app,html[data-letra="xg"] .dlg{zoom:1.22}
+/* tarjeta Hoy */
+.mj-hoy{padding:14px 16px 6px}.mj-hh2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}.mj-hoy h3{margin:0}
+.mj-hr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hilo2)}.mj-hh2+.mj-hr{border-top:0}
+.mj-hr .tx{flex:1;min-width:0}.mj-hr .tx b{display:block}.mj-hr .tx small{display:block;color:var(--gris);font-size:14px}
+.mj-hi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.lnk2{border:0;background:none;color:var(--anil);text-decoration:underline;font:inherit;font-size:14px;font-weight:700;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+/* avisos de uno en uno */
+.mj-avq>section{margin-top:0}.mj-avq>[hidden]{display:none!important}.mj-avh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--gris);margin:0 2px 8px}
+.mj-av{border:2px solid var(--c)}.mj-av h3{display:flex;align-items:center;gap:8px;color:var(--c)}
+/* calendario */
+.mj-meses{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.mj-meses .chip{flex:none}
+.mj-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.mj-dh{text-align:center;font-size:13px;font-weight:700;color:var(--gris)}
+.mj-d{position:relative;aspect-ratio:1/.85;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,transparent) 16%,var(--hoja));border:1px solid var(--hilo2);font-size:15px}
+.mj-d.fin{opacity:.45}.mj-d.hoy{outline:3px solid var(--maiz);outline-offset:1px}.mj-d i{position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.mj-ev{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--hilo2)}.mj-ev:first-child{border-top:0}
+.mj-evf{width:76px;flex:none;font-weight:700;font-size:14px;color:var(--c);border-left:4px solid var(--c);padding-left:8px;line-height:1.25}.mj-evf small{font-weight:400;color:var(--gris)}.mj-ev .tx{flex:1}.mj-ev .tx b{display:block;font-weight:600}.mj-ev .tx small{color:var(--gris);font-size:13.5px}
+/* horario */
+.mj-hor input{width:100%;min-width:96px;border:1px solid var(--hilo);border-radius:10px;padding:8px;background:var(--hoja);font-size:15px}
+.mj-hor .mj-hh{min-width:110px}.mj-hh input{min-width:0;margin-bottom:4px;padding:4px 6px;font-size:14px}
+/* lectura */
+.mj-ppm{flex:none;font-size:13.5px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:999px;padding:4px 10px;white-space:nowrap}.mj-ppm b{font-size:17px}
+@media(max-width:480px){.mj-ppm{white-space:normal;text-align:center;max-width:110px}}
+.mj-lt{text-align:center}.mj-reloj{font:600 72px/1 var(--disp);color:var(--noche);margin:6px 0 14px;font-variant-numeric:tabular-nums}.mj-reloj.on{color:var(--barro)}
+.mj-res{background:var(--papel2);border:1px solid var(--hilo);border-radius:14px;padding:12px 14px;font-size:16px}.mj-res b{font-size:24px}
+.mj-niv{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin-top:8px}@media(max-width:560px){.mj-niv{grid-template-columns:1fr 1fr}}
+.mj-niv button{border:1px solid var(--hilo);background:var(--hoja);border-radius:12px;padding:8px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.25}.mj-niv button b{font-size:18px;font-family:var(--disp)}
+.mj-niv button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#fff}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+/* herramientas para proyectar (usa el mismo contenedor #clase que «Dar la clase») */
+.mj-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.mj-gch{justify-content:center}.mj-big{font:600 clamp(44px,11vw,120px)/1.05 var(--disp);color:#fff;min-height:1.1em}.mj-big.gira{color:#F4C97A}
+.mj-sub{font-size:clamp(17px,2.4vw,24px);color:#C9D6EE}
+.mj-reloj-g{font:600 clamp(90px,24vw,260px)/1 var(--disp);font-variant-numeric:tabular-nums}.mj-reloj-g.poco{color:#F4C97A}.mj-reloj-g.fin{color:#FF8A7A;animation:parp 1s infinite}
+.mj-tp{width:min(700px,90%);height:12px;background:rgba(255,255,255,.15)}.mj-tp i{background:#E8A33D}
+.mj-sem{display:flex;flex-direction:column;gap:14px;background:#0B1424;padding:18px;border-radius:40px;cursor:pointer}
+.mj-sem span{width:clamp(80px,17vh,150px);aspect-ratio:1;border-radius:50%;background:#2A3344;transition:background .25s,box-shadow .25s}
+.mj-sem[data-n="0"] span:nth-child(3){background:#22C55E;box-shadow:0 0 50px #22C55E}.mj-sem[data-n="1"] span:nth-child(2){background:#FACC15;box-shadow:0 0 50px #FACC15}.mj-sem[data-n="2"] span:nth-child(1){background:#EF4444;box-shadow:0 0 60px #EF4444}
+.mj-lim{display:flex;align-items:center;gap:10px;color:#C9D6EE;font-size:16px}.mj-lim input[type=range]{width:200px}.mj-lim input[type=checkbox]{width:22px;height:22px}
+.mj-eqc{justify-content:center;gap:16px}.mj-step{display:flex;align-items:center;gap:10px}.mj-step button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}.mj-step b{font:600 40px/1 var(--disp);min-width:50px}
+.mj-eqs{display:grid;gap:12px;width:100%;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));text-align:left}
+.mj-eq{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.mj-eq b{color:#F4C97A;font-family:var(--disp);font-size:22px}.mj-eq span{font-size:clamp(17px,2.2vw,22px)}.mj-eq small{opacity:.7;font-size:14px}
+#clase.mj-proy .cl-pie{justify-content:center}
+
+/* ===== tema oscuro ===== */
+html[data-tema="oscuro"]{color-scheme:dark;--papel:#121821;--papel2:#18202B;--hoja:#1D2632;--tinta:#E6EAF0;--gris:#A7B0BD;--hilo:#334052;--hilo2:#283342;
+  --jade:#4F78C0;--jade2:#5B85CF;--jade-s:#21314B;--anil:#8FB0E8;--anil-s:#21314B;--noche:#2A4A84;--noche2:#30549A;--barro:#E58A63;--barro-s:#3A251C;
+  --maiz-d:#F2C677;--maiz-s:#3A2F17;--ciruela:#C79BD8;--ciruela-s:#33263C;--rojo:#F2867B;--rojo-s:#3E201D;
+  --e1:0 1px 2px rgba(0,0,0,.35);--e2:0 10px 28px -12px rgba(0,0,0,.7);--e3:0 24px 50px -20px rgba(0,0,0,.8)}
+html[data-tema="oscuro"] body{background:var(--papel)}
+html[data-tema="oscuro"] .campo input,html[data-tema="oscuro"] .campo select,html[data-tema="oscuro"] .campo textarea,html[data-tema="oscuro"] .area,html[data-tema="oscuro"] .sel,html[data-tema="oscuro"] .est button,html[data-tema="oscuro"] .niv button,html[data-tema="oscuro"] .obs-b,html[data-tema="oscuro"] .calb button,html[data-tema="oscuro"] .sem button,html[data-tema="oscuro"] .cont,html[data-tema="oscuro"] .tabla textarea,html[data-tema="oscuro"] .evc textarea,html[data-tema="oscuro"] .foto,html[data-tema="oscuro"] select.cal{background:var(--papel2);color:var(--tinta)}
+html[data-tema="oscuro"] .puerta .ic,html[data-tema="oscuro"] .av{background:color-mix(in srgb,var(--c,#5B85CF) 24%,transparent)!important;color:color-mix(in srgb,var(--c,#5B85CF) 55%,#fff)!important}
+html[data-tema="oscuro"] .aviso{color:var(--maiz-d);border-color:#5A4720}html[data-tema="oscuro"] .aviso.v{color:var(--tinta);border-color:var(--hilo)}
+html[data-tema="oscuro"] .tlami-b{background:#3A2F17;border-color:#8A6A2A;color:#F2C677}html[data-tema="oscuro"] .tlami-r{background:var(--papel2);border-color:var(--hilo)}
+html[data-tema="oscuro"] .lec-rec,html[data-tema="oscuro"] .com-t,html[data-tema="oscuro"] .pdas{background:var(--hoja)}
+html[data-tema="oscuro"] .firma-autor img{filter:invert(1) hue-rotate(180deg) brightness(1.2)}
+html[data-tema="oscuro"] .cal,html[data-tema="oscuro"] .cal-b{filter:brightness(1.1)}
+html[data-tema="oscuro"] tr.clic:hover td{background:#ffffff0d}
+html[data-tema="oscuro"] .mj-reloj{color:var(--anil)}html[data-tema="oscuro"] .mj-res{background:var(--papel2)}
+/* tarjetas con colores escritos dentro de otros módulos (lluvia, clima, PPIE…) */
+html[data-tema="oscuro"] #app [style*="background:#F"],html[data-tema="oscuro"] #app [style*="background:#E"],html[data-tema="oscuro"] #app [style*="background: #F"],html[data-tema="oscuro"] #app [style*="background:#fff"],html[data-tema="oscuro"] .dlg [style*="background:#F"],html[data-tema="oscuro"] .dlg [style*="background:#fff"]{background-color:var(--hoja)!important;color:var(--tinta)!important}
+html[data-tema="oscuro"] #app [style*="color:#0"],html[data-tema="oscuro"] #app [style*="color:#1"],html[data-tema="oscuro"] #app [style*="color:#2"],html[data-tema="oscuro"] #app [style*="color:#3"],html[data-tema="oscuro"] #app [style*="color:#4"]{color:var(--tinta)!important}
+html[data-tema="oscuro"] .rev-qr,html[data-tema="oscuro"] .firma-c{background:#fff;color:#111}
+@media print{html[data-letra] #app,html[data-letra] .dlg{zoom:1}html[data-tema="oscuro"]{color-scheme:light}html[data-tema="oscuro"] body{background:#fff}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="imprimir"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="dinamicas.js"></script>
-<script src="dinamicas-sec.js"></script>
+<script src="dinamicas.js?v=2026-12-04a"></script>
+<script src="dinamicas-sec.js?v=2026-12-04a"></script>
 <script src="aula.js?v=2026-12-04a"></script>
 <script src="examenes.js?v=2026-11-29a"></script>
-<script src="estudio-banco.js"></script>
-<script src="estudio-banco2.js"></script>
-<script src="estudio-banco3.js"></script>
-<script src="estudio-banco4.js"></script>
-<script src="estudio-banco5.js"></script>
-<script src="estudio-gen.js"></script>
-<script src="estudio-docs.js"></script>
-<script src="estudio.js"></script>
-<script src="expediente.js"></script>
-<script src="avance.js"></script>
-<script src="cap.js"></script>
-<script src="ppie-datos.js"></script>
+<!-- Las preguntas de USICAMM (estudio-*.js, ≈400 KB) ya no se cargan al abrir: las carga mejoras.js cuando se usan. -->
+<script src="expediente.js?v=2026-12-04a"></script>
+<script src="avance.js?v=2026-12-04a"></script>
+<script src="cap.js?v=2026-12-04a"></script>
+<script src="ppie-datos.js?v=2026-12-04a"></script>
 <script src="ppie.js?v=2026-11-28a"></script>
 <script src="notas.js?v=2026-11-27a"></script>
 <script src="lluvia.js?v=2026-12-04b"></script>
@@ -348,5 +411,6 @@ details summary{cursor:pointer;padding:6px 0}
 <script src="clima.js?v=2026-11-28c"></script>
 <script src="herramientas.js?v=2026-11-29a"></script>
 <script src="../formatos-ppie/dictado.js?v=2026-11-25a"></script>
+<script src="mejoras.js?v=2026-12-04a"></script>
 </body>
 </html>

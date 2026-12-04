@@ -7140,6 +7140,25 @@ function aulaIA_(q) {
     if (!D2.length) throw new Error('Tlami no pudo terminar los retos. Intente de nuevo.');
     return { r: { titulo: L(j.titulo, 100), familia: T(j.familia, 600), dias: D2 } };
   }
+  if (modo === 'rubrica') {
+    // Rúbrica específica y lista de cotejo de un proyecto de Tlamatini Aula (dic 2026): un descriptor observable por nivel y criterio
+    const crit = (Array.isArray(d.criterios) ? d.criterios : []).slice(0, 24).map(x => ({ gr: parseInt(x && x.gr, 10) || 0, c: L(x && x.c, 260) })).filter(x => x.c.length > 3);
+    if (!crit.length) throw new Error('El proyecto no tiene criterios de evaluación.');
+    const p = [].concat(base, [
+      'Elabora una RÚBRICA de evaluación formativa y una LISTA DE COTEJO para un proyecto de ' + gtxt + '.',
+      'Proyecto: ' + L(d.titulo, 150) + ' · Campo formativo: ' + L(d.campo, 60) + (d.producto ? ' · Producto: ' + L(d.producto, 200) : '') + '.',
+      'Contenido(s): ' + L(d.contenidos, 500), 'PDA por grado: ' + L(d.pdas, 1500), '',
+      'CRITERIOS (grado · criterio), salen de los PDA:', crit.map((x, i) => (i + 1) + '. ' + (x.gr ? x.gr + '.° · ' : '') + x.c).join('\n'), '',
+      'Para CADA criterio escribe cuatro descriptores, en este orden: Destacado, Logrado, En proceso y Requiere apoyo. Cada uno en UNA oración breve, en tercera persona («Identifica…», «Explica…»), con una conducta que el docente pueda OBSERVAR en clase o en el producto, propia de ese criterio (no frases genéricas como «lo logra con apoyo»). La diferencia entre niveles debe ser clara: autonomía, precisión, complejidad o capacidad de explicar.',
+      'Después escribe la lista de cotejo: de 2 a 3 indicadores por criterio, cortos (máximo 12 palabras), que se respondan con sí o no, con el mismo grado del criterio.',
+      'Lenguaje respetuoso y en positivo, adecuado a la edad. No incluyas nombres de alumnos.',
+      '', 'Responde SOLO con JSON: {"criterios": [{"gr": grado, "c": "criterio tal como llegó", "niveles": ["Destacado", "Logrado", "En proceso", "Requiere apoyo"]}], "cotejo": [{"gr": grado, "t": "indicador"}]} con un elemento por cada criterio, en el mismo orden.']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.4, { max: 8000 });
+    const C = (Array.isArray(j.criterios) ? j.criterios : []).slice(0, crit.length).map((x, i) => ({ gr: crit[i].gr, c: crit[i].c, niveles: (Array.isArray(x && x.niveles) ? x.niveles : []).slice(0, 4).map(t => L(t, 300)) })).filter(x => x.niveles.length === 4 && x.niveles.every(Boolean));
+    if (!C.length) throw new Error('Tlami no pudo terminar la rúbrica. Intente de nuevo.');
+    const K = (Array.isArray(j.cotejo) ? j.cotejo : []).slice(0, 60).map(x => ({ gr: parseInt(x && x.gr, 10) || 0, t: L(x && x.t, 160) })).filter(x => x.t);
+    return { r: { criterios: C, cotejo: K } };
+  }
   throw new Error('No reconozco lo que se pidió.');
 }
 /** Dinámicas compartidas de la zona: las publica el docente; cualquiera con enlace las ve y las guarda en su app. */
