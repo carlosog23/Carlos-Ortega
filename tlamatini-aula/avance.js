@@ -137,9 +137,9 @@ async function guiaPlanear(p, g, recId, conContexto) { const r = AVR().find(x =>
   tlamiEspera("Armando su planeación con las páginas de su guía" + (conContexto && g.lectura ? " y contextualizándola con su grupo" : "") + ". Puede tardar hasta un minuto.");
   try { const j = await aulaPost("aulaIA", { modo: "guia", grados: g.grados, nivel: nivelTxt(g), archivos, titulo: p.titulo === "Proyecto de la guía" ? "" : p.titulo, campo: p.campo, metodo: (METODOS[p.metodo] || {}).n || p.metodo, escenario: ESCENARIOS[p.escenario] || "", min: p.min,
       contenidos: Object.values(p.contenidos || {}).join(" | "), pdas: Object.entries(p.pdas || {}).map(([k, t]) => k + ".°: " + t).join(" | "), proposito: p.proposito, producto: p.producto,
-      contexto: conContexto && g.lectura ? g.lectura.sint : "", sesiones: p.sesiones.map(s => ({ fase: s.fase, des: s.desarrollo })) }, 240000), x = j.r || {};
+      contexto: conContexto && g.lectura ? g.lectura.sint : "", materiales: typeof matDe === "function" ? matDe(p) : "", sesiones: p.sesiones.map(s => ({ fase: s.fase, des: s.desarrollo })) }, 240000), x = j.r || {};
     if (x.titulo && (!p.titulo || p.titulo === "Proyecto de la guía")) p.titulo = x.titulo; if (x.proposito && !p.proposito) p.proposito = x.proposito; if (x.producto && !p.producto) p.producto = x.producto; if (x.problema) p.contexto = x.problema;
-    (x.sesiones || []).forEach((y, i) => { const s = p.sesiones[i]; if (!s || !y) return; if (y.inicio) s.inicio.txt = y.inicio; if (y.desarrollo) s.desarrollo = y.desarrollo; if (y.cierre) s.cierre.txt = y.cierre; if (y.evaluacion) s.eval = y.evaluacion; s.ia = true; });
+    (x.sesiones || []).forEach((y, i) => { const s = p.sesiones[i]; if (!s || !y) return; if (y.inicio) s.inicio.txt = y.inicio; if (y.desarrollo) s.desarrollo = y.desarrollo; if (y.cierre) s.cierre.txt = y.cierre; if (y.evaluacion) s.eval = y.evaluacion; if (y.materiales) s.mat = y.materiales; s.ia = true; });
     p.guia = r.id; if (conContexto && g.lectura) p.ctx = hoy(); guardar(); cerrarDlg(); return true; }
   catch (e) { cerrarDlg(); toast("<b>La planeación quedó con la estructura básica.</b> Tlami no pudo leer la guía ahora (" + esc(e.message) + "). Intente de nuevo más tarde.", 7000); return false; } }
 
