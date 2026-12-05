@@ -4,7 +4,7 @@
 <!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
      Todos los derechos reservados. Tlamatini Aula, de la familia Tlamatini. -->
 <meta charset="utf-8">
-<script>/* tema y tamaño de letra antes de pintar, para que no parpadee */(function(){try{var p=JSON.parse(localStorage.getItem("aula-pref")||"{}"),h=document.documentElement;h.dataset.tema=p.tema==="oscuro"||(p.tema==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"oscuro":"claro";h.dataset.letra=p.letra||"n";}catch(e){}})();</script>
+<script>/* tema y tamaño de letra antes de pintar, para que no parpadee */(function(){try{var p=JSON.parse(localStorage.getItem("aula-pref")||"{}"),h=document.documentElement;h.dataset.tema=p.tema==="oscuro"||((p.tema||"auto")==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"oscuro":"claro";h.dataset.letra=p.letra||"n";}catch(e){}})();</script>
 <script src="../formatos-ppie/vinculo.js?v=2026-11-21a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -80,6 +80,18 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .puerta .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c-s,var(--jade-s));color:var(--c,var(--jade))}
 .puerta b{font-family:var(--disp);font-size:19px;font-weight:600}
 .puerta span{font-size:14.5px;color:var(--gris)}
+/* celular: inicio compacto en dos columnas, cada grupo en un renglón y botones flotantes que se esconden al bajar */
+@media(max-width:560px){
+  .puertas{grid-template-columns:1fr 1fr;gap:10px}
+  .puerta{min-height:0;padding:12px;border-radius:18px;gap:4px}
+  .puerta .ic{width:36px;height:36px;border-radius:12px}
+  .puerta b{font-size:16px;line-height:1.15}
+  .puerta>span:not(.ic):not(.barra-p){font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-letra="xg"] .puertas{grid-template-columns:1fr}
+  .portada .chip.osc{display:block;max-width:100%;min-height:38px;padding:7px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .portada .fila .btn{flex:1 1 auto}
+}
+html.mj-fab-o .nt-fab,html.mj-fab-o .pp-fab{transform:translateY(160px);opacity:0;pointer-events:none}
 /* hoy */
 .hoy{display:grid;gap:10px}
 .hoy-i{display:flex;align-items:center;gap:12px;background:var(--hoja);border:1px solid var(--hilo);border-radius:18px;padding:12px 14px;box-shadow:var(--e1);cursor:pointer;text-align:left;width:100%}
@@ -431,10 +443,10 @@ html[data-tema="oscuro"] .rev-qr,html[data-tema="oscuro"] .firma-c{background:#f
 <script src="notas.js?v=2026-11-27a"></script>
 <script src="lluvia.js?v=2026-12-04b"></script>
 <script src="cuaderno.js?v=2026-12-04d"></script>
-<script src="clima.js?v=2026-11-28c"></script>
+<script src="clima.js?v=2026-12-05a"></script>
 <script src="herramientas.js?v=2026-11-29a"></script>
 <script src="../formatos-ppie/dictado.js?v=2026-11-25a"></script>
-<script src="mejoras.js?v=2026-12-04b"></script>
+<script src="mejoras.js?v=2026-12-05a"></script>
 <script src="puntos.js?v=2026-12-04a"></script>
 </body>
 </html>

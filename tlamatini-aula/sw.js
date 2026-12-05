@@ -1,8 +1,8 @@
 /* Tlamatini Aula · trabajador de servicio: instalar la app y usarla sin internet. Al publicar cambios, subir VERSION. */
-const VERSION = "aula-2026-12-04g";
+const VERSION = "aula-2026-12-05a";
 const BASE = "aula-base-" + VERSION, EXTRA = "aula-extra";
 /* Las preguntas de USICAMM (estudio-*.js) ya no se cargan al abrir la app, pero se guardan aquí para que funcionen sin internet. */
-const NUCLEO = ["./", "../formatos-ppie/dictado.js?v=2026-11-25a", "index.html", "aula.js?v=2026-12-04a", "examenes.js?v=2026-11-29a", "estudio-banco.js?v=2026-12-04a", "estudio-banco2.js?v=2026-12-04a", "estudio-banco3.js?v=2026-12-04a", "estudio-banco4.js?v=2026-12-04a", "estudio-banco5.js?v=2026-12-04a", "estudio-gen.js?v=2026-12-04a", "estudio-docs.js?v=2026-12-04a", "estudio.js?v=2026-12-04a", "expediente.js?v=2026-12-04a", "avance.js?v=2026-12-04a", "cap.js?v=2026-12-04a", "ppie-datos.js?v=2026-12-04a", "ppie.js?v=2026-11-28a", "notas.js?v=2026-11-27a", "lluvia.js?v=2026-12-04b", "cuaderno.js?v=2026-12-04d", "clima.js?v=2026-11-28c", "herramientas.js?v=2026-11-29a", "mejoras.js?v=2026-12-04b", "puntos.js?v=2026-12-04a", "dinamicas.js?v=2026-12-04a", "dinamicas-sec.js?v=2026-12-04a", "qrcode.min.js", "manifest.webmanifest", "img/aula-icono.svg", "img/aula-icono-180.png", "img/aula-icono-192.png", "img/aula-icono-512.png",
+const NUCLEO = ["./", "../formatos-ppie/dictado.js?v=2026-11-25a", "index.html", "aula.js?v=2026-12-04a", "examenes.js?v=2026-11-29a", "estudio-banco.js?v=2026-12-04a", "estudio-banco2.js?v=2026-12-04a", "estudio-banco3.js?v=2026-12-04a", "estudio-banco4.js?v=2026-12-04a", "estudio-banco5.js?v=2026-12-04a", "estudio-gen.js?v=2026-12-04a", "estudio-docs.js?v=2026-12-04a", "estudio.js?v=2026-12-04a", "expediente.js?v=2026-12-04a", "avance.js?v=2026-12-04a", "cap.js?v=2026-12-04a", "ppie-datos.js?v=2026-12-04a", "ppie.js?v=2026-11-28a", "notas.js?v=2026-11-27a", "lluvia.js?v=2026-12-04b", "cuaderno.js?v=2026-12-04d", "clima.js?v=2026-12-05a", "herramientas.js?v=2026-11-29a", "mejoras.js?v=2026-12-05a", "puntos.js?v=2026-12-04a", "dinamicas.js?v=2026-12-04a", "dinamicas-sec.js?v=2026-12-04a", "qrcode.min.js", "manifest.webmanifest", "img/aula-icono.svg", "img/aula-icono-180.png", "img/aula-icono-192.png", "img/aula-icono-512.png",
   "../formatos-ppie/formatos/pda.json", "../formatos-ppie/formatos/pda-sec.json", "../formatos-ppie/formatos/calendario.json", "../formatos-ppie/img/isep.png", "../formatos-ppie/firma-autor.svg", "../formatos-ppie/vinculo.js?v=2026-11-21a"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(BASE).then(c => Promise.all(NUCLEO.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("aula-base-") && n !== BASE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
@@ -10,6 +10,11 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return; const u = new URL(r.url);
   if (u.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$|cdnjs\.cloudflare\.com$/.test(u.hostname)) return;
   if (/acceso\.json$/.test(u.pathname)) return;
+  /* Archivos con versión (aula.js?v=…): si ya están guardados, se usan sin preguntar a internet; la app abre igual de rápido con o sin señal.
+     Al cambiar un archivo, se cambia su ?v= en index.html y aquí, y se sube VERSION: así se descarga el nuevo. */
+  if (u.origin === location.origin && u.searchParams.has("v") && /\.js$/.test(u.pathname)) {
+    e.respondWith(caches.match(r).then(x => x || fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(BASE).then(y => y.put(r, c)); } return res; })));
+    return; }
   const pagina = r.mode === "navigate" || (/\.(html|js|json|webmanifest)$/.test(u.pathname) && u.origin === location.origin && !u.pathname.includes("/lib/"));
   if (pagina) { e.respondWith(new Promise(listo => { let ya = false; const dar = x => { if (!ya && x) { ya = true; listo(x); } };
     const copia = () => caches.match(r, { ignoreSearch: true }).then(x => x || (r.mode === "navigate" ? caches.match("index.html") : undefined));

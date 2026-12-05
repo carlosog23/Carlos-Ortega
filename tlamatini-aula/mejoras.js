@@ -35,7 +35,7 @@ const mjBaraja = L => { const a = L.slice(); for (let i = a.length - 1; i > 0; i
 
 /* ---------------- apariencia: tema y tamaño de letra ---------------- */
 const mjPref = () => LS("aula-pref") || {};
-function mjAplicarPref() { const p = mjPref(), h = document.documentElement, osc = p.tema === "oscuro" || (p.tema === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+function mjAplicarPref() { const p = mjPref(), h = document.documentElement, osc = p.tema === "oscuro" || ((p.tema || "auto") === "auto" &&matchMedia("(prefers-color-scheme: dark)").matches);
   h.dataset.tema = osc ? "oscuro" : "claro"; h.dataset.letra = p.letra || "n"; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = osc ? "#141A24" : "#1F3A6B"; }
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", mjAplicarPref); } catch (e) {}
 function mjGuardarPref(k, v) { const p = mjPref(); p[k] = v; try { localStorage.setItem("aula-pref", JSON.stringify(p)); } catch (e) {} mjAplicarPref(); }
@@ -443,7 +443,7 @@ const _mjEnlInicio = ENLAZAR.inicio; ENLAZAR.inicio = () => { _mjEnlInicio && _m
 /* ---------------- ajustes: apariencia y respaldo ---------------- */
 const _mjEnlAjustes = ENLAZAR.ajustes; ENLAZAR.ajustes = () => { _mjEnlAjustes && _mjEnlAjustes(); try {
   const yR = $("#yR"), sec = yR && yR.closest("section"); if (!sec) return; const p = mjPref(), u = D.cfg.mjResp;
-  sec.insertAdjacentHTML("beforebegin", `<section class="card mt"><h3>Apariencia</h3><div class="campo"><span>Tema</span><div class="chips">${[["claro", "Claro"], ["oscuro", "Oscuro"], ["auto", "Como mi dispositivo"]].map(([v, t]) => `<button class="chip" data-mjt="${v}" aria-pressed="${(p.tema || "claro") === v}">${t}</button>`).join("")}</div></div>
+  sec.insertAdjacentHTML("beforebegin", `<section class="card mt"><h3>Apariencia</h3><div class="campo"><span>Tema</span><div class="chips">${[["claro", "Claro"], ["oscuro", "Oscuro"], ["auto", "Como mi dispositivo"]].map(([v, t]) => `<button class="chip" data-mjt="${v}" aria-pressed="${(p.tema || "auto") === v}">${t}</button>`).join("")}</div></div>
     <div class="campo" style="margin-bottom:0"><span>Tamaño de letra</span><div class="chips">${[["n", "Normal"], ["g", "Grande"], ["xg", "Muy grande"]].map(([v, t]) => `<button class="chip" data-mjl="${v}" aria-pressed="${(p.letra || "n") === v}">${t}</button>`).join("")}</div></div></section>`);
   sec.querySelector("p").insertAdjacentHTML("afterend", `<p class="small mb"><b>${u ? `Último respaldo: ${mjFLarga(u)}${mjDias(u, hoy()) >= 7 ? ` (hace ${mjDias(u, hoy())} días)` : ""}.` : "Aún no ha hecho ningún respaldo."}</b></p>`);
   sec.querySelector(".fila").insertAdjacentHTML("afterbegin", `<button class="btn p" id="yRC">${ic("escudo", 16)} Respaldar y compartir</button>`); yR.innerHTML = `${ic("bajar", 16)} Solo descargar`;
@@ -458,3 +458,6 @@ mjAplicarPref();
 if (ACCESO_OK && S.v === "inicio" && !$("#velo")) re();
 calendario().then(() => { if (ACCESO_OK && ["inicio", "mjCalendario", "mjCte"].includes(S.v) && !$("#velo") && !$("#clase")) re(); });
 if (D.est && D.est.on) mjEstCargar().then(() => { if (ACCESO_OK && S.v === "inicio" && !$("#velo")) re(); }).catch(() => {});
+/* botones flotantes (PPIE y libreta): se esconden al bajar para no tapar las tarjetas y vuelven en cuanto se sube un poco */
+(() => { let y = scrollY; addEventListener("scroll", () => { const n = scrollY, h = document.documentElement; if (Math.abs(n - y) < 8) return;
+  h.classList.toggle("mj-fab-o", n > y && n > 160); y = n; }, { passive: true }); })();
