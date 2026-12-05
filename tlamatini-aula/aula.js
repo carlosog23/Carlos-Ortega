@@ -615,16 +615,31 @@ function lecCablear(g, P, repinta) {
   $("#lecUsa") && ($("#lecUsa").onchange = e => { P.ctx = e.target.checked; });
   $("#lecV") && ($("#lecV").onclick = () => lecVer(g, repinta));
   $("#lecQ") && ($("#lecQ").onclick = async () => { if (!(await confirmar("Se quitará la lectura de la realidad de este grupo. Sus planeaciones ya hechas no cambian.", "Quitar"))) return; delete g.lectura; guardar(); repinta(); }); }
-/* contextualiza una planeación ya creada con la lectura de la realidad del grupo */
+/* contextualiza una planeación ya creada con la lectura de la realidad del grupo.
+   Se manda por tandas de pocas sesiones (cada tanda responde rápido) y el docente puede seguir sin esperar: la planeación ya está guardada. */
 async function contextualizar(p, g, silencio) { if (!g.lectura || !g.lectura.sint) return false;
-  tlamiEspera("Contextualizando la planeación con la lectura de la realidad de su grupo. Puede tardar hasta un minuto.");
-  try { const j = await aulaPost("aulaIA", { modo: "contexto", grados: g.grados, nivel: nivelTxt(g), disciplina: p.disc || "", titulo: p.titulo, campo: p.disc ? p.disc + " (campo formativo " + p.campo + ")" : p.campo, metodo: (METODOS[p.metodo] || {}).n || p.metodo, escenario: ESCENARIOS[p.escenario] || "", min: p.min,
-      contenidos: Object.values(p.contenidos || {}).join(" | "), pdas: Object.entries(p.pdas || {}).map(([k, t]) => k + ".°: " + t).join(" | "), proposito: p.proposito, producto: p.producto, contexto: g.lectura.sint,
-      sesiones: p.sesiones.map(s => ({ fase: s.fase, des: s.desarrollo })) }, 240000), r = j.r || {};
-    if (r.problema) p.contexto = r.problema; if (r.proposito) p.proposito = r.proposito; if (!p.producto && r.producto) p.producto = r.producto;
-    (r.sesiones || []).forEach((x, i) => { const s = p.sesiones[i]; if (!s || !x) return; if (x.inicio) s.inicio.txt = x.inicio; if (x.desarrollo) s.desarrollo = x.desarrollo; if (x.cierre) s.cierre.txt = x.cierre; if (x.evaluacion) s.eval = x.evaluacion; s.ia = true; });
-    p.ctx = hoy(); guardar(); cerrarDlg(); return true; }
-  catch (e) { cerrarDlg(); if (!silencio) tlamiError(e); else toast("<b>La planeación quedó creada sin contextualizar.</b> " + esc(e.message) + " Puede intentarlo después desde la planeación.", 7000); return false; } }
+  const TANDA = 4, N = p.sesiones.length, tandas = []; for (let a = 0; a < N; a += TANDA) tandas.push([a, Math.min(N, a + TANDA)]);
+  let cancelado = false, hechas = 0, salir; const corte = new Promise(r => salir = r);
+  const pinta = () => dlg(`<div class="tlami-esp"><span class="tlami-av">${ic("chispa", 30)}</span><h3>Tlami está pensando…</h3><p class="small muted">Contextualizando la planeación con la lectura de la realidad de su grupo${tandas.length > 1 ? ` · sesiones ${tandas[Math.min(hechas, tandas.length - 1)][0] + 1} a ${tandas[Math.min(hechas, tandas.length - 1)][1]} de ${N}` : ""}. Suele tardar menos de un minuto.</p><div class="prog"><i style="width:100%" class="anim"></i></div>
+     <p class="small muted mt" id="ctxTarda" style="display:none">Está tardando más de lo normal. Su planeación ya está guardada: puede seguir sin esperar y contextualizarla después desde la planeación.</p>
+     <div class="fila fin mt"><button class="btn s" id="ctxNo">Seguir sin contextualizar</button></div></div>`, v => {
+    v.addEventListener("click", e => { if (e.target === v) e.stopImmediatePropagation(); }, true);
+    v.querySelector("#ctxNo").onclick = () => { cancelado = true; cerrarDlg(); salir("cancelado"); }; });
+  pinta(); const aviso = setTimeout(() => { const t = $("#ctxTarda"); if (t) t.style.display = ""; }, 45000);
+  const base = { modo: "contexto", grados: g.grados, nivel: nivelTxt(g), disciplina: p.disc || "", titulo: p.titulo, campo: p.disc ? p.disc + " (campo formativo " + p.campo + ")" : p.campo, metodo: (METODOS[p.metodo] || {}).n || p.metodo, escenario: ESCENARIOS[p.escenario] || "", min: p.min,
+    contenidos: Object.values(p.contenidos || {}).join(" | "), pdas: Object.entries(p.pdas || {}).map(([k, t]) => k + ".°: " + t).join(" | "), producto: p.producto, contexto: g.lectura.sint };
+  try {
+    for (const [a, b] of tandas) { if (cancelado) break;
+      const r = await Promise.race([aulaPost("aulaIA", Object.assign({}, base, { proposito: p.proposito, sesiones: p.sesiones.slice(a, b).map(s => ({ fase: s.fase, des: s.desarrollo })) }), 110000).then(j => j.r || {}), corte]);
+      if (cancelado || r === "cancelado") break;
+      if (a === 0) { if (r.problema) p.contexto = r.problema; if (r.proposito) p.proposito = r.proposito; if (!p.producto && r.producto) p.producto = r.producto; }
+      (r.sesiones || []).forEach((x, i) => { const s = p.sesiones[a + i]; if (!s || !x) return; if (x.inicio) s.inicio.txt = x.inicio; if (x.desarrollo) s.desarrollo = x.desarrollo; if (x.cierre) s.cierre.txt = x.cierre; if (x.evaluacion) s.eval = x.evaluacion; s.ia = true; });
+      hechas++; guardar(); if (hechas < tandas.length && !cancelado) pinta(); }
+    clearTimeout(aviso);
+    if (hechas === tandas.length) { p.ctx = hoy(); guardar(); cerrarDlg(); return true; }
+    if (hechas) toast("<b>Se contextualizaron " + Math.min(N, hechas * TANDA) + " de " + N + " sesiones.</b> Las demás quedaron como estaban; puede volver a contextualizar desde la planeación.", 7000);
+    return false; }
+  catch (e) { clearTimeout(aviso); if (cancelado) return false; cerrarDlg(); if (!silencio) tlamiError(e); else toast("<b>La planeación quedó creada sin contextualizar.</b> " + esc(e.message) + " Puede intentarlo después desde la planeación.", 7000); return false; } }
 async function crearYAbrir(g, P, p) { D.planes.push(p); guardar(); S.P = null;
   if (P.guia && typeof guiaPlanear === "function") { const r = await guiaPlanear(p, g, P.guia, P.ctx !== false); ir("plan", { id: p.id }, true); if (r) toast("<b>Planeación lista</b>, armada con las páginas de su guía" + (g.lectura && P.ctx !== false ? " y contextualizada con su grupo" : "") + ". Revise y ajuste cada sesión.", 5000); return; }
   const ok = g.lectura && P.ctx !== false ? await contextualizar(p, g, true) : false;
