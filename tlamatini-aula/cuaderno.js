@@ -215,7 +215,7 @@ const CU_CSS = `.cu-doc{font:12pt/1.45 "Atkinson Hyperlegible",Arial,sans-serif;
 .cu-vol{display:inline-block;transform:rotate(180deg);font-size:9.5pt;color:#888;margin-left:6px}
 .cu-ins{break-before:avoid;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:10pt;color:#5F5E5A}.cu-ins text{font:bold 10px Arial,sans-serif;text-anchor:middle;fill:#412402}
 .cu-tv{font:14px Arial,sans-serif;text-anchor:middle;fill:#5F5E5A}.cu-n{font:9px Arial,sans-serif;fill:#444}.cu-big{font:bold 15px Arial,sans-serif;text-anchor:middle;fill:#854F0B}.cu-pn{font:6.5px Arial,sans-serif;fill:#222}
-.cu-maestro{background:#fff}.cu-enc{width:100%;border-collapse:collapse;border-bottom:2px solid #0F3B33;margin-bottom:8px;font-size:10.5pt}.cu-enc td{vertical-align:middle;padding:0 0 6px}.cu-hoja{height:950px;overflow:hidden;box-sizing:border-box;break-after:page}.cu-hoja.cu-libre{height:auto}.cu-hoja:last-child{break-after:auto}.cu-hoja>.cu-pag{border:0;margin:0;padding:0;background:#fff}.cu-sigue{font-size:10pt;color:#5F5E5A;border-bottom:1px solid #D3D1C7;margin-bottom:4px}.cu-rap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;font-size:12.5pt}.cu-rap i{display:inline-block;width:52px;border-bottom:1.5px solid #555;height:18px;vertical-align:bottom}
+.cu-maestro{background:#fff}.cu-enc{width:100%;border-collapse:collapse;border-bottom:2px solid #0F3B33;margin-bottom:8px;font-size:10.5pt}.cu-enc td{vertical-align:middle;padding:0 0 6px}.cu-hoja{height:950px;overflow:hidden;box-sizing:border-box;break-after:page}.cu-hoja.cu-libre{height:auto}.cu-apretada{font-size:11pt;line-height:1.32}.cu-apretada .cu-act{margin:6px 0;padding:6px 10px}.cu-apretada .cu-txt{font-size:11.5pt;margin:3px 0 5px}.cu-apretada .cu-ln{height:23px}.cu-apretada h1{font-size:21pt}.cu-apretada h2{font-size:15pt}.cu-ctl{margin-top:14px}.cu-ctl h3{font-size:13pt;margin:0 0 2px;color:#0F3B33}.cu-ctl table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:6px}.cu-ctl th,.cu-ctl td{border:1px solid #9a988f;height:24px;padding:1px 4px;text-align:left}.cu-ctl th{background:#F1EFE8;font-size:9.5pt}.cu-hoja:last-child{break-after:auto}.cu-hoja>.cu-pag{border:0;margin:0;padding:0;background:#fff}.cu-sigue{font-size:10pt;color:#5F5E5A;border-bottom:1px solid #D3D1C7;margin-bottom:4px}.cu-rap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;font-size:12.5pt}.cu-rap i{display:inline-block;width:52px;border-bottom:1.5px solid #555;height:18px;vertical-align:bottom}
 .cu-bn [data-f]{fill:#fff!important}.cu-bn [data-s]{stroke:#444!important;stroke-width:3!important}.cu-bn .cu-gota{fill:#fff;stroke:#222}.cu-bn .cu-pag{background:#fff}
 @media print{.cu-pag{border:0;border-radius:0;margin:0;padding:0;break-after:page;background:#fff}.cu-pag:last-child{break-after:auto}.cu-act{border-width:1.5px}}`;
 function cuCSS() { if (!document.getElementById("cu-css")) { const s = document.createElement("style"); s.id = "cu-css"; s.textContent = CU_CSS; document.head.appendChild(s); } }
@@ -324,6 +324,15 @@ ENLAZAR.cuaderno = () => { const c = cuDe(S.id); if (!c || !$("#cuDoc")) return;
 
 /* ---------- hojas completas: si a una hoja le sobra espacio, se llena con algo útil ---------- */
 const CU_HOJA = { w: 725, h: 950 };
+/* Hoja del maestro: debajo de las respuestas, un control de entrega y revisión con su lista de alumnos (o renglones en blanco) */
+function cuControl(h, c, resto, cabe) { const g = typeof grDe === "function" ? grDe(c.gid) : null, A = typeof activos === "function" ? activos(g).map(a => a.nombre) : [], dias = Math.max(1, Math.min(10, c.dias || 3));
+  const caben = Math.floor((resto - 90) / 25), n = Math.max(A.length, Math.min(40, caben)); if (!A.length && n < 4) return;
+  const d = document.createElement("div"); d.innerHTML = `<section class="cu-ctl"><h3>Control de entrega y revisión</h3><p class="cu-q">Marque cuando el alumno entregue cada día y anote lo que observe al revisarlo.</p>
+    <table><thead><tr><th style="width:26px">No.</th><th>Alumno</th>${[...Array(dias)].map((_, i) => `<th style="width:42px">Día ${i + 1}</th>`).join("")}<th style="width:32%">Observaciones</th></tr></thead>
+    <tbody>${[...Array(n)].map((_, i) => `<tr><td>${i + 1}</td><td>${A[i] ? esc(A[i]) : ""}</td>${"<td></td>".repeat(dias)}<td></td></tr>`).join("")}</tbody></table></section>`;
+  const el = d.firstElementChild, dest = h.querySelector(".cu-maestro") || h; dest.appendChild(el);
+  /* quita renglones en blanco hasta que todo quepa en la hoja (los de alumnos se quedan aunque pase a otra hoja) */
+  const tb = el.querySelector("tbody"); while (cabe && !cabe() && tb.rows.length > A.length) tb.deleteRow(-1); if (!tb.rows.length) el.remove(); }
 function cuRelleno(tipo, disp, c, n) { const gr = c.grado || 3, R = c.r || {}, nom = esc(R.nombre || "tu amigo"), caja = (et, t, cuerpo) => `<section class="cu-act cu-rel"><div class="cu-ah"><span class="cu-et cu-sin">${et}</span><b>${t}</b></div>${cuerpo}</section>`;
   if (tipo === "carita") { const car = [["Feliz", "M30 58q14 12 28 0"], ["Tranquilo", "M32 60h24"], ["Triste", "M30 64q14-12 28 0"], ["Preocupado", "M30 62q7-6 14 0t14 0"]];
     return caja("Para mí", "¿Cómo te sentiste hoy? Colorea tu carita", `<div class="cu-2c" style="text-align:center">${car.map(([t, b]) => `<div style="min-width:0"><svg viewBox="0 0 88 88" width="78" height="78" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="#fff" stroke="#444" stroke-width="2.5"/><circle cx="31" cy="36" r="4" fill="#444"/><circle cx="57" cy="36" r="4" fill="#444"/><path d="${b}" fill="none" stroke="#444" stroke-width="3" stroke-linecap="round"/></svg><br>${t}</div>`).join("")}</div>`); }
@@ -347,10 +356,18 @@ function cuPaginar(html, c) { const caja = document.createElement("div"); caja.c
       const d = document.createElement("div"); d.innerHTML = cuRelleno(t, resto, c, k + j); const el = d.firstElementChild; h.insertBefore(el, antes || null);
       if (pasa(h)) el.remove(); else { puso = true; k += j + 1; } }
     if (!puso) break; } };
-  [...caja.querySelectorAll(":scope > .cu-pag")].forEach(pag => { if (pag.classList.contains("cu-maestro")) { const h = hoja(); h.classList.add("cu-libre"); h.appendChild(pag.cloneNode(true)); return; }
-    const bloques = [...pag.children], dia = (pag.querySelector(".cu-dia") || {}).textContent || "", mae = (pag.querySelector(".cu-nom") || {}).textContent || "";
-    let h = hoja();
+  /* acomoda un día en hojas; «apretar» reduce un poco letra y espacios para ahorrar una hoja */
+  const ponDia = (pag, apretar) => { const bloques = [...pag.children], dia = (pag.querySelector(".cu-dia") || {}).textContent || "", hs = [];
+    const nueva = () => { const h = hoja(); if (apretar) h.classList.add("cu-apretada"); hs.push(h); return h; }; let h = nueva();
     bloques.forEach(b => { const el = b.cloneNode(true); h.appendChild(el);
-      if (pasa(h) && h.children.length > 1) { el.remove(); llenar(h); h = hoja(); if (dia) { const s = document.createElement("div"); s.className = "cu-sigue"; s.textContent = dia + " · continúa"; h.appendChild(s); } h.appendChild(el); } });
-    const ins = h.querySelector(":scope > .cu-ins"); llenar(h, ins, !!dia); });
+      if (pasa(h) && h.children.length > 1) { el.remove(); h = nueva(); if (dia) { const s = document.createElement("div"); s.className = "cu-sigue"; s.textContent = dia + " · continúa"; h.appendChild(s); } h.appendChild(el); } });
+    return { hs, dia }; };
+  /* ¿la última hoja del día quedó con muy poco (un párrafo suelto)? */
+  const sobra = r => r.hs.length > 1 && usado(r.hs[r.hs.length - 1]) < CU_HOJA.h * 0.4;
+  [...caja.querySelectorAll(":scope > .cu-pag")].forEach(pag => { if (pag.classList.contains("cu-maestro")) { const h = hoja(); h.classList.add("cu-libre"); h.appendChild(pag.cloneNode(true)); cuControl(h, c, CU_HOJA.h - usado(h), () => !pasa(h)); return; }
+    let r = ponDia(pag, false);
+    if (sobra(r)) { const r2 = ponDia(pag, true);
+      if (r2.hs.length < r.hs.length) { r.hs.forEach(x => x.remove()); r = r2; } else r2.hs.forEach(x => x.remove()); }
+    /* lo que sobre en cada hoja se llena con actividades, para no desperdiciar papel */
+    r.hs.forEach((h, i) => { if (i < r.hs.length - 1) llenar(h); else llenar(h, h.querySelector(":scope > .cu-ins"), !!r.dia); }); });
   const r = out.innerHTML; caja.remove(); return r; }
