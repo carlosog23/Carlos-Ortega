@@ -317,7 +317,7 @@ VISTAS.cuaderno = () => { const c = cuDe(S.id); if (!c) return VISTAS.cuadernos(
    <div class="cu-doc" id="cuDoc" contenteditable="true" spellcheck="false">${c.html || cuHTML(c, g)}</div></main>`; };
 ENLAZAR.cuaderno = () => { const c = cuDe(S.id); if (!c || !$("#cuDoc")) return; let t = null;
   $("#cuDoc").oninput = () => { clearTimeout(t); t = setTimeout(() => { c.html = $("#cuDoc").innerHTML; guardar(); }, 600); };
-  const imp = bn => imprimir(`<style>@page{size:letter;margin:12mm}${CU_CSS}</style><div class="cu-doc${bn ? " cu-bn" : ""}">${cuPaginar($("#cuDoc").innerHTML, c)}</div>`);
+  const imp = bn => imprimir(`<style>@page{size:letter;margin:0}${CU_CSS}.cu-imp .cu-hoja{height:1040px;padding:45px 45px 0;box-sizing:border-box}.cu-imp .cu-hoja.cu-libre{height:auto;padding-bottom:45px}</style><div class="cu-doc cu-imp${bn ? " cu-bn" : ""}">${cuPaginar($("#cuDoc").innerHTML, c)}</div>`);
   $("#cuImp").onclick = () => imp(false); $("#cuBN").onclick = () => imp(true);
   $("#cuOtra").onclick = async () => { if (c.html && !(await confirmar("Se perderán las correcciones que hizo a este cuadernillo.", "Generar otro"))) return; cuGenerar(gAct() || grDe(c.gid), { grado: c.grado, dias: c.dias, motivo: c.motivo || "lluvia", enfoque: c.enfoque || "equilibrado", pda: c.pdaSel ? JSON.parse(JSON.stringify(c.pdaSel)) : null, tipos: c.tipos.slice(), repaso: c.repaso || "", tema: c.tema || "", maestro: c.maestro || cuMaestro() }, c); };
   $("#cuB").onclick = async () => { if (!(await confirmar("Se borrará este cuadernillo de su dispositivo.", "Borrar"))) return; D.cuadernos = cuLista().filter(x => x !== c); guardar(); volver(); }; };
