@@ -322,6 +322,7 @@ VISTAS.inicio = () => { const k = hoy(), d = dF(k), sc = sinClase(k), ag = agend
   ${avisoRespaldoHTML()}
   <h2 class="sec-t">Su trabajo</h2><div class="puertas">
    <button class="puerta" data-v="planes" style="--c:var(--anil);--c-s:var(--anil-s)"><span class="ic">${ic("plan")}</span><b>Planeación</b><span>${D.planes.length} planeaciones · juegos, sesiones e instrumentos</span></button>
+   <button class="puerta" data-v="herrEF" style="--c:#0F766E;--c-s:#D5F0EC"><span class="ic">${ic("silbato")}</span><b>Herramientas para la clase</b><span>Al azar, equipos, cronómetro, circuito, marcador y silbato</span></button>
    <button class="puerta" data-v="agenda" style="--c:var(--maiz-d);--c-s:var(--maiz-s)"><span class="ic">${ic("agenda")}</span><b>Agenda</b><span>Sesiones que siguen, eventos y citas</span></button>
    <button class="puerta" data-v="evaluacion" style="--c:var(--ciruela);--c-s:var(--ciruela-s)"><span class="ic">${ic("eval")}</span><b>Evaluación del trimestre</b><span>Calificación 6 a 10, observaciones y faltas</span></button>
    <button class="puerta" data-v="escuelas"><span class="ic">${ic("escuela")}</span><b>Mis escuelas y grupos</b><span>${D.escuelas.length} escuelas · ${D.grupos.length} grupos · ${D.grupos.reduce((t, g) => t + activos(g).length, 0)} alumnos</span></button>
@@ -707,7 +708,7 @@ VISTAS.clase = () => { const c = S.c, p = S.paso, pasos = `<div class="pasos">${
   const tipo = c.instr || (pl && pl.instr) || "obs", crits = pl ? pl.criterios.filter(k => k.gr === "todos" || k.gr == g.grado || !Object.keys(pl.pdas).includes(String(g.grado))) : []; const crit = crits.find(k => k.id === S.crit) || crits[0];
   const niveles = tipo === "rubrica" ? NIV_R : tipo === "escala" ? NIV_E : tipo === "cotejo" ? [[1, "Sí"], [0, "No"]] : [];
   const J = k => JUEGOS[k] || { n: k, reglas: [] };
-  return barra(`${grNom(g)} · ${esc(e.nombre)}`, ses ? esc(ses.t) : "Clase sin planeación", `<span class="reloj" id="reloj"></span>`) + `<main class="wrap">${pasos}
+  return barra(`${grNom(g)} · ${esc(e.nombre)}`, ses ? esc(ses.t) : "Clase sin planeación", `<span class="reloj" id="reloj"></span>${typeof efHerramientas === "function" ? `<button class="btn s m" id="bHerr" aria-label="Herramientas">${ic("silbato", 16)} Herramientas</button>` : ""}`) + `<main class="wrap">${pasos}
    ${ses ? `<section class="guia"><h3>${esc(ses.t)}</h3><p>${esc(ses.para)}</p>
     <details><summary>Inicio · ${esc(J(ses.act).n)}</summary><p>${esc(ses.charla)}</p><ol>${J(ses.act).reglas.map(r => `<li>${esc(r)}</li>`).join("")}</ol></details>
     ${ses.ppal.map(k => `<details><summary>Desarrollo · ${esc(J(k).n)}</summary>${plano(J(k).plano || "dispersos")}<ol>${J(k).reglas.map(r => `<li>${esc(r)}</li>`).join("")}</ol><p><b>Más fácil:</b> ${esc(J(k).facil || "")}<br><b>Más difícil:</b> ${esc(J(k).dificil || "")}<br><b>Seguridad:</b> ${esc(J(k).seg || "")}</p></details>`).join("")}
@@ -736,6 +737,7 @@ ENLAZAR.clase = () => { const c = S.c, p = S.paso, re = () => { const y = window
     $("#bSig") && ($("#bSig").onclick = () => { activos(g).filter(a => !a.alta || a.alta <= c.fecha).forEach(a => { if (!c.asis[a.id]) c.asis[a.id] = "F"; }); pasoClase(4); }); }
   if (p === 4) { $$("[data-pl]").forEach(b => b.onclick = () => { c.planId = b.dataset.pl; c.sesId = b.dataset.se; const pl = plDe(c.planId); c.instr = c.instr || pl.instr; pasoClase(5); });
     $("#bSinPl").onclick = () => { c.planId = null; c.sesId = null; c.instr = "obs"; pasoClase(5); }; $("#bNuevaPl").onclick = () => ir("planNueva", { f: { escId: c.escId, grupos: [c.grupoId], cont: null, ini: c.fecha, sem: 4, min: 50, instr: "rubrica" } }); }
+  if (p === 5 && $("#bHerr")) $("#bHerr").onclick = () => { const g = grDe(c.grupoId), al = activos(g).filter(a => ["P", "S", "R"].includes(c.asis[a.id])); efHerramientas(g, al.length ? al : activos(g), al.length ? "clase" : ""); };
   if (p === 5) { const t0 = Date.now(), rl = $("#reloj"); const tick = () => { if (!document.body.contains(rl)) return clearInterval(tick.i); const [h, m] = c.ini.split(":").map(Number), d = new Date(); d.setHours(h, m, 0); const mn = Math.max(0, Math.floor((Date.now() - d) / 60000)); rl.textContent = mn < 600 ? mn + " min" : ""; };
     tick(); tick.i = setInterval(tick, 20000);
     $("#cIns") && ($("#cIns").onchange = ev => { c.instr = ev.target.value; re(); }); $$("[data-cr]").forEach(b => b.onclick = () => { S.crit = b.dataset.cr; re(); });
