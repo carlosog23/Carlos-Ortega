@@ -180,6 +180,54 @@ var QUESTIONS = [
 "¿Quién se ganaría un premio a la mejor risa?"
 ];
 
+/* Preguntas para la posada de trabajo (directores, subdirectores, ATP y Mesa Técnica) */
+var QUESTIONS_TRABAJO = [
+"¿Quién llega último al CTE… pero con café en la mano?",
+"¿Quién entrega las evidencias el último día a las 11:59 de la noche?",
+"¿Quién contesta el grupo de WhatsApp de directores a las 2 de la mañana?",
+"¿Quién dice «¿me lo puedes reenviar?» aunque ya se lo mandaron tres veces?",
+"¿Quién dice «ahorita lo subo» y lo sube la siguiente semana?",
+"¿Quién dice «esto es rapidito» y la reunión dura tres horas?",
+"¿Quién se sabe de memoria el calendario escolar?",
+"¿Quién se sabe todos los CCT de la zona de memoria?",
+"¿Quién tiene más pestañas abiertas en la computadora?",
+"¿Quién lleva más tiempo sin abrir su correo institucional?",
+"¿Quién se emociona más cuando se suspenden clases?",
+"¿Quién siempre trae una pluma de más… pero nunca la presta?",
+"¿Quién llega a la reunión con antojitos para todos?",
+"¿Quién se pierde en el camino a una escuela de la zona?",
+"¿Quién sería el mejor supervisor por un día?",
+"¿Quién hace las mejores presentaciones en el CTE?",
+"¿Quién se queda sin señal justo en la videollamada?",
+"¿Quién maneja más kilómetros visitando escuelas?",
+"¿Quién siempre tiene el cargador que todos necesitan?",
+"¿Quién pregunta «¿y eso para cuándo es?» después de que ya lo explicaron?",
+"¿Quién termina primero el SisAT?",
+"¿Quién organiza mejor un convivio?",
+"¿Quién da el mejor discurso en los honores a la bandera?",
+"¿Quién pone más emojis en el grupo de WhatsApp?",
+"¿Quién siempre dice «yo me encargo»?",
+"¿Quién guarda todos los oficios desde hace años?",
+"¿Quién podría dar una capacitación sin preparar nada?",
+"¿Quién tiene más paciencia con los padres de familia?",
+"¿Quién saca a todos de apuros con la impresora?",
+"¿Quién se toma más fotos para las evidencias?",
+"¿Quién sería el mejor maestro de ceremonias?",
+"¿Quién tiene una anécdota de «cuando yo estaba frente a grupo» para todo?",
+"¿Quién trae dulces en el escritorio para todos?",
+"¿Quién se duerme primero en una capacitación en línea?",
+"¿Quién manda los audios de WhatsApp más largos?",
+"¿Quién responde «enterado» más rápido?",
+"¿Quién llena los formatos más rápido?",
+"¿Quién apaga la cámara en la videollamada para comer?",
+"¿Quién se aprende primero el nombre de todos los alumnos?",
+"¿Quién baila mejor en la posada?",
+"¿Quién llega más elegante a la posada?",
+"¿Quién es el alma de la fiesta?",
+"¿Quién tiene la mejor risa de la zona?",
+"¿Quién sería el primero en pedir otra posada mañana?"
+];
+
 /* ===== Utilidades ===== */
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
@@ -359,7 +407,7 @@ var HOST={
   },
   fresh:function(){
     room=rid(5);this.votes={};this.order=[];this.me=null;
-    this.S={phase:"lobby",players:[],qi:0,total:12,q:"",bonus:false,voted:[],results:[],winners:[],correct:[],lastPts:{},lastNotes:{},history:[],gifts:[],raffle:null,giftOnlyNew:true,ts:Date.now()};
+    this.S={phase:"lobby",players:[],qi:0,total:12,q:"",bonus:false,voted:[],results:[],winners:[],correct:[],lastPts:{},lastNotes:{},history:[],gifts:[],raffle:null,giftOnlyNew:true,modo:null,ts:Date.now()};
   },
   save:function(){lsSet(this.key,{room:room,S:this.S,votes:this.votes,order:this.order,deck:this.deck,me:this.me,custom:this.custom});},
   publish:function(){this.S.ts=Date.now();pub("state",this.S,true);this.save();this.render();},
@@ -389,8 +437,9 @@ var HOST={
   },
   start:function(){
     var S=this.S;if(S.players.length<2){toast("Se necesitan al menos 2 jugadores");return;}
-    var extra=FIJAS.concat(this.custom.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){if(!/^¿/.test(x))x="¿"+x;if(!/\?$/.test(x))x+="?";return x;}));
-    this.deck=extra.concat(shuffle(QUESTIONS.filter(function(q){return extra.indexOf(q)<0;})));
+    var trabajo=S.modo==="trabajo",BASE=trabajo?QUESTIONS_TRABAJO:QUESTIONS;
+    var extra=(trabajo?[]:FIJAS).concat(this.custom.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){if(!/^¿/.test(x))x="¿"+x;if(!/\?$/.test(x))x+="?";return x;}));
+    this.deck=extra.concat(shuffle(BASE.filter(function(q){return extra.indexOf(q)<0;})));
     // las propias primero, revueltas dentro del total
     var tot=Math.min(S.total,this.deck.length);
     this.deck=shuffle(this.deck.slice(0,Math.max(tot,extra.length)));
@@ -484,7 +533,12 @@ var HOST={
   render:function(){
     var S=this.S,self=this,h="",url=joinUrl(room);
     var myId=this.me;
-    if(S.phase==="lobby"){
+    if(S.phase==="lobby"&&!S.modo){
+      h+='<div class="card center"><p style="font-size:54px;margin:0">🎄</p><h2>¿Para quién es el juego?</h2><p class="muted">Las preguntas cambian según con quién vas a jugar.</p>'+
+        '<button class="btn oro" id="mFam">👨‍👩‍👧‍👦 Familia</button>'+
+        '<button class="btn" id="mTra">🏫 Trabajo<br><span style="font-weight:500;font-size:14px">Directores, subdirectores, ATP y Mesa Técnica</span></button></div>';
+    }
+    else if(S.phase==="lobby"){
       h+='<div class="card center"><h2>¡Escaneen para jugar!</h2><div class="qr" id="qr"></div>'+
         '<p class="muted" style="margin:10px 0 2px">o entren a la página y pongan la sala</p><div class="code">'+esc(room)+'</div>'+
         '<div class="row"><button class="btn gris" id="copy">📋 Copiar enlace</button><button class="btn gris" id="wa">💬 WhatsApp</button></div></div>';
@@ -493,7 +547,8 @@ var HOST={
         (myId?'':'<label>¿Tú también juegas? Pon tu nombre</label><div class="row"><input type="text" id="myname" maxlength="18" placeholder="Tu nombre o apodo"><button class="btn" id="imin" style="flex:.6;margin:0">Entrar</button></div>')+
         '</div>';
       h+='<div class="card"><h2>Ajustes</h2><label>Número de preguntas</label><select id="tot">'+[8,10,12,15,20,25].map(function(n){return '<option'+(n===S.total?' selected':'')+'>'+n+'</option>';}).join("")+'</select>'+
-        '<label>Agrega tus propias preguntas (una por renglón, opcional)</label><textarea id="custom" placeholder="¿Quién se va a comer más pozole?">'+esc(this.custom)+'</textarea>'+
+        '<label>Juego para</label><div class="row"><span class="badge'+(S.modo==="trabajo"?' verde':'')+'" style="flex:none;font-size:15px">'+(S.modo==="trabajo"?'🏫 Trabajo':'👨‍👩‍👧‍👦 Familia')+'</span><button class="btn gris" id="mCambia" style="margin:0;padding:8px;font-size:14px">Cambiar</button></div>'+
+        '<label>Agrega tus propias preguntas (una por renglón, opcional)</label><textarea id="custom" placeholder="'+(S.modo==="trabajo"?'¿Quién trae el mejor tupper a la reunión?':'¿Quién se va a comer más pozole?')+'">'+esc(this.custom)+'</textarea>'+
         '<p class="muted small">Puntos: +100 si votas por quien termina ganando, +25 a los 3 más rápidos que le atinan, +50 por racha de 3 aciertos. Algunas rondas son 🎁 dobles.</p></div>';
       h+='<button class="btn oro" id="go" '+(S.players.length<2?'disabled':'')+'>🎉 ¡Empezar el juego!</button>';
       h+='<button class="btn gris" id="reset">🔄 Nueva sala (borra jugadores)</button>';
@@ -532,6 +587,9 @@ var HOST={
     on("#copy",function(){if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){toast("Enlace copiado");});else prompt("Copia el enlace:",url);});
     on("#wa",function(){window.open("https://wa.me/?text="+encodeURIComponent("🎄 ¡Entra al juego de la posada! "+url),"_blank");});
     on("#imin",function(){var n=$("#myname").value.trim();if(!n){toast("Escribe tu nombre");return;}self.me="h"+rid(8);self.onMsg("join",{id:self.me,name:n,emoji:"🎅"});});
+    on("#mFam",function(){S.modo="familia";self.publish();});
+    on("#mTra",function(){S.modo="trabajo";self.publish();});
+    on("#mCambia",function(){S.modo=null;self.publish();});
     on("#go",function(){self.custom=$("#custom").value;S.total=parseInt($("#tot").value,10);self.start();});
     on("#reset",function(){if(confirm("¿Crear una sala nueva? Se borran los jugadores y todos tendrán que volver a escanear.")){pub("state",{phase:"closed"},true);lsDel(self.key);location.reload();}});
     on("#reveal",function(){self.reveal();});
