@@ -277,7 +277,7 @@ function showRace(S,meId,isHost){
   if(raceBuiltId!==r.id){
     raceBuiltId=r.id;myTaps=0;raceDoneShown=null;
     ov.innerHTML='<div class="overlay"><div class="box rbox"><h2 style="margin:0">🏁 Carrera relámpago</h2>'+(r.prize?'<div class="badge" style="margin-top:6px">Premio: '+esc(r.prize)+'</div>':'')+
-      '<div id="rstat"></div><div id="track"></div>'+(plays?'<button id="tap" class="tapbtn" disabled>¡CORRE! 👟</button><p class="muted small" id="mytaps"></p>':'')+
+      (plays&&!puedeGanar(S,meId,r.prize)?'<p class="muted small" style="margin:6px 0 0">🎁 Ya ganaste un regalo: corres por diversión, el premio es para otro.</p>':'')+'<div id="rstat"></div><div id="track"></div>'+(plays?'<button id="tap" class="tapbtn" disabled>¡CORRE! 👟</button><p class="muted small" id="mytaps"></p>':'')+
       (isHost?'<button class="btn gris" id="closeRace">Cerrar carrera</button>':'')+'</div></div>';
     if(isHost)$("#closeRace").onclick=function(){HOST.closeRace();};
     var tb=$("#tap");
@@ -318,7 +318,7 @@ function showFish(S,meId,isHost){
   if(fishBuiltId!==f.id){
     fishBuiltId=f.id;fishDoneShown=null;fishWait=0;
     ov.innerHTML='<div class="overlay"><div class="box rbox"><h2 style="margin:0">🎣 Pesca del grandotote</h2>'+(f.prize?'<div class="badge" style="margin-top:6px">Premio: '+esc(f.prize)+'</div>':'')+
-      '<div id="fstat"></div><div id="pond"></div><div class="pesca-msg" id="fmsg"></div>'+
+      (plays&&!puedeGanar(S,meId,f.prize)?'<p class="muted small" style="margin:6px 0 0">🎁 Ya ganaste un regalo: pescas por diversión, el grandotote es para otro.</p>':'')+'<div id="fstat"></div><div id="pond"></div><div class="pesca-msg" id="fmsg"></div>'+
       (isHost?'<button class="btn gris" id="closeFish">Cerrar pesca</button>':'')+'</div></div>';
     if(isHost)$("#closeFish").onclick=function(){HOST.closeFish();};
   }
@@ -361,6 +361,8 @@ function keepInputs(fn){
   ids.forEach(function(i){var e=document.getElementById(i);if(e&&v[i]!=null&&v[i]!==""&&!e.value)e.value=v[i];});
   if(foc){var f=document.getElementById(foc);if(f&&f.focus)try{f.focus();}catch(e){}}
 }
+function yaGano(S,id){return (S.gifts||[]).some(function(g){return g.id===id;});}
+function puedeGanar(S,id,prize){return !(prize&&S.giftOnlyNew!==false&&yaGano(S,id));}
 function player(S,id){for(var i=0;i<S.players.length;i++)if(S.players[i].id===id)return S.players[i];return null;}
 function pname(S,id){var p=player(S,id);return p?p.emoji+" "+p.name:"¿?";}
 function ranking(S){return S.players.slice().sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name);});}
@@ -575,12 +577,12 @@ var HOST={
     var S=this.S,r=S.race;if(!r||r.phase!=="go"||r.id!==raceId||!player(S,id))return;
     n=Math.min(parseInt(n,10)||0,r.goal);if(n<=(r.pos[id]||0))return;
     r.pos[id]=n;
-    if(n>=r.goal){this.finishRace(id);return;}
+    if(n>=r.goal){if(puedeGanar(S,id,r.prize)){this.finishRace(id);return;}r.pos[id]=r.goal;}
     this.publishSoon();
   },
   finishRace:function(winner){
     var S=this.S,r=S.race;if(!r||r.phase==="done")return;
-    if(!winner){var best=0;Object.keys(r.pos).forEach(function(k){if(r.pos[k]>best){best=r.pos[k];winner=k;}});}
+    if(!winner){var best=0;Object.keys(r.pos).forEach(function(k){if(r.pos[k]>best&&puedeGanar(S,k,r.prize)){best=r.pos[k];winner=k;}});}
     r.phase="done";r.winner=winner||null;
     if(winner){var p=player(S,winner);if(p)p.score+=150;if(r.prize){S.gifts=S.gifts||[];S.gifts.push({id:winner,prize:r.prize,kind:"race"});}}
     this.publish();
@@ -600,6 +602,10 @@ var HOST={
     sp=parseInt(sp,10);if(!(sp>=0&&sp<f.n)||f.taken[sp])return;
     var now=Date.now();if(now-(this.fishLast[id]||0)<800)return;this.fishLast[id]=now;
     var it,big=sp===this.fishBig,pez=false;
+    if(big&&!puedeGanar(S,id,f.prize)){ // ya ganó regalo: el grandotote se escapa a otro lugar
+      var libres=[];for(var q=0;q<f.n;q++)if(q!==sp&&!f.taken[q])libres.push(q);
+      if(libres.length){this.fishBig=libres[Math.floor(Math.random()*libres.length)];big=false;}
+    }
     if(big)it=["🐟","el GRANDOTOTE"];
     else if(Math.random()<0.35){it=PESCA_PECES[Math.floor(Math.random()*PESCA_PECES.length)];pez=true;}
     else it=PESCA_COSAS[Math.floor(Math.random()*PESCA_COSAS.length)];
@@ -666,7 +672,7 @@ var HOST={
         '<div class="row"><button class="btn rojo" id="rnd">🎲 Sortear al azar</button><button class="btn oro" id="top">🏆 Al mejor jugador</button></div>'+
         '<button class="btn" id="race">🏁 Carrera relámpago (el premio va al ganador)</button>'+
         '<button class="btn" id="fish" style="background:#1a7fb4;box-shadow:0 4px 0 #0b4f7a">🎣 Pesca del grandotote (el premio va a quien lo saque)</button>'+
-        '<label style="font-weight:600"><input type="checkbox" id="onlynew" '+(S.giftOnlyNew?'checked':'')+'> No repetir a quien ya ganó regalo</label>'+
+        '<label style="font-weight:600"><input type="checkbox" id="onlynew" '+(S.giftOnlyNew?'checked':'')+'> Quien ya ganó un regalo sigue jugando, pero no gana otro (sorteo, carrera y pesca)</label>'+
         ((S.gifts&&S.gifts.length)?'<p class="muted small">Ya ganaron: '+esc(S.gifts.map(function(g){return pname(S,g.id)+(g.prize?" ("+g.prize+")":"");}).join(", "))+'</p>':'')+'</div>';
     }
     if(S.phase!=="lobby")h+='<p class="center muted small">Sala <b>'+esc(room)+'</b> · '+S.players.length+' jugadores · para que alguien más entre: <a style="color:#ffd" href="'+esc(url)+'">'+esc(url)+'</a></p>';
