@@ -116,6 +116,14 @@ label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
 var BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
 var PREFIX = "posada-quien-v1/";
 var EMOJIS = ["🎅","🤶","🦌","⛄","🎄","🌟","🍬","🪅","🔔","🧦","🍪","☕","🎁","🐑","👼","🌮","🫔","🍊","🕯️","🐶","🐱","🦉","😎","🤠"];
+/* Siempre salen en cada juego (en orden revuelto) */
+var FIJAS = [
+"¿Quién es el más chismoso de la familia?",
+"¿Quién es el más mentiroso de la familia?",
+"¿Quién es el más mandilón de la familia?",
+"¿Quién es el más inteligente de la familia?",
+"¿Quién es el más enfadoso de la familia?"
+];
 var QUESTIONS = [
 "¿Quién se va a ir primero de la posada?",
 "¿Quién es el más enojón de la familia?",
@@ -124,7 +132,6 @@ var QUESTIONS = [
 "¿Quién llega tarde hasta a su propia fiesta?",
 "¿Quién le pega a la piñata… y a quien esté cerca?",
 "¿Quién se toma más selfies esta noche?",
-"¿Quién es el más chismoso de la familia?",
 "¿Quién se pone a bailar sin que nadie se lo pida?",
 "¿Quién regala lo mismo todos los años?",
 "¿Quién se lleva táper con comida a su casa?",
@@ -376,7 +383,7 @@ var HOST={
   },
   start:function(){
     var S=this.S;if(S.players.length<2){toast("Se necesitan al menos 2 jugadores");return;}
-    var extra=this.custom.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){if(!/^¿/.test(x))x="¿"+x;if(!/\?$/.test(x))x+="?";return x;});
+    var extra=FIJAS.concat(this.custom.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){if(!/^¿/.test(x))x="¿"+x;if(!/\?$/.test(x))x+="?";return x;}));
     this.deck=extra.concat(shuffle(QUESTIONS.filter(function(q){return extra.indexOf(q)<0;})));
     // las propias primero, revueltas dentro del total
     var tot=Math.min(S.total,this.deck.length);
