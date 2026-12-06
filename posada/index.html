@@ -92,6 +92,12 @@ label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
 .lane .lbl{position:absolute;left:0;top:6px;height:24px;padding:0 8px;border-radius:0 8px 8px 0;font-weight:800;font-size:12px;color:#fff;line-height:24px;max-width:34%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1;text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .lane.me .lbl{outline:3px solid var(--oro)}
 .lane .run{position:absolute;top:1px;font-size:26px;transition:left .35s linear;margin-left:-13px}
+.track.mucho .lane{height:22px}
+.track.mucho .lane .lbl{top:2px;height:18px;line-height:18px;font-size:10px}
+.track.mucho .lane .run{font-size:17px;top:0;margin-left:-9px}
+.vote.mucho{grid-template-columns:1fr 1fr 1fr;gap:7px}
+.vote.mucho button{padding:10px 4px;font-size:13px;border-radius:12px}
+.vote.mucho button .e{font-size:22px;margin-bottom:2px}
 .rbox{max-height:94vh;overflow:auto;padding:18px 14px!important}
 .tapbtn{display:block;width:100%;border:0;border-radius:22px;padding:30px 10px;font-size:34px;font-weight:900;background:#2fbf4a;color:#fff;
  box-shadow:0 8px 0 #1c7f2f;margin:14px 0 6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -188,7 +194,7 @@ function confetti(){var em=["🎉","✨","🎁","⭐","🍬","🎊"];for(var i=0
 function setConn(ok){var c=$("#conn");c.className=ok?"on":"off";c.title=ok?"Conectado":"Sin conexión… reintentando";}
 var LANE=["#e53935","#2e7d32","#e6b800","#9e9e9e","#fb8c00","#8e44ad","#ec5f9c","#222222","#1e63d6","#8d5524","#1fb5e0","#7cb342"];
 function viewTrack(S,pos,goal,meId){
-  var h='<div class="track">';
+  var h='<div class="track'+(S.players.length>12?' mucho':'')+'">';
   S.players.forEach(function(p,i){var f=Math.max(0,Math.min(1,(pos[p.id]||0)/(goal||1)));
     h+='<div class="lane'+(p.id===meId?' me':'')+'"><div class="lbl" style="background:'+LANE[i%LANE.length]+'">'+esc(p.name)+'</div><div class="run" style="left:'+(37+f*55).toFixed(1)+'%">'+esc(p.emoji)+'</div></div>';});
   return h+'</div>';
@@ -498,7 +504,7 @@ var HOST={
         '<div class="chips" style="justify-content:center">'+S.players.map(function(p){return '<span class="chip'+(S.voted.indexOf(p.id)>=0?' ok':'')+'">'+(S.voted.indexOf(p.id)>=0?'✅ ':'⏳ ')+esc(p.name)+'</span>';}).join("")+'</div></div>';
       if(myId&&player(S,myId)){
         if(this.votes[myId])h+='<div class="card center"><p>✅ Votaste por <b>'+esc(pname(S,this.votes[myId]))+'</b></p></div>';
-        else h+='<div class="card"><h2>Tu voto</h2><div class="vote">'+S.players.filter(function(p){return p.id!==myId;}).map(function(p){return '<button data-v="'+esc(p.id)+'"><span class="e">'+esc(p.emoji)+'</span>'+esc(p.name)+'</button>';}).join("")+'</div></div>';
+        else h+='<div class="card"><h2>Tu voto</h2><div class="vote'+(S.players.length>12?' mucho':'')+'">'+S.players.filter(function(p){return p.id!==myId;}).map(function(p){return '<button data-v="'+esc(p.id)+'"><span class="e">'+esc(p.emoji)+'</span>'+esc(p.name)+'</button>';}).join("")+'</div></div>';
       }
       if(S.qi>0)h+=scoreTrack(S,myId);
       h+='<button class="btn oro" id="reveal">👀 Revelar resultados</button><button class="btn gris" id="skip">⏭️ Saltar pregunta</button>';
@@ -598,7 +604,7 @@ var PLAYER={
       h+=hdr+'<div class="card center"><p class="muted" style="margin:0">Pregunta '+(S.qi+1)+' de '+S.total+'</p>'+(S.bonus?'<div class="badge" style="margin-top:6px">🎁 Ronda doble</div>':'')+'<p class="big">'+esc(S.q)+'</p></div>';
       if(voted){var t=this.myVote&&this.myVote.qi===S.qi?pname(S,this.myVote.target):"alguien";
         h+='<div class="card center"><p class="big">✅</p><p>Votaste por <b>'+esc(t)+'</b></p><p class="muted">Esperando a los demás… ('+S.voted.length+' de '+S.players.length+')</p></div>'+(S.qi>0?scoreTrack(S,me.id):'');}
-      else h+='<div class="vote">'+S.players.filter(function(p){return p.id!==me.id;}).map(function(p){return '<button data-v="'+esc(p.id)+'"><span class="e">'+esc(p.emoji)+'</span>'+esc(p.name)+'</button>';}).join("")+'</div>'+
+      else h+='<div class="vote'+(S.players.length>12?' mucho':'')+'">'+S.players.filter(function(p){return p.id!==me.id;}).map(function(p){return '<button data-v="'+esc(p.id)+'"><span class="e">'+esc(p.emoji)+'</span>'+esc(p.name)+'</button>';}).join("")+'</div>'+
         '<p class="center muted small" style="color:#ffd">Gana puntos si votas por quien termine ganando 😉</p>';
     }else if(S.phase==="results"){
       h+=hdr+viewResults(S,me.id)+scoreTrack(S,me.id)+viewLeaderboard(S,me.id,5)+'<p class="center" style="color:#ffd">Esperando la siguiente pregunta…</p>';
