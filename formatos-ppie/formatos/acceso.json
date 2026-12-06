@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-12-02",
+  "actualizado": "2026-12-05",
   "demoVence": "nunca",
   "enlaces": [
     {
@@ -516,6 +516,19 @@
       "vence": "2027-07-06",
       "nota": "Solicitud de Apps para docentes",
       "creado": "2026-12-02T22:42:01.234Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "4b9c81620d93bc9827879c572c5432b584be448324cd6a5985a3b310369ba196",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Nidia Elizabeth Hernandez",
+      "escuela": "Niños Héroes · Zona 105",
+      "correo": "nidiahernandez@edubc.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-06T01:47:09.435Z",
       "gen": 1,
       "por": "generador"
     }
