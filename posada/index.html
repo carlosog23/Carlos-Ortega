@@ -114,6 +114,24 @@ label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
 .pond.lanzando .spot:not(.sac){opacity:.55}
 .grandote{font-size:110px;line-height:1;animation:bob 1s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
 .pesca-msg{font-weight:800;font-size:18px;min-height:26px;margin:6px 0}
+.gb{list-style:none;padding:0;margin:0}
+.gb li{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px dashed #e2d4c3;font-size:15px}
+.gb li.mio{background:#fff2c7;border-radius:10px}
+.gb .num{flex:none;background:var(--rojo);color:#fff;font-weight:900;border-radius:10px;min-width:38px;text-align:center;padding:4px 6px}
+.gb .ds{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb .ds small{display:block;font-weight:600;color:var(--gris);font-size:12px}
+.gb .st{flex:none;font-size:12px;font-weight:800;color:#7a6a5f;text-align:right}
+.migift{background:linear-gradient(135deg,#fff8ec,#ffe9b8);border:3px solid var(--oro)}
+.migift .gn{font-size:clamp(26px,7vw,40px);font-weight:900;color:var(--rojo);margin:2px 0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;text-align:left}
+.pick button{border:2px solid #e2d4c3;background:#fff;border-radius:14px;padding:10px;font-size:14px;font-weight:700;color:var(--tinta);cursor:pointer;line-height:1.2}
+.pick button b{color:var(--rojo);font-size:17px}
+.pick button small{display:block;color:var(--gris);font-weight:600;font-size:11px;margin-top:2px}
+.pick button.sel{border-color:var(--verde);background:#d7f3e2}
+.pick button:disabled{opacity:.35}
+.banner{width:max-content;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:var(--crema);color:var(--tinta);border:4px solid var(--oro);border-radius:22px;padding:20px 22px;text-align:center;font-weight:800;font-size:20px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .3s ease-out}
+.banner .e{font-size:54px;display:block}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 .rbox{max-height:94vh;overflow:auto;padding:18px 14px!important}
 .tapbtn{display:block;width:100%;border:0;border-radius:22px;padding:30px 10px;font-size:34px;font-weight:900;background:#2fbf4a;color:#fff;
  box-shadow:0 8px 0 #1c7f2f;margin:14px 0 6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -273,10 +291,11 @@ function scoreTrack(S,meId){
 var raceBuiltId=null,myTaps=0,lastTapSend=0,tapTimer=null,curRace=null,countT=null,raceDoneShown=null,tapSender=null;
 function showRace(S,meId,isHost){
   var r=S.race,ov=$("#ov");curRace=r;
+  if(r.duel)S={players:S.players.filter(function(p){return r.duel.indexOf(p.id)>=0;}),gifts:S.gifts};
   var plays=!!(meId&&player(S,meId));
   if(raceBuiltId!==r.id){
     raceBuiltId=r.id;myTaps=0;raceDoneShown=null;
-    ov.innerHTML='<div class="overlay"><div class="box rbox"><h2 style="margin:0">🏁 Carrera relámpago</h2>'+(r.prize?'<div class="badge" style="margin-top:6px">Premio: '+esc(r.prize)+'</div>':'')+
+    ov.innerHTML='<div class="overlay"><div class="box rbox"><h2 style="margin:0">'+(r.duel?'⚔️ Duelo: '+esc(S.players.map(function(p){return p.emoji+" "+p.name;}).join(" vs ")):'🏁 Carrera relámpago')+'</h2>'+(r.prize?'<div class="badge" style="margin-top:6px">Premio: '+esc(r.prize)+'</div>':'')+
       (plays&&!puedeGanar(S,meId,r.prize)?'<p class="muted small" style="margin:6px 0 0">🎁 Ya ganaste un regalo: corres por diversión, el premio es para otro.</p>':'')+'<div id="rstat"></div><div id="track"></div>'+(plays?'<button id="tap" class="tapbtn" disabled>¡CORRE! 👟</button><p class="muted small" id="mytaps"></p>':'')+
       (isHost?'<button class="btn gris" id="closeRace">Cerrar carrera</button>':'')+'</div></div>';
     if(isHost)$("#closeRace").onclick=function(){HOST.closeRace();};
@@ -304,7 +323,7 @@ function showRace(S,meId,isHost){
   }else if(r.phase==="done"){
     if(tb2)tb2.disabled=true;
     if(raceDoneShown!==r.id){raceDoneShown=r.id;
-      st.innerHTML='<div class="crown">🏆</div><div class="win-name">'+esc(r.winner?pname(S,r.winner):"Nadie")+'</div><p><b>'+(r.winner?'¡Ganó la carrera! +150 puntos':'Se acabó el tiempo')+'</b></p>';
+      st.innerHTML='<div class="crown">🏆</div><div class="win-name">'+esc(r.winner?pname(S,r.winner):"Nadie")+'</div><p><b>'+(r.winner?(r.duel?'¡Ganó el duelo! +50 puntos':'¡Ganó la carrera! +150 puntos'):'Se acabó el tiempo')+'</b></p>';
       if(r.winner)confetti();}
   }
 }
@@ -345,17 +364,117 @@ function showFish(S,meId,isHost){
     $("#fmsg").textContent="🎣 Lanzando el anzuelo…";
     if(fishSender)fishSender(meId,f.id,parseInt(b.getAttribute("data-s"),10));};});
 }
+/* ===== Intercambio de regalos (robar y cambiar) ===== */
+var RULETA=[
+ ["➡️","¡Todos pasan su regalo 1 lugar a la derecha!","rot",1],
+ ["⬅️","¡Todos pasan su regalo 2 lugares a la izquierda!","rot",-2],
+ ["🔀","¡Intercambio al azar entre dos personas!","azar"],
+ ["🦹","¡El que va ÚLTIMO en puntos roba el regalo que quiera!","ultimo"],
+ ["🦹","¡El que va PRIMERO en puntos roba el regalo que quiera!","primero"],
+ ["🎲","¡Alguien al azar roba un regalo!","alguien"],
+ ["😅","¡Nadie se mueve! Se salvaron…","nada"],
+ ["🥔","¡Papa caliente! Todos los regalos giran","papa"]
+];
+var regSender=null,selCambio=[],regEvShown=null,regBannerK=null,regTurnBuilt=null;
+function regOn(S){return !!(S.reg&&S.reg.on);}
+function giftHeld(S,id){if(!S.reg)return null;for(var i=0;i<S.reg.g.length;i++)if(S.reg.g[i].o===id)return S.reg.g[i];return null;}
+function giftN(S,n){if(!S.reg)return null;for(var i=0;i<S.reg.g.length;i++)if(S.reg.g[i].n===n)return S.reg.g[i];return null;}
+function gLabel(g){return "#"+g.n+(g.d?" "+g.d:"");}
+function gMovible(S,g){return g&&!g.l&&!(S.reg.esc||{})[g.o];}
+function gEstado(S,g){return g.l?"🔒 congelado":((S.reg.esc||{})[g.o]?"🛡️ con escudo":(g.r?"robado "+g.r+"/"+S.reg.max:"robos 0/"+S.reg.max));}
+function viewMyGift(S,meId){
+  if(!regOn(S)||!meId)return "";var g=giftHeld(S,meId);
+  if(!g)return '<div class="card center migift"><p class="muted" style="margin:0">Todavía no tienes regalo asignado</p></div>';
+  return '<div class="card center migift"><p class="muted" style="margin:0">🎁 Ahora tienes</p><div class="gn">'+esc(gLabel(g))+'</div><p class="muted small" style="margin:0">'+(g.f===meId?"Es el que tú trajiste · ":"Lo trajo "+esc((player(S,g.f)||{}).name||"alguien")+" · ")+esc(gEstado(S,g))+'</p></div>';
+}
+function viewRegBoard(S,meId,titulo){
+  if(!regOn(S))return "";
+  var g=S.reg.g.slice().sort(function(a,b){return a.n-b.n;});
+  var h='<div class="card"><h2>'+(titulo||'🎁 ¿Quién tiene cada regalo?')+'</h2><p class="muted small" style="margin:0 0 6px">Se congela 🔒 al robarlo '+S.reg.max+' veces.</p><ul class="gb">';
+  g.forEach(function(x){h+='<li class="'+(x.o===meId?'mio':'')+'"><span class="num">#'+x.n+'</span><span class="ds">'+esc(x.d||"Regalo")+'<small>'+esc(pname(S,x.o))+'</small></span><span class="st">'+esc(gEstado(S,x))+'</span></li>';});
+  h+='</ul>';
+  if(S.reg.log&&S.reg.log.length)h+='<div class="hr"></div><p class="muted small" style="margin:0"><b>Lo último:</b><br>'+S.reg.log.slice(-4).reverse().map(esc).join("<br>")+'</p>';
+  return h+'</div>';
+}
+function showRegBanner(S){
+  var b=S.reg&&S.reg.banner;if(!b||b.k===regBannerK)return;regBannerK=b.k;
+  if(Date.now()-(b.t||0)>15000)return;
+  var d=document.createElement("div");d.className="banner";d.innerHTML='<span class="e">'+esc(b.e||"🎁")+'</span>'+esc(b.txt);document.body.appendChild(d);
+  if(navigator.vibrate)navigator.vibrate(60);setTimeout(function(){d.remove();},4200);
+}
+function showRegEv(S,meId,isHost){
+  var ev=S.reg.ev,ov=$("#ov");if(regEvShown===ev.id)return;regEvShown=ev.id;
+  var titulo=ev.k==="papa"?"🥔 Papa caliente":"🎡 Ruleta del destino";
+  ov.innerHTML='<div class="overlay"><div class="box"><h2 style="margin:0">'+titulo+'</h2><div class="gift" style="margin:8px 0">'+(ev.k==="papa"?"🥔":"🎡")+'</div><div class="spin" id="spin" style="font-size:clamp(20px,6vw,30px)">…</div><div id="rmsg" style="margin-top:8px"></div>'+
+    (isHost?'<button class="btn gris" id="closeEv" style="margin-top:14px">Cerrar</button>':'')+'</div></div>';
+  if(isHost)$("#closeEv").onclick=function(){HOST.closeEv();};
+  var opts=ev.k==="papa"?S.reg.g.map(function(g){return gLabel(g);}):RULETA.map(function(r){return r[0]+" "+r[1];});
+  var spin=$("#spin"),k=0,delay=70,elapsed=0,total=ev.k==="papa"?5200:3800;
+  function step(){
+    if(!document.body.contains(spin)||regEvShown!==ev.id)return;
+    if(elapsed>=total){
+      if(ev.k==="papa"){spin.textContent="¡ALTO! ✋";var g=giftHeld(S,meId);$("#rmsg").innerHTML=g?'<p class="muted" style="margin:0">Ahora tienes</p><p class="win-name" style="font-size:30px">'+esc(gLabel(g))+'</p>':'<p><b>'+esc(ev.det||"")+'</b></p>';}
+      else{spin.textContent=ev.txt;$("#rmsg").innerHTML='<p><b>'+esc(ev.det||"")+'</b></p>';}
+      confetti();return;}
+    spin.textContent=opts[k++%opts.length];elapsed+=delay;delay=Math.min(delay*1.06,320);setTimeout(step,delay);
+  }
+  step();
+}
+function showTurn(S,meId,isHost){
+  var t=S.reg.turn,ov=$("#ov"),yo=meId===t.id,puede=yo||isHost;
+  var key=t.rid+"|"+t.k+"|"+selCambio.join(",")+"|"+JSON.stringify(S.reg.g.map(function(g){return g.o+g.l;}))+(S.reg.esc?Object.keys(S.reg.esc).join(""):"");
+  if(regTurnBuilt===key)return;regTurnBuilt=key;
+  var quien=pname(S,t.id),h='<div class="overlay"><div class="box rbox">';
+  var send=function(o){o.rid=t.rid;o.id=t.id;if(regSender)regSender(o);};
+  if(t.k==="poder"){
+    h+='<div class="crown">⚡</div><h2>'+esc(quien)+' ganó un poder</h2>';
+    h+=puede?'<p class="muted">'+(yo?'Escoge tu poder:':'Escoge por él/ella:')+'</p><button class="btn rojo" data-p="robo">🦹 Robar el regalo que quiera</button><button class="btn" data-p="escudo">🛡️ Escudo: proteger mi regalo hasta la siguiente pregunta</button><button class="btn oro" data-p="cambio">🔄 Cambio forzado entre dos personas</button>':'<p class="muted">Está escogiendo… 🤔</p>';
+  }else if(t.k==="robo"){
+    var mio=giftHeld(S,t.id);
+    h+='<div class="crown">🦹</div><h2>'+esc(quien)+' va a robar</h2>';
+    if(puede){h+='<p class="muted">Toca el regalo que quieres. Tú le das el tuyo'+(mio?' ('+esc(gLabel(mio))+')':'')+'.</p><div class="pick">';
+      S.reg.g.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(g){var ok=g.o!==t.id&&gMovible(S,g);
+        h+='<button data-r="'+g.n+'"'+(ok?'':' disabled')+'><b>#'+g.n+'</b> '+esc(g.d||"Regalo")+'<small>'+esc((player(S,g.o)||{}).name||"")+' · '+esc(gEstado(S,g))+'</small></button>';});
+      h+='</div>';}
+    else h+='<p class="muted">Está escogiendo a quién robarle… 😬</p>';
+  }else if(t.k==="cambio"){
+    h+='<div class="crown">🔄</div><h2>'+esc(quien)+' hace un cambio forzado</h2>';
+    if(puede){h+='<p class="muted">Escoge dos regalos para que sus dueños se los intercambien.</p><div class="pick">';
+      S.reg.g.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(g){var ok=gMovible(S,g);
+        h+='<button data-c="'+g.n+'" class="'+(selCambio.indexOf(g.n)>=0?'sel':'')+'"'+(ok?'':' disabled')+'><b>#'+g.n+'</b> '+esc(g.d||"Regalo")+'<small>'+esc((player(S,g.o)||{}).name||"")+'</small></button>';});
+      h+='</div><button class="btn oro" id="hacerCambio"'+(selCambio.length===2?'':' disabled')+'>🔄 Hacer el cambio</button>';}
+    else h+='<p class="muted">Está escogiendo a quiénes cambiar… 👀</p>';
+  }else if(t.k==="duelo"){
+    var otro=giftHeld(S,t.other),mio2=giftHeld(S,t.id);
+    h+='<div class="crown">⚔️</div><h2>'+esc(quien)+' ganó el duelo</h2>';
+    h+=puede?'<p class="muted">¿Cambia su regalo con '+esc(pname(S,t.other))+'?</p><button class="btn rojo" data-d="1">🔄 Sí, me quedo con '+esc(otro?gLabel(otro):"el suyo")+'</button><button class="btn gris" data-d="0">😌 No, me quedo con '+esc(mio2?gLabel(mio2):"el mío")+'</button>':'<p class="muted">Está decidiendo si cambia con '+esc(pname(S,t.other))+'… 🤔</p>';
+  }
+  if(isHost)h+='<button class="btn gris" id="cancelTurn" style="margin-top:10px">Cancelar este turno</button>';
+  ov.innerHTML=h+'</div></div>';
+  if(isHost)$("#cancelTurn").onclick=function(){HOST.cancelTurn();};
+  ov.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){send({a:"poder",v:b.getAttribute("data-p")});};});
+  ov.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){send({a:"robo",n:parseInt(b.getAttribute("data-r"),10)});};});
+  ov.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){send({a:"duelo",swap:b.getAttribute("data-d")==="1"});};});
+  ov.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){var n=parseInt(b.getAttribute("data-c"),10),i=selCambio.indexOf(n);
+    if(i>=0)selCambio.splice(i,1);else{if(selCambio.length>=2)selCambio.shift();selCambio.push(n);}regTurnBuilt=null;showTurn(S,meId,isHost);};});
+  var hc=$("#hacerCambio");if(hc)hc.onclick=function(){if(selCambio.length===2){send({a:"cambio",n1:selCambio[0],n2:selCambio[1]});selCambio=[];}};
+}
 function overlays(S,isHost,meId){
   if(S.raffle){raceBuiltId=null;showRaffle(S,isHost);return;}
   lastRaffleId=null;
   if(S.race){fishBuiltId=null;showRace(S,meId,isHost);return;}
   raceBuiltId=null;
   if(S.fish){showFish(S,meId,isHost);return;}
-  fishBuiltId=null;if(countT){clearInterval(countT);countT=null;}
+  fishBuiltId=null;
+  if(S.reg)showRegBanner(S);
+  if(S.reg&&S.reg.ev){regTurnBuilt=null;showRegEv(S,meId,isHost);return;}
+  regEvShown=null;
+  if(S.reg&&S.reg.turn){showTurn(S,meId,isHost);return;}
+  regTurnBuilt=null;if(countT){clearInterval(countT);countT=null;}
   $("#ov").innerHTML="";
 }
 function keepInputs(fn){
-  var ids=["prize","myname","custom","nm"],v={},foc=document.activeElement&&document.activeElement.id;
+  var ids=["prize","myname","custom","nm","midesc"],v={},foc=document.activeElement&&document.activeElement.id;
   ids.forEach(function(i){var e=document.getElementById(i);if(e)v[i]=e.value;});
   fn();
   ids.forEach(function(i){var e=document.getElementById(i);if(e&&v[i]!=null&&v[i]!==""&&!e.value)e.value=v[i];});
@@ -460,15 +579,17 @@ var HOST={
     var self=this;
     tapSender=function(id,r,n){self.tap(id,r,n);};
     fishSender=function(id,f,sp){self.cast(id,f,sp);};
-    connect([PREFIX+room+"/join",PREFIX+room+"/vote",PREFIX+room+"/tap",PREFIX+room+"/pesca"],function(sub,d){self.onMsg(sub,d);},function(){self.publish();});
+    regSender=function(o){o.host=1;self.accion(o);};
+    if(!this.S.reg)this.S.reg={on:false,max:4,g:[],esc:{},log:[],turn:null,ev:null,banner:null};
+    connect([PREFIX+room+"/join",PREFIX+room+"/vote",PREFIX+room+"/tap",PREFIX+room+"/pesca",PREFIX+room+"/regalo",PREFIX+room+"/accion"],function(sub,d){self.onMsg(sub,d);},function(){self.publish();});
     this.render();
   },
   fresh:function(){
     room=rid(5);this.votes={};this.order=[];this.me=null;
-    this.S={phase:"lobby",players:[],qi:0,total:12,q:"",bonus:false,voted:[],results:[],winners:[],correct:[],lastPts:{},lastNotes:{},history:[],gifts:[],raffle:null,giftOnlyNew:true,modo:null,ts:Date.now()};
+    this.S={phase:"lobby",players:[],qi:0,total:12,q:"",bonus:false,voted:[],results:[],winners:[],correct:[],lastPts:{},lastNotes:{},history:[],gifts:[],raffle:null,giftOnlyNew:true,modo:null,reg:{on:false,max:4,g:[],esc:{},log:[],turn:null,ev:null,banner:null},ts:Date.now()};
   },
   save:function(){lsSet(this.key,{room:room,S:this.S,votes:this.votes,order:this.order,deck:this.deck,me:this.me,custom:this.custom});},
-  publish:function(){this.S.ts=Date.now();pub("state",this.S,true);this.save();this.render();},
+  publish:function(){this.regSync();this.S.ts=Date.now();pub("state",this.S,true);this.save();this.render();},
   onMsg:function(sub,d){
     var S=this.S;
     if(sub==="join"&&d&&d.id){
@@ -484,6 +605,8 @@ var HOST={
     if(sub==="vote"&&d&&d.id)this.vote(d.id,d.target,d.qi);
     if(sub==="tap"&&d&&d.id)this.tap(d.id,d.rid,d.n);
     if(sub==="pesca"&&d&&d.id)this.cast(d.id,d.fid,d.s);
+    if(sub==="regalo"&&d&&d.id){var g=null,R=this.S.reg;if(R)R.g.forEach(function(x){if(x.f===d.id)g=x;});if(g){g.d=String(d.d||"").trim().slice(0,30);this.publish();}}
+    if(sub==="accion"&&d&&d.id)this.accion(d);
   },
   vote:function(id,target,qi){
     var S=this.S;
@@ -513,6 +636,8 @@ var HOST={
   },
   next:function(){
     var S=this.S;
+    if(S.reg)S.reg.esc={};
+    if(S.qRobo){S.qRobo=false;S.qi=Math.floor(S.qi);}
     if(S.phase!=="lobby")S.qi++;
     if(S.qi>=S.total||S.qi>=this.deck.length){S.phase="final";this.publish();return;}
     S.phase="question";S.q=this.deck[S.qi];S.bonus=!!(S.bonusMap&&S.bonusMap[S.qi]);
@@ -542,7 +667,9 @@ var HOST={
     S.players.forEach(function(p){if(self.order.indexOf(p.id)<0)p.streak=0;});
     var lead=ranking(S)[0];S.leaderMsg=(lead&&lead.score>0&&lead.id!==prevId)?"🔥 ¡"+lead.emoji+" "+lead.name+" se pone a la cabeza!":"";
     if(S.winners.length)S.history.push({q:S.q,w:S.winners.map(function(id){return pname(S,id);}).join(" y ")});
-    S.phase="results";this.publish();
+    S.phase="results";
+    if(S.qRobo&&S.winners.length&&regOn(S)){var w=S.winners[Math.floor(Math.random()*S.winners.length)];this.setTurn("robo",w);}
+    this.publish();
   },
   raffle:function(kind){
     var S=this.S,pool,winner;
@@ -575,6 +702,7 @@ var HOST={
   },
   tap:function(id,raceId,n){
     var S=this.S,r=S.race;if(!r||r.phase!=="go"||r.id!==raceId||!player(S,id))return;
+    if(r.duel&&r.duel.indexOf(id)<0)return;
     n=Math.min(parseInt(n,10)||0,r.goal);if(n<=(r.pos[id]||0))return;
     r.pos[id]=n;
     if(n>=r.goal){if(puedeGanar(S,id,r.prize)){this.finishRace(id);return;}r.pos[id]=r.goal;}
@@ -584,7 +712,11 @@ var HOST={
     var S=this.S,r=S.race;if(!r||r.phase==="done")return;
     if(!winner){var best=0;Object.keys(r.pos).forEach(function(k){if(r.pos[k]>best&&puedeGanar(S,k,r.prize)){best=r.pos[k];winner=k;}});}
     r.phase="done";r.winner=winner||null;
-    if(winner){var p=player(S,winner);if(p)p.score+=150;if(r.prize){S.gifts=S.gifts||[];S.gifts.push({id:winner,prize:r.prize,kind:"race"});}}
+    if(r.duel){if(winner){var pd=player(S,winner);if(pd)pd.score+=50;var otro=r.duel[0]===winner?r.duel[1]:r.duel[0];r.phase="done";this.publish();var self=this,rid0=r.id;
+        setTimeout(function(){if(S.race&&S.race.id===rid0){S.race=null;self.setTurn("duelo",winner,otro);self.publish();}},2500);return;}
+      this.publish();return;}
+    if(winner){var p=player(S,winner);if(p)p.score+=150;if(r.prize){S.gifts=S.gifts||[];S.gifts.push({id:winner,prize:r.prize,kind:"race"});}
+      if(regOn(S)){var self2=this,ri=r.id;setTimeout(function(){if(S.race&&S.race.id===ri){S.race=null;self2.setTurn("poder",winner);self2.publish();}},3500);}}
     this.publish();
   },
   startFish:function(){
@@ -619,8 +751,107 @@ var HOST={
     var S=this.S,f=S.fish;if(!f||f.phase==="done")return;
     f.phase="done";f.winner=winner||null;
     if(!winner&&!f.taken[this.fishBig])f.taken[this.fishBig]={by:"",e:"🐟",big:true};
-    if(winner){var p=player(S,winner);if(p)p.score+=200;if(f.prize){S.gifts=S.gifts||[];S.gifts.push({id:winner,prize:f.prize,kind:"pesca"});}}
+    if(winner){var p=player(S,winner);if(p)p.score+=200;if(f.prize){S.gifts=S.gifts||[];S.gifts.push({id:winner,prize:f.prize,kind:"pesca"});}
+      if(regOn(S)){var self=this,fi=f.id;setTimeout(function(){if(S.fish&&S.fish.id===fi){S.fish=null;self.setTurn("poder",winner);self.publish();}},4000);}}
     this.publish();
+  },
+  /* ----- intercambio de regalos ----- */
+  regSync:function(){
+    var S=this.S,R=S.reg;if(!R||!R.on)return;
+    var ids=S.players.map(function(p){return p.id;});
+    R.g=R.g.filter(function(g){return ids.indexOf(g.o)>=0;});
+    var mx=0;R.g.forEach(function(g){if(g.n>mx)mx=g.n;});
+    S.players.forEach(function(p){if(!R.g.some(function(g){return g.f===p.id;})&&!giftHeld(S,p.id))R.g.push({n:++mx,d:"",f:p.id,o:p.id,r:0,l:false});});
+  },
+  regLog:function(txt,e){var R=this.S.reg;R.log.push(txt);if(R.log.length>40)R.log.shift();R.banner={k:rid(5),txt:txt,e:e||"🎁",t:Date.now()};},
+  setTurn:function(k,id,other){var R=this.S.reg;R.ev=null;R.pend=null;R.turn={k:k,id:id,other:other||null,rid:rid(5)};selCambio=[];},
+  cancelTurn:function(){this.S.reg.turn=null;this.publish();},
+  closeEv:function(){var R=this.S.reg;R.ev=null;if(R.pend){var pd=R.pend;R.pend=null;this.setTurn(pd.k,pd.id);}this.publish();},
+  regReady:function(){var S=this.S;if(!regOn(S)){toast("Activa el intercambio de regalos en Ajustes");return false;}if(S.players.length<2){toast("Se necesitan al menos 2 jugadores");return false;}S.race=null;S.fish=null;S.raffle=null;return true;},
+  robar:function(ladron,n){
+    var S=this.S,R=S.reg,gv=giftN(S,n),gt=giftHeld(S,ladron);
+    if(!gv||gv.o===ladron||!gMovible(S,gv))return false;
+    if(gt&&gt.l){toast("Su regalo está congelado: no puede robar");return false;}
+    var victima=gv.o;gv.o=ladron;if(gt)gt.o=victima;gv.r++;
+    var msg=pname(S,ladron)+" le robó "+gLabel(gv)+" a "+pname(S,victima);
+    if(gv.r>=R.max){gv.l=true;msg+=" · ¡🔒 se congeló!";}
+    this.regLog(msg,"🦹");return true;
+  },
+  rotar:function(k){
+    var S=this.S,R=S.reg,orden=S.players.map(function(p){return p.id;});
+    var mov=R.g.filter(function(g){return gMovible(S,g);}).sort(function(a,b){return orden.indexOf(a.o)-orden.indexOf(b.o);});
+    if(mov.length<2)return "No hay suficientes regalos para mover";
+    var duenos=mov.map(function(g){return g.o;}),L=mov.length;
+    mov.forEach(function(g,i){g.o=duenos[((i+k)%L+L)%L];});
+    return mov.length+" regalos cambiaron de manos";
+  },
+  ruleta:function(){
+    if(!this.regReady())return;var S=this.S,R=S.reg,self=this;
+    var op=RULETA[Math.floor(Math.random()*RULETA.length)],det="";
+    var movs=S.players.filter(function(p){var g=giftHeld(S,p.id);return g&&!g.l;});
+    if(op[2]==="rot")det=this.rotar(op[3]);
+    else if(op[2]==="azar"){var m=R.g.filter(function(g){return gMovible(S,g);});if(m.length<2)det="No hay regalos para cambiar";else{m=shuffle(m);var a=m[0].o;m[0].o=m[1].o;m[1].o=a;det=pname(S,m[1].o)+" y "+pname(S,m[0].o)+" intercambian";}}
+    else if(op[2]==="papa"){this.papa(true);return;}
+    else if(op[2]==="nada")det="";
+    else{var cand=ranking(S).filter(function(p){return movs.indexOf(p)>=0;});var who=null;
+      if(op[2]==="ultimo")who=cand[cand.length-1];else if(op[2]==="primero")who=cand[0];else who=cand[Math.floor(Math.random()*cand.length)];
+      if(who){det="Le toca a "+pname(S,who.id);var evid=rid(6);R.pend={k:"robo",id:who.id,evid:evid};setTimeout(function(){if(S.reg.pend&&S.reg.pend.evid===evid){var pd=S.reg.pend;S.reg.pend=null;self.setTurn(pd.k,pd.id);self.publish();}},6500);R.ev={id:evid,k:"ruleta",txt:op[0]+" "+op[1],det:det};R.turn=null;this.regLog("🎡 "+op[1]+" "+det,op[0]);R.banner=null;this.publish();return;}
+      det="No hay quién robe";}
+    R.turn=null;R.ev={id:rid(6),k:"ruleta",txt:op[0]+" "+op[1],det:det};this.regLog("🎡 "+op[1]+(det?" · "+det:""),op[0]);R.banner=null;this.publish();
+  },
+  papa:function(desdeRuleta){
+    if(!desdeRuleta&&!this.regReady())return;var S=this.S,R=S.reg;
+    var mov=R.g.filter(function(g){return gMovible(S,g);});
+    if(mov.length<2){toast("No hay suficientes regalos para mover");return;}
+    var duenos=mov.map(function(g){return g.o;}),nuevo=shuffle(duenos),i=0;
+    while(mov.length>1&&nuevo.every(function(o,j){return o===duenos[j];})&&i++<10)nuevo=shuffle(duenos);
+    mov.forEach(function(g,j){g.o=nuevo[j];});
+    R.turn=null;R.ev={id:rid(6),k:"papa",det:mov.length+" regalos cambiaron de manos"};this.regLog("🥔 Papa caliente: "+mov.length+" regalos cambiaron de manos","🥔");R.banner=null;this.publish();
+  },
+  duelo:function(){
+    if(!this.regReady())return;var S=this.S,self=this;
+    var c=shuffle(S.players.filter(function(p){var g=giftHeld(S,p.id);return gMovible(S,g);}));
+    if(c.length<2){toast("No hay dos personas con regalo que se pueda mover");return;}
+    var a=c[0].id,b=c[1].id,id=rid(6);S.reg.turn=null;S.reg.ev=null;
+    S.race={id:id,phase:"count",goal:30,pos:{},winner:null,prize:"",duel:[a,b]};this.publish();
+    setTimeout(function(){if(S.race&&S.race.id===id){S.race.phase="go";self.publish();}},3300);
+    setTimeout(function(){if(S.race&&S.race.id===id&&S.race.phase==="go")self.finishRace(null);},25300);
+  },
+  votoRobo:function(){
+    if(!this.regReady())return;var S=this.S;
+    if(S.phase!=="results"){toast("Úsala cuando estén viendo los resultados de una pregunta");return;}
+    S.qRobo=true;S.qi=Math.floor(S.qi)+0.5;S.phase="question";S.q="¿Quién merece robar un regalo ahorita?";S.bonus=false;
+    S.voted=[];this.votes={};this.order=[];S.results=[];S.winners=[];S.correct=[];S.lastPts={};S.lastNotes={};this.publish();
+  },
+  roboFinal:function(){
+    if(!this.regReady())return;var S=this.S;
+    var c=ranking(S).filter(function(p){var g=giftHeld(S,p.id);return g&&!g.l;});
+    if(!c.length){toast("Nadie puede robar");return;}
+    var w=c[c.length-1];this.regLog("🔚 Robo final para "+pname(S,w.id)+" (va último en puntos)","🔚");this.setTurn("robo",w.id);this.publish();
+  },
+  darPoder:function(id){if(!this.regReady())return;if(!player(this.S,id))return;this.setTurn("poder",id);this.publish();},
+  accion:function(d){
+    var S=this.S,R=S.reg,t=R&&R.turn;if(!t||d.rid!==t.rid||(d.id!==t.id&&!d.host))return;
+    var quien=t.id;
+    if(t.k==="poder"&&d.a==="poder"){
+      if(d.v==="robo")t.k="robo";
+      else if(d.v==="cambio")t.k="cambio";
+      else if(d.v==="escudo"){var g=giftHeld(S,quien);R.esc=R.esc||{};R.esc[quien]=true;R.turn=null;this.regLog(pname(S,quien)+" puso escudo 🛡️ a "+(g?gLabel(g):"su regalo"),"🛡️");}
+      t.rid=rid(5);this.publish();return;
+    }
+    if(t.k==="robo"&&d.a==="robo"){if(this.robar(quien,parseInt(d.n,10))){R.turn=null;this.publish();}else{toast("Ese regalo no se puede robar");this.publish();}return;}
+    if(t.k==="cambio"&&d.a==="cambio"){
+      var g1=giftN(S,parseInt(d.n1,10)),g2=giftN(S,parseInt(d.n2,10));
+      if(!g1||!g2||g1===g2||!gMovible(S,g1)||!gMovible(S,g2))return;
+      var a=g1.o;g1.o=g2.o;g2.o=a;R.turn=null;
+      this.regLog(pname(S,quien)+" obligó a "+pname(S,g2.o)+" y "+pname(S,g1.o)+" a cambiar","🔄");this.publish();return;
+    }
+    if(t.k==="duelo"&&d.a==="duelo"){
+      var m=giftHeld(S,quien),o=giftHeld(S,t.other);R.turn=null;
+      if(d.swap&&m&&o&&gMovible(S,m)&&gMovible(S,o)){m.o=t.other;o.o=quien;this.regLog("⚔️ "+pname(S,quien)+" ganó el duelo y cambió con "+pname(S,t.other),"⚔️");}
+      else this.regLog("⚔️ "+pname(S,quien)+" ganó el duelo y se quedó con su regalo","⚔️");
+      this.publish();return;
+    }
   },
   closeFish:function(){this.S.fish=null;this.publish();},
   closeRace:function(){this.S.race=null;this.publish();},
@@ -643,13 +874,15 @@ var HOST={
         '</div>';
       h+='<div class="card"><h2>Ajustes</h2><label>Número de preguntas</label><select id="tot">'+[8,10,12,15,20,25].map(function(n){return '<option'+(n===S.total?' selected':'')+'>'+n+'</option>';}).join("")+'</select>'+
         '<label>Juego para</label><div class="row"><span class="badge'+(S.modo==="trabajo"?' verde':'')+'" style="flex:none;font-size:15px">'+(S.modo==="trabajo"?'🏫 Trabajo':'👨‍👩‍👧‍👦 Familia')+'</span><button class="btn gris" id="mCambia" style="margin:0;padding:8px;font-size:14px">Cambiar</button></div>'+
+        '<label style="font-weight:700"><input type="checkbox" id="regOn" '+(regOn(S)?'checked':'')+'> 🎁 Intercambio de regalos (cada quien trae uno y se los roban)</label>'+
+        (regOn(S)?'<label>Un regalo se congela 🔒 al robarlo</label><select id="regMax">'+[3,4,5,6].map(function(n){return '<option value="'+n+'"'+(n===S.reg.max?' selected':'')+'>'+n+' veces</option>';}).join("")+'</select>':'')+
         '<label>Agrega tus propias preguntas (una por renglón, opcional)</label><textarea id="custom" placeholder="'+(S.modo==="trabajo"?'¿Quién trae el mejor tupper a la reunión?':'¿Quién se va a comer más pozole?')+'">'+esc(this.custom)+'</textarea>'+
         '<p class="muted small">Puntos: +100 si votas por quien termina ganando, +25 a los 3 más rápidos que le atinan, +50 por racha de 3 aciertos. Algunas rondas son 🎁 dobles.</p></div>';
       h+='<button class="btn oro" id="go" '+(S.players.length<2?'disabled':'')+'>🎉 ¡Empezar el juego!</button>';
       h+='<button class="btn gris" id="reset">🔄 Nueva sala (borra jugadores)</button>';
     }
     else if(S.phase==="question"){
-      h+='<div class="card center"><p class="muted" style="margin:0">Pregunta '+(S.qi+1)+' de '+S.total+'</p>'+(S.bonus?'<div class="badge" style="margin-top:6px">🎁 Ronda doble</div>':'')+
+      h+='<div class="card center">'+(S.qRobo?'<div class="badge">🗳️ Votación especial: el más votado roba</div>':'<p class="muted" style="margin:0">Pregunta '+(S.qi+1)+' de '+S.total+'</p>')+(S.bonus?'<div class="badge" style="margin-top:6px">🎁 Ronda doble</div>':'')+
         '<p class="big">'+esc(S.q)+'</p><p><span class="badge verde">Votaron '+S.voted.length+' de '+S.players.length+'</span></p>'+
         '<div class="chips" style="justify-content:center">'+S.players.map(function(p){return '<span class="chip'+(S.voted.indexOf(p.id)>=0?' ok':'')+'">'+(S.voted.indexOf(p.id)>=0?'✅ ':'⏳ ')+esc(p.name)+'</span>';}).join("")+'</div></div>';
       if(myId&&player(S,myId)){
@@ -666,6 +899,17 @@ var HOST={
     else if(S.phase==="final"){
       h+=viewPodium(S)+scoreTrack(S,myId)+viewLeaderboard(S,myId);
       h+='<button class="btn" id="again">🔁 Jugar otra vez (mismos jugadores)</button><button class="btn gris" id="reset">🔄 Nueva sala</button>';
+    }
+    if(regOn(S)&&S.players.length){
+      h+='<div class="card"><h2>🔄 Mover los regalos</h2>'+
+        '<button class="btn rojo" id="rRuleta">🎡 Ruleta del destino</button>'+
+        '<div class="row"><button class="btn oro" id="rPapa">🥔 Papa caliente</button><button class="btn" id="rDuelo">⚔️ Duelo 1 contra 1</button></div>'+
+        '<button class="btn gris" id="rVoto">🗳️ Votación: ¿quién merece robar?</button>'+
+        '<button class="btn gris" id="rFinal">🔚 Robo final (al último en puntos)</button>'+
+        '<label>Dar un poder a alguien</label><div class="row"><select id="rQuien">'+S.players.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.emoji+" "+p.name)+'</option>';}).join("")+'</select><button class="btn" id="rPoder" style="flex:.6;margin:0">⚡ Dar</button></div>'+
+        '<p class="muted small">Quien gane la carrera relámpago o la pesca también gana un poder: robar, escudo 🛡️ o cambio forzado.</p></div>'+
+        viewRegBoard(S,myId);
+      if(myId&&S.phase==="lobby"){var mg=null;S.reg.g.forEach(function(x){if(x.f===myId)mg=x;});h+='<div class="card"><h2>Tu regalo</h2><div class="row"><input type="text" id="midesc" maxlength="30" placeholder="¿Qué trajiste? Ej. Cobija" value="'+esc(mg&&mg.d||"")+'"><button class="btn" id="miGuarda" style="flex:.5;margin:0">Guardar</button></div></div>';}
     }
     if(S.phase!=="lobby"||S.players.length){
       h+='<div class="card"><h2>🎁 Regalos y juegos rápidos</h2><label>Regalo (opcional)</label><input type="text" id="prize" maxlength="40" placeholder="Ej. Bolsa de dulces">'+
@@ -701,6 +945,15 @@ var HOST={
     app.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){self.vote(myId,b.getAttribute("data-v"),S.qi);};});
     on("#race",function(){self.startRace();});
     on("#fish",function(){self.startFish();});
+    var ro=$("#regOn");if(ro)ro.onchange=function(){S.reg.on=ro.checked;self.publish();};
+    var rm=$("#regMax");if(rm)rm.onchange=function(){S.reg.max=parseInt(rm.value,10);S.reg.g.forEach(function(g){g.l=g.r>=S.reg.max;});self.publish();};
+    on("#rRuleta",function(){self.ruleta();});
+    on("#rPapa",function(){self.papa();});
+    on("#rDuelo",function(){self.duelo();});
+    on("#rVoto",function(){self.votoRobo();});
+    on("#rFinal",function(){self.roboFinal();});
+    on("#rPoder",function(){self.darPoder($("#rQuien").value);});
+    on("#miGuarda",function(){self.onMsg("regalo",{id:myId,d:$("#midesc").value});toast("Guardado");});
     overlays(S,true,myId);
   }
 };
@@ -711,6 +964,7 @@ var PLAYER={
   init:function(){
     tapSender=function(id,r,n){pub("tap",{id:id,rid:r,n:n});};
     fishSender=function(id,f,sp){pub("pesca",{id:id,fid:f,s:sp});};
+    regSender=function(o){pub("accion",o);};
     this.key="pq_p_"+room;this.me=lsGet(this.key);
     var self=this;
     connect([PREFIX+room+"/state"],function(sub,d){if(sub==="state")self.onState(d);},function(){if(self.me)self.join();});
@@ -741,9 +995,10 @@ var PLAYER={
       $("#enter").onclick=go;$("#nm").onkeydown=function(e){if(e.key==="Enter")go();};
       return;
     }
-    var hdr='<p class="center" style="margin:0 0 12px;font-weight:700">'+esc(me.emoji+" "+me.name)+(S&&player(S,me.id)?' · '+player(S,me.id).score+' pts':'')+'</p>';
+    var mgh=S&&regOn(S)?giftHeld(S,me.id):null;
+    var hdr='<p class="center" style="margin:0 0 12px;font-weight:700">'+esc(me.emoji+" "+me.name)+(S&&player(S,me.id)?' · '+player(S,me.id).score+' pts':'')+(mgh?' · 🎁 #'+mgh.n:'')+'</p>';
     if(!S){app.innerHTML=hdr+'<div class="card center"><p class="big">⏳</p><p>Conectando con el juego…</p>'+(slow?'<p class="muted small">Si tarda mucho, revisa tu internet o recarga la página.</p>':'')+'</div>';return;}
-    if(S.phase==="closed"){app.innerHTML='<div class="card center"><p class="big">🎄</p><p>Esta sala ya se cerró. Pídele al anfitrión el nuevo código QR.</p></div>';overlays({raffle:null,race:null,fish:null},false,null);return;}
+    if(S.phase==="closed"){app.innerHTML='<div class="card center"><p class="big">🎄</p><p>Esta sala ya se cerró. Pídele al anfitrión el nuevo código QR.</p></div>';overlays({raffle:null,race:null,fish:null,reg:null},false,null);return;}
     var inGame=!!player(S,me.id);
     if(!inGame){
       app.innerHTML=hdr+'<div class="card center"><p>Todavía no apareces en el juego.</p><button class="btn oro" id="rj">Entrar al juego</button><button class="btn gris" id="chg">Cambiar nombre</button></div>';
@@ -755,20 +1010,23 @@ var PLAYER={
       h+=hdr+'<div class="card center"><p class="big">¡Ya estás dentro! 🎉</p><p class="muted">Espera a que el anfitrión empiece el juego.</p></div>'+
         '<div class="card"><h2>Jugadores ('+S.players.length+')</h2><div class="chips">'+S.players.map(function(p){return '<span class="chip'+(p.id===me.id?' ok':'')+'">'+esc(p.emoji+" "+p.name)+'</span>';}).join("")+'</div></div>'+
         '<button class="btn gris" id="chg">✏️ Cambiar mi nombre o personaje</button>';
+      if(regOn(S)){var mg=null;S.reg.g.forEach(function(x){if(x.f===me.id)mg=x;});
+        h+='<div class="card"><h2>🎁 Tu regalo</h2><p class="muted small" style="margin:0">Escribe qué trajiste para que todos lo vean en la lista.</p><div class="row" style="margin-top:8px"><input type="text" id="midesc" maxlength="30" placeholder="Ej. Cobija, licuadora…" value="'+esc(mg&&mg.d||"")+'"><button class="btn" id="miGuarda" style="flex:.5;margin:0">Guardar</button></div></div>'+viewRegBoard(S,me.id);}
     }else if(S.phase==="question"){
       var voted=S.voted.indexOf(me.id)>=0||(this.myVote&&this.myVote.qi===S.qi);
-      h+=hdr+'<div class="card center"><p class="muted" style="margin:0">Pregunta '+(S.qi+1)+' de '+S.total+'</p>'+(S.bonus?'<div class="badge" style="margin-top:6px">🎁 Ronda doble</div>':'')+'<p class="big">'+esc(S.q)+'</p></div>';
+      h+=hdr+'<div class="card center">'+(S.qRobo?'<div class="badge">🗳️ Votación especial: el más votado roba</div>':'<p class="muted" style="margin:0">Pregunta '+(S.qi+1)+' de '+S.total+'</p>')+(S.bonus?'<div class="badge" style="margin-top:6px">🎁 Ronda doble</div>':'')+'<p class="big">'+esc(S.q)+'</p></div>';
       if(voted){var t=this.myVote&&this.myVote.qi===S.qi?pname(S,this.myVote.target):"alguien";
         h+='<div class="card center"><p class="big">✅</p><p>Votaste por <b>'+esc(t)+'</b></p><p class="muted">Esperando a los demás… ('+S.voted.length+' de '+S.players.length+')</p></div>'+(S.qi>0?scoreTrack(S,me.id):'');}
       else h+='<div class="vote'+(S.players.length>12?' mucho':'')+'">'+S.players.filter(function(p){return p.id!==me.id;}).map(function(p){return '<button data-v="'+esc(p.id)+'"><span class="e">'+esc(p.emoji)+'</span>'+esc(p.name)+'</button>';}).join("")+'</div>'+
         '<p class="center muted small" style="color:#ffd">Gana puntos si votas por quien termine ganando 😉</p>';
     }else if(S.phase==="results"){
-      h+=hdr+viewResults(S,me.id)+scoreTrack(S,me.id)+viewLeaderboard(S,me.id,5)+'<p class="center" style="color:#ffd">Esperando la siguiente pregunta…</p>';
+      h+=hdr+viewResults(S,me.id)+viewMyGift(S,me.id)+scoreTrack(S,me.id)+viewLeaderboard(S,me.id,5)+viewRegBoard(S,me.id)+'<p class="center" style="color:#ffd">Esperando la siguiente pregunta…</p>';
     }else if(S.phase==="final"){
       var r=ranking(S),pos=r.findIndex(function(p){return p.id===me.id;})+1;
-      h+=hdr+'<div class="card center"><p class="muted" style="margin:0">Quedaste en el lugar</p><p class="big" style="font-size:60px;color:#b3122e">#'+pos+'</p></div>'+viewPodium(S)+viewLeaderboard(S,me.id);
+      h+=hdr+'<div class="card center"><p class="muted" style="margin:0">Quedaste en el lugar</p><p class="big" style="font-size:60px;color:#b3122e">#'+pos+'</p></div>'+viewMyGift(S,me.id)+viewPodium(S)+viewLeaderboard(S,me.id)+viewRegBoard(S,me.id,"🎁 Así quedaron los regalos");
     }
-    app.innerHTML=h;
+    keepInputs(function(){app.innerHTML=h;});
+    var mgb=$("#miGuarda");if(mgb)mgb.onclick=function(){pub("regalo",{id:me.id,d:$("#midesc").value});toast("¡Listo! Ya se ve en la lista");};
     var chg=$("#chg");if(chg)chg.onclick=function(){var old=self.me;lsDel(self.key);self.me=null;self.pendingEmoji=old.emoji;self.render();var n=$("#nm");if(n)n.value=old.name;
       // conservar el mismo id para no duplicar
       $("#enter").onclick=function(){var v=$("#nm").value.trim();if(!v){toast("Escribe tu nombre");return;}self.me={id:old.id,name:v.slice(0,18),emoji:self.pendingEmoji};lsSet(self.key,self.me);self.join();self.render();};};
