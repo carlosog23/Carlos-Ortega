@@ -231,7 +231,8 @@ function formGrupoHTML(g) { const escs = escuelasMias(), gr = g.grados || [], se
    <label class="campo"><span>Escuela</span><select id="gE">${escs.map(e => `<option value="${esc(e.cct)}" ${!otra && e.cct === (g.cct || (escAct() || {}).cct) ? "selected" : ""}>${esc(e.nombre)}${e.turno ? " · " + esc(e.turno) : ""}</option>`).join("")}<option value="otra" ${otra ? "selected" : ""}>Otra escuela…</option></select></label>
    <div id="gOtra" ${otra ? "" : "hidden"}><div class="dos"><label class="campo"><span>Nombre de la escuela</span><input id="gEN" value="${esc(g.escuela || "")}" placeholder="${APP_PRE ? "Jardín de Niños …" : sec ? "Escuela Secundaria General No. …" : ""}"></label><label class="campo"><span>C.C.T.</span><input id="gEC" value="${esc(g.cct || "")}" style="text-transform:uppercase" placeholder="${APP_PRE ? "02DJN…, 02EJN…" : sec ? "02DES…, 02DST…, 02ETV…" : ""}"></label></div></div>
    ${sec ? `<label class="campo"><span>Modalidad</span><select id="gMo">${Object.entries(MODS).map(([k, t]) => `<option value="${k}" ${(g.mod || "general") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}
-   <div class="campo"><span>Grado(s) <small>· ${sec ? "si atiende varios grados con este grupo, tóquelos todos" : "si es multigrado, toque todos los grados de su grupo"}</small></span><div class="chips" id="gG">${(sec || APP_PRE || preE ? [1, 2, 3] : [1, 2, 3, 4, 5, 6]).map(n => `<button type="button" class="chip" data-g="${n}" aria-pressed="${gr.includes(n)}">${n}.°</button>`).join("")}</div></div>
+   <div class="campo"><span>¿Es grupo multigrado?</span><div class="chips" id="gMu"><button type="button" class="chip" data-mu="0" aria-pressed="${gr.length <= 1}">No, un solo grado</button><button type="button" class="chip" data-mu="1" aria-pressed="${gr.length > 1}">Sí, multigrado</button></div></div>
+   <div class="campo"><span id="gGt">${gr.length > 1 ? `Grados del grupo <small>· toque todos los que atiende (${sec || APP_PRE || preE ? "hasta 3" : "hasta 6"}); cada grado tendrá su propia lista, su pase de lista y su evaluación</small>` : "Grado"}</span><div class="chips" id="gG">${(sec || APP_PRE || preE ? [1, 2, 3] : [1, 2, 3, 4, 5, 6]).map(n => `<button type="button" class="chip" data-g="${n}" aria-pressed="${gr.includes(n)}">${n}.°</button>`).join("")}</div></div>
    ${sec ? `<div class="campo"><span>Disciplinas que imparte a este grupo <small>· en telesecundaria, todas</small></span>
      <div id="gDs">${["L", "S", "E", "H"].map(k => `<p class="small muted" style="margin:8px 0 4px">${CAMP_N[k]}</p><div class="chips">${DISC_SEC.filter(x => x[1] === k).map(x => `<button type="button" class="chip" data-ds="${esc(x[0])}" aria-pressed="${ds.has(x[0])}">${esc(x[0])}${DISC_GR[x[0]] ? ` <small>(${DISC_GR[x[0]].join(", ")}.°)</small>` : ""}</button>`).join("")}</div>`).join("")}</div>
      <p class="small muted mt">Biología y Geografía se imparten en 1.°, Física en 2.° y Química en 3.°, como marca el Programa Sintético de la Fase 6.</p></div>` : ""}
@@ -240,12 +241,17 @@ function formGrupoHTML(g) { const escs = escuelasMias(), gr = g.grados || [], se
    <div class="fila fin">${g.id ? `<button class="btn r" id="gB" style="margin-right:auto">${ic("basura", 16)}</button>` : ""}<button class="btn p" id="gOk">${ic("check", 18)} ${g.id ? "Guardar" : "Guardar y seguir"}</button></div></section>`; }
 function enlazarFormGrupo(g, nuevo) { const sel = new Set(g.grados || []), sec = !APP_PRE && (g.id ? esSec(g) : S.nivelNuevo === "sec"), ds = new Set(g.discs || []);
   $$("#gNv .chip").forEach(b => b.onclick = () => { S.nivelNuevo = b.dataset.nv; re(); });
-  $$("#gG .chip").forEach(b => b.onclick = () => { const n = +b.dataset.g; sel.has(n) ? sel.delete(n) : sel.add(n); b.setAttribute("aria-pressed", sel.has(n)); });
+  /* «¿Es grupo multigrado?»: con Sí se eligen varios grados (cada uno con su lista); con No, uno solo */
+  let mu = sel.size > 1; const pintaG = () => $$("#gG .chip").forEach(c => c.setAttribute("aria-pressed", sel.has(+c.dataset.g)));
+  $$("#gMu .chip").forEach(b => b.onclick = () => { mu = b.dataset.mu === "1"; $$("#gMu .chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    $("#gGt").innerHTML = mu ? `Grados del grupo <small>· toque todos los que atiende; cada grado tendrá su propia lista, su pase de lista y su evaluación</small>` : "Grado";
+    if (!mu && sel.size > 1) { const p = Math.min(...sel); sel.clear(); sel.add(p); pintaG(); } });
+  $$("#gG .chip").forEach(b => b.onclick = () => { const n = +b.dataset.g; if (mu) { sel.has(n) ? sel.delete(n) : sel.add(n); } else { sel.clear(); sel.add(n); } pintaG(); });
   const pintaDs = () => $$("#gDs [data-ds]").forEach(b => b.setAttribute("aria-pressed", ds.has(b.dataset.ds)));
   $$("#gDs [data-ds]").forEach(b => b.onclick = () => { const n = b.dataset.ds; ds.has(n) ? ds.delete(n) : ds.add(n); pintaDs(); });
   $("#gMo") && ($("#gMo").onchange = e => { if (e.target.value === "tele" && !ds.size) { (sel.size ? [...sel] : [1, 2, 3]).forEach(x => TELE(x).forEach(n => ds.add(n))); pintaDs(); } });
   $("#gE").onchange = e => { $("#gOtra").hidden = e.target.value !== "otra"; };
-  $("#gOk").onclick = () => { if (!sel.size) return toast("Elija el grado (o los grados) de su grupo."); const cct = val("gE"), e = escuelasMias().find(x => x.cct === cct);
+  $("#gOk").onclick = () => { if (!sel.size) return toast("Elija el grado (o los grados) de su grupo."); if (mu && sel.size < 2) return toast("En un grupo multigrado, toque todos sus grados (al menos dos)."); const cct = val("gE"), e = escuelasMias().find(x => x.cct === cct);
     const datos = { cct: cct === "otra" ? val("gEC").trim().toUpperCase() : cct, escuela: cct === "otra" ? val("gEN").trim() : e.nombre, turno: val("gT"), grados: [...sel].sort(), grupo: val("gL").trim().toUpperCase(),
       dir: e ? e.dir : "", cargoDir: e ? e.cargoDir : "", loc: e ? e.loc : "", mun: e ? e.mun : "" };
     if (cct === "otra" && !datos.escuela) return toast("Escriba el nombre de la escuela.");
@@ -342,7 +348,9 @@ VISTAS.grupo = () => { const g = grDe(S.id) || gAct(); if (!g) return VISTAS.ini
    <button class="it btnit" id="aPdf"><span class="av">${ic("subir", 18)}</span><span class="tx"><b>Subir la lista de RELweb (PDF)</b><small>La lista de asistencia o de inscripción que descarga de RELweb</small></span></button>
    <button class="it btnit" id="aPeg"><span class="av">${ic("lista", 18)}</span><span class="tx"><b>Pegar o escribir la lista</b><small>Un nombre por renglón</small></span></button></div></section>` : ""}
   <div class="fila mt" style="justify-content:space-between"><h2 class="sec-t" style="margin:0">${al.length} alumnos</h2><span class="fila" style="gap:6px"><button class="btn s" id="aMas">${ic("mas", 16)} Alumno</button>${al.length && VISTAS.expGrupo ? `<button class="btn s" id="aExp">${ic("doc", 16)} Expedientes</button>` : ""}${al.length ? `<button class="btn s" id="aImp">${ic("subir", 16)} Importar</button>` : ""}</span></div>
-  <div class="lista mt">${al.map((a, i) => `<button class="it btnit" data-a="${a.id}"><span class="av">${i + 1}</span><span class="tx"><b>${esc(a.nombre)}</b><small>${g.grados.length > 1 ? (a.g ? a.g + ".° grado" : "<span style='color:var(--rojo)'>Falta indicar su grado</span>") : ""}${a.nee ? (g.grados.length > 1 ? " · " : "") + "Requiere ajustes: " + esc(a.nee) : ""}${(() => { const n = D.fotos.filter(f => f.al === a.id).length; return n ? ` · ${n} evidencia${n > 1 ? "s" : ""}` : ""; })()}</small></span>${ic("sig", 16)}</button>`).join("") || `<div class="vacio">Todavía no hay alumnos.</div>`}</div>
+  ${multi(g) ? `<p class="small muted mt">Grupo multigrado: cada grado tiene su propia lista. Para subir la lista de RELweb de un grado, use «Importar» y elija el grado.</p>` : ""}
+  ${al.length ? porGrado(g, al).map(({ gr, L }) => `${multi(g) ? `<div class="fila mt" style="justify-content:space-between"><h3 style="margin:6px 2px 0;${gr ? "" : "color:var(--rojo)"}">${grTit(gr, L.length)}</h3>${gr ? "" : `<button class="btn s p" id="aSinG">Indicar su grado</button>`}</div>` : ""}
+  <div class="lista mt">${L.map((a, i) => `<button class="it btnit" data-a="${a.id}"><span class="av">${i + 1}</span><span class="tx"><b>${esc(a.nombre)}</b><small>${multi(g) && !gr ? "<span style='color:var(--rojo)'>Falta indicar su grado</span>" : ""}${a.nee ? (multi(g) && !gr ? " · " : "") + "Requiere ajustes: " + esc(a.nee) : ""}${(() => { const n = D.fotos.filter(f => f.al === a.id).length; return n ? ` · ${n} evidencia${n > 1 ? "s" : ""}` : ""; })()}</small></span>${ic("sig", 16)}</button>`).join("")}</div>`).join("") : `<div class="lista mt"><div class="vacio">Todavía no hay alumnos.</div></div>`}
   ${bajas.length ? `<details class="mt"><summary class="small muted">Bajas (${bajas.length})</summary><div class="lista mt">${bajas.map(a => `<div class="it"><span class="tx"><b>${esc(a.nombre)}</b><small>Baja ${fCorta(a.baja)}</small></span><button class="btn s" data-re="${a.id}">Reactivar</button></div>`).join("")}</div></details>` : ""}
   <input type="file" id="fPdf" accept="application/pdf" hidden></main>`; };
 ENLAZAR.grupo = () => { const g = grDe(S.id) || gAct(); if (!g) return; $("#grCo2") && ($("#grCo2").onclick = () => grupoCorregir(g));
@@ -353,10 +361,25 @@ ENLAZAR.grupo = () => { const g = grDe(S.id) || gAct(); if (!g) return; $("#grCo
   $("#fPdf").onchange = e => { leerPdf(g, e.target.files[0]); e.target.value = ""; };
   $("#aExp") && ($("#aExp").onclick = () => ir("expGrupo", { gid: g.id }));
   $("#aMas").onclick = () => formAlumno(g, null); $$("[data-a]").forEach(b => b.onclick = () => ir("alumno", { gid: g.id, id: b.dataset.a }));
+  $("#aSinG") && ($("#aSinG").onclick = () => sinGrado(g));
   $$("[data-re]").forEach(b => b.onclick = () => { const a = g.alumnos.find(x => x.id === b.dataset.re); delete a.baja; guardar(); re(); }); };
+/* Multigrado: una lista por grado (en el orden de sus grados) y, si hay, la de alumnos sin grado. Con un solo grado, una sola lista. */
+const multi = g => !!g && (g.grados || []).length > 1;
+function porGrado(g, al) { if (!multi(g)) return [{ gr: g.grados[0] || 0, L: al }];
+  const out = g.grados.map(gr => ({ gr, L: al.filter(a => +a.g === gr) })).filter(x => x.L.length);
+  const sin = al.filter(a => !g.grados.includes(+a.g)); if (sin.length) out.push({ gr: 0, L: sin }); return out; }
+const grTit = (gr, n) => gr ? `${gr}.° grado · ${n} ${n === 1 ? "alumno" : "alumnos"}` : `Sin grado · ${n} ${n === 1 ? "alumno" : "alumnos"}`;
 function agregarAlumnos(g, nombres, grado) { const ya = new Set(g.alumnos.map(a => nrm(a.nombre))); let n = 0;
   nombres.forEach(x => { const o = typeof x === "string" ? { nombre: x } : x; const k = nrm(o.nombre); if (!k || ya.has(k)) return; ya.add(k); g.alumnos.push({ id: uid(), nombre: o.nombre.trim(), g: o.g || grado || (g.grados.length === 1 ? g.grados[0] : 0), curp: o.curp || "" }); n++; });
   guardar(); S.nuevo = false; re(); toast(n ? `Se agregaron ${n} alumnos.` : "No había alumnos nuevos en la lista.", 3500); }
+/* Multigrado: indicar de una vez el grado de los alumnos que llegaron sin grado */
+function sinGrado(g) { const L = activos(g).filter(a => !g.grados.includes(+a.g)), sel = {};
+  dlg(`<h3>¿De qué grado es cada alumno?</h3><p class="small muted mb">Toque el grado de cada uno. Los que deje sin tocar se quedan sin grado.</p>
+   <div class="lista" style="max-height:55vh;overflow:auto">${L.map(a => `<div class="it" style="flex-wrap:wrap"><span class="tx"><b>${esc(a.nombre)}</b></span><span class="chips">${g.grados.map(x => `<button type="button" class="chip" data-sg="${a.id}|${x}" aria-pressed="false">${x}.°</button>`).join("")}</span></div>`).join("")}</div>
+   <div class="fila fin mt"><button class="btn" id="sgX">Cancelar</button><button class="btn p" id="sgOk">Guardar</button></div>`, v => {
+    v.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => { const [id, x] = b.dataset.sg.split("|"); sel[id] = +x; v.querySelectorAll(`[data-sg^="${id}|"]`).forEach(c => c.setAttribute("aria-pressed", c === b)); });
+    v.querySelector("#sgX").onclick = cerrarDlg;
+    v.querySelector("#sgOk").onclick = () => { let n = 0; L.forEach(a => { if (sel[a.id]) { a.g = sel[a.id]; n++; } }); guardar(); cerrarDlg(); re(); toast(n ? `Se indicó el grado de ${n} alumnos.` : "No se cambió nada."); }; }); }
 function desdeDir(g) { const d = LS("ppie-dir") || {}, L = (d.alumnos || []).filter(a => !a.baja && a.nombre);
   const enGrado = L.filter(a => g.grados.includes(+String(a.grado || "").replace(/\D/g, "")) && (!g.grupo || !a.grupo || String(a.grupo).toUpperCase() === g.grupo));
   const usar = enGrado.length ? enGrado : L; cerrarDlg();
@@ -386,16 +409,25 @@ async function pdfLineas(file) { const L = await pdfjs(); const doc = await L.ge
 const CURP_RE = /[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d/;
 const nombreRel = raw => { const [ap, rest] = raw.split("*"); const [p, m] = (ap || "").split("/").map(x => x.trim()); return [p, m, (rest || "").trim()].filter(Boolean).join(" ").replace(/\s+/g, " "); };
 function parseRel(lines) { const txt = lines.join("\n"), g = { grado: "", alumnos: [] }; let m; if (m = /Grado:\s*(\d)/.exec(txt)) g.grado = m[1];
+  /* Si el PDF trae varios grados (una sección por grado), cada alumno se queda con el grado de su sección */
+  let gAct = +g.grado || 0; const n0 = () => g.alumnos.length, marca = k => { for (let i = k; i < g.alumnos.length; i++) if (gAct && !g.alumnos[i].g) g.alumnos[i].g = gAct; };
   const re1 = /^(\d{1,3})\s+([A-Z][A-Z0-9]{17})\s+(.+?)\s+([HM])\s+\d{1,2}\/\d{1,2}\/\d{4}/;
-  for (const l of lines) { const r = re1.exec(l); if (r) { g.alumnos.push({ nombre: titulo(nombreRel(r[3])), curp: r[2] }); continue; }
+  for (const l of lines) { const mg = /Grado:\s*(\d)/.exec(l); if (mg) gAct = +mg[1]; const k0 = n0(); procesa(l); marca(k0); }
+  return g;
+  function procesa(l) { const r = re1.exec(l); if (r) { g.alumnos.push({ nombre: titulo(nombreRel(r[3])), curp: r[2] }); return; }
     const ln = /^\s*(\d{1,3})\s+([A-ZÑÁÉÍÓÚÜ][A-ZÑÁÉÍÓÚÜ .'-]*\/[A-ZÑÁÉÍÓÚÜ .'-]*\*\s*[A-ZÑÁÉÍÓÚÜ][A-ZÑÁÉÍÓÚÜ .'-]*)/.exec(l);
-    if (ln && !CURP_RE.test(l.toUpperCase())) { const n = titulo(nombreRel(ln[2].trim())); if (n && !g.alumnos.some(a => a.nombre === n)) g.alumnos.push({ nombre: n }); continue; }
+    if (ln && !CURP_RE.test(l.toUpperCase())) { const n = titulo(nombreRel(ln[2].trim())); if (n && !g.alumnos.some(a => a.nombre === n)) g.alumnos.push({ nombre: n }); return; }
     const c = l.toUpperCase().match(CURP_RE); if (c) { let n = l.replace(new RegExp(c[0], "i"), " ").replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, " ").replace(/\b(HOMBRE|MUJER|\d+)\b/gi, " ").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ *\/'.-]/g, " ").replace(/\s+[HM]\s*$/, "").replace(/\s{2,}/g, " ").trim();
-      if (n.includes("*") || n.includes("/")) n = nombreRel(n); if (n && !g.alumnos.some(a => a.curp === c[0])) g.alumnos.push({ nombre: titulo(n), curp: c[0] }); } }
-  return g; }
+      if (n.includes("*") || n.includes("/")) n = nombreRel(n); if (n && !g.alumnos.some(a => a.curp === c[0])) g.alumnos.push({ nombre: titulo(n), curp: c[0] }); } } }
 async function leerPdf(g, f) { if (!f) return; dlg(`<h3>Leyendo la lista…</h3><div class="prog"><i style="width:60%"></i></div>`);
   try { const r = parseRel(await pdfLineas(f)); cerrarDlg(); if (!r.alumnos.length) return toast("No se encontraron nombres en ese PDF. Use «Pegar o escribir la lista».", 4500);
-    const gr = +r.grado && g.grados.includes(+r.grado) ? +r.grado : 0; agregarAlumnos(g, r.alumnos.map(a => Object.assign(a, { g: gr }))); }
+    if (!multi(g)) return agregarAlumnos(g, r.alumnos.map(a => Object.assign(a, { g: g.grados[0] || 0 })));
+    const grs = [...new Set(r.alumnos.map(a => +a.g).filter(x => g.grados.includes(x)))];
+    /* La lista trae su grado (o varios grados, cada alumno el suyo): se agregan directo */
+    if (grs.length > 1 || (grs.length === 1 && r.alumnos.every(a => +a.g === grs[0]))) { agregarAlumnos(g, r.alumnos.map(a => Object.assign(a, { g: g.grados.includes(+a.g) ? +a.g : 0 }))); return toast(`Lista de ${grs.map(x => x + ".°").join(", ")} agregada.`, 3500); }
+    /* No se supo el grado: se pregunta */
+    dlg(`<h3>¿De qué grado es esta lista?</h3><p class="small muted mb">Se leyeron ${r.alumnos.length} alumnos. Su grupo es multigrado: cada grado tiene su propia lista.</p><div class="chips">${g.grados.map(x => `<button type="button" class="chip" data-pg="${x}">${x}.°</button>`).join("")}</div><div class="fila fin mt"><button class="btn" id="pgX">Cancelar</button></div>`, v => {
+      v.querySelector("#pgX").onclick = cerrarDlg; v.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { cerrarDlg(); agregarAlumnos(g, r.alumnos.map(a => Object.assign(a, { g: +b.dataset.pg }))); }); }); }
   catch (e) { cerrarDlg(); toast("No se pudo leer el PDF" + (navigator.onLine === false ? " (sin internet la primera vez)." : "."), 4000); } }
 
 /* =================================================================== PASE DE LISTA Y ASISTENCIA */
@@ -408,18 +440,23 @@ VISTAS.lista = () => { const g = gAct(); if (!g) return VISTAS.inicio(); const k
   return barra("Pase de lista · " + esc(grNom(g)), fCorta(k)) + `<main class="wrap"><div class="fila mt"><input type="date" id="lF" value="${k}" style="min-height:44px;border:1px solid var(--hilo);border-radius:12px;padding:0 10px"><button class="btn s" id="lTodos">${ic("check", 16)} Todos asistieron</button></div>
   ${sc ? `<p class="small mt" style="color:var(--maiz-d)">Según el calendario: ${esc(sc)}.</p>` : ""}
   <div class="kpis mt">${MARCAS.map(([c, t]) => `<div class="kpi"><b>${n(c)}</b><span>${t}</span></div>`).join("")}<div class="kpi"><b>${listaTomada(reg) ? al.filter(a => marcaDe(reg, a.id) === "F").length : 0}</b><span>Faltas</span></div></div>
-  <div class="lista mt">${al.map((a, i) => `<div class="it"><span class="av">${i + 1}</span><span class="tx"><b>${esc(a.nombre)}</b>${g.grados.length > 1 && a.g ? `<small>${a.g}.°</small>` : ""}</span><span class="asis">${MARCAS.map(([c]) => `<button class="m-${c}" data-al="${a.id}" data-c="${c}" aria-pressed="${reg[a.id] === c}">${c}</button>`).join("")}</span></div>`).join("") || `<div class="vacio">Primero agregue a sus alumnos en Mi grupo.</div>`}</div>
+  ${al.length ? porGrado(g, al).map(({ gr, L }) => `${multi(g) ? `<div class="fila mt" style="justify-content:space-between"><h3 style="margin:6px 2px 0">${grTit(gr, L.length)} <small class="muted" style="font-weight:400">· ${L.filter(a => ["P", "R"].includes(reg[a.id])).length} asistieron</small></h3><button class="btn s" data-tg="${gr}">${ic("check", 14)} Todos de ${gr ? gr + ".°" : "este grupo"}</button></div>` : ""}
+  <div class="lista mt">${L.map((a, i) => `<div class="it"><span class="av">${i + 1}</span><span class="tx"><b>${esc(a.nombre)}</b></span><span class="asis">${MARCAS.map(([c]) => `<button class="m-${c}" data-al="${a.id}" data-c="${c}" aria-pressed="${reg[a.id] === c}">${c}</button>`).join("")}</span></div>`).join("")}</div>`).join("") : `<div class="lista mt"><div class="vacio">Primero agregue a sus alumnos en Mi grupo.</div></div>`}
   <p class="small muted mt">P asistió · R retardo · J falta justificada. <b>Quien quede sin marcar se cuenta como falta.</b></p></main>`; };
 ENLAZAR.lista = () => { const g = gAct(); if (!g) return; const k = S.f || hoy(); const reg = () => { D.asis[g.id] = D.asis[g.id] || {}; return D.asis[g.id][k] = D.asis[g.id][k] || {}; };
   $("#lF").onchange = e => { S.f = e.target.value; re(); };
   $("#lTodos").onclick = () => { const r = reg(); activos(g).forEach(a => { if (!r[a.id]) r[a.id] = "P"; }); guardar(); re(); };
+  $$("[data-tg]").forEach(b => b.onclick = () => { const r = reg(), gr = +b.dataset.tg; activos(g).filter(a => gr ? +a.g === gr : !g.grados.includes(+a.g)).forEach(a => { if (!r[a.id]) r[a.id] = "P"; }); guardar(); re(); });
   $$("[data-al]").forEach(b => b.onclick = () => { const r = reg(); r[b.dataset.al] = r[b.dataset.al] === b.dataset.c ? undefined : b.dataset.c; if (!r[b.dataset.al]) delete r[b.dataset.al]; guardar(); re(); }); };
 VISTAS.asistencia = () => { const g = gAct(); if (!g) return VISTAS.inicio(); const m = S.m || hoy().slice(0, 7), A = D.asis[g.id] || {}, dias = Object.keys(A).filter(k => k.slice(0, 7) === m && listaTomada(A[k])).sort(), al = activos(g);
   const [yy, mm] = m.split("-").map(Number);
   return barra("Asistencia · " + esc(grNom(g)), MES_L[mm - 1] + " " + yy, `<button class="btn s" id="asI">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap"><div class="fila mt"><input type="month" id="asM" value="${m}" style="min-height:44px;border:1px solid var(--hilo);border-radius:12px;padding:0 10px"></div>
-  ${dias.length ? `<div class="tabla-c mt"><table class="tabla"><thead><tr><th>Alumno(a)</th>${dias.map(k => `<th class="c">${dF(k).getDate()}<br><small>${DSEM[dF(k).getDay()]}</small></th>`).join("")}<th class="c">Asist.</th><th class="c">Faltas</th></tr></thead><tbody>
-   ${al.map(a => { let as = 0, fa = 0; const c = dias.map(k => { const v = marcaDe(A[k], a.id); if (v === "P" || v === "R") as++; if (v === "F") fa++; return v === "F" ? `<td class="c m-F"></td>` : `<td class="c m-${v}">${v === "P" ? "•" : v}</td>`; }).join(""); return `<tr><td>${esc(a.nombre)}</td>${c}<td class="c"><b>${as}</b></td><td class="c">${fa}</td></tr>`; }).join("")}</tbody></table></div>` : `<div class="vacio mt">No hay registros de asistencia en este mes.</div>`}</main>`; };
-ENLAZAR.asistencia = () => { $("#asM").onchange = e => { S.m = e.target.value; re(); }; $("#asI").onclick = () => { const t = $(".tabla-c"); if (!t) return toast("No hay registros este mes."); const g = gAct(); imprimir(`<div class="doc">${encabezado(g, "Lista de asistencia · " + $("h1").textContent)}${t.innerHTML.replace('class="tabla"', '')}<table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela</td></tr></table></div>`, true); }; };
+  ${dias.length ? porGrado(g, al).map(({ gr, L }) => `${multi(g) ? `<h3 class="mt" style="margin-bottom:0">${grTit(gr, L.length)}</h3>` : ""}<div class="tabla-c mt" data-gr="${gr}"><table class="tabla"><thead><tr><th class="c">#</th><th>Alumno(a)</th>${dias.map(k => `<th class="c">${dF(k).getDate()}<br><small>${DSEM[dF(k).getDay()]}</small></th>`).join("")}<th class="c">Asist.</th><th class="c">Faltas</th></tr></thead><tbody>
+   ${L.map((a, i) => { let as = 0, fa = 0; const c = dias.map(k => { const v = marcaDe(A[k], a.id); if (v === "P" || v === "R") as++; if (v === "F") fa++; return v === "F" ? `<td class="c m-F"></td>` : `<td class="c m-${v}">${v === "P" ? "•" : v}</td>`; }).join(""); return `<tr><td class="c">${i + 1}</td><td>${esc(a.nombre)}</td>${c}<td class="c"><b>${as}</b></td><td class="c">${fa}</td></tr>`; }).join("")}</tbody></table></div>`).join("") : `<div class="vacio mt">No hay registros de asistencia en este mes.</div>`}
+  ${dias.length && multi(g) ? `<p class="small muted mt">Al imprimir, cada grado sale en su propia hoja.</p>` : ""}</main>`; };
+ENLAZAR.asistencia = () => { $("#asM").onchange = e => { S.m = e.target.value; re(); }; $("#asI").onclick = () => { const ts = $$(".tabla-c"); if (!ts.length) return toast("No hay registros este mes."); const g = gAct(), mes = $(".top h1") ? $(".top h1").textContent : "";
+  imprimir(ts.map((t, i) => { const gr = +t.dataset.gr, tit = "Lista de asistencia · " + (multi(g) ? (gr ? gr + ".° grado" : "Sin grado") + " · " : "") + mes;
+    return `<div class="doc ${i ? "salto" : ""}">${encabezado(g, esc(tit))}${t.innerHTML.replace('class="tabla"', '')}<table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela</td></tr></table></div>`; }).join(""), true); }; };
 
 /* =================================================================== DINÁMICAS */
 const todasDin = () => DINAMICAS.concat(D.mias.map(d => Object.assign({ mia: true }, d)));
@@ -791,10 +828,10 @@ VISTAS.evaluar = () => { const p = plDe(S.pid); if (!p) return VISTAS.planes(); 
   <p class="small muted mt">${fCorta(k)} · ${esc(s.fase)} · ${pres.length ? `${pres.length} presentes según su lista` : "No hay pase de lista de ese día: se muestran todos"}</p>
   ${pres.length ? `<div class="fila mt"><button class="chip" id="evTod" aria-pressed="${!!S.todos}">Mostrar también a los ausentes</button></div>` : ""}
   <section class="card mt"><p class="small"><b>Toque el nivel de cada alumno</b> en el criterio de su grado. Deje en blanco a quien no observó hoy.</p><div class="tags mt">${nivsDe(g).map(n => `<span class="tag" style="background:${n[3]}22;color:${n[3]}">${n[2]} = ${n[1]}</span>`).join(" ")}</div></section>
-  <div class="lista mt">${L.map(a => { const cs = critsDe(p, a), nf = D.fotos.filter(f => f.al === a.id && f.pid === p.id && f.ses === S.i).length; return `<div class="ev-al card"><div class="fila" style="justify-content:space-between;gap:8px;flex-wrap:nowrap"><b>${esc(a.nombre)}${g.grados.length > 1 && a.g ? ` <small class="muted">${a.g}.°</small>` : ""}</b>
+  ${porGrado(g, L).map(({ gr, L }) => `${multi(g) ? `<h3 class="mt" style="margin-bottom:0">${grTit(gr, L.length)}</h3>` : ""}<div class="lista mt">${L.map(a => { const cs = critsDe(p, a), nf = D.fotos.filter(f => f.al === a.id && f.pid === p.id && f.ses === S.i).length; return `<div class="ev-al card"><div class="fila" style="justify-content:space-between;gap:8px;flex-wrap:nowrap"><b>${esc(a.nombre)}${g.grados.length > 1 && a.g ? ` <small class="muted">${a.g}.°</small>` : ""}</b>
       <span class="fila" style="gap:6px;flex-wrap:nowrap"><button class="btn s" data-evf="${a.id}" title="Foto de evidencia">${ic("camara", 16)}${nf ? " " + nf : ""}</button><button class="btn s" data-evo="${a.id}" title="Observación">${ic("lapiz", 16)}</button></span></div>
      ${cs.map(c => { const v = ((r.al || {})[a.id] || {})[c.i]; return `<p class="small mt" style="color:var(--gris)">${esc(c.c)}</p><div class="niv">${nivsDe(g).map(n => `<button data-ev-al="${a.id}" data-ev-c="${c.i}" data-ev-n="${n[0]}" aria-pressed="${v === n[0]}" style="--c:${n[3]}" title="${n[1]}">${n[2]}<small>${n[1]}</small></button>`).join("")}</div>`; }).join("")}
-     ${(r.obs || {})[a.id] ? `<p class="small mt com-t">${esc(r.obs[a.id])}</p>` : ""}</div>`; }).join("") || `<div class="vacio">Primero agregue a sus alumnos.</div>`}</div>
+     ${(r.obs || {})[a.id] ? `<p class="small mt com-t">${esc(r.obs[a.id])}</p>` : ""}</div>`; }).join("") || `<div class="vacio">Primero agregue a sus alumnos.</div>`}</div>`).join("")}
   <div class="fila fin mt2"><button class="btn o" id="evOk">${ic("check", 18)} Listo</button></div>
   <input type="file" id="evCam" accept="image/*" capture="environment" hidden></main>`; };
 ENLAZAR.evaluar = () => { const p = plDe(S.pid); if (!p) return; const g = grDe(p.gid), s = p.sesiones[S.i];
@@ -870,9 +907,9 @@ VISTAS.evaluacion = () => { const g = gAct(); if (!g) return VISTAS.inicio(); if
   return barra("Evaluación · " + esc(grNom(g)), esc(T.n), `<button class="btn s" id="bvI">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap">
   <div class="chips mt">${TRIMS().map(t => `<button class="chip" data-tr="${t.id}" aria-pressed="${t.id === T.id}">${esc(t.n)}</button>`).join("")}</div>
   <p class="small muted mt">${fCorta(T.ini)} al ${fCorta(T.fin)}. La calificación (5 a 10) sale del promedio de los niveles que registró en cada ${areaTxt(g)}; la valoración, de los criterios y sus observaciones. Puede ajustar ambas.</p>
-  ${!f ? `<div class="tabla-c mt"><table class="tabla"><thead><tr><th>Alumno(a)</th>${areasDe(g).map(c => `<th class="c" title="${esc(c)}">${esc(abrArea(c))}</th>`).join("")}<th class="c">Prom.</th><th class="c">Faltas</th></tr></thead><tbody>
-    ${F.map(x => `<tr class="clic" data-bal="${x.a.id}"><td><b>${esc(x.a.nombre)}</b>${Object.keys(x.edit.cal || {}).length || Object.keys(x.edit.val || {}).length ? ' <small class="muted">· ajustada</small>' : ""}</td>${areasDe(g).map(c => `<td class="c"><b style="color:${colCal(x.cal[c])}">${x.cal[c] ?? "—"}</b></td>`).join("")}<td class="c">${x.prom == null ? "—" : x.prom.toFixed(1)}</td><td class="c">${x.R.falt}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small muted mt">Toque un alumno para ver y ajustar su valoración. «Imprimir» le da el concentrado del grupo y el informe de cada alumno para las familias.</p>`
+  ${!f ? `${porGrado(g, F.map(x => Object.assign({}, x.a, { _f: x }))).map(({ gr, L }) => `${multi(g) ? `<h3 class="mt" style="margin-bottom:0">${grTit(gr, L.length)}</h3>` : ""}<div class="tabla-c mt"><table class="tabla"><thead><tr><th>Alumno(a)</th>${areasDe(g).map(c => `<th class="c" title="${esc(c)}">${esc(abrArea(c))}</th>`).join("")}<th class="c">Prom.</th><th class="c">Faltas</th></tr></thead><tbody>
+    ${L.map(y => y._f).map(x => `<tr class="clic" data-bal="${x.a.id}"><td><b>${esc(x.a.nombre)}</b>${Object.keys(x.edit.cal || {}).length || Object.keys(x.edit.val || {}).length ? ' <small class="muted">· ajustada</small>' : ""}</td>${areasDe(g).map(c => `<td class="c"><b style="color:${colCal(x.cal[c])}">${x.cal[c] ?? "—"}</b></td>`).join("")}<td class="c">${x.prom == null ? "—" : x.prom.toFixed(1)}</td><td class="c">${x.R.falt}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+    <p class="small muted mt">${multi(g) ? "Cada grado tiene su concentrado; al imprimir, cada uno sale en su hoja. " : ""}Toque un alumno para ver y ajustar su valoración. «Imprimir» le da el concentrado del grupo y el informe de cada alumno para las familias.</p>`
   : `<button class="btn s mt" id="bvV">${ic("atras", 16)} Todo el grupo</button>
     <section class="card mt"><h3>${esc(f.a.nombre)}</h3><p class="small muted">${f.R.nreg} registros · ${f.R.falt} faltas${f.R.asisP != null ? " · asistencia " + Math.round(f.R.asisP * 100) + "%" : ""}</p>
     ${areasDe(g).map(c => `<div class="bcampo"><div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(c)}</b><span class="fila" style="gap:6px;flex-wrap:nowrap"><button class="btn s" data-bm="${esc(c)}" data-d="-1">−</button><span class="cal-b" style="color:${colCal(f.cal[c])}">${f.cal[c] ?? "—"}</span><button class="btn s" data-bm="${esc(c)}" data-d="1">+</button></span></div>
@@ -892,13 +929,14 @@ ENLAZAR.evaluacion = () => { const g = gAct(); if (!g) return; if (esPre(g) && E
   $("#bvU") && ($("#bvU").onclick = async () => imprimir(await docInformes(g, T, S.al)));
   $("#bvI").onclick = () => dlg(`<h3>Imprimir</h3><div class="lista"><button class="it btnit" id="pC"><span class="tx"><b>Concentrado del grupo</b><small>Calificaciones por ${areaTxt(g)} y faltas</small></span></button><button class="it btnit" id="pA"><span class="tx"><b>Informe de cada alumno</b><small>Una hoja por alumno para la familia, con sus evidencias</small></span></button></div><div class="fila fin mt"><button class="btn" id="pX">Cancelar</button></div>`, v => {
     v.querySelector("#pX").onclick = cerrarDlg; v.querySelector("#pC").onclick = () => { cerrarDlg(); imprimir(docConcentrado(g, T), true); }; v.querySelector("#pA").onclick = async () => { cerrarDlg(); imprimir(await docInformes(g, T)); }; }); };
-function docConcentrado(g, T) { const F = filasBoleta(g, T);
-  return `<div class="doc">${encabezado(g, "Concentrado de evaluación · " + esc(T.n))}<div class="datos"><span><b>Grupo:</b> ${esc(grNom(g))}</span><span><b>Periodo:</b> ${fCorta(T.ini)} al ${fCorta(T.fin)}</span><span><b>Docente:</b> ${esc(yo().nombre)}</span></div>
-  <table><thead><tr><th class="c">No.</th><th>Alumno(a)</th>${g.grados.length > 1 ? '<th class="c">Grado</th>' : ""}${areasDe(g).map(c => `<th class="c">${esc(c)}</th>`).join("")}<th class="c">Promedio</th><th class="c">Faltas</th></tr></thead><tbody>
-  ${F.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${esc(x.a.nombre)}</td>${g.grados.length > 1 ? `<td class="c">${x.a.g ? x.a.g + ".°" : ""}</td>` : ""}${areasDe(g).map(c => `<td class="c"><b>${x.cal[c] ?? "—"}</b></td>`).join("")}<td class="c">${x.prom == null ? "—" : x.prom.toFixed(1)}</td><td class="c">${x.R.falt}</td></tr>`).join("")}</tbody></table>
+function docConcentrado(g, T) { const F0 = filasBoleta(g, T);
+  return porGrado(g, F0.map(x => Object.assign({}, x.a, { _f: x }))).map(({ gr, L }, n) => { const F = L.map(y => y._f);
+  return `<div class="doc ${n ? "salto" : ""}">${encabezado(g, "Concentrado de evaluación · " + (multi(g) ? (gr ? gr + ".° grado · " : "Sin grado · ") : "") + esc(T.n))}<div class="datos"><span><b>Grupo:</b> ${esc(multi(g) && gr ? gr + ".° grado (" + grNom(g) + ")" : grNom(g))}</span><span><b>Periodo:</b> ${fCorta(T.ini)} al ${fCorta(T.fin)}</span><span><b>Docente:</b> ${esc(yo().nombre)}</span></div>
+  <table><thead><tr><th class="c">No.</th><th>Alumno(a)</th>${areasDe(g).map(c => `<th class="c">${esc(c)}</th>`).join("")}<th class="c">Promedio</th><th class="c">Faltas</th></tr></thead><tbody>
+  ${F.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${esc(x.a.nombre)}</td>${areasDe(g).map(c => `<td class="c"><b>${x.cal[c] ?? "—"}</b></td>`).join("")}<td class="c">${x.prom == null ? "—" : x.prom.toFixed(1)}</td><td class="c">${x.R.falt}</td></tr>`).join("")}</tbody></table>
   <p class="nota">Calificaciones de 5 a 10 obtenidas de los registros de evaluación formativa del periodo (Destacado, Logrado, En proceso, Requiere apoyo), con los ajustes del docente.</p>
-  <table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela</td></tr></table></div>`; }
-async function docInformes(g, T, solo) { const F = filasBoleta(g, T).filter(x => !solo || x.a.id === solo); let out = "";
+  <table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela</td></tr></table></div>`; }).join(""); }
+async function docInformes(g, T, solo) { const F = [].concat(...porGrado(g, filasBoleta(g, T).filter(x => !solo || x.a.id === solo).map(x => Object.assign({}, x.a, { _f: x }))).map(z => z.L.map(y => y._f))); let out = "";
   for (const [i, x] of F.entries()) { const fotos = D.fotos.filter(f => f.al === x.a.id && f.bol && f.fecha >= T.ini && f.fecha <= T.fin).slice(-3), imgs = [];
     for (const f of fotos) imgs.push({ f, u: await fotoGet(f.id) });
     out += `<div class="doc ${i ? "salto" : ""}">${encabezado(g, "Informe de evaluación formativa · " + esc(T.n))}

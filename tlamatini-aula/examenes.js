@@ -1,3 +1,5 @@
+/* Multigrado: cada examen es de un grado; se califica y se analiza solo con los alumnos de ese grado */
+const alEx = (ex, g) => !g ? [] : (g.grados || []).length > 1 && ex && ex.grado ? activos(g).filter(a => +a.g === +ex.grado) : activos(g);
 /* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Tlamatini Aula.
    Exámenes: diagnóstico, parciales, trimestrales, finales, por contenido y evaluaciones rápidas, para primaria y secundaria.
    Se arman con los contenidos y PDA oficiales del grado (Programa Sintético), Tlami propone los reactivos, el docente los edita,
@@ -37,7 +39,7 @@ const enPlanes = (g, area, c) => D.planes.some(p => p.gid === g.id && campoKey(p
 VISTAS.examenes = () => { const g = gAct(); if (!g) return VISTAS.inicio(); const L = EXS().filter(e => e.gid === g.id).sort((a, b) => b.fecha.localeCompare(a.fecha)), n = activos(g).length;
   return barra("Exámenes · " + esc(grNom(g)), "Mis exámenes", `<button class="btn s p" id="exN">${ic("mas", 16)} Nuevo</button>`) + `<main class="wrap">
   <p class="small muted mt">Diagnósticos, parciales, trimestrales, finales o por contenido, con los contenidos y PDA de su grado. Tlami le propone los reactivos, usted los ajusta, los imprime en dos versiones con su clave y califica tocando los errores.</p>
-  <div class="lista mt">${L.map(e => { const cs = activos(g).map(a => califEx(e, (e.res || {})[a.id])).filter(x => x != null), pr = cs.length ? cs.reduce((x, y) => x + y, 0) / cs.length : null;
+  <div class="lista mt">${L.map(e => { const cs = alEx(e, g).map(a => califEx(e, (e.res || {})[a.id])).filter(x => x != null), pr = cs.length ? cs.reduce((x, y) => x + y, 0) / cs.length : null;
     return `<button class="it btnit" data-ex="${e.id}"><span class="av" style="background:var(--anil-s)">${ic("doc", 18)}</span><span class="tx"><b>${esc(e.titulo)}</b><small>${esc(EX_TIPOS[e.tipo] || "")} · ${esc(e.area)} · ${e.rx.length} reactivos · ${fCorta(e.fecha)}${cs.length ? ` · ${cs.length}/${n} calificados` : ""}</small></span>${pr != null ? `<span class="cal-b" style="color:${colCal(pr)}">${pr.toFixed(1)}</span>` : ic("sig", 16)}</button>`; }).join("") || `<div class="vacio">Aún no tiene exámenes. Toque «Nuevo» para armar el primero.</div>`}</div>
   <section class="card mt"><h3>¿Cuentan en la calificación del trimestre?</h3><p class="small muted mb">Peso de los exámenes frente a la evaluación formativa en cada ${areaTxt(g)}. Los diagnósticos nunca cuentan. Con 0 % solo son informativos.</p>
    <div class="chips">${[0, 20, 30, 40, 50].map(p => `<button class="chip" data-pe="${p}" aria-pressed="${+(D.cfg.pesoEx || 0) === p}">${p} %</button>`).join("")}</div></section></main>`; };
@@ -100,7 +102,7 @@ function limpiaRx(r, ex) { const t = RX_ORD.includes(r.tipo) ? r.tipo : "corta",
   return x; }
 
 /* =================================================================== DETALLE Y EDICIÓN */
-VISTAS.examen = () => { const ex = exDe(S.id); if (!ex) return VISTAS.examenes(); const g = grDe(ex.gid), O = ordenEx(ex, "A"), n = g ? activos(g).length : 0, cal = g ? activos(g).filter(a => (ex.res || {})[a.id]).length : 0;
+VISTAS.examen = () => { const ex = exDe(S.id); if (!ex) return VISTAS.examenes(); const g = grDe(ex.gid), O = ordenEx(ex, "A"), n = g ? alEx(ex, g).length : 0, cal = g ? alEx(ex, g).filter(a => (ex.res || {})[a.id]).length : 0;
   return barra(esc(EX_TIPOS[ex.tipo] + " · " + ex.area), esc(ex.titulo), `<button class="btn s" id="xI">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap">
   <section class="card mt"><div class="tags"><span class="tag a">${esc(ex.area)}</span> <span class="tag g">${ex.grado}.° grado</span> <span class="tag g">${fCorta(ex.fecha)}</span> <span class="tag m">${ex.rx.length} reactivos · ${totalEx(ex)} puntos</span>${ex.tipo === "diag" ? ' <span class="tag g">No cuenta en la calificación</span>' : ""}</div>
    ${ex.conts.map((c, i) => `<p class="small mt"><b>Contenido ${i + 1}:</b> ${esc(c.c)}</p>`).join("")}
@@ -175,7 +177,7 @@ function docHoja(ex, g) { const O = ordenEx(ex, "A");
   return EX_CSS + una(false); }
 
 /* =================================================================== CALIFICAR: se tocan los errores */
-VISTAS.exCalificar = () => { const ex = exDe(S.id); if (!ex) return VISTAS.examenes(); const g = grDe(ex.gid), L = g ? activos(g) : [];
+VISTAS.exCalificar = () => { const ex = exDe(S.id); if (!ex) return VISTAS.examenes(); const g = grDe(ex.gid), L = g ? alEx(ex, g) : [];
   if (S.al) { const a = L.find(x => x.id === S.al); if (a) return calAlumnoHTML(ex, g, a, L); }
   return barra("Calificar", esc(ex.titulo)) + `<main class="wrap"><p class="small muted mt">Toque a cada alumno y marque solo los reactivos que tuvo mal: todo lo demás cuenta como correcto. Calificación de 0 a 10 según los puntos.</p>
    <div class="lista mt">${L.map((a, i) => { const r = (ex.res || {})[a.id], c = califEx(ex, r); return `<button class="it btnit" data-ca="${a.id}"><span class="av">${i + 1}</span><span class="tx"><b>${esc(a.nombre)}</b><small>${r ? r.aus ? "No presentó" : "Versión " + (r.v || "A") : "Sin calificar"}</small></span>${c != null ? `<span class="cal-b" style="color:${colCal(c)}">${c.toFixed(1)}</span>` : ic("sig", 16)}</button>`; }).join("") || `<div class="vacio">Primero agregue a sus alumnos en Mi grupo.</div>`}</div>
@@ -189,7 +191,7 @@ function calAlumnoHTML(ex, g, a, L) { const T = (S.tmp && S.tmp.id === a.id) ? S
    <div class="fila mt" style="gap:8px">${O.filter(o => ptsRx(o.r) === 1).map(o => { const k = O.indexOf(o) + 1, ok = +(T.p[o.r.id] || 0) >= 1; return `<button class="btn s" data-cr="${o.r.id}" style="min-width:52px;background:${ok ? "var(--jade-s)" : "var(--rojo-s)"};color:${ok ? "var(--jade)" : "var(--rojo)"};font-weight:700">${k} ${ok ? "✓" : "✗"}</button>`; }).join("")}</div>
    ${O.filter(o => ptsRx(o.r) > 1).map(o => { const k = O.indexOf(o) + 1, mx = ptsRx(o.r), v = +(T.p[o.r.id] || 0); return `<section class="card mt" style="padding:10px 12px"><p class="small"><b>${k}.</b> ${esc(o.r.txt.slice(0, 120))}${o.r.txt.length > 120 ? "…" : ""}</p><div class="chips mt">${[...Array(mx + 1).keys()].map(n => `<button class="chip" data-cp="${o.r.id}|${n}" aria-pressed="${v === n}">${n}</button>`).join("")}<span class="small muted" style="align-self:center">de ${mx}</span></div></section>`; }).join("")}`}
    <div class="fila mt2" style="justify-content:space-between"><button class="btn" id="cAnt" ${i ? "" : "disabled"}>${ic("atras", 16)} Anterior</button><button class="btn s" id="cTodo">Todo correcto</button><button class="btn p" id="cSig">${i < L.length - 1 ? "Guardar y siguiente" : "Guardar"}</button></div></main>`; }
-ENLAZAR.exCalificar = () => { const ex = exDe(S.id); if (!ex) return; const g = grDe(ex.gid), L = g ? activos(g) : [];
+ENLAZAR.exCalificar = () => { const ex = exDe(S.id); if (!ex) return; const g = grDe(ex.gid), L = g ? alEx(ex, g) : [];
   $$("[data-ca]").forEach(b => b.onclick = () => { S.tmp = null; ir("exCalificar", { id: ex.id, al: b.dataset.ca }); }); $("#caR") && ($("#caR").onclick = () => ir("exResultados", { id: ex.id }));
   if (!S.al || !S.tmp) return; const T = S.tmp;
   typeof hrFotoEnlazar === "function" && hrFotoEnlazar(ex, T, ordenEx(ex, T.v));
@@ -202,7 +204,7 @@ ENLAZAR.exCalificar = () => { const ex = exDe(S.id); if (!ex) return; const g = 
   $("#cSig").onclick = () => { guarda(); mover(1); }; $("#cAnt").onclick = () => { guarda(); mover(-1); }; };
 
 /* =================================================================== RESULTADOS Y ANÁLISIS */
-function analisisEx(ex) { const g = grDe(ex.gid), L = g ? activos(g) : [], O = ordenEx(ex, "A");
+function analisisEx(ex) { const g = grDe(ex.gid), L = g ? alEx(ex, g) : [], O = ordenEx(ex, "A");
   const al = L.map(a => ({ a, r: (ex.res || {})[a.id], c: califEx(ex, (ex.res || {})[a.id]) })), con = al.filter(x => x.c != null);
   const porRx = O.map((o, i) => { const v = con.map(x => Math.min(ptsRx(o.r), +((x.r.p || {})[o.r.id] || 0)) / ptsRx(o.r)); return { n: i + 1, r: o.r, p: v.length ? v.reduce((s, y) => s + y, 0) / v.length : null }; });
   const porC = ex.conts.map((c, i) => { const R = porRx.filter(x => x.r.cont === i && x.p != null); return { i, c: c.c, p: R.length ? R.reduce((s, y) => s + y.p, 0) / R.length : null, n: R.length }; });
