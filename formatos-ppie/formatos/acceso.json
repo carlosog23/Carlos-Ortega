@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-12-05",
+  "actualizado": "2026-12-07",
   "demoVence": "nunca",
   "enlaces": [
     {
@@ -529,6 +529,45 @@
       "vence": "2027-07-06",
       "nota": "Solicitud de Apps para docentes",
       "creado": "2026-12-06T01:47:09.435Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "081d3cd23924a2694524e7972ec13d907e9e2b70b6035147f0d9e9ec367ab9fb",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtra. Brenda Isabel Venegas Figueroa",
+      "escuela": "",
+      "correo": "brendavenegasf@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud pendiente · Zona 050",
+      "creado": "2026-12-07T23:45:29.000Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "6518192f710e58ab6c17fe6253bca80a19edd7900e66418b145fe1b54716eaf1",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Oscar Félix Bracamonte",
+      "escuela": "",
+      "correo": "oscarfelixb@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud por correo del 29 nov · Zona 050",
+      "creado": "2026-12-07T23:45:29.000Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "03d74cdc0ad1837d54c9f01e3ba48c35fe6eaad2a07d32357e0b6c2137041c00",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtra. Génesis Hernández Aguilar",
+      "escuela": "Luis Donaldo Colosio Murrieta · 02DPR0882N",
+      "correo": "genesishernandeza@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Segunda plaza (también en James S. Yglesias) · pedido en el tablón",
+      "creado": "2026-12-07T23:45:29.000Z",
       "gen": 1,
       "por": "generador"
     }
