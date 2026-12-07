@@ -680,7 +680,7 @@ const ACCIONES = {
     const n = Math.max(0, Math.min(10, parseInt(d.n, 10) || 0)), ya = obsVivos_().filter(b => b.persona === p.id && b.dia === 'extra').length;
     if (n < ya) throw new Error(p.nombre + ' ya escogió ' + ya + ' boleto(s) adicional(es); no se puede bajar de ahí.');
     const ex = obsExtras_(); if (n) ex[p.id] = n; else delete ex[p.id]; obsPropPon_('obsExtras', ex); return obsDatos_(); },
-  obsTope: (yo, d) => { soloAdmin_(yo); const t = +d.tope === 800 ? 800 : 650;
+  obsTope: (yo, d) => { soloAdmin_(yo); const t = OBS_TOPES.indexOf(+d.tope) >= 0 ? +d.tope : 650;
     if (t < obsTope_() && obsVivos_().some(b => +b.num > t)) throw new Error('Ya hay números arriba del ' + t + '; el tablero se queda en ' + obsTope_() + '.');
     obsPropPon_('obsTope', t); return obsDatos_(); },
   obsAnular: (yo, d) => { soloAdmin_(yo); const b = buscar_('obn', String(d.folio || '')); if (!b) throw new Error('No se encontró ese folio.');
@@ -7536,7 +7536,8 @@ const OBS_ENTREGA = '2026-12-18';
 const OBS_PREMIO = 'Pantalla Insignia de 40" Full HD Smart Fire TV';
 const obsProp_ = (k, def) => { try { const v = PropertiesService.getScriptProperties().getProperty(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
 const obsPropPon_ = (k, v) => PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(v));
-const obsTope_ = () => obsProp_('obsTope', 650) === 800 ? 800 : 650;
+const OBS_TOPES = [650, 700, 800];
+const obsTope_ = () => { const t = +obsProp_('obsTope', 650); return OBS_TOPES.indexOf(t) >= 0 ? t : 650; };
 const obsExtras_ = () => obsProp_('obsExtras', {});   // { idTrabajador: cuántos boletos adicionales }
 const obsNum_ = n => ('000' + n).slice(-3);
 const obsVivos_ = () => leer_('obn').filter(b => b.estado !== 'anulado');
@@ -7611,7 +7612,7 @@ function obsAutomaticos_(yo) { if (hoy_() <= OBS_CIERRE) throw new Error('Los n�
   const vivos = obsVivos_(), con = {}, oc = {}; vivos.forEach(b => { con[b.persona] = 1; oc[+b.num] = 1; });
   const sin = obsParticipantes_().filter(p => !con[p.id]), tope = obsTope_(), libres = [];
   for (let n = 1; n <= tope; n++) if (!oc[n]) libres.push(n);
-  if (sin.length > libres.length) throw new Error('No alcanzan los números libres del tablero (' + libres.length + ' libres, ' + sin.length + ' personas sin número). Amplíe el tablero a 800.');
+  if (sin.length > libres.length) throw new Error('No alcanzan los números libres del tablero (' + libres.length + ' libres, ' + sin.length + ' personas sin número). Amplíe el tablero.');
   const hechos = sin.map(p => { const i = Math.floor(Math.random() * libres.length), n = libres.splice(i, 1)[0]; return obsCrear_(p, 'auto', n, 'automatico', yo.nombre); });
   if (hechos.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' asignó ' + hechos.length + ' número(s) automático(s) a quien no buscó su boleto');
   return Object.assign(obsDatos_(), { automaticos: hechos.length }); }
