@@ -766,6 +766,15 @@ function docPlan(p) { const g = grDe(p.gid);
   ${p.sesiones.map((s, i) => { const di = dinDe(s.inicio.din), dc = dinDe(s.cierre.din); return `<tr><td class="c">${i + 1}</td><td>${fCorta(s.fecha)}</td><td><b>${esc(s.fase)}</b></td><td>${di ? `<b>${esc(di.n)}</b>. ${esc(di.prop)}` : ""}${s.inicio.txt ? "<br>" + esc(s.inicio.txt) : ""}</td><td>${esc(s.desarrollo).replace(/\n/g, "<br>")}${typeof matSes === "function" && matSes(s) ? `<br><i>Materiales: ${esc(matSes(s))}</i>` : ""}</td><td>${dc ? `<b>${esc(dc.n)}</b>. ${esc(dc.prop)}` : ""}${s.cierre.txt ? (dc ? "<br>" : "") + esc(s.cierre.txt) : ""}</td><td>${esc(s.eval)}</td></tr>`; }).join("")}</tbody></table>
   <h2>Rúbrica</h2><table><thead><tr><th>Criterio</th>${NIVELES.map(n => `<th>${n[0]}</th>`).join("")}</tr></thead><tbody>${p.criterios.map(c => `<tr><td><b>${c.gr}.°</b> ${esc(c.c)}</td>${NIVELES.map(n => `<td>${n[1]}</td>`).join("")}</tr>`).join("")}</tbody></table>
   <table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela · Vo. Bo.</td></tr></table></div>`; }
+/* Guardar en PDF lo mismo que se imprime (html2pdf). nombre: sin extensión. salto: selector donde empieza hoja nueva. */
+const nomArchivo = t => String(t || "Documento").normalize("NFC").replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Documento";
+async function guardarPDF(html, nombre, salto) { toast("Preparando el PDF…", 6000);
+  try { await cargarJS(H2P); } catch (e) { return toast("Para guardar en PDF se necesita internet. También puede usar <b>Imprimir</b> y elegir «Guardar como PDF».", 6000); }
+  /* html2pdf arma su propia copia de la hoja (no se ve en pantalla); se le da el documento como texto */
+  const pagina = `<div style="width:190mm;background:#fff;color:#111">${html}</div>`;
+  try { await html2pdf().set({ margin: [12, 12, 12, 12], filename: nomArchivo(nombre) + ".pdf", image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }, pagebreak: { mode: ["css", "avoid-all"], before: salto || [] } }).from(pagina, "string").save(); toast("Su PDF quedó guardado en Descargas."); }
+  catch (e) { toast("No se pudo crear el PDF. Use <b>Imprimir</b> y elija «Guardar como PDF».", 6000); } }
 function imprimir(html, horizontal) { $("#imprimir").innerHTML = (horizontal ? "<style>@page{size:letter landscape;margin:9mm}</style>" : "") + html; const imgs = [...$("#imprimir").querySelectorAll("img")]; Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 2500); }))).then(() => setTimeout(() => window.print(), 120)); }
 
 /* =================================================================== EVALUACIÓN FORMATIVA (etapa 2) */

@@ -81,7 +81,7 @@ async function hrLecGenerar(g, F, previo) { if (String(F.tema || "").trim().leng
   toast("<b>Listo.</b> Revise las tres versiones antes de imprimir; puede corregir cualquier texto.", 5000); }
 const hrParr = t => String(t || "").split(/\n{2,}|\n/).filter(s => s.trim()).map(s => `<p style="margin:0 0 10px">${esc(s.trim())}</p>`).join("");
 VISTAS.lectura = () => { const x = hrLecDe(S.id); if (!x) return VISTAS.lecturas(); const i = Math.max(0, Math.min(2, S.nv == null ? 1 : S.nv)), N = x.r.niveles[i] || {}, [nn, col, ayuda] = HR_NIV[i];
-  return barra("Lecturas a la medida", esc(x.r.titulo || x.tema), `<button class="btn s p" id="lcI">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap mt">
+  return barra("Lecturas a la medida", esc(x.r.titulo || x.tema), `<button class="btn s" id="lcP">${ic("bajar", 16)} PDF</button><button class="btn s p" id="lcI">${ic("impr", 16)} Imprimir</button>`) + `<main class="wrap mt">
    <div class="chips">${HR_NIV.map(([n, c], k) => `<button class="chip" data-nv="${k}" aria-pressed="${k === i}" style="${k === i ? `background:${c};border-color:${c};color:#fff` : ""}">${n}</button>`).join("")}</div>
    <p class="small muted mt">${ayuda} · ${String(N.texto || "").split(/\s+/).filter(Boolean).length} palabras</p>
    <section class="card mt" style="border-top:5px solid ${col}"><h3>${esc(x.r.titulo || x.tema)}</h3><div class="hr-txt" style="font-size:17px;line-height:1.6">${hrParr(N.texto)}</div>
@@ -89,11 +89,13 @@ VISTAS.lectura = () => { const x = hrLecDe(S.id); if (!x) return VISTAS.lecturas
    ${(N.vocabulario || []).length ? `<section class="card"><h3>Vocabulario</h3>${N.vocabulario.map(v => `<p class="small"><b>${esc(v.p)}:</b> ${esc(v.d)}</p>`).join("")}</section>` : ""}
    <section class="card"><h3>Preguntas</h3>${(N.preguntas || []).map((q, k) => `<p class="small"><b>${k + 1}.</b> ${esc(q.t)} <span class="tag ${q.tipo === "literal" ? "g" : ""}" style="font-size:11px">${{ literal: "Literal", inferencial: "Inferencial", critica: "Crítica" }[q.tipo] || ""}</span><br><span class="muted">Respuesta esperada: ${esc(q.r)}</span></p>`).join("")}</section>
    ${x.r.actividad ? `<section class="card"><h3>Para después de leer, todo el grupo</h3><p class="small">${esc(x.r.actividad)}</p></section>` : ""}
-   <section class="card"><p class="small">Al imprimir, cada versión sale en su hoja marcada solo como <b>Versión 1, 2 o 3</b>, para que ningún alumno se sienta señalado. Las respuestas salen en una hoja aparte para usted.</p>
-    <div class="fila mt"><button class="btn s" id="lcI1">${ic("impr", 16)} Imprimir solo esta versión</button><button class="btn s tlami-b" id="lcO">${ic("chispa", 16)} Generar otra</button><button class="btn s r" id="lcB">${ic("basura", 16)} Borrar</button></div></section></main>`; };
+   <section class="card"><p class="small">Al imprimir o guardar en PDF, cada versión sale en su hoja marcada solo como <b>Versión 1, 2 o 3</b>, para que ningún alumno se sienta señalado. Las respuestas salen en una hoja aparte para usted.</p>
+    <div class="fila mt"><button class="btn s" id="lcI1">${ic("impr", 16)} Imprimir solo esta versión</button><button class="btn s" id="lcP1">${ic("bajar", 16)} Guardar esta versión en PDF</button><button class="btn s tlami-b" id="lcO">${ic("chispa", 16)} Generar otra</button><button class="btn s r" id="lcB">${ic("basura", 16)} Borrar</button></div></section></main>`; };
 ENLAZAR.lectura = () => { const x = hrLecDe(S.id); if (!x || !$("#lcI")) return; const i = S.nv == null ? 1 : S.nv, g = grDe(x.gid) || gAct();
   $$("[data-nv]").forEach(b => b.onclick = () => { S.nv = +b.dataset.nv; re(); });
   $("#lcI").onclick = () => imprimir(hrLecDoc(x, g, [0, 1, 2])); $("#lcI1").onclick = () => imprimir(hrLecDoc(x, g, [i]));
+  const tit = "Lectura " + (x.r.titulo || x.tema || "");
+  $("#lcP").onclick = () => guardarPDF(hrLecDoc(x, g, [0, 1, 2]), tit, ".lc-s"); $("#lcP1").onclick = () => guardarPDF(hrLecDoc(x, g, [i]), tit + " - Versión " + (i + 1), ".lc-s");
   $("#lcE").onclick = () => { const N = x.r.niveles[i]; dlg(`<h3>Corregir el texto · ${HR_NIV[i][0]}</h3><textarea id="lcX" style="min-height:45vh">${esc(N.texto)}</textarea><div class="fila fin mt"><button class="btn" id="lcXn">Cancelar</button><button class="btn p" id="lcXs">Guardar</button></div>`,
     v => { v.querySelector("#lcXn").onclick = cerrarDlg; v.querySelector("#lcXs").onclick = () => { N.texto = v.querySelector("#lcX").value.trim(); guardar(); re(); }; }); };
   $("#lcO").onclick = async () => { if (!(await confirmar("Tlami escribirá otra lectura sobre el mismo tema y se perderá esta.", "Generar otra"))) return; hrLecGenerar(g, { grado: x.grado, tipo: x.tipo, tema: x.tema, proposito: x.proposito || "" }, x); };
