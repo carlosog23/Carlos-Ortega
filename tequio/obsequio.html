@@ -254,7 +254,9 @@ ENL.imprimir = () => {
       <p style="margin-top:8mm">Entrega: ${esc(fL(D.entrega))}, en la Supervisión Escolar, con los directores como testigos.</p></div>`).join(''); setTimeout(() => window.print(), 300); }; };
 
 /* Comunicado a directores + anexo con el personal de cada escuela para validar (sale de Tequio, siempre al día) */
-function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cct] || { e: p.escuela, L: [] }).L.push(p));
+function comunicado() { const G = {};
+  /* Doble plaza: la persona aparece en cada centro de trabajo para validarla, aunque participa una sola vez */
+  D.personas.forEach(p => (p.plazas && p.plazas.length ? p.plazas : [{ cct: p.cct, escuela: p.escuela, funcion: p.funcion }]).forEach(z => (G[z.cct] = G[z.cct] || { e: z.escuela, L: [] }).L.push(Object.assign({}, p, { funcion: z.funcion, otra: (p.plazas || []).filter(o => o.cct !== z.cct).map(o => o.escuela).join(', ') }))));
   const orden = Object.values(G).sort((a, b) => (/Supervisi/.test(a.e) ? 1 : 0) - (/Supervisi/.test(b.e) ? 1 : 0) || a.e.localeCompare(b.e, 'es'));
   const hoy = new Date(), MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const dias = [['Día 1','Jueves 10 de diciembre','Lunes 14 de diciembre'],['Día 2','Viernes 11 de diciembre','Lunes 14 de diciembre'],['Día 3','Lunes 14 de diciembre','Ese mismo día'],['Día 4','Martes 15 de diciembre','Ese mismo día'],['Día 5','Miércoles 16 de diciembre','Ese mismo día'],['Día 6','Jueves 17 de diciembre','Ese mismo día']];
@@ -287,9 +289,9 @@ function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cc
    <li><b>Asistir como testigo</b> a la entrega del viernes 18 en la Supervisión.</li></ol>
   <p>Solo se registra el nombre, la escuela y el número de cada participante.</p>
   <div class="fi"><p>Atentamente</p><p><i>«Responsabilidad y superación»</i></p><div class="l"></div><p><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>
-  <div class="anexo"><div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Anexo · Personal participante por escuela</b><small>Obsequio Navideño 2026 · Para validar por cada dirección: marque ✓ si es correcto, o anote la corrección</small></div></div>
+  <div class="anexo"><div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Anexo · Personal participante por escuela (${D.personas.length} personas)</b><small>Obsequio Navideño 2026 · Para validar por cada dirección: marque ✓ si es correcto, o anote la corrección. Quien tiene doble plaza aparece en sus dos centros de trabajo, pero participa una sola vez.</small></div></div>
    ${orden.map(g => `<div class="esc"><h3>${esc(g.e)} · ${g.L.length} ${g.L.length === 1 ? 'persona' : 'personas'}</h3><table><tr><th>#</th><th>Nombre</th><th>Función</th><th>Validación</th></tr>
-    ${g.L.map((p, i) => `<tr><td class="n">${i + 1}</td><td>${esc(p.nombre)}</td><td>${esc(p.funcion || '')}</td><td class="v"></td></tr>`).join('')}</table></div>`).join('')}
+    ${g.L.map((p, i) => `<tr><td class="n">${i + 1}</td><td>${esc(p.nombre)}${p.otra ? `<br><small style="color:#8A5A08">Doble plaza: también en ${esc(p.otra)}. Participa una sola vez.</small>` : ''}</td><td>${esc(p.funcion || '')}</td><td class="v"></td></tr>`).join('')}</table></div>`).join('')}
    <p style="margin-top:3mm"><b>¿Falta alguien?</b> Anote su nombre y función y envíelo a la Supervisión antes del jueves 10 de diciembre.</p></div></div>`;
   setTimeout(() => window.print(), 500); }
 

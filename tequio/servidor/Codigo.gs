@@ -7512,7 +7512,10 @@ function obsParticipantes_() {
   return leer_('trb').filter(t => t.estado !== 'baja' && tlpActivas_(t).length && !obsEsSup_(t)).map(t => {
     const p = tlpActivas_(t)[0], c = dir.find(r => r.cct === p.cct) || {}, apoyo = tlpTrato_(t) === 'C.';
     const funciones = tlpActivas_(t).map(x => x.funcion).filter(Boolean).filter((f, i, l) => l.indexOf(f) === i).join(', ');
-    return { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: c.escuela ? String(c.escuela) : (/^02FIZ/i.test(p.cct) ? 'Supervisión Escolar Zona 050' : p.cct), funcion: funciones, apoyo: apoyo };
+    const escDe = cct => { const r = dir.find(x => x.cct === cct) || {}; return r.escuela ? String(r.escuela) : (/^02FIZ/i.test(cct) ? 'Supervisión Escolar Zona 050' : cct); }, vistos = {};
+    // Todas sus plazas (doble plaza): solo para el listado de validación; participa una sola vez
+    const plazas = tlpActivas_(t).filter(x => !vistos[x.cct] && (vistos[x.cct] = 1)).map(x => ({ cct: x.cct, escuela: escDe(x.cct), funcion: tlpActivas_(t).filter(y => y.cct === x.cct).map(y => y.funcion).filter(Boolean).join(', ') }));
+    return { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: escDe(p.cct), funcion: funciones, apoyo: apoyo, plazas: plazas };
   }).sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
 function obsQuien_(d) {
   const v = tlpVigente_(d.tok); if (!v) throw new Error('Para participar abra Tlamatini Aula con su enlace personal de la zona.');
@@ -7602,10 +7605,10 @@ function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = l
   if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' envió las pistas por correo a ' + env.length + ' persona(s)');
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length }; }
 function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
-  ps.forEach(p => { (grupos[p.cct] = grupos[p.cct] || []).push(p); });
+  ps.forEach(p => (p.plazas && p.plazas.length ? p.plazas : [{ cct: p.cct, escuela: p.escuela, funcion: p.funcion }]).forEach(z => (grupos[z.cct] = grupos[z.cct] || []).push(Object.assign({}, p, { escuela: z.escuela, funcion: z.funcion, otra: (p.plazas || []).filter(o => o.cct !== z.cct).map(o => o.escuela).join(', ') }))));
   Object.keys(grupos).sort((a, b) => (/^02FIZ/i.test(a) ? 1 : 0) - (/^02FIZ/i.test(b) ? 1 : 0)).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
     if (!para.length) { env.push({ escuela: esc, n: L.length, enviado: false }); return; }
-    const tabla = '<table style="border-collapse:collapse;width:100%;font-size:14px">' + OBS_FILA_(['#', 'Nombre', 'Función'], true) + L.map((p, i) => OBS_FILA_([i + 1, esc_(p.nombre), esc_(p.funcion || '')])).join('') + '</table>';
+    const tabla = '<table style="border-collapse:collapse;width:100%;font-size:14px">' + OBS_FILA_(['#', 'Nombre', 'Función'], true) + L.map((p, i) => OBS_FILA_([i + 1, esc_(p.nombre) + (p.otra ? '<br><span style="font-size:12px;color:#8A5A08">Doble plaza: también en ' + esc_(p.otra) + '. Participa una sola vez.</span>' : ''), esc_(p.funcion || '')])).join('') + '</table>';
     try { MailApp.sendEmail({ to: para.join(','), subject: 'Obsequio Navideño 2026 · Personal de ' + esc + ' para validar', name: REMITENTE, replyTo: CORREO_SUPERVISION,
       htmlBody: plantilla_('Obsequio Navideño 2026', '<p>Estimada dirección:</p><p>Para el <b>Obsequio Navideño 2026</b> de la Zona Escolar 050 participa todo el personal de la zona (docentes, directivos, ATP y personal de apoyo). Este es el personal de <b>' + esc_(esc) + '</b> registrado en la Supervisión (' + L.length + ' ' + (L.length === 1 ? 'persona' : 'personas') + '):</p>' + tabla +
         '<p style="margin-top:14px">Le pedimos <b>revisar la lista</b> y responder a este correo si falta alguien, si alguien ya no labora en la escuela o si un nombre está mal escrito.</p>' +
