@@ -688,6 +688,9 @@ const ACCIONES = {
   obsEnviarListas: (yo) => { soloAdmin_(yo); return obsEnviarListas_(yo); },
   obsAutomaticos: (yo) => { soloAdmin_(yo); return obsAutomaticos_(yo); },
   obsEnviarPistas: (yo, d) => { soloAdmin_(yo); return obsEnviarPistas_(yo, d); },
+  obsExcluir: (yo, d) => { soloAdmin_(yo); const p = obsTodos_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
+    const ex = obsExcluidos_(); if (d.fuera) { if (obsVivos_().some(b => b.persona === p.id)) throw new Error(p.nombre + ' ya tiene números. Anúlelos primero en «Números».'); ex[p.id] = { f: hoy_(), por: yo.nombre }; } else delete ex[p.id];
+    obsPropPon_('obsExcluir', ex); bitacora_('obsequio', p.id, [], 'Obsequio navideño', yo.nombre + (d.fuera ? ' dejó fuera a ' : ' volvió a incluir a ') + p.nombre); return obsDatos_(); },
   /* ---- Censo por lluvias y trabajo a distancia (solo la Supervisión) ---- */
   llDatos: (yo) => { if (yo.rol === 'director') return llDatosDir_(yo); soloAdmin_(yo); return llDatos_(); },
   llValidarDir: (yo, d) => { if (yo.rol !== 'director') throw new Error('Esta validación la hace la dirección de la escuela.'); const cct = cctDe_(yo), o = buscar_('llc', String(d.id || ''));
@@ -7507,7 +7510,10 @@ const obsNum_ = n => ('000' + n).slice(-3);
 const obsVivos_ = () => leer_('obn').filter(b => b.estado !== 'anulado');
 /* Participa todo el personal activo con plaza en la zona, menos el Supervisor */
 const obsEsSup_ = t => tlpActivas_(t).some(p => /supervis/i.test(String(p.funcion || '')));
-function obsParticipantes_() {
+/* Personas que la Supervisión deja fuera (por ejemplo, con permiso todo el año). Se guardan en las propiedades del script, no en el repositorio. */
+const obsExcluidos_ = () => obsProp_('obsExcluir', {});
+function obsParticipantes_() { const ex = obsExcluidos_(); return obsTodos_().filter(p => !ex[p.id]); }
+function obsTodos_() {
   const dir = leer_('dir').filter(c => c.tipo === 'director');
   return leer_('trb').filter(t => t.estado !== 'baja' && tlpActivas_(t).length && !obsEsSup_(t)).map(t => {
     const p = tlpActivas_(t)[0], c = dir.find(r => r.cct === p.cct) || {}, apoyo = tlpTrato_(t) === 'C.';
@@ -7554,8 +7560,8 @@ const OBS_PUBLICAS = {
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
-  const pis = obsProp_('obsPistas', {});
-  return { pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+  const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_();
+  return { excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }
