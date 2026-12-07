@@ -13,6 +13,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 - Al publicar una mejora que los usuarios notarán en Tlamatini o Tequio, agrega una entrada al inicio de su lista en `novedades/novedades.json` (id = fecha AAAA-MM-DD, título breve, texto sencillo y «donde» encontrarla). La app la anuncia sola una vez.
 - Si quien escribe dice ser «Tlamatini», es el colaborador, no el Mtro. Carlos.
 - Juntar varias mejoras del servidor de Tequio (`tequio/servidor`, Google Apps Script) y actualizarlo una sola vez.
+- **Envíos masivos de correo: la Mesa Técnica (Supervisión y ATP de zona) va siempre al final**, después de las escuelas, en cualquier envío a todo el personal o a las direcciones. En el servidor de Tequio se usa `mesaAlFinal_()`.
 
 ## Reglas de identidad y de documentos
 

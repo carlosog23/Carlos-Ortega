@@ -7574,6 +7574,12 @@ function obsAutomaticos_(yo) { if (hoy_() <= OBS_CIERRE) throw new Error('Los n�
   const hechos = sin.map(p => { const i = Math.floor(Math.random() * libres.length), n = libres.splice(i, 1)[0]; return obsCrear_(p, 'auto', n, 'automatico', yo.nombre); });
   if (hechos.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' asignó ' + hechos.length + ' número(s) automático(s) a quien no buscó su boleto');
   return Object.assign(obsDatos_(), { automaticos: hechos.length }); }
+/* Criterio de la Supervisión para todo envío masivo de correos: la Mesa Técnica (Supervisión y ATP de zona) va siempre al final.
+   Es Mesa Técnica quien tiene plaza en la Supervisión o es usuario de Tequio con rol de Supervisión o ATP. */
+const nomPlano_ = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*(mtr[oa]|c|lic|profr?a?)\.?\s+/, '').replace(/[^a-zñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+function esMesaTecnica_(p, usr) { if (/^02FIZ/i.test(String(p.cct || ''))) return true; const n = nomPlano_(p.nombre);
+  return (usr || leer_('usr')).some(u => (u.rol === 'atp' || u.rol === 'admin') && u.activo !== false && nomPlano_(u.nombre) && (n.indexOf(nomPlano_(u.nombre)) >= 0 || nomPlano_(u.nombre).indexOf(n) >= 0)); }
+function mesaAlFinal_(lista) { const usr = leer_('usr'); return lista.map(p => ({ p: p, m: esMesaTecnica_(p, usr) ? 1 : 0 })).sort((a, b) => a.m - b.m).map(x => x.p); }
 /* Un solo correo por persona con las 6 pistas. Lo que no alcanza la cuota del día se manda al volver a pulsar el botón (otro día). */
 const obsCorreoDe_ = t => [t.correoInst, t.correoPers].map(c => String(c || '').trim()).find(c => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) || '';
 function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -7587,7 +7593,7 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
     '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, hasta el jueves 17, y se le registra el número que elija. Quien no busque su boleto participa con un solo número, que se le asigna automáticamente.</p>' +
     '<p>La entrega será el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!</p>'); }
 function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = leer_('trb'), env = [], sin = [], falta = [];
-  obsParticipantes_().forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
+  mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
     if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
     if (MailApp.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
     try { MailApp.sendEmail({ to: c, subject: '🎁 Obsequio Navideño 2026 · Las pistas de los 6 días', htmlBody: obsPistasHtml_(p.nombre), name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = hoy_(); env.push(p.nombre); }
@@ -7597,7 +7603,7 @@ function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = l
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length }; }
 function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
   ps.forEach(p => { (grupos[p.cct] = grupos[p.cct] || []).push(p); });
-  Object.keys(grupos).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
+  Object.keys(grupos).sort((a, b) => (/^02FIZ/i.test(a) ? 1 : 0) - (/^02FIZ/i.test(b) ? 1 : 0)).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
     if (!para.length) { env.push({ escuela: esc, n: L.length, enviado: false }); return; }
     const tabla = '<table style="border-collapse:collapse;width:100%;font-size:14px">' + OBS_FILA_(['#', 'Nombre', 'Función'], true) + L.map((p, i) => OBS_FILA_([i + 1, esc_(p.nombre), esc_(p.funcion || '')])).join('') + '</table>';
     try { MailApp.sendEmail({ to: para.join(','), subject: 'Obsequio Navideño 2026 · Personal de ' + esc + ' para validar', name: REMITENTE, replyTo: CORREO_SUPERVISION,
