@@ -83,7 +83,7 @@ input,select{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;b
   .com .fe{text-align:right;margin:3mm 0 1mm}.com p{margin:1.4mm 0}
   .com h1{font:600 19pt/1.2 Fraunces,Georgia,serif;color:#8E1B1B;margin:2mm 0}
   .com h2{font:600 13pt/1.2 Fraunces,Georgia,serif;color:#1F3A6B;margin:4mm 0 1.5mm;border-bottom:1px solid #E4D8C3;padding-bottom:.6mm}
-  .com .pr{display:flex;gap:4mm;align-items:center}.com .pr img{width:44%;border-radius:3mm}
+  .com .pr{display:flex;gap:5mm;align-items:center}.com .pr img{width:32%;border-radius:3mm}
   .com table{border-collapse:collapse;width:100%;font-size:10pt;margin:1.5mm 0}.com th,.com td{border:1px solid #D9C9AC;padding:1mm 2mm;text-align:left}.com th{background:#EEF3FA}
   .com ol{margin:1mm 0;padding-left:6mm}.com li{margin:.8mm 0}
   .com .nota{background:#FBF6EC;border-left:1.2mm solid #E8A33D;padding:1.5mm 3mm}
@@ -254,7 +254,7 @@ function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cc
   <h1>Obsequio Navideño 2026</h1>
   <p>La Supervisión Escolar de la Zona 050 obsequiará una pantalla de 40 pulgadas a una persona del personal de la zona. La entrega será el <b>viernes 18 de diciembre de 2026</b> en la Supervisión. Recibirá el obsequio quien tenga el número afortunado, que se sacará de una tómbola con los directores como testigos.</p>
   <h2>El obsequio</h2>
-  <div class="pr"><img src="../tlamatini-aula/img/obsequio-tv.jpg" alt=""><div><p>El obsequio es una <b>pantalla Insignia de 40" Full HD Smart Fire TV</b> (modelo NS-40F401NA26), nueva y en su caja. Es un reconocimiento de la Supervisión al trabajo de todo el personal durante este año.</p><p>Participar es <b>gratuito</b>: no hay venta de boletos ni cooperación de ningún tipo.</p></div></div>
+  <div class="pr"><img src="../tlamatini-aula/img/obsequio-arbol.jpg" alt=""><div><p>El obsequio es una <b>pantalla Insignia de 40" Full HD Smart Fire TV</b> (modelo NS-40F401NA26), nueva y en su caja. Es un reconocimiento de la Supervisión al trabajo de todo el personal durante este año.</p><p>Participar es <b>gratuito</b>: no hay venta de boletos ni cooperación de ningún tipo.</p></div></div>
   <h2>Quiénes participan y cómo se obtienen los números</h2>
   <p>Participa <b>todo el personal de la zona</b>: docentes, directivos, ATP y personal de apoyo (${D.personas.length} personas, en el anexo). Cada persona puede juntar hasta <b>6 números</b>, uno por cada día de juego.</p>
   <table><tr><th>Día de juego</th><th>Fecha</th><th>Se puede obtener hasta</th></tr>${dias.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table>
