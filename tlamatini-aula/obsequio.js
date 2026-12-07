@@ -6,7 +6,7 @@
    Solo con el enlace personal de la zona. */
 const OBS_DESDE = "2026-12-08", OBS_HASTA = "2026-12-19", OBS_DIAS = ["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
 const OBS_PREMIO = "Pantalla Insignia de 40\" Full HD Smart Fire TV";
-const OBS_LOGO = "../formatos-ppie/img/zona050.png", OBS_TV = "img/obsequio-tv.svg";
+const OBS_LOGO = "../formatos-ppie/img/zona050.png", OBS_TV = "img/obsequio-tv.jpg";
 const OBS_CLAVE = DEMO ? "obs-demo" : "obs-estado";
 let OBS = LS(OBS_CLAVE), OBS_CARGA = 0, OBS_ERR = "";
 const obsAplica = () => !APP_PRE && !APP_ESP && ACCESO_OK && (DEMO || !!LS("tlp-token")) && hoy() >= OBS_DESDE && hoy() <= OBS_HASTA;
@@ -38,7 +38,7 @@ const obsEscondite = v => obsAplica() && OBS && (OBS.abiertos || []).find(a => a
 (function () { const st = document.createElement("style"); st.textContent = `
 .obs-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#FFFDF8,#FBEFD5);border-color:#E8C27A}
 .obs-card h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:20px;color:#8E1B1B}
-.obs-card .obs-tv{float:right;width:110px;margin:0 0 6px 10px}
+.obs-card .obs-tv{float:right;width:112px;margin:0 0 6px 10px;border-radius:10px}
 .obs-pr{display:flex;gap:6px;margin:10px 0 4px}.obs-pr i{flex:1;height:9px;border-radius:9px;background:#EADFC8}.obs-pr i.ok{background:#C0392B}
 .obs-esc{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:6px auto;border:0;border-radius:50%;background:transparent;cursor:pointer;animation:obsTit 2.8s ease-in-out infinite;opacity:.9}
 .obs-esc-f{display:flex;justify-content:center}
@@ -56,7 +56,7 @@ const obsEscondite = v => obsAplica() && OBS && (OBS.abiertos || []).find(a => a
 .obs-hd img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
 .obs-hd small{display:block;font-size:12px;opacity:.85}.obs-hd b{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}
 .obs-cu{padding:12px 18px 14px;text-align:center}
-.obs-cu .tv{width:72%;max-width:260px;display:block;margin:2px auto 0}
+.obs-cu .tv{width:84%;max-width:320px;display:block;margin:4px auto 2px;border-radius:12px}
 .obs-cu .pr{font-size:13px;color:#5E5142;margin:2px 0 4px}
 .obs-num{font:800 84px/1 'Source Sans 3',system-ui,sans-serif;color:#C0392B;letter-spacing:2px;margin:4px 0 2px}
 .obs-cu .nom{font-weight:700;font-size:18px;margin:4px 0 0}.obs-cu .esc{font-size:14px;color:#5E5142;margin:0}
@@ -148,7 +148,7 @@ async function obsImagen(b, modo) { if (!b) return; toast("Preparando su boleto�
   x.fillStyle = "#1F3A6B"; x.fillRect(40, 40, W - 80, 190); x.fillStyle = "#C0392B"; x.fillRect(40, 230, W - 80, 12); x.restore();
   if (logo) { x.save(); x.beginPath(); x.arc(160, 135, 70, 0, 7); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(logo, 96, 71, 128, 128); x.restore(); }
   txt("Supervisión Escolar · Zona 050", 260, 115, "600 34px system-ui,sans-serif", "#DCE4F2", "left"); txt("Obsequio Navideño 2026", 260, 175, "700 56px Georgia,serif", "#FBF6EC", "left");
-  if (tv) x.drawImage(tv, 240, 280, 600, 390); txt(OBS_PREMIO, W / 2, 712, "500 32px system-ui,sans-serif", "#5E5142");
+  if (tv) { const tw = 640, th = Math.round(tw * tv.height / tv.width); x.save(); rr((W - tw) / 2, 268, tw, th, 22); x.clip(); x.drawImage(tv, (W - tw) / 2, 268, tw, th); x.restore(); } txt(OBS_PREMIO, W / 2, 712, "500 32px system-ui,sans-serif", "#5E5142");
   txt(b.num, W / 2, 935, "800 230px system-ui,sans-serif", "#C0392B"); txt(b.nombre, W / 2, 1015, "700 46px system-ui,sans-serif", "#1E2A40", "center", W - 160);
   txt(b.escuela + " · " + b.cct, W / 2, 1068, "400 34px system-ui,sans-serif", "#5E5142", "center", W - 160);
   const at = obsDiaTxt(b); x.font = "700 32px system-ui,sans-serif"; const aw = x.measureText(at).width + 56; rr((W - aw) / 2, 1098, aw, 56, 28); x.fillStyle = "#FBE7E5"; x.fill(); txt(at, W / 2, 1137, "700 32px system-ui,sans-serif", "#8E1B1B");
