@@ -12,7 +12,7 @@ let OBS = LS(OBS_CLAVE), OBS_CARGA = 0, OBS_ERR = "";
 const obsAplica = () => !APP_PRE && !APP_ESP && ACCESO_OK && (DEMO || !!LS("tlp-token")) && hoy() >= OBS_DESDE && hoy() <= OBS_HASTA;
 const obsN = n => ("000" + n).slice(-3);
 const obsDiaN = d => OBS_DIAS.indexOf(d) + 1;
-const obsLlevo = () => ((OBS && OBS.mios) || []).filter(b => b.dia !== "extra").length;
+const obsLlevo = () => ((OBS && OBS.mios) || []).filter(b => OBS_DIAS.includes(b.dia)).length;
 
 /* ---------- servidor (en la demostración todo se queda en el equipo) ---------- */
 function obsDemo0() { const y = yo(), g = gAct(), oc = []; for (let i = 0; i < 70; i++) oc.push(1 + ((i * 137) % 650));
@@ -73,7 +73,7 @@ const obsEscondite = v => obsAplica() && OBS && (OBS.abiertos || []).find(a => a
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
   const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
   const txt = k < OBS_DIAS[0] ? `Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día escondemos un regalito en un apartado distinto de Tlamatini Aula. Quien lo encuentra escoge su número de la suerte. La pista del día llega por WhatsApp.`
-    : fin ? `Ya se cerró el registro de números. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
+    : fin ? `Ya se cerró el registro de números. Quien no buscó su boleto participa con un número asignado automáticamente. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
     : ab ? `<b>¡Hoy hay un regalito escondido${ab > 1 ? " (y le quedan días por recuperar)" : ""}!</b> Búsquelo en la app con la pista del día y escoja su número.`
     : sig ? `Ya tiene su número de hoy. El <b>${fLarga(sig)}</b> habrá otro regalito escondido: esté atento(a) a la pista por WhatsApp.` : `Ya juntó sus números de esta semana. La entrega es el <b>viernes 18 de diciembre</b>.`;
   return `<section class="card mt obs-card" id="obsCard"><img class="obs-tv" src="${OBS_TV}" alt="">
@@ -116,7 +116,7 @@ ENLAZAR.obsTablero = () => { obsCargar(true);
 /* El lector de QR muestra el nombre. Va sin acentos ni signos especiales: así lo lee cualquier celular (y la librería no se desborda). */
 const obsAscii = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[«»“”]/g, '"').replace(/[·–—]/g, "-").replace(/[^\x20-\x7E\n]/g, "");
 function obsQRtxt(b) { return obsAscii(`Obsequio Navideno 2026 - Zona Escolar 050\nNumero ${b.num} - Folio ${b.folio}\n${b.nombre}\n${b.escuela} (${b.cct})`); }
-function obsDiaTxt(b) { return b.dia === "extra" ? "Boleto adicional" : `Día ${obsDiaN(b.dia)} de 6 · ${fCorta(b.dia)}`; }
+function obsDiaTxt(b) { return b.dia === "auto" ? "Número asignado automáticamente" : b.dia === "extra" ? "Boleto adicional" : `Día ${obsDiaN(b.dia)} de 6 · ${fCorta(b.dia)}`; }
 function obsBoletoHTML(b, nuevo) { return `<article class="obs-bol${nuevo ? " nuevo" : ""}" data-folio="${esc(b.folio)}">
   <div class="obs-hd"><img src="${OBS_LOGO}" alt="Zona Escolar 050"><div><small>Supervisión Escolar · Zona 050</small><b>Obsequio Navideño 2026</b></div></div>
   <div class="obs-cu"><img class="tv" src="${OBS_TV}" alt="Pantalla de 40 pulgadas"><p class="pr">${esc(OBS_PREMIO)}</p>

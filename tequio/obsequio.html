@@ -77,6 +77,19 @@ input,select{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;b
   .lista-esc{page-break-after:always;break-after:page}
   .lista-esc table{font-size:10.5pt}
   .enc-imp{display:flex;align-items:center;gap:4mm;margin-bottom:4mm}.enc-imp img{width:16mm;height:16mm}
+  .com{font:10.8pt/1.42 'Source Sans 3',Arial,sans-serif;color:#1E2A40}
+  .com .enc{display:flex;align-items:center;gap:4mm;border-bottom:2.5pt solid #C0392B;padding-bottom:2.5mm}.com .enc img{width:17mm;height:17mm}
+  .com .enc b{font-size:13pt;color:#1F3A6B}.com .enc small{display:block;color:#5E5142;font-size:9pt}
+  .com .fe{text-align:right;margin:3mm 0 1mm}.com p{margin:1.4mm 0}
+  .com h1{font:600 19pt/1.2 Fraunces,Georgia,serif;color:#8E1B1B;margin:2mm 0}
+  .com h2{font:600 13pt/1.2 Fraunces,Georgia,serif;color:#1F3A6B;margin:4mm 0 1.5mm;border-bottom:1px solid #E4D8C3;padding-bottom:.6mm}
+  .com .pr{display:flex;gap:4mm;align-items:center}.com .pr img{width:44%;border-radius:3mm}
+  .com table{border-collapse:collapse;width:100%;font-size:10pt;margin:1.5mm 0}.com th,.com td{border:1px solid #D9C9AC;padding:1mm 2mm;text-align:left}.com th{background:#EEF3FA}
+  .com ol{margin:1mm 0;padding-left:6mm}.com li{margin:.8mm 0}
+  .com .nota{background:#FBF6EC;border-left:1.2mm solid #E8A33D;padding:1.5mm 3mm}
+  .com .fi{margin-top:6mm;text-align:center;break-inside:avoid}.com .fi .l{margin:10mm auto 1mm;width:70mm;border-top:1px solid #1E2A40}
+  .com .anexo{break-before:page}.com .esc{break-inside:avoid;margin-bottom:3mm}.com .esc h3{font:700 11.5pt/1.2 'Source Sans 3',sans-serif;color:#1F3A6B;margin:3mm 0 1mm}
+  .com .esc td.n{width:8mm;text-align:center}.com .esc td.v{width:22mm}
 }
 </style>
 </head>
@@ -90,7 +103,7 @@ input,select{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;b
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], DSEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-const fC = k => { if (!k || k === 'extra') return 'Adicional'; const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DSEM[f.getDay()].slice(0, 3) + ' ' + d + ' ' + MES[m - 1]; };
+const fC = k => { if (k === 'auto') return 'Automático'; if (!k || k === 'extra') return 'Adicional'; const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DSEM[f.getDay()].slice(0, 3) + ' ' + d + ' ' + MES[m - 1]; };
 const fL = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DSEM[f.getDay()] + ' ' + d + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m - 1]; };
 const n3 = n => ('000' + n).slice(-3);
 const toast = (h, ms = 2800) => { const t = $('#toast'); t.innerHTML = h; t.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('ver'), ms); };
@@ -120,6 +133,10 @@ function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Ni�
   if (accion === 'obsExtras') DM.personas.find(x => x.id === d.persona).extras = +d.n;
   if (accion === 'obsTope') DM.tope = +d.tope;
   if (accion === 'obsAnular') DM.boletos.find(b => b.folio === d.folio).estado = 'anulado';
+  if (accion === 'obsAutomaticos') { const con = new Set(DM.boletos.filter(b => b.estado !== 'anulado').map(b => b.persona)), oc = new Set(DM.boletos.filter(b => b.estado !== 'anulado').map(b => +b.num)); let k = 0;
+    DM.personas.filter(p => !con.has(p.id)).forEach(p => { let n; do { n = 1 + Math.floor(Math.random() * DM.tope); } while (oc.has(n)); oc.add(n); k++;
+      DM.boletos.push({ folio: 'ZE050-R-' + ('000' + (DM.boletos.length + 1)).slice(-4), num: n3(n), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: 'auto', tipo: 'automatico', estado: '', creado: DM.hoy + 'T09:00:00', por: 'Supervisión (demo)' }); });
+    return Object.assign(JSON.parse(JSON.stringify(DM)), { automaticos: k }); }
   if (accion === 'obsEnviarListas') return { envios: [{ escuela: 'Belisario Domínguez', n: 3, enviado: true }, { escuela: 'Niños Héroes', n: 3, enviado: true }] };
   return JSON.parse(JSON.stringify(DM)); }
 
@@ -144,9 +161,11 @@ function resumen() { const ps = D.personas, vb = vivos(), con = ps.filter(p => d
    <div class="card"><h3>Por escuela</h3><table class="mt"><thead><tr><th>Escuela</th><th class="n">Personal</th><th class="n">Con número</th><th class="n">Números</th></tr></thead><tbody>
     ${Object.entries(porEsc).map(([e, x]) => `<tr><td>${esc(e)}</td><td class="n">${x.n}</td><td class="n">${x.con}</td><td class="n">${x.b}</td></tr>`).join('')}</tbody></table></div>
    <div class="card"><h3>Ajustes</h3><div class="fila mt"><span>Tablero:</span><select id="tope"><option value="650" ${D.tope === 650 ? 'selected' : ''}>001 a 650</option><option value="800" ${D.tope === 800 ? 'selected' : ''}>001 a 800 (con adicionales)</option></select></div>
+    <div class="fila mt"><button class="btn p" id="comLis">Comunicado a directores con el listado del personal (PDF)</button></div>
+    <p class="small muted">Abre el comunicado con un anexo del personal de cada escuela, tomado de Tequio. En la ventana de impresión elija «Guardar como PDF» y compártalo por WhatsApp.</p>
     <div class="fila mt"><button class="btn" id="envLis">Enviar a cada dirección el listado de su personal para validar</button></div>
     <p class="small muted">Cada dirección recibe por correo la lista de su escuela y responde si falta alguien o sobra. El listado del ATP y la Supervisión llega al correo de la Supervisión.</p></div>`; }
-ENL.resumen = () => { $('#tope').onchange = async e => { try { D = await api('obsTope', { tope: +e.target.value }); toast('Tablero actualizado.'); pintar(); } catch (er) { toast(esc(er.message), 4000); pintar(); } };
+ENL.resumen = () => { $('#comLis').onclick = comunicado; $('#tope').onchange = async e => { try { D = await api('obsTope', { tope: +e.target.value }); toast('Tablero actualizado.'); pintar(); } catch (er) { toast(esc(er.message), 4000); pintar(); } };
   $('#envLis').onclick = () => dlg(`<h3>¿Enviar los listados?</h3><p>Se enviará un correo a cada dirección de la zona con su personal (${D.personas.length} personas en total) para que lo valide.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">Cancelar</button><button class="btn p" id="si">Enviar</button></div>`, v => {
     v.querySelector('#no').onclick = cerrar; v.querySelector('#si').onclick = async () => { v.querySelector('#si').disabled = true; v.querySelector('#si').textContent = 'Enviando…';
       try { const r = await api('obsEnviarListas'); dlg(`<h3>Listados enviados</h3><ul>${r.envios.map(x => `<li>${esc(x.escuela)} (${x.n}): ${x.enviado ? '<span class="tag ok">enviado</span>' : '<span class="tag no">sin correo de dirección</span>'}</li>`).join('')}</ul><div class="fila" style="justify-content:flex-end"><button class="btn p" id="ok">Listo</button></div>`, w => w.querySelector('#ok').onclick = cerrar); }
@@ -182,7 +201,7 @@ function boletos() { const q = Q.toLowerCase(), L = D.boletos.filter(b => !q || 
   return `<div class="card"><div class="fila"><input id="bus" placeholder="Buscar número, folio, nombre o escuela" value="${esc(Q)}" style="flex:1;min-width:220px"><span class="small muted">${vivos().length} números</span></div>
    <div style="overflow:auto"><table class="mt"><thead><tr><th class="n">Número</th><th>Folio</th><th>Nombre</th><th>Escuela</th><th>Día</th><th>Cómo</th><th></th></tr></thead><tbody>
    ${L.map(b => `<tr class="${b.estado === 'anulado' ? 'anulado' : ''}"><td class="n"><span class="num">${esc(b.num)}</span></td><td class="small">${esc(b.folio)}</td><td>${esc(b.nombre)}</td><td class="small">${esc(b.escuela)}</td><td class="small">${esc(fC(b.dia))}</td>
-    <td class="small">${b.tipo === 'supervision' ? 'Supervisión' : 'App'}</td><td>${b.estado === 'anulado' ? '<span class="tag no">anulado</span>' : `<button class="btn s r" data-anu="${esc(b.folio)}">Anular</button>`}</td></tr>`).join('')}</tbody></table></div></div>`; }
+    <td class="small">${b.tipo === 'supervision' ? 'Supervisión' : b.tipo === 'automatico' ? 'Automático' : 'App'}</td><td>${b.estado === 'anulado' ? '<span class="tag no">anulado</span>' : `<button class="btn s r" data-anu="${esc(b.folio)}">Anular</button>`}</td></tr>`).join('')}</tbody></table></div></div>`; }
 ENL.boletos = () => { const b = $('#bus'); b.oninput = () => { Q = b.value; const pos = b.selectionStart; pintar(); const n = $('#bus'); n.focus(); n.setSelectionRange(pos, pos); };
   $$('[data-anu]').forEach(x => x.onclick = () => { const bo = D.boletos.find(z => z.folio === x.dataset.anu);
     dlg(`<h3>¿Anular el ${esc(bo.num)}?</h3><p>${esc(bo.nombre)} · folio ${esc(bo.folio)}. Solo para corregir un error: el número queda libre y la persona puede tomar de nuevo el de ese día.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">Cancelar</button><button class="btn r" id="si">Anular</button></div>`, v => {
@@ -203,19 +222,65 @@ function pistas() { return `<div class="card"><p class="small muted" style="marg
 ENL.pistas = () => $$('[data-cp]').forEach(b => b.onclick = async () => { const t = pistaTxt(D.dias[+b.dataset.cp], +b.dataset.cp);
   try { await navigator.clipboard.writeText(t); toast('Pista copiada. Péguela en WhatsApp.'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } });
 
-function imprimir() { const n = vivos().length;
-  return `<div class="card"><h3>Hoja de números para la tómbola</h3><p>Se imprimen <b>solo los ${n} números generados</b>, 20 por hoja carta (${Math.ceil(n / 20)} ${Math.ceil(n / 20) === 1 ? 'hoja' : 'hojas'}). Cada ficha lleva el número, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
+function imprimir() { const n = vivos().length, sin = D.personas.filter(p => !deP(p.id).length).length, cerrado = D.hoy > D.cierre;
+  return `<div class="card"><h3>Números automáticos</h3><p>Quien no buscó su boleto participa solo con <b>1 número</b>, que se le asigna al azar cuando cierra el registro (después del ${fL(D.cierre)}).</p>
+   <p><b>${sin}</b> ${sin === 1 ? 'persona no tiene' : 'personas no tienen'} ningún número.</p>
+   <div class="fila"><button class="btn p" id="auto" ${cerrado && sin ? '' : 'disabled'}>Asignar número automático a ${sin === 1 ? 'esa persona' : 'esas personas'}</button></div>
+   ${cerrado ? '' : '<p class="small muted">El botón se activa el viernes 18, ya cerrado el registro. Al imprimir las fichas ese día, se asignan solos primero.</p>'}</div>
+  <div class="card"><h3>Hoja de números para la tómbola</h3><p>Se imprimen <b>solo los ${n} números generados</b>, 20 por hoja carta (${Math.ceil(n / 20)} ${Math.ceil(n / 20) === 1 ? 'hoja' : 'hojas'}). Cada ficha lleva el número, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
    <div class="fila"><button class="btn p" id="impT" ${n ? '' : 'disabled'}>Imprimir fichas de la tómbola</button><button class="btn" id="impL">Imprimir listado por escuela</button></div>
    <p class="small muted">Imprima el viernes 18 por la mañana, ya cerrado el registro (jueves 17), para que salgan todos los números. El listado por escuela sirve para que los directores, como testigos, revisen los números de su personal.</p></div>`; }
 const qrImg = t => { const d = document.createElement('div'); new QRCode(d, { text: t, width: 220, height: 220, colorDark: '#13244A', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); const c = d.querySelector('canvas'); return c ? c.toDataURL('image/png') : ''; };
+async function autoAsignar() { const r = await api('obsAutomaticos'); D = r; toast(r.automaticos ? `Se asignaron ${r.automaticos} número(s) automático(s).` : 'Todas las personas ya tienen número.'); }
 ENL.imprimir = () => {
-  $('#impT').onclick = () => { const L = vivos().slice().sort((a, b) => a.num.localeCompare(b.num)), H = [];
+  $('#auto').onclick = async () => { const b = $('#auto'); b.disabled = true; b.textContent = 'Asignando…'; try { await autoAsignar(); } catch (e) { toast(esc(e.message), 4500); } pintar(); };
+  $('#impT').onclick = async () => { if (D.hoy > D.cierre && D.personas.some(p => !deP(p.id).length)) { try { await autoAsignar(); } catch (e) { return toast(esc(e.message), 4500); } } const L = vivos().slice().sort((a, b) => a.num.localeCompare(b.num)), H = [];
     for (let i = 0; i < L.length; i += 20) H.push(`<div class="hoja">${L.slice(i, i + 20).map(b => `<div class="ficha"><div class="t">Obsequio Navideño 2026 · Zona 050</div><div class="nu">${esc(b.num)}</div><img src="${qrImg(qrTxt(b))}" alt=""><div class="fo">${esc(b.folio)}</div></div>`).join('')}</div>`);
-    $('#imprimir').innerHTML = H.join(''); setTimeout(() => window.print(), 300); };
+    $('#imprimir').innerHTML = H.join(''); pintar(); setTimeout(() => window.print(), 300); };
   $('#impL').onclick = () => { const G = {}; D.personas.forEach(p => (G[p.escuela] = G[p.escuela] || []).push(p));
     $('#imprimir').innerHTML = Object.entries(G).map(([e, L]) => `<div class="lista-esc"><div class="enc-imp"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Supervisión Escolar Zona 050</b><br>Obsequio Navideño 2026 · ${esc(D.premio)}</div></div><h2>${esc(e)}</h2>
       <table><thead><tr><th>#</th><th>Nombre</th><th>Números</th><th>Folios</th></tr></thead><tbody>${L.map((p, i) => { const bs = deP(p.id); return `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${bs.map(b => esc(b.num)).join(', ') || '—'}</td><td style="font-size:9pt">${bs.map(b => esc(b.folio)).join(', ')}</td></tr>`; }).join('')}</tbody></table>
       <p style="margin-top:8mm">Entrega: ${esc(fL(D.entrega))}, en la Supervisión Escolar, con los directores como testigos.</p></div>`).join(''); setTimeout(() => window.print(), 300); }; };
+
+/* Comunicado a directores + anexo con el personal de cada escuela para validar (sale de Tequio, siempre al día) */
+function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cct] || { e: p.escuela, L: [] }).L.push(p));
+  const orden = Object.values(G).sort((a, b) => (/Supervisi/.test(a.e) ? 1 : 0) - (/Supervisi/.test(b.e) ? 1 : 0) || a.e.localeCompare(b.e, 'es'));
+  const hoy = new Date(), MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dias = [['Día 1','Jueves 10 de diciembre','Lunes 14 de diciembre'],['Día 2','Viernes 11 de diciembre','Lunes 14 de diciembre'],['Día 3','Lunes 14 de diciembre','Ese mismo día'],['Día 4','Martes 15 de diciembre','Ese mismo día'],['Día 5','Miércoles 16 de diciembre','Ese mismo día'],['Día 6','Jueves 17 de diciembre','Ese mismo día']];
+  $('#imprimir').innerHTML = `<div class="com">
+  <div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Supervisión Escolar Zona 050</b><small>Primaria Federalizada · CCT 02FIZ0094X · Camalú, San Quintín, B.C. · «Responsabilidad y superación»</small></div></div>
+  <p class="fe">Camalú, San Quintín, B.C., a ${hoy.getDate()} de ${MESL[hoy.getMonth()]} de ${hoy.getFullYear()}</p>
+  <p><b>Para:</b> directores y encargados de despacho de las 14 escuelas de la Zona Escolar 050</p><p><b>Asunto:</b> Obsequio Navideño 2026 para el personal de la zona</p>
+  <h1>Obsequio Navideño 2026</h1>
+  <p>La Supervisión Escolar de la Zona 050 obsequiará una pantalla de 40 pulgadas a una persona del personal de la zona. La entrega será el <b>viernes 18 de diciembre de 2026</b> en la Supervisión. Recibirá el obsequio quien tenga el número afortunado, que se sacará de una tómbola con los directores como testigos.</p>
+  <h2>El obsequio</h2>
+  <div class="pr"><img src="../tlamatini-aula/img/obsequio-tv.jpg" alt=""><div><p>El obsequio es una <b>pantalla Insignia de 40" Full HD Smart Fire TV</b> (modelo NS-40F401NA26), nueva y en su caja. Es un reconocimiento de la Supervisión al trabajo de todo el personal durante este año.</p><p>Participar es <b>gratuito</b>: no hay venta de boletos ni cooperación de ningún tipo.</p></div></div>
+  <h2>Quiénes participan y cómo se obtienen los números</h2>
+  <p>Participa <b>todo el personal de la zona</b>: docentes, directivos, ATP y personal de apoyo (${D.personas.length} personas, en el anexo). Cada persona puede juntar hasta <b>6 números</b>, uno por cada día de juego.</p>
+  <table><tr><th>Día de juego</th><th>Fecha</th><th>Se puede obtener hasta</th></tr>${dias.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table>
+  <p>De preferencia, los números se obtienen en <b>Tlamatini Aula</b>:</p>
+  <ol><li>Cada día de juego se esconde un regalito en un apartado distinto de la app. La pista del día llega por WhatsApp.</li>
+   <li>Quien lo encuentra escoge su número de la suerte en un tablero del 001 al ${n3(D.tope)}. En el tablero solo se ve qué números están ocupados, no de quién son.</li>
+   <li>El número queda en «Mis boletos», con su folio y un código QR. Se puede guardar como imagen o compartir.</li></ol>
+  <p class="nota">Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17 de diciembre</b>. La Supervisión le registra el número que elija.</p>
+  <p class="nota">Quien no busque su boleto <b>participa con un solo número</b>, que la Supervisión le asigna automáticamente al cerrar el registro.</p>
+  <p>La Supervisión también podrá dar boletos adicionales a quienes más aprovechen Tlamatini Aula. La cantidad y el criterio se informarán más adelante.</p>
+  <h2>Entrega: viernes 18 de diciembre</h2>
+  <p>La entrega será el <b>viernes 18 de diciembre de 2026 en la Supervisión Escolar</b>, en Camalú, con los directores como testigos. La hora se confirmará por WhatsApp.</p>
+  <ol><li>Ese día por la mañana, ya cerrado el registro, se imprimen solo los números que se obtuvieron.</li><li>Cada número va en una ficha con su folio y un código QR. Al escanearlo con cualquier celular aparece el nombre de quien lo tiene.</li>
+   <li>Las fichas se doblan y se depositan en una tómbola frente a los directores.</li><li>Se saca una ficha y se escanea su QR frente a todos. Se confirma con el listado de números por escuela, que los directores reciben impreso.</li></ol>
+  <h2>Lo que se pide a cada dirección</h2>
+  <ol><li><b>Validar a su personal.</b> Revise en el anexo la lista de su escuela y avise a la Supervisión, <b>antes del jueves 10 de diciembre</b>, si falta alguien, si alguien ya no labora ahí o si un nombre está mal escrito.</li>
+   <li><b>Compartir la pista del día</b> en el grupo de WhatsApp de su escuela, del jueves 10 al jueves 17.</li>
+   <li><b>Apoyar a quien no use la app.</b> Informe a la Supervisión su nombre y el número que elija, a más tardar el jueves 17.</li>
+   <li><b>Asistir como testigo</b> a la entrega del viernes 18 en la Supervisión.</li></ol>
+  <p>Solo se registra el nombre, la escuela y el número de cada participante.</p>
+  <div class="fi"><p>Atentamente</p><p><i>«Responsabilidad y superación»</i></p><div class="l"></div><p><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>
+  <div class="anexo"><div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Anexo · Personal participante por escuela</b><small>Obsequio Navideño 2026 · Para validar por cada dirección: marque ✓ si es correcto, o anote la corrección</small></div></div>
+   ${orden.map(g => `<div class="esc"><h3>${esc(g.e)} · ${g.L.length} ${g.L.length === 1 ? 'persona' : 'personas'}</h3><table><tr><th>#</th><th>Nombre</th><th>Función</th><th>Validación</th></tr>
+    ${g.L.map((p, i) => `<tr><td class="n">${i + 1}</td><td>${esc(p.nombre)}</td><td>${esc(p.funcion || '')}</td><td class="v"></td></tr>`).join('')}</table></div>`).join('')}
+   <p style="margin-top:3mm"><b>¿Falta alguien?</b> Anote su nombre y función y envíelo a la Supervisión antes del jueves 10 de diciembre.</p></div></div>`;
+  setTimeout(() => window.print(), 500); }
 
 if (!DEMO && !(cfg && cfg.s && cfg.k)) $('#app').innerHTML = `<div class="card"><h3>Abra primero Tequio</h3><p>Esta página usa el enlace de Supervisión que se guarda en este equipo al abrir Tequio. Abra Tequio con su enlace y después vuelva aquí.</p><p><a class="btn p" href="./" style="text-decoration:none">Ir a Tequio</a></p></div>`;
 else cargar();

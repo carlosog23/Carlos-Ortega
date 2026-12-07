@@ -686,6 +686,7 @@ const ACCIONES = {
   obsAnular: (yo, d) => { soloAdmin_(yo); const b = buscar_('obn', String(d.folio || '')); if (!b) throw new Error('No se encontró ese folio.');
     b.estado = 'anulado'; b.por = yo.nombre; guardar_('obn', b); bitacora_('obsequio', b.persona, [], 'Obsequio navideño', yo.nombre + ' anuló el número ' + b.num + ' (' + b.id + ') de ' + b.nombre); return obsDatos_(); },
   obsEnviarListas: (yo) => { soloAdmin_(yo); return obsEnviarListas_(yo); },
+  obsAutomaticos: (yo) => { soloAdmin_(yo); return obsAutomaticos_(yo); },
   /* ---- Censo por lluvias y trabajo a distancia (solo la Supervisión) ---- */
   llDatos: (yo) => { if (yo.rol === 'director') return llDatosDir_(yo); soloAdmin_(yo); return llDatos_(); },
   llValidarDir: (yo, d) => { if (yo.rol !== 'director') throw new Error('Esta validación la hace la dirección de la escuela.'); const cct = cctDe_(yo), o = buscar_('llc', String(d.id || ''));
@@ -7477,7 +7478,8 @@ const LL_PUBLICAS = {
    La pantalla se entrega el viernes 18 de diciembre a quien tenga el número afortunado, sacado de una tómbola.
    Solo se guarda nombre, escuela, número, día y folio. Nada de esto es una venta: el boleto es gratuito.
    dia: el día de juego (AAAA-MM-DD) o 'extra' (boleto adicional que da la Supervisión).
-   tipo: app (lo tomó en la app) | supervision (lo registró la Supervisión por quien no pudo entrar). estado: '' o 'anulado'. */
+   tipo: app (lo tomó en la app) | supervision (lo registró la Supervisión por quien no pudo entrar) | automatico. estado: '' o 'anulado'.
+   Quien no buscó su boleto participa solo con 1: al cerrar el registro (después del jueves 17) se le asigna un número libre al azar (dia 'auto'). */
 const OBS_DIAS = [
   { d: '2026-12-10', hasta: '2026-12-14', v: 'dinamicas', n: 'Dinámicas y juegos' },
   { d: '2026-12-11', hasta: '2026-12-14', v: 'libros', n: 'Libros de texto' },
@@ -7553,6 +7555,15 @@ function obsAsignar_(yo, d) { const h = hoy_(); if (h > OBS_CIERRE) throw new Er
   bitacora_('obsequio', p.id, [], 'Obsequio navideño', yo.nombre + ' registró el número ' + b.num + ' (' + b.id + ') de ' + p.nombre);
   return obsDatos_(); }
 const OBS_FILA_ = (cols, th) => '<tr>' + cols.map(c => '<' + (th ? 'th' : 'td') + ' style="border:1px solid #E4D8C3;padding:6px 8px;text-align:left' + (th ? ';background:#EEF3FA' : '') + '">' + c + '</' + (th ? 'th' : 'td') + '>').join('') + '</tr>';
+/* Al cerrar el registro: a quien no tiene ningún número se le asigna uno libre al azar (participa solo con ese) */
+function obsAutomaticos_(yo) { if (hoy_() <= OBS_CIERRE) throw new Error('Los números automáticos se asignan cuando cierra el registro, después del ' + fechaLarga_(OBS_CIERRE) + '.');
+  const vivos = obsVivos_(), con = {}, oc = {}; vivos.forEach(b => { con[b.persona] = 1; oc[+b.num] = 1; });
+  const sin = obsParticipantes_().filter(p => !con[p.id]), tope = obsTope_(), libres = [];
+  for (let n = 1; n <= tope; n++) if (!oc[n]) libres.push(n);
+  if (sin.length > libres.length) throw new Error('No alcanzan los números libres del tablero (' + libres.length + ' libres, ' + sin.length + ' personas sin número). Amplíe el tablero a 800.');
+  const hechos = sin.map(p => { const i = Math.floor(Math.random() * libres.length), n = libres.splice(i, 1)[0]; return obsCrear_(p, 'auto', n, 'automatico', yo.nombre); });
+  if (hechos.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' asignó ' + hechos.length + ' número(s) automático(s) a quien no buscó su boleto');
+  return Object.assign(obsDatos_(), { automaticos: hechos.length }); }
 function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
   ps.forEach(p => { (grupos[p.cct] = grupos[p.cct] || []).push(p); });
   Object.keys(grupos).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
