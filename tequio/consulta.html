@@ -83,6 +83,7 @@ const hora12 = h => { if (!h) return ''; let [a, b] = h.split(':').map(Number); 
 const H = new URLSearchParams(location.hash.slice(1));
 const CODIGO = (H.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const SERVIDOR = H.get('s') || '';
+const PERSONA = H.get('p') || '';   // desde Tequio (dirección): el nombre ya viene elegido
 const DEMO = H.has('demo') && !!window.CNS_DEMO;   // consulta.html#demo: ejemplo con datos ficticios, no se guarda nada
 let C = null, R = {};   // consulta y respuestas en curso
 
@@ -117,7 +118,7 @@ const asisP = () => C.preguntas.find(p => p.tipo === 'asistencia');
 const va = () => { const a = asisP(); return !a || R[a.k] === 'Sí'; };
 
 function pintar() {
-  const z = C.zona, a = asisP();
+  const z = C.zona, a = asisP(), fijo = PERSONA ? C.participantes.find(p => p.id === PERSONA) : null;
   let n = 1;
   const cuando = [C.fecha ? '📅 ' + fLarga(C.fecha) : '', C.hora ? '🕐 ' + hora12(C.hora) : '', C.lugar ? '📍 ' + C.lugar : ''].filter(Boolean);
   let h = `<header>${z.logoZona ? `<img src="${esc(z.logoZona)}" alt="">` : ''}
@@ -126,7 +127,8 @@ function pintar() {
     ${C.descripcion ? `<div class="desc">${esc(C.descripcion)}</div>` : ''}</header>`;
   if (!C.abierta) { $('#raiz').innerHTML = h + '<div class="card msg">Esta consulta ya cerró y no recibe respuestas.<br>Si necesita cambiar algo, comuníquese con la Supervisión.</div>'; return; }
   h += `<div id="form"><div class="card"><div class="paso">Paso ${n++}</div><h2>¿Quién es usted?</h2>
-    <select id="persona"><option value="">Elija su nombre…</option>${C.participantes.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${p.d ? ' — ' + esc(p.d) : ''}</option>`).join('')}</select>
+    ${fijo ? `<select id="persona" disabled><option value="${esc(fijo.id)}" selected>${esc(fijo.n)}${fijo.d ? ' — ' + esc(fijo.d) : ''}</option></select>`
+      : `<select id="persona"><option value="">Elija su nombre…</option>${C.participantes.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${p.d ? ' — ' + esc(p.d) : ''}</option>`).join('')}</select>`}
     <div class="privado">🔒 Su respuesta es privada: solo la ve la Supervisión. Nadie más ve lo que contestó.</div></div>`;
   if (a) h += `<div class="card"><div class="paso">Paso ${n++}</div><h2>${esc(a.t)}</h2><div class="dos">
     <button type="button" class="btn-op" data-asi="Sí">Sí, ahí estaré</button><button type="button" class="btn-op no" data-asi="No">No podré asistir</button></div></div>`;

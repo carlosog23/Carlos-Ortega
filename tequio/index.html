@@ -1288,7 +1288,7 @@ function pestanas() {
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
 }
 function pestanasTodas() {
-  if (esDirector()) return [['agenda', 'Agenda', 'i-cal'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
+  if (esDirector()) return [['agenda', 'Agenda', 'i-cal'], ['consultas', 'Consultas', 'i-chk'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
   const l = [['agenda', 'Agenda', 'i-cal'], ['videollamadas', 'Videollamadas', 'i-video'], ['pendientes', 'Tablón', 'i-pend'], ['acuerdos', 'Acuerdos', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['insumos', 'Insumos para Tlamatini', 'i-tlm'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['seguimiento', 'Seguimiento', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['asistencia', 'Asistencia', 'i-chk'], ['campo', 'Revisión en campo', 'i-cam'], ['directorio', 'Directorio', 'i-dir']];
   l.push(['personal', 'Personal', 'i-dir']);
   l.push(['oficios', 'Oficios', 'i-lapiz']);
@@ -1401,7 +1401,7 @@ function pintar() {
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n ? '#0D2266' : '#1F3A6B'; pintar(); });
   if ($('#b-instalar')) $('#b-instalar').onclick = tqInstalar;
   $('#velo-lat').onclick = () => $('#marco').classList.remove('lat-abierta');
-  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
+  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; CNSD = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = 'agenda'; try { localStorage.setItem('tequio.tab', 'agenda'); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
   ({ herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
@@ -7507,7 +7507,54 @@ function llActivarModal(fecha, cctSolo) {
     const r = await conCarga(() => api('llActivar', d)); if (!r) return; LLD = { censo: r.censo, act: r.activaciones }; vLluvias(); aviso('<b>Trabajo a distancia activado.</b> Avisados: ' + esc(r.avisados) + '.', 'ok', 8000); };
 }
 
+/* ---- Consultas que le tocan a un director: las contesta con el mismo formulario del enlace, ya con su nombre ---- */
+const CNSD_VER = 119;
+let CNSD = null;
+async function cnsdCargar() {
+  try { const r = await api('cnsMias', {}); CNSD = { lista: r.cns || [] }; }
+  catch (e) { CNSD = { error: e.message }; }
+  if (vista.tab === 'consultas') vConsultas();
+}
+function vConsultasDir() {
+  const cab = `<div class="titulo-vista"><h1>Consultas</h1><div class="acciones"><button class="boton sec" id="cnd-act">Actualizar</button></div></div>`;
+  const pie = '<p class="peq mudo">🔒 Sus respuestas son privadas: solo las ve la Supervisión. Si se equivoca, vuelva a entrar y envíe de nuevo; se guarda la última.</p>';
+  if (cfg && cfg.demo && !CNSD && window.CNS_DEMO) {
+    const c = CNS_DEMO.consulta;
+    CNSD = { lista: [{ id: 'demo', titulo: c.titulo, descripcion: c.descripcion, fecha: c.fecha, hora: c.hora, lugar: c.lugar, cierre: c.cierre, abierta: true, contesto: '', enlace: new URL('consulta.html#demo', location.href).href }] };
+  }
+  if (!(cfg && cfg.demo) && (S.version || 0) < CNSD_VER) {
+    $('#vista').innerHTML = cab + '<div class="tarjeta pad"><p style="margin:0">La Supervisión está actualizando Tequio. Muy pronto verá aquí las consultas que le toque contestar.</p></div>';
+    $('#cnd-act').onclick = () => location.reload();
+    return;
+  }
+  if (!CNSD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando sus consultas…</div>'; cnsdCargar(); return; }
+  const act = () => { $('#cnd-act').onclick = () => { CNSD = null; vConsultas(); }; };
+  if (CNSD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><p style="margin:0">${esc(CNSD.error)}</p></div>`; act(); return; }
+  const pend = CNSD.lista.filter(c => c.abierta && !c.contesto), resto = CNSD.lista.filter(c => !(c.abierta && !c.contesto));
+  const tarjeta = c => {
+    const cuando = cnsCuando(c);
+    const est = c.contesto ? `<span class="chip ok">Ya contestó</span> <span class="peq mudo">el ${esc(fechaLarga(String(c.contesto).slice(0, 10)))}</span>`
+      : c.abierta ? `<span class="chip aviso">Pendiente de contestar</span>${c.cierre ? ` <span class="peq mudo">antes del ${esc(fechaLarga(c.cierre))}</span>` : ''}`
+      : '<span class="chip">Cerrada</span> <span class="peq mudo">no se contestó</span>';
+    const btn = c.abierta ? `<a class="boton${c.contesto ? ' sec' : ''}" href="${esc(c.enlace)}" target="_blank" rel="noopener">${c.contesto ? 'Cambiar mi respuesta' : 'Contestar'}</a>` : '';
+    return `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><div style="font-size:18px;font-weight:700">${esc(c.titulo)}</div>
+        ${cuando ? `<div class="peq mudo" style="margin-top:2px">${esc(cuando)}</div>` : ''}
+        ${c.descripcion ? `<p class="peq" style="margin:8px 0 0;white-space:pre-line">${esc(c.descripcion)}</p>` : ''}
+        <div style="margin-top:8px">${est}</div></div>
+      ${btn ? `<div style="align-self:center">${btn}</div>` : ''}</div></div>`;
+  };
+  let h = cab;
+  if (!CNSD.lista.length) h += '<div class="tarjeta vacio">Por ahora no tiene consultas. Cuando la Supervisión le envíe una, aparecerá aquí.</div>';
+  else {
+    if (pend.length) h += `<h2 style="font-size:18px;margin:4px 0 10px">Por contestar (${pend.length})</h2>` + pend.map(tarjeta).join('');
+    if (resto.length) h += `<h2 style="font-size:18px;margin:16px 0 10px">${pend.length ? 'Las demás' : 'Sus consultas'}</h2>` + resto.map(tarjeta).join('');
+    h += pie;
+  }
+  $('#vista').innerHTML = h; act();
+}
 function vConsultas() {
+  if (esDirector()) return vConsultasDir();
   if (!esMesa()) { vista.tab = 'agenda'; return pintar(); }
   const cab = `<div class="titulo-vista"><h1>Consultas</h1><div class="acciones">${esAdmin() && CNS && !CNS.error && !(cfg && cfg.demo) ? `<button class="boton" id="cn-nueva">${ico('i-mas')}Nueva consulta</button>` : ''}</div></div>`;
   // Demostración: la posada con personas y respuestas ficticias (consulta-demo.js)

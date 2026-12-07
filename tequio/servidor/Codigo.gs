@@ -281,7 +281,7 @@ const NOMBRES = { obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla:
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 118;   // v118: Obsequio Navideño 2026 (números en Tlamatini Aula, registro y tómbola en Tequio)
+const VERSION = 119;   // v119: los directores ven en Tequio (Agenda → Consultas) las consultas donde aparecen
   // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
   //   // v116: clases a distancia en una o varias escuelas completas por una contingencia (inundación, daño en el edificio…): avisa a todo su personal y a la dirección
   //   // v115: los correos de Tlamatini Aula que no alcanzan la cuota del día salen solos al día siguiente a las 6:00
@@ -661,7 +661,7 @@ function doPost(e) {
 }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
 const SIN_BLOQUEO = ['obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
@@ -5218,7 +5218,39 @@ function cnsPublica_(c, todas, yo) {
   if (!yo || yo.rol !== 'admin') delete o.acceso;
   return o;
 }
+// Lo que ve un director: las consultas donde aparece. Se le reconoce por su nombre; si la lista es de una persona
+// por escuela (p. ej. «Directores de la zona»), también por el nombre de su escuela.
+function cnsNorm_(s) {
+  let t = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  for (let i = 0; i < 3; i++) t = t.replace(/^(mtr[oa]|maestr[oa]|profr?a?|prof|lic|ing|dr|dra)\.?\s+/, '');
+  return t.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function cnsMiPersona_(c, d) {
+  const l = Array.isArray(c.participantes) ? c.participantes : [];
+  const n = cnsNorm_(d.nombre), e = cnsNorm_(d.escuela);
+  let p = n ? l.find(x => cnsNorm_(x.n) === n) : null;
+  if (!p && e) {
+    const deEsc = l.filter(x => cnsNorm_(x.d) === e);
+    const unaPorEscuela = l.length && new Set(l.map(x => cnsNorm_(x.d))).size === l.length;
+    if (deEsc.length === 1 && unaPorEscuela) p = deEsc[0];
+  }
+  return p || null;
+}
 Object.assign(ACCIONES, {
+  cnsMias: (yo) => {
+    const d = leer_('dir').find(x => x.id === yo.contacto && x.tipo === 'director');
+    if (!d) throw new Error('Su usuario no está ligado a una escuela. Avise a la Supervisión.');
+    const todas = leer_('cnr');
+    const cns = leer_('cns').filter(c => c.estado !== 'archivada').map(c => {
+      const p = cnsMiPersona_(c, d);
+      if (!p) return null;
+      const r = todas.find(x => x.id === c.id + '|' + p.id);
+      return { id: c.id, titulo: c.titulo, descripcion: c.descripcion, fecha: c.fecha, hora: c.hora, lugar: c.lugar, cierre: c.cierre, creado: c.creado,
+        abierta: c.estado === 'abierta' && !cnsCerradaPorFecha_(c), persona: p.n, escuela: p.d,
+        contesto: r && r.fecha ? (r.actualizado || r.fecha) : '', enlace: cnsEnlace_(c) + '&p=' + encodeURIComponent(p.id) };
+    }).filter(Boolean).sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+    return { cns: cns };
+  },
   cnsDatos: (yo) => {
     soloMesa_(yo);
     const todas = leer_('cnr');
