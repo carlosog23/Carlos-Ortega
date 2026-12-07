@@ -150,9 +150,14 @@ async function acceso() {
     if (en && !en.anulado && en.gen === ACC.generacion && en.vence >= hoy()) return true; }
   return false;
 }
+/* Si el teléfono se usó antes con el enlace de otra persona, el nombre guardado se quedaba con el de ella.
+   Cuando el enlace es de otra persona (otro correo), se pone el nombre y correo del enlace; los grupos y alumnos no se tocan. */
+function docenteDelEnlace(p) { if (!p || !p.correo) return; const c = String(p.correo).trim().toLowerCase(), ant = String(D.docente.correo || "").trim().toLowerCase();
+  if (ant === c) return; const n = [p.trato, p.nombre].filter(Boolean).join(" ");
+  if (ant || (D.docente.nombre && n && D.docente.nombre !== n)) { D.docente.nombre = n || D.docente.nombre; D.docente.correo = p.correo; guardar(); } }
 async function tlpValidar(tok) { const srv = ACC && ACC.tequio; let j = null;
   if (srv && navigator.onLine !== false) { try { const r = await fetch(srv, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "tlpPerfil", datos: { tok } }) }); j = await r.json(); } catch (e) { j = null; } }
-  if (j && j.ok && Array.isArray(j.escuelas)) { localStorage.setItem("tlm-yo", JSON.stringify({ persona: j.persona, escuelas: j.escuelas, fecha: j.fecha })); return true; }
+  if (j && j.ok && Array.isArray(j.escuelas)) { localStorage.setItem("tlm-yo", JSON.stringify({ persona: j.persona, escuelas: j.escuelas, fecha: j.fecha })); docenteDelEnlace(j.persona); return true; }
   if (j && !j.ok && /anulado|no es v[aá]lido|vigente/i.test(j.mensaje || j.error || "")) { localStorage.removeItem("tlp-token"); return false; }
   return !!LS("tlm-yo"); }
 
