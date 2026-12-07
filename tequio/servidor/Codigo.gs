@@ -7514,7 +7514,7 @@ function obsParticipantes_() {
     const funciones = tlpActivas_(t).map(x => x.funcion).filter(Boolean).filter((f, i, l) => l.indexOf(f) === i).join(', ');
     const escDe = cct => { const r = dir.find(x => x.cct === cct) || {}; return r.escuela ? String(r.escuela) : (/^02FIZ/i.test(cct) ? 'Supervisión Escolar Zona 050' : cct); }, vistos = {};
     // Todas sus plazas (doble plaza): solo para el listado de validación; participa una sola vez
-    const plazas = tlpActivas_(t).filter(x => !vistos[x.cct] && (vistos[x.cct] = 1)).map(x => ({ cct: x.cct, escuela: escDe(x.cct), funcion: tlpActivas_(t).filter(y => y.cct === x.cct).map(y => y.funcion).filter(Boolean).join(', ') }));
+    const plazas = tlpActivas_(t).filter(x => !vistos[x.cct] && (vistos[x.cct] = 1)).map(x => ({ cct: x.cct, escuela: escDe(x.cct), funcion: tlpActivas_(t).filter(y => y.cct === x.cct).map(y => y.funcion).filter(Boolean).filter((f, i, l) => l.indexOf(f) === i).join(', ') }));
     return { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: escDe(p.cct), funcion: funciones, apoyo: apoyo, plazas: plazas };
   }).sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
 function obsQuien_(d) {

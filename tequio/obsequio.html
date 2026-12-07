@@ -257,6 +257,7 @@ ENL.imprimir = () => {
 function comunicado() { const G = {};
   /* Doble plaza: la persona aparece en cada centro de trabajo para validarla, aunque participa una sola vez */
   D.personas.forEach(p => (p.plazas && p.plazas.length ? p.plazas : [{ cct: p.cct, escuela: p.escuela, funcion: p.funcion }]).forEach(z => (G[z.cct] = G[z.cct] || { e: z.escuela, L: [] }).L.push(Object.assign({}, p, { funcion: z.funcion, otra: (p.plazas || []).filter(o => o.cct !== z.cct).map(o => o.escuela).join(', ') }))));
+  const sinT = n => n.replace(/^(Mtr[oa]|C)\.\s*/, ''); Object.values(G).forEach(g => g.L.sort((a, b) => sinT(a.nombre).localeCompare(sinT(b.nombre), 'es')));
   const orden = Object.values(G).sort((a, b) => (/Supervisi/.test(a.e) ? 1 : 0) - (/Supervisi/.test(b.e) ? 1 : 0) || a.e.localeCompare(b.e, 'es'));
   const hoy = new Date(), MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const dias = [['Día 1','Jueves 10 de diciembre','Lunes 14 de diciembre'],['Día 2','Viernes 11 de diciembre','Lunes 14 de diciembre'],['Día 3','Lunes 14 de diciembre','Ese mismo día'],['Día 4','Martes 15 de diciembre','Ese mismo día'],['Día 5','Miércoles 16 de diciembre','Ese mismo día'],['Día 6','Jueves 17 de diciembre','Ese mismo día']];
