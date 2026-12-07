@@ -207,6 +207,9 @@ const HOJAS = {
   // Censo por lluvias: el docente se inscribe desde Tlamatini Aula con su enlace personal (id = id del trabajador). escuelas: [{ cct, escuela, turno }]
   // estado: '' (por validar), 'validado' o 'no' (no procede). Lo valida la Supervisión con la dirección; si no procede, no entra en los avisos.
   // dir: la validación de cada dirección { cct: { e: 'si' | 'no', nota, por, f } }; primero valida la dirección y después la Supervisión
+  // Obsequio Navideño 2026 (v118): los números que junta el personal en Tlamatini Aula. Solo nombre, escuela, número, día y folio.
+  // dia: AAAA-MM-DD o 'extra'; tipo: app | supervision; estado: '' o 'anulado'
+  obn: ['id', 'num', 'persona', 'nombre', 'escuela', 'cct', 'dia', 'tipo', 'estado', 'creado', 'por'],
   llc: ['id', 'nombre', 'escuelas', 'comunidad', 'motivos', 'detalle', 'tiempo', 'celular', 'correo', 'activo', 'creado', 'actualizado', 'estado', 'nota', 'validadoPor', 'validado', 'dirVal'],
   // Trabajo a distancia por lluvia: solo la Supervisión lo activa. ccts: [] = todo el censo. personas: [{ id, nombre, ccts, escuelas, comunidad, celular, correo, enterado, modos, forma }]
   // turno: '' (todos), 'M' (solo matutino) o 'V' (solo vespertino); las escuelas de tiempo completo o sin turno registrado entran en ambos
@@ -274,11 +277,12 @@ const HOJAS = {
   tra: ['id', 'tipo', 'asunto', 'persona', 'cct', 'instancia', 'oficioId', 'folio', 'fechaInicio', 'estado', 'proxima', 'responsable', 'notas', 'historial', 'creadoPor', 'creado', 'actualizado', 'cerrado'],
   pen: ['id', 'titulo', 'detalle', 'prioridad', 'categoria', 'cct', 'limite', 'estado', 'confidencial', 'respuestas', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'atendido', 'atendidoPor', 'visto', 'editado']
 };
-const NOMBRES = { llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
+const NOMBRES = { obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 117;   // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
+const VERSION = 118;   // v118: Obsequio Navideño 2026 (números en Tlamatini Aula, registro y tómbola en Tequio)
+  // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
   //   // v116: clases a distancia en una o varias escuelas completas por una contingencia (inundación, daño en el edificio…): avisa a todo su personal y a la dirección
   //   // v115: los correos de Tlamatini Aula que no alcanzan la cuota del día salen solos al día siguiente a las 6:00
   //   // v114: cuadernillos para contingencias (lluvia, frío, calor, contingencia o trabajo a distancia), con enfoque, PDA del programa y hasta 10 días
@@ -625,6 +629,11 @@ function doPost(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { return json_(Object.assign({ ok: true }, LL_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
     }
+    // Obsequio Navideño 2026: el personal toma su número en Tlamatini Aula con su enlace personal
+    if (OBS_PUBLICAS[q.accion]) {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { return json_(Object.assign({ ok: true }, OBS_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
+    }
     // XIII Congreso Seccional (SNTE Sección 2): el ponente envía su propuesta desde el QR, sin enlace personal
     if (q.accion === 'cgpEnviar') {
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -655,7 +664,7 @@ function doPost(e) {
 const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -664,6 +673,19 @@ const MAX_MB = 20;
 const MODULOS_VALIDOS = ['pendientes', 'acuerdos', 'evidencias', 'sisat', 'eia', 'cte', 'seguimiento', 'personal', 'oficios', 'permisos', 'herramientas', 'finanzas', 'videollamadas', 'campo', 'correos', 'relweb', 'asistencia', 'consultas', 'comite'];
 
 const ACCIONES = {
+  /* ---- Obsequio Navideño 2026 (solo la Supervisión) ---- */
+  obsDatos: (yo) => { soloAdmin_(yo); return obsDatos_(); },
+  obsAsignar: (yo, d) => { soloAdmin_(yo); return obsAsignar_(yo, d); },
+  obsExtras: (yo, d) => { soloAdmin_(yo); const p = obsParticipantes_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
+    const n = Math.max(0, Math.min(10, parseInt(d.n, 10) || 0)), ya = obsVivos_().filter(b => b.persona === p.id && b.dia === 'extra').length;
+    if (n < ya) throw new Error(p.nombre + ' ya escogió ' + ya + ' boleto(s) adicional(es); no se puede bajar de ahí.');
+    const ex = obsExtras_(); if (n) ex[p.id] = n; else delete ex[p.id]; obsPropPon_('obsExtras', ex); return obsDatos_(); },
+  obsTope: (yo, d) => { soloAdmin_(yo); const t = +d.tope === 800 ? 800 : 650;
+    if (t < obsTope_() && obsVivos_().some(b => +b.num > t)) throw new Error('Ya hay números arriba del ' + t + '; el tablero se queda en ' + obsTope_() + '.');
+    obsPropPon_('obsTope', t); return obsDatos_(); },
+  obsAnular: (yo, d) => { soloAdmin_(yo); const b = buscar_('obn', String(d.folio || '')); if (!b) throw new Error('No se encontró ese folio.');
+    b.estado = 'anulado'; b.por = yo.nombre; guardar_('obn', b); bitacora_('obsequio', b.persona, [], 'Obsequio navideño', yo.nombre + ' anuló el número ' + b.num + ' (' + b.id + ') de ' + b.nombre); return obsDatos_(); },
+  obsEnviarListas: (yo) => { soloAdmin_(yo); return obsEnviarListas_(yo); },
   /* ---- Censo por lluvias y trabajo a distancia (solo la Supervisión) ---- */
   llDatos: (yo) => { if (yo.rol === 'director') return llDatosDir_(yo); soloAdmin_(yo); return llDatos_(); },
   llValidarDir: (yo, d) => { if (yo.rol !== 'director') throw new Error('Esta validación la hace la dirección de la escuela.'); const cct = cctDe_(yo), o = buscar_('llc', String(d.id || ''));
@@ -7449,6 +7471,101 @@ const LL_PUBLICAS = {
     if (forma.length < 15) throw new Error('Describa en unas líneas lo que trabajará con su grupo.');
     p.enterado = ahora_(); p.modos = modos; p.forma = forma; guardar_('lla', a); return { aviso: llPublico_(a, t.id) }; }
 };
+/* ===================== Obsequio Navideño 2026 · Zona 050 (v118) =====================
+   Todo el personal de la zona (menos el Supervisor) junta números gratis en Tlamatini Aula: cada día de juego el «regalito»
+   se esconde en un apartado distinto de la app; quien lo encuentra escoge su número en el tablero (001 a 650, u 800).
+   La pantalla se entrega el viernes 18 de diciembre a quien tenga el número afortunado, sacado de una tómbola.
+   Solo se guarda nombre, escuela, número, día y folio. Nada de esto es una venta: el boleto es gratuito.
+   dia: el día de juego (AAAA-MM-DD) o 'extra' (boleto adicional que da la Supervisión).
+   tipo: app (lo tomó en la app) | supervision (lo registró la Supervisión por quien no pudo entrar). estado: '' o 'anulado'. */
+const OBS_DIAS = [
+  { d: '2026-12-10', hasta: '2026-12-14', v: 'dinamicas', n: 'Dinámicas y juegos' },
+  { d: '2026-12-11', hasta: '2026-12-14', v: 'libros', n: 'Libros de texto' },
+  { d: '2026-12-14', hasta: '2026-12-14', v: 'mjCalendario', n: 'Calendario escolar' },
+  { d: '2026-12-15', hasta: '2026-12-15', v: 'estudio', n: 'Mi actualización profesional' },
+  { d: '2026-12-16', hasta: '2026-12-16', v: 'herramientasT', n: 'Herramientas de Tlami' },
+  { d: '2026-12-17', hasta: '2026-12-17', v: 'ajustes', n: 'Ajustes y respaldo' }];
+const OBS_CIERRE = '2026-12-17';   // último día para registrar por quien no pudo entrar y para escoger boletos adicionales
+const OBS_ENTREGA = '2026-12-18';
+const OBS_PREMIO = 'Pantalla Insignia de 40" Full HD Smart Fire TV';
+const obsProp_ = (k, def) => { try { const v = PropertiesService.getScriptProperties().getProperty(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
+const obsPropPon_ = (k, v) => PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(v));
+const obsTope_ = () => obsProp_('obsTope', 650) === 800 ? 800 : 650;
+const obsExtras_ = () => obsProp_('obsExtras', {});   // { idTrabajador: cuántos boletos adicionales }
+const obsNum_ = n => ('000' + n).slice(-3);
+const obsVivos_ = () => leer_('obn').filter(b => b.estado !== 'anulado');
+/* Participa todo el personal activo con plaza en la zona, menos el Supervisor */
+const obsEsSup_ = t => tlpActivas_(t).some(p => /supervis/i.test(String(p.funcion || '')));
+function obsParticipantes_() {
+  const dir = leer_('dir').filter(c => c.tipo === 'director');
+  return leer_('trb').filter(t => t.estado !== 'baja' && tlpActivas_(t).length && !obsEsSup_(t)).map(t => {
+    const p = tlpActivas_(t)[0], c = dir.find(r => r.cct === p.cct) || {}, apoyo = tlpTrato_(t) === 'C.';
+    const funciones = tlpActivas_(t).map(x => x.funcion).filter(Boolean).filter((f, i, l) => l.indexOf(f) === i).join(', ');
+    return { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: c.escuela ? String(c.escuela) : (/^02FIZ/i.test(p.cct) ? 'Supervisión Escolar Zona 050' : p.cct), funcion: funciones, apoyo: apoyo };
+  }).sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
+function obsQuien_(d) {
+  const v = tlpVigente_(d.tok); if (!v) throw new Error('Para participar abra Tlamatini Aula con su enlace personal de la zona.');
+  const t = leer_('trb').find(r => r.id === v.id); if (!t) throw new Error('No se encontraron sus datos en el Personal de la zona.');
+  const p = obsParticipantes_().find(x => x.id === t.id); if (!p) throw new Error('Su plaza no aparece en el personal participante. Coméntelo con su dirección.');
+  return p; }
+/* Días que esta persona todavía puede tomar hoy (sin decir en qué apartado se esconden los días que aún no llegan) */
+function obsAbiertos_(p, mios) { const h = hoy_();
+  return OBS_DIAS.filter(x => h >= x.d && h <= x.hasta && !mios.some(b => b.dia === x.d)).map(x => ({ dia: x.d, v: x.v, hasta: x.hasta })); }
+function obsExtrasDe_(id, mios) { return Math.max(0, (parseInt(obsExtras_()[id], 10) || 0) - mios.filter(b => b.dia === 'extra').length); }
+function obsPublico_(b) { return { folio: b.id, num: b.num, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, creado: b.creado }; }
+function obsEstado_(p) { const todos = obsVivos_(), mios = todos.filter(b => b.persona === p.id), h = hoy_();
+  return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA,
+    ocupados: todos.map(b => +b.num), mios: mios.map(obsPublico_).sort((a, b) => String(a.creado).localeCompare(String(b.creado))),
+    abiertos: obsAbiertos_(p, mios), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
+/* Aparta el número: valida el día, que esté libre y que la persona no tenga ya el de ese día */
+function obsCrear_(p, dia, num, tipo, por) {
+  const tope = obsTope_(); num = parseInt(num, 10);
+  if (!(num >= 1 && num <= tope)) throw new Error('Escoja un número del 001 al ' + obsNum_(tope) + '.');
+  const todos = leer_('obn'), vivos = todos.filter(b => b.estado !== 'anulado');
+  if (vivos.some(b => +b.num === num)) throw new Error('El ' + obsNum_(num) + ' ya está ocupado. Escoja otro.');
+  if (dia !== 'extra' && vivos.some(b => b.persona === p.id && b.dia === dia)) throw new Error('Ya tiene su número de ese día.');
+  const b = { id: 'ZE050-R-' + ('0000' + (todos.length + 1)).slice(-4), num: obsNum_(num), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: dia, tipo: tipo, estado: '', creado: ahora_(), por: por || '' };
+  guardar_('obn', b); return b; }
+const OBS_PUBLICAS = {
+  obsMio: (d) => obsEstado_(obsQuien_(d)),
+  obsTomar: (d) => { const p = obsQuien_(d), mios = obsVivos_().filter(b => b.persona === p.id); let dia;
+    if (d.extra) { if (hoy_() > OBS_CIERRE) throw new Error('Los boletos adicionales se escogían hasta el ' + fechaLarga_(OBS_CIERRE) + '.');
+      if (!obsExtrasDe_(p.id, mios)) throw new Error('No tiene boletos adicionales por escoger.'); dia = 'extra'; }
+    else { const a = obsAbiertos_(p, mios).find(x => x.dia === String(d.dia || ''));
+      if (!a) throw new Error('Este regalito ya no está disponible. Revise la pista del día.');
+      if (String(d.v || '') !== a.v) throw new Error('Este no es el escondite del día. Siga buscando.'); dia = a.dia; }
+    const b = obsCrear_(p, dia, d.num, 'app', '');
+    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b) }); }
+};
+/* ---- Supervisión ---- */
+function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
+  try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
+  return { hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+    personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
+      return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
+    boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }
+function obsAsignar_(yo, d) { const h = hoy_(); if (h > OBS_CIERRE) throw new Error('El registro cerró el ' + fechaLarga_(OBS_CIERRE) + '.');
+  const p = obsParticipantes_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona entre el personal participante.');
+  const mios = obsVivos_().filter(b => b.persona === p.id); let dia = String(d.dia || '');
+  if (dia === 'extra') { if (!obsExtrasDe_(p.id, mios)) throw new Error('Esa persona no tiene boletos adicionales pendientes. Asígnele uno primero.'); }
+  else { const x = OBS_DIAS.find(z => z.d === dia); if (!x) throw new Error('Elija el día del boleto.'); if (x.d > h) throw new Error('Ese día todavía no llega.'); }
+  const b = obsCrear_(p, dia, d.num, 'supervision', yo.nombre);
+  bitacora_('obsequio', p.id, [], 'Obsequio navideño', yo.nombre + ' registró el número ' + b.num + ' (' + b.id + ') de ' + p.nombre);
+  return obsDatos_(); }
+const OBS_FILA_ = (cols, th) => '<tr>' + cols.map(c => '<' + (th ? 'th' : 'td') + ' style="border:1px solid #E4D8C3;padding:6px 8px;text-align:left' + (th ? ';background:#EEF3FA' : '') + '">' + c + '</' + (th ? 'th' : 'td') + '>').join('') + '</tr>';
+function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
+  ps.forEach(p => { (grupos[p.cct] = grupos[p.cct] || []).push(p); });
+  Object.keys(grupos).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
+    if (!para.length) { env.push({ escuela: esc, n: L.length, enviado: false }); return; }
+    const tabla = '<table style="border-collapse:collapse;width:100%;font-size:14px">' + OBS_FILA_(['#', 'Nombre', 'Función'], true) + L.map((p, i) => OBS_FILA_([i + 1, esc_(p.nombre), esc_(p.funcion || '')])).join('') + '</table>';
+    try { MailApp.sendEmail({ to: para.join(','), subject: 'Obsequio Navideño 2026 · Personal de ' + esc + ' para validar', name: REMITENTE, replyTo: CORREO_SUPERVISION,
+      htmlBody: plantilla_('Obsequio Navideño 2026', '<p>Estimada dirección:</p><p>Para el <b>Obsequio Navideño 2026</b> de la Zona Escolar 050 participa todo el personal de la zona (docentes, directivos, ATP y personal de apoyo). Este es el personal de <b>' + esc_(esc) + '</b> registrado en la Supervisión (' + L.length + ' ' + (L.length === 1 ? 'persona' : 'personas') + '):</p>' + tabla +
+        '<p style="margin-top:14px">Le pedimos <b>revisar la lista</b> y responder a este correo si falta alguien, si alguien ya no labora en la escuela o si un nombre está mal escrito.</p>' +
+        '<p>Los números se obtienen gratis, de preferencia en Tlamatini Aula, del jueves 10 al jueves 17 de diciembre. Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, y se le registra su número.</p><p>La entrega será el viernes 18 de diciembre en la Supervisión, con los directores como testigos.</p>') });
+      env.push({ escuela: esc, n: L.length, enviado: true }); } catch (e) { env.push({ escuela: esc, n: L.length, enviado: false, error: String(e.message || e) }); } });
+  bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' envió a las direcciones el listado del personal para validar');
+  return { envios: env }; }
+
 function llDatos_() { const l = leer_('lla').sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
   return { censo: leer_('llc').filter(o => o.activo).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')), activaciones: l.slice(0, 40) }; }
 const llTurnoDe_ = e => { const t = String((e && e.turno) || '').trim().charAt(0).toUpperCase(); return t === 'M' || t === 'V' ? t : ''; };
