@@ -7628,12 +7628,19 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
   const fl = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DS[f.getDay()] + ' ' + d + ' de ' + MES[m - 1]; };
   const filas = OBS_DIAS.map((x, i) => '<tr><td style="border:1px solid #E4D8C3;padding:8px;vertical-align:top;white-space:nowrap"><b>Día ' + (i + 1) + '</b><br><span style="font-size:13px">' + fl(x.d) + '</span></td><td style="border:1px solid #E4D8C3;padding:8px">' + esc_(OBS_PISTAS[x.v] || '') +
     '<br><span style="font-size:13px;color:#8E1B1B">' + (x.hasta !== x.d ? 'Se puede recuperar hasta el ' + fl(x.hasta) + '.' : 'Solo ese día.') + '</span></td></tr>').join('');
-  return plantilla_('Obsequio Navideño 2026', '<p>' + esc_(nombre) + ':</p><p>La Supervisión Escolar obsequiará una <b>' + esc_(OBS_PREMIO) + '</b> a una persona del personal de la zona. Participar es gratuito.</p>' +
+  const BASE = 'https://carlosog23.github.io/Carlos-Ortega/';
+  return '<div style="background:#F7F1E5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1E2A40"><div style="max-width:600px;margin:0 auto;background:#FFFDF8;border-radius:14px;overflow:hidden;border:1px solid #E4D8C3">' +
+    '<table role="presentation" style="width:100%;background:#1F3A6B;border-bottom:5px solid #C0392B"><tr><td style="padding:16px 0 16px 20px;width:70px"><img src="' + BASE + 'formatos-ppie/img/zona050.png" width="62" height="62" alt="Zona 050" style="display:block;background:#fff;border-radius:50%;padding:3px"></td>' +
+    '<td style="padding:16px 20px;color:#FBF6EC"><div style="font-size:13px;opacity:.85">Supervisión Escolar · Zona 050</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:bold">Obsequio Navideño 2026</div></td></tr></table>' +
+    '<img src="' + BASE + 'tlamatini-aula/img/obsequio-tv.jpg" alt="Pantalla Insignia de 40 pulgadas" width="600" style="display:block;width:100%;height:auto">' +
+    '<div style="padding:22px 24px;font-size:16px;line-height:1.55">' + '<p>' + esc_(nombre) + ':</p><p>La Supervisión Escolar obsequiará una <b>' + esc_(OBS_PREMIO) + '</b> a una persona del personal de la zona. Participar es gratuito.</p>' +
     '<p>Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día se esconde un regalito en un apartado distinto de Tlamatini Aula. Quien lo encuentra escoge su número de la suerte en el tablero. Aquí van <b>las pistas de los 6 días</b>; guarde este correo:</p>' +
     '<table style="border-collapse:collapse;width:100%;font-size:15px">' + filas + '</table>' +
     '<p style="margin-top:14px">El regalito solo aparece a partir de su día. Su número queda en «Mis boletos», con su folio y un código QR.</p>' +
     '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, hasta el jueves 17, y se le registra el número que elija. Quien no busque su boleto participa con un solo número, que se le asigna automáticamente.</p>' +
-    '<p>La entrega será el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!</p>'); }
+    '<p>La entrega será el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!</p>' +
+    '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +
+    '<div style="background:#F1E4CC;padding:12px 24px;font-size:12px;color:#5E5142">Boleto gratuito, sin venta. Las pistas son las mismas para todo el personal de la zona.</div></div></div>'; }
 function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = leer_('trb'), env = [], sin = [], falta = [];
   mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
     if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
