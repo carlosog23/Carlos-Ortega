@@ -7626,7 +7626,7 @@ function mesaAlFinal_(lista) { const usr = leer_('usr'); return lista.map(p => (
 const obsCorreoDe_ = t => [t.correoInst, t.correoPers].map(c => String(c || '').trim()).find(c => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) || '';
 function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const fl = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DS[f.getDay()] + ' ' + d + ' de ' + MES[m - 1]; };
-  const filas = OBS_DIAS.map((x, i) => '<tr><td style="border:1px solid #E4D8C3;padding:8px;vertical-align:top;white-space:nowrap"><b>Día ' + (i + 1) + '</b><br><span style="font-size:13px">' + fl(x.d) + '</span></td><td style="border:1px solid #E4D8C3;padding:8px">' + esc_(OBS_PISTAS[x.v] || '') +
+  const filas = OBS_DIAS.map((x, i) => '<tr><td style="border:1px solid #E4D8C3;padding:8px;vertical-align:top;width:27%"><b>Día ' + (i + 1) + '</b><br><span style="font-size:13px">' + fl(x.d) + '</span></td><td style="border:1px solid #E4D8C3;padding:8px">' + esc_(OBS_PISTAS[x.v] || '') +
     '<br><span style="font-size:13px;color:#8E1B1B">' + (x.hasta !== x.d ? 'Se puede recuperar hasta el ' + fl(x.hasta) + '.' : 'Solo ese día.') + '</span></td></tr>').join('');
   const BASE = 'https://carlosog23.github.io/Carlos-Ortega/';
   return '<div style="background:#F7F1E5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1E2A40"><div style="max-width:600px;margin:0 auto;background:#FFFDF8;border-radius:14px;overflow:hidden;border:1px solid #E4D8C3">' +
