@@ -72,10 +72,10 @@ const obsEscondite = v => obsAplica() && OBS && (OBS.abiertos || []).find(a => a
 /* ---------- tarjeta en el inicio ---------- */
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
   const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
-  const txt = k < OBS_DIAS[0] ? `Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día escondemos un regalito en un apartado distinto de Tlamatini Aula. Quien lo encuentra escoge su número de la suerte. La pista del día llega por WhatsApp.`
+  const txt = k < OBS_DIAS[0] ? `Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día escondemos un regalito en un apartado distinto de Tlamatini Aula. Quien lo encuentra escoge su número de la suerte. Las pistas de los 6 días le llegan por correo.`
     : fin ? `Ya se cerró el registro de números. Quien no buscó su boleto participa con un número asignado automáticamente. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
-    : ab ? `<b>¡Hoy hay un regalito escondido${ab > 1 ? " (y le quedan días por recuperar)" : ""}!</b> Búsquelo en la app con la pista del día y escoja su número.`
-    : sig ? `Ya tiene su número de hoy. El <b>${fLarga(sig)}</b> habrá otro regalito escondido: esté atento(a) a la pista por WhatsApp.` : `Ya juntó sus números de esta semana. La entrega es el <b>viernes 18 de diciembre</b>.`;
+    : ab ? `<b>¡Hoy hay un regalito escondido${ab > 1 ? " (y le quedan días por recuperar)" : ""}!</b> Búsquelo en la app con la pista del día (está en el correo de las pistas) y escoja su número.`
+    : sig ? `Ya tiene su número de hoy. El <b>${fLarga(sig)}</b> habrá otro regalito escondido: la pista está en su correo.` : `Ya juntó sus números de esta semana. La entrega es el <b>viernes 18 de diciembre</b>.`;
   return `<section class="card mt obs-card" id="obsCard"><img class="obs-tv" src="${OBS_TV}" alt="">
     <h3>Obsequio Navideño 2026</h3><p class="small muted" style="margin:2px 0 6px">${esc(OBS_PREMIO)}</p><p class="small" style="margin:0">${txt}</p>
     <div class="obs-pr" style="clear:both" aria-label="Lleva ${n} de 6">${OBS_DIAS.map((d, i) => `<i class="${(OBS.mios || []).some(b => b.dia === d) ? "ok" : ""}" title="Día ${i + 1}"></i>`).join("")}</div>
@@ -127,7 +127,7 @@ VISTAS.obsBoletos = () => { const L = ((OBS && OBS.mios) || []).slice().reverse(
   return barra("Obsequio Navideño 2026", "Mis boletos") + `<main class="wrap">
    ${nuevo ? `<section class="card" style="text-align:center;background:#FBEFD5;border-color:#E8C27A"><div style="font-size:40px;line-height:1">🎉</div><h3 style="margin:4px 0;font-family:Fraunces,Georgia,serif;color:#8E1B1B">¡Lo encontraste!</h3><p class="small" style="margin:0">Su número <b>${esc(nuevo.num)}</b> quedó registrado. Guárdelo o compártalo.</p></section>` : ""}
    <section class="card"><p style="margin:0"><b>Lleva ${n} de 6</b>${L.length > n ? ` y ${L.length - n} adicional${L.length - n > 1 ? "es" : ""}` : ""}. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos: se imprimen todos los números y se sacan de una tómbola.</p></section>
-   ${L.length ? L.map(b => obsBoletoHTML(b, b.folio === S.nuevo)).join("") : `<p class="mt muted">Todavía no tiene números. Busque el regalito escondido con la pista del día.</p>`}${pie()}</main>`; };
+   ${L.length ? L.map(b => obsBoletoHTML(b, b.folio === S.nuevo)).join("") : `<p class="mt muted">Todavía no tiene números. Busque el regalito escondido con la pista del día, que le llegó por correo.</p>`}${pie()}</main>`; };
 ENLAZAR.obsBoletos = () => { const L = (OBS && OBS.mios) || [];
   cargarJS("qrcode.min.js").then(() => $$("[data-qr]").forEach(el => { const b = L.find(x => x.folio === el.dataset.qr); if (!b) return; el.innerHTML = "";
     new QRCode(el, { text: obsQRtxt(b), width: 256, height: 256, colorDark: "#13244A", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); })).catch(() => {});

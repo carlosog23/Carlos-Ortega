@@ -664,7 +664,7 @@ function doPost(e) {
 const SOLO_DIRECTOR = ['ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -687,6 +687,7 @@ const ACCIONES = {
     b.estado = 'anulado'; b.por = yo.nombre; guardar_('obn', b); bitacora_('obsequio', b.persona, [], 'Obsequio navideño', yo.nombre + ' anuló el número ' + b.num + ' (' + b.id + ') de ' + b.nombre); return obsDatos_(); },
   obsEnviarListas: (yo) => { soloAdmin_(yo); return obsEnviarListas_(yo); },
   obsAutomaticos: (yo) => { soloAdmin_(yo); return obsAutomaticos_(yo); },
+  obsEnviarPistas: (yo, d) => { soloAdmin_(yo); return obsEnviarPistas_(yo, d); },
   /* ---- Censo por lluvias y trabajo a distancia (solo la Supervisión) ---- */
   llDatos: (yo) => { if (yo.rol === 'director') return llDatosDir_(yo); soloAdmin_(yo); return llDatos_(); },
   llValidarDir: (yo, d) => { if (yo.rol !== 'director') throw new Error('Esta validación la hace la dirección de la escuela.'); const cct = cctDe_(yo), o = buscar_('llc', String(d.id || ''));
@@ -7487,6 +7488,14 @@ const OBS_DIAS = [
   { d: '2026-12-15', hasta: '2026-12-15', v: 'estudio', n: 'Mi actualización profesional' },
   { d: '2026-12-16', hasta: '2026-12-16', v: 'herramientasT', n: 'Herramientas de Tlami' },
   { d: '2026-12-17', hasta: '2026-12-17', v: 'ajustes', n: 'Ajustes y respaldo' }];
+// La pista de cada día (van todas juntas en un solo correo, antes de que empiece el juego)
+const OBS_PISTAS = {
+  dinamicas: 'El regalito anda jugando: búsquelo donde están las actividades para iniciar, activar y cerrar la clase.',
+  libros: 'El regalito se metió entre páginas: búsquelo donde están los libros gratuitos de su grado.',
+  mjCalendario: 'El regalito está marcando fechas: búsquelo donde se ven los días sin clases y el Consejo Técnico.',
+  estudio: 'El regalito se puso a estudiar: búsquelo donde se prepara para USICAMM.',
+  herramientasT: 'El regalito anda con Tlami: búsquelo entre las herramientas de lecturas, retos y portafolio.',
+  ajustes: 'Último día. El regalito se fue a cuidar sus datos: búsquelo donde se hace la copia de seguridad.' };
 const OBS_CIERRE = '2026-12-17';   // último día para registrar por quien no pudo entrar y para escoger boletos adicionales
 const OBS_ENTREGA = '2026-12-18';
 const OBS_PREMIO = 'Pantalla Insignia de 40" Full HD Smart Fire TV';
@@ -7542,7 +7551,8 @@ const OBS_PUBLICAS = {
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
-  return { hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+  const pis = obsProp_('obsPistas', {});
+  return { pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }
@@ -7564,6 +7574,27 @@ function obsAutomaticos_(yo) { if (hoy_() <= OBS_CIERRE) throw new Error('Los n�
   const hechos = sin.map(p => { const i = Math.floor(Math.random() * libres.length), n = libres.splice(i, 1)[0]; return obsCrear_(p, 'auto', n, 'automatico', yo.nombre); });
   if (hechos.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' asignó ' + hechos.length + ' número(s) automático(s) a quien no buscó su boleto');
   return Object.assign(obsDatos_(), { automaticos: hechos.length }); }
+/* Un solo correo por persona con las 6 pistas. Lo que no alcanza la cuota del día se manda al volver a pulsar el botón (otro día). */
+const obsCorreoDe_ = t => [t.correoInst, t.correoPers].map(c => String(c || '').trim()).find(c => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) || '';
+function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const fl = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DS[f.getDay()] + ' ' + d + ' de ' + MES[m - 1]; };
+  const filas = OBS_DIAS.map((x, i) => '<tr><td style="border:1px solid #E4D8C3;padding:8px;vertical-align:top;white-space:nowrap"><b>Día ' + (i + 1) + '</b><br><span style="font-size:13px">' + fl(x.d) + '</span></td><td style="border:1px solid #E4D8C3;padding:8px">' + esc_(OBS_PISTAS[x.v] || '') +
+    '<br><span style="font-size:13px;color:#8E1B1B">' + (x.hasta !== x.d ? 'Se puede recuperar hasta el ' + fl(x.hasta) + '.' : 'Solo ese día.') + '</span></td></tr>').join('');
+  return plantilla_('Obsequio Navideño 2026', '<p>' + esc_(nombre) + ':</p><p>La Supervisión Escolar obsequiará una <b>' + esc_(OBS_PREMIO) + '</b> a una persona del personal de la zona. Participar es gratuito.</p>' +
+    '<p>Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día se esconde un regalito en un apartado distinto de Tlamatini Aula. Quien lo encuentra escoge su número de la suerte en el tablero. Aquí van <b>las pistas de los 6 días</b>; guarde este correo:</p>' +
+    '<table style="border-collapse:collapse;width:100%;font-size:15px">' + filas + '</table>' +
+    '<p style="margin-top:14px">El regalito solo aparece a partir de su día. Su número queda en «Mis boletos», con su folio y un código QR.</p>' +
+    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, hasta el jueves 17, y se le registra el número que elija. Quien no busque su boleto participa con un solo número, que se le asigna automáticamente.</p>' +
+    '<p>La entrega será el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!</p>'); }
+function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = leer_('trb'), env = [], sin = [], falta = [];
+  obsParticipantes_().forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
+    if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
+    if (MailApp.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
+    try { MailApp.sendEmail({ to: c, subject: '🎁 Obsequio Navideño 2026 · Las pistas de los 6 días', htmlBody: obsPistasHtml_(p.nombre), name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = hoy_(); env.push(p.nombre); }
+    catch (e) { falta.push(p.nombre); } });
+  obsPropPon_('obsPistas', ya);
+  if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' envió las pistas por correo a ' + env.length + ' persona(s)');
+  return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length }; }
 function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
   ps.forEach(p => { (grupos[p.cct] = grupos[p.cct] || []).push(p); });
   Object.keys(grupos).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);

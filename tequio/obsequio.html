@@ -137,6 +137,7 @@ function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Ni�
     DM.personas.filter(p => !con.has(p.id)).forEach(p => { let n; do { n = 1 + Math.floor(Math.random() * DM.tope); } while (oc.has(n)); oc.add(n); k++;
       DM.boletos.push({ folio: 'ZE050-R-' + ('000' + (DM.boletos.length + 1)).slice(-4), num: n3(n), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: 'auto', tipo: 'automatico', estado: '', creado: DM.hoy + 'T09:00:00', por: 'Supervisión (demo)' }); });
     return Object.assign(JSON.parse(JSON.stringify(DM)), { automaticos: k }); }
+  if (accion === 'obsEnviarPistas') { DM.pistas = DM.personas.length; return { enviados: DM.personas.length, sinCorreo: ['C. Rosa Vega (Belisario Domínguez)'], pendientes: 0 }; }
   if (accion === 'obsEnviarListas') return { envios: [{ escuela: 'Belisario Domínguez', n: 3, enviado: true }, { escuela: 'Niños Héroes', n: 3, enviado: true }] };
   return JSON.parse(JSON.stringify(DM)); }
 
@@ -217,10 +218,20 @@ const PISTAS = {
   ajustes: '¡Último día! El regalito se fue a cuidar sus datos 🔒. Búsquelo donde se hace la copia de seguridad.' };
 function pistaTxt(x, i) { const rec = x.hasta !== x.d ? `\nSi hoy no puede, este regalito se puede recuperar hasta el ${fL(x.hasta)}.` : '\nEste regalito solo está disponible hoy.';
   return `🎁 *Obsequio Navideño 2026 · Día ${i + 1} de 6*\n\n${PISTAS[x.v] || ''}\n\nSi usa Tlamatini Aula, encuentre el regalito y escoja su número de la suerte en el tablero.${rec}\n\nQuien no use la app o tenga problemas para entrar puede avisar a su dirección o a la Supervisión, y se le registra su número (hasta el jueves 17).\n\nBoleto gratuito, sin venta. Entrega: viernes 18 de diciembre en la Supervisión.`; }
-function pistas() { return `<div class="card"><p class="small muted" style="margin-top:0">Una pista por día para el grupo de WhatsApp. Copie la del día y péguela en el grupo. <b>Solo la Supervisión ve dónde está escondido cada día.</b></p>
+function pistas() { const tot = D.personas.length, ya = D.pistas || 0;
+  return `<div class="card"><h3>Las pistas por correo</h3><p>Cada persona recibe <b>un solo correo con las pistas de los 6 días</b>, para que ya esté esperando su día. Mándelo antes del jueves 10.</p>
+   <p><b>${ya}</b> de ${tot} personas ya lo recibieron.</p>
+   <div class="fila"><button class="btn p" id="envPis">${ya ? 'Enviar a quienes aún no lo reciben' : 'Enviar las pistas por correo a todo el personal'}</button></div>
+   <p class="small muted">Si la cuota de correos del día no alcanza, se manda a una parte; vuelva a pulsar el botón al día siguiente para los que faltan.</p></div>
+  <div class="card"><h3>Respaldo para WhatsApp</h3><p class="small muted" style="margin-top:0">Por si alguien no recibió el correo. <b>Solo la Supervisión ve dónde está escondido cada día.</b></p>
   ${D.dias.map((x, i) => `<div class="mt"><div class="fila"><b>Día ${i + 1} · ${esc(fL(x.d))}</b><span class="tag">${esc(x.n)}</span>${x.d === D.hoy ? '<span class="tag ok">hoy</span>' : ''}<button class="btn s" data-cp="${i}">Copiar</button></div><div class="pista">${esc(pistaTxt(x, i))}</div></div>`).join('')}</div>`; }
-ENL.pistas = () => $$('[data-cp]').forEach(b => b.onclick = async () => { const t = pistaTxt(D.dias[+b.dataset.cp], +b.dataset.cp);
-  try { await navigator.clipboard.writeText(t); toast('Pista copiada. Péguela en WhatsApp.'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } });
+ENL.pistas = () => { $('#envPis').onclick = () => dlg(`<h3>¿Enviar las pistas?</h3><p>Se manda un correo con las 6 pistas a cada persona que aún no lo recibe, a su correo registrado en Tequio.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">Cancelar</button><button class="btn p" id="si">Enviar</button></div>`, v => {
+    v.querySelector('#no').onclick = cerrar; v.querySelector('#si').onclick = async () => { v.querySelector('#si').disabled = true; v.querySelector('#si').textContent = 'Enviando… (puede tardar un par de minutos)';
+      try { const r = await api('obsEnviarPistas'); D = await api('obsDatos');
+        dlg(`<h3>Pistas enviadas</h3><p>Se enviaron <b>${r.enviados}</b> correos.${r.pendientes ? ` Faltan <b>${r.pendientes}</b> porque se acabó la cuota de hoy: pulse el botón otra vez mañana.` : ''}</p>${r.sinCorreo.length ? `<p><b>Sin correo en Tequio (${r.sinCorreo.length}):</b></p><ul>${r.sinCorreo.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">A estas personas mándeles la pista por WhatsApp (abajo) o pídale el correo a su dirección.</p>` : ''}<div class="fila" style="justify-content:flex-end"><button class="btn p" id="ok">Listo</button></div>`, w => w.querySelector('#ok').onclick = () => { cerrar(); pintar(); }); }
+      catch (e) { cerrar(); toast(esc(e.message), 5000); } }; });
+  $$('[data-cp]').forEach(b => b.onclick = async () => { const t = pistaTxt(D.dias[+b.dataset.cp], +b.dataset.cp);
+  try { await navigator.clipboard.writeText(t); toast('Pista copiada. Péguela en WhatsApp.'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } }); };
 
 function imprimir() { const n = vivos().length, sin = D.personas.filter(p => !deP(p.id).length).length, cerrado = D.hoy > D.cierre;
   return `<div class="card"><h3>Números automáticos</h3><p>Quien no buscó su boleto participa solo con <b>1 número</b>, que se le asigna al azar cuando cierra el registro (después del ${fL(D.cierre)}).</p>
@@ -259,7 +270,7 @@ function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cc
   <p>Participa <b>todo el personal de la zona</b>: docentes, directivos, ATP y personal de apoyo (${D.personas.length} personas, en el anexo). Cada persona puede juntar hasta <b>6 números</b>, uno por cada día de juego.</p>
   <table><tr><th>Día de juego</th><th>Fecha</th><th>Se puede obtener hasta</th></tr>${dias.map(d => `<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table>
   <p>De preferencia, los números se obtienen en <b>Tlamatini Aula</b>:</p>
-  <ol><li>Cada día de juego se esconde un regalito en un apartado distinto de la app. La pista del día llega por WhatsApp.</li>
+  <ol><li>Cada día de juego se esconde un regalito en un apartado distinto de la app. Las pistas de los 6 días llegan juntas por correo, antes del jueves 10.</li>
    <li>Quien lo encuentra escoge su número de la suerte en un tablero del 001 al ${n3(D.tope)}. En el tablero solo se ve qué números están ocupados, no de quién son.</li>
    <li>El número queda en «Mis boletos», con su folio y un código QR. Se puede guardar como imagen o compartir.</li></ol>
   <p class="nota">Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17 de diciembre</b>. La Supervisión le registra el número que elija.</p>
@@ -271,7 +282,7 @@ function comunicado() { const G = {}; D.personas.forEach(p => (G[p.cct] = G[p.cc
    <li>Las fichas se doblan y se depositan en una tómbola frente a los directores.</li><li>Se saca una ficha y se escanea su QR frente a todos. Se confirma con el listado de números por escuela, que los directores reciben impreso.</li></ol>
   <h2>Lo que se pide a cada dirección</h2>
   <ol><li><b>Validar a su personal.</b> Revise en el anexo la lista de su escuela y avise a la Supervisión, <b>antes del jueves 10 de diciembre</b>, si falta alguien, si alguien ya no labora ahí o si un nombre está mal escrito.</li>
-   <li><b>Compartir la pista del día</b> en el grupo de WhatsApp de su escuela, del jueves 10 al jueves 17.</li>
+   <li><b>Recordar a su personal</b> que las pistas llegan por correo, y avisar a la Supervisión si alguien no lo recibió.</li>
    <li><b>Apoyar a quien no use la app.</b> Informe a la Supervisión su nombre y el número que elija, a más tardar el jueves 17.</li>
    <li><b>Asistir como testigo</b> a la entrega del viernes 18 en la Supervisión.</li></ol>
   <p>Solo se registra el nombre, la escuela y el número de cada participante.</p>
