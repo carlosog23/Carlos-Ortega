@@ -8329,7 +8329,8 @@ function usoTequioSumar(ap){const o=usoTqPend();o.n=Math.min(600,o.n+1);o.ap=o.a
 async function usoTequio(){if(USO_TQ_OCUP||navigator.onLine===false)return;const o=usoTqPend();if(!o.n)return;const sv=typeof tqiServidor==="function"?tqiServidor():null;if(!sv)return;
   USO_TQ_OCUP=true;const n=Math.min(60,o.n),p=perfil||{};
   try{const r=await fetch(sv.s,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:sv.k||"",accion:"tlaUso",datos:{tok:sv.tok||"",cct:p.cct||"",escuela:usoBonito(p.escuela),nombre:usoBonito(p.minombre),cargo:String(p.micargo||"").trim(),n,apartados:n===o.n?o.ap:{}}})});
-    const j=await r.json();if(j&&j.ok){const q=usoTqPend();q.n=Math.max(0,q.n-n);if(n===o.n)Object.keys(o.ap||{}).forEach(k=>{q.ap[k]=(q.ap[k]||0)-o.ap[k];if(!(q.ap[k]>0))delete q.ap[k]});
+    const j=await r.json();if(j&&j.premio){try{aviso(`🏆 <b>¡Te ganaste un boleto extra!</b> Fue la primera persona de la zona en ${j.premio==="ppie"?"hacer un formato PPIE":"hacer un formato"} en Tlamatini. Escójalo en Tlamatini Aula (Obsequio Navideño 2026).`,12000)}catch(e){}}
+    if(j&&j.ok){const q=usoTqPend();q.n=Math.max(0,q.n-n);if(n===o.n)Object.keys(o.ap||{}).forEach(k=>{q.ap[k]=(q.ap[k]||0)-o.ap[k];if(!(q.ap[k]>0))delete q.ap[k]});
       try{if(q.n>0)localStorage.setItem(USO_TQ_K,JSON.stringify(q));else localStorage.removeItem(USO_TQ_K)}catch(e){}}}
   catch(e){}finally{USO_TQ_OCUP=false}}
 function usoPersona(){try{if(!USO.activo||DEMO)return;const t=Date.now();if(t-USO_T<1500)return;USO_T=t; /* varias descargas seguidas = un documento */

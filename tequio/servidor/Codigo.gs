@@ -3926,7 +3926,9 @@ function tlaUso_(q) {
     o.apartados[nom] = (parseInt(o.apartados[nom], 10) || 0) + c;
   });
   guardar_('uso', o);
-  return { recibido: n };
+  // Obsequio Navideño: la primera persona que haga un formato PPIE / cualquier formato (solo con enlace personal de la zona)
+  let premio = null; try { const v = tlpVigente_(d.tok); if (v) { if (Object.keys(ap).some(k => /^PPIE /.test(k))) premio = obsLogro_(v.id, 'ppie'); if (!premio) premio = obsLogro_(v.id, 'formato'); } } catch (e) {}
+  return { recibido: n, premio: premio };
 }
 
 /* ===================== Oficios ===================== */
@@ -7544,6 +7546,17 @@ const obsNum_ = n => ('000' + n).slice(-3);
 const obsVivos_ = () => leer_('obn').filter(b => b.estado !== 'anulado');
 /* Participa todo el personal activo con plaza en la zona, menos el Supervisor */
 const obsEsSup_ = t => tlpActivas_(t).some(p => /supervis/i.test(String(p.funcion || '')));
+/* ===== Premios «la primera persona que…»: un boleto extra cada uno. Quien ya ganó uno no puede ganar otro (el premio espera a la siguiente persona).
+   dia1: abrir el regalito del día 1 en la app · planeacion: hacer una planeación en Tlamatini Aula · ppie: hacer un formato PPIE en Tlamatini · formato: hacer cualquier formato en Tlamatini */
+const OBS_PREMIOS = { dia1: 'la primera persona en abrir el regalito del día 1', planeacion: 'la primera persona en hacer una planeación en Tlamatini Aula', ppie: 'la primera persona en hacer un formato PPIE en Tlamatini', formato: 'la primera persona en hacer un formato en Tlamatini' };
+const OBS_PREMIOS_DESDE = '2026-12-07';
+function obsPremiosDe_() { const P = obsProp_('obsPremios', {}), viejo = obsProp_('obsPrimero', null); if (viejo && !P.dia1) P.dia1 = viejo; return P; }
+function obsLogro_(id, tipo) { if (!OBS_PREMIOS[tipo]) return null; const h = hoy_(); if (h < OBS_PREMIOS_DESDE || h > OBS_CIERRE) return null;
+  const P = obsPremiosDe_(); if (P[tipo]) return null; if (Object.keys(P).some(k => P[k] && P[k].id === id)) return null;
+  const p = obsParticipantes_().find(x => x.id === id); if (!p) return null;
+  P[tipo] = { id: p.id, nombre: p.nombre, escuela: p.escuela, f: ahora_() }; obsPropPon_('obsPremios', P);
+  const ex = obsExtras_(); ex[p.id] = (parseInt(ex[p.id], 10) || 0) + 1; obsPropPon_('obsExtras', ex);
+  bitacora_('obsequio', p.id, [], 'Obsequio navideño', p.nombre + ' fue ' + OBS_PREMIOS[tipo] + ' y se ganó un boleto extra'); return tipo; }
 /* Personas que la Supervisión deja fuera (por ejemplo, con permiso todo el año). Se guardan en las propiedades del script, no en el repositorio. */
 const obsExcluidos_ = () => obsProp_('obsExcluir', {});
 function obsParticipantes_() { const ex = obsExcluidos_(); return obsTodos_().filter(p => !ex[p.id]); }
@@ -7575,7 +7588,7 @@ function obsRegalos_(mios) { const h = hoy_();
 function obsEstado_(p) { const todos = obsVivos_(), mios = todos.filter(b => b.persona === p.id), h = hoy_();
   return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA,
     ocupados: todos.map(b => +b.num), mios: mios.map(obsPublico_).sort((a, b) => String(a.creado).localeCompare(String(b.creado))),
-    abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
+    abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), premios: (() => { const P = obsPremiosDe_(); return Object.keys(P).filter(k => P[k] && P[k].id === p.id); })(), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
 /* Aparta el número: valida el día, que esté libre y que la persona no tenga ya el de ese día */
 function obsCrear_(p, dia, num, tipo, por) {
   const tope = obsTope_(); num = parseInt(num, 10);
@@ -7595,18 +7608,17 @@ const OBS_PUBLICAS = {
     else { const a = obsAbiertos_(p, mios).find(x => x.dia === String(d.dia || ''));
       if (!a) throw new Error('Este regalito ya no está disponible. Revise la pista del día.');
       if (String(d.v || '') !== a.v) throw new Error('Este no es el escondite del día. Siga buscando.'); dia = a.dia; }
-    /* Premio: la primera persona que abre el regalito del día 1 en la app se gana un boleto extra */
-    const primero = dia === OBS_DIAS[0].d && !obsProp_('obsPrimero', null) && !obsVivos_().some(x => x.dia === dia);
     const b = obsCrear_(p, dia, d.num, 'app', '');
-    if (primero) { obsPropPon_('obsPrimero', { id: p.id, nombre: p.nombre, escuela: p.escuela, f: ahora_() }); const ex = obsExtras_(); ex[p.id] = (parseInt(ex[p.id], 10) || 0) + 1; obsPropPon_('obsExtras', ex);
-      bitacora_('obsequio', p.id, [], 'Obsequio navideño', p.nombre + ' fue la primera persona en abrir el regalito del día 1 y se ganó un boleto extra'); }
-    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b), premio: primero }); }
+    const premio = dia === OBS_DIAS[0].d ? obsLogro_(p.id, 'dia1') : null;   // la primera persona (que no haya ganado antes) en abrir el del día 1
+    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b), premio: !!premio }); },
+  // Tlamatini Aula avisa cuando se hace una planeación (para el premio de «la primera persona que…»)
+  obsLogro: (d) => { const p = obsQuien_(d), t = String(d.tipo || ''); if (t !== 'planeacion') return { premio: null }; return { premio: obsLogro_(p.id, t) }; }
 };
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
   const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_(), bien = obsProp_('obsBien', {});
-  return { primero: obsProp_('obsPrimero', null), bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+  return { premios: obsPremiosDe_(), bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }

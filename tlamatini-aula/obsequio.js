@@ -89,6 +89,13 @@ function obsAbrirBienvenida() { const nuevo = !localStorage.getItem(OBS_BIEN); i
    <p class="small muted">Este boleto no tiene número ni participa en la tómbola. Sus números se obtienen al abrir los 6 regalitos sembrados en la app, del jueves 10 al jueves 17.</p>
    <div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsVerB">Ver mi boleto</button></div></div>`, v => v.querySelector("#obsVerB").onclick = () => { cerrarDlg(); ir("obsBoletos", { nuevo: "ZE050-BIENVENIDA" }); }); }
 
+/* ---------- premios «la primera persona que…»: se anuncian una vez ---------- */
+const OBS_PTXT = { dia1: "abrir el regalito del día 1", planeacion: "hacer una planeación en Tlamatini Aula", ppie: "hacer un formato PPIE en Tlamatini", formato: "hacer un formato en Tlamatini" };
+function obsLogro(tipo) { if (!obsAplica() || DEMO) return; aulaPost("obsLogro", { tipo }).then(r => { if (r && r.premio) { OBS_CARGA = 0; obsCargar(true).then(obsAnunciar); } }).catch(() => {}); }
+function obsAnunciar() { if (!OBS || !(OBS.premios || []).length || $("#velo")) return; const t = OBS.premios.find(k => !localStorage.getItem("obs-premio-" + k)); if (!t) return;
+  localStorage.setItem("obs-premio-" + t, "1");
+  dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏆</div><h3>¡Te ganaste un boleto extra!</h3><p>Fue la <b>primera persona de toda la zona</b> en ${esc(OBS_PTXT[t] || "")}. Como premio, tiene un boleto más para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto extra</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }); }
+
 /* ---------- tarjeta en el inicio ---------- */
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
   const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
@@ -104,6 +111,7 @@ function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; cons
     <div class="fila">${mios || localStorage.getItem(OBS_BIEN) ? `<button class="btn s" id="obsMis">🎟️ Mis boletos</button>` : ""}${ex && !fin ? `<button class="btn s p" id="obsExtra">Escoger ${ex > 1 ? ex + " boletos adicionales" : "mi boleto adicional"}</button>` : ""}</div></section>`; }
 function obsEnlazarInicio() { if (!obsAplica()) return; obsCargar(); const main = $("#app main.wrap"); if (!main || $("#obsCard")) return; const h = obsTarjeta(); if (!h) return;
   const ancla = main.querySelector(".mj-hoy") || main.querySelector(".portada"); if (!ancla) return; ancla.insertAdjacentHTML("afterend", h);
+  setTimeout(obsAnunciar, 600);
   $("#obsMis") && ($("#obsMis").onclick = () => ir("obsBoletos")); $("#obsBien") && ($("#obsBien").onclick = obsAbrirBienvenida); $("#obsExtra") && ($("#obsExtra").onclick = () => ir("obsTablero", { extra: true })); }
 
 /* ---------- el regalito escondido ---------- */
@@ -137,7 +145,7 @@ ENLAZAR.obsTablero = () => { obsCargar(true);
       v.querySelector("#obsSi").onclick = async () => { const bt = v.querySelector("#obsSi"); bt.disabled = true; bt.textContent = "Apartando…";
         try { const r = await obsPost("obsTomar", S.extra ? { extra: true, num: n } : { dia: S.dia, v: S.ev, num: n }); OBS = Object.assign(r, { f: Date.now() }); delete OBS.nuevo; localStorage.setItem(OBS_CLAVE, JSON.stringify(OBS));
           cerrarDlg(); ir("obsBoletos", { nuevo: r.nuevo && r.nuevo.folio }, true);
-          if (r.premio) setTimeout(() => dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏆</div><h3>¡Te ganaste un boleto extra!</h3><p>Fue la <b>primera persona de toda la zona</b> en abrir el regalito del día 1. Como premio, tiene un boleto más para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto extra</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }), 700); }
+          if (r.premio) { localStorage.setItem("obs-premio-dia1", "1"); } if (r.premio) setTimeout(() => dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏆</div><h3>¡Te ganaste un boleto extra!</h3><p>Fue la <b>primera persona de toda la zona</b> en abrir el regalito del día 1. Como premio, tiene un boleto más para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto extra</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }), 700); }
         catch (e) { cerrarDlg(); toast(esc(e.message || e), 4200); if (/ocupado/.test(e.message)) { OBS_CARGA = 0; await obsCargar(true); re(); } } }; }); };
   $("#obsBus").oninput = e => { const n = parseInt(e.target.value, 10); const b = n && $(`#obsTab button[data-n="${n}"]`); if (b) { b.scrollIntoView({ block: "center", behavior: "smooth" }); b.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], 700); } }; };
 
