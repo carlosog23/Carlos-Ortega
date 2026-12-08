@@ -286,7 +286,8 @@ const ICONO={
  ixiptla:["ixiptla-192.png","full"],
  mesa:["../mesa-tecnica/img/icono-192.png","full"],
  juego:["../tlamatini-juego/img/icono-192.png","full"],
- lector:["../lector/icono-192.png","full"]
+ lector:["../lector/icono-192.png","full"],
+ posada:["../posada/icono-192.png","full"]
 };
 const svg=(id)=>{const [src,fit]=ICONO[id];return`<img class="ic-img ${fit}" src="${src}" alt="" loading="lazy" decoding="async">`};
 
@@ -385,6 +386,10 @@ const APPS=[
   url:GH+"lector/",admin:"",repo:REPO+"lector",folder:"lector",
   users:"Cualquiera con el enlace · historial guardado en el celular",stack:"GitHub Pages · sin servidor",
   tags:[{t:"Instalable en el celular"},{t:"Cámara en vivo o foto"}],rel:[]},
+ {id:"posada",name:"Juego de la posada",tag:"¿Quién es más probable…? y juegos para ganar regalo",g:"otros",c:"#b3122e",
+  url:GH+"posada/",admin:"",repo:REPO+"posada",folder:"posada",
+  users:"Anfitrión en una pantalla · los invitados entran con QR desde su celular",stack:"GitHub Pages · sin servidor (conexión en vivo)",
+  tags:[{t:"10 juegos rápidos para escoger regalo"},{t:"Intercambio: robar, escudo y cambios"},{t:"Familia o trabajo"}],rel:[]},
  {id:"fuerza",name:"Mi Fuerza",tag:"Mi rutina de ejercicio diaria",g:"otros",c:"#0f3b5f",
   url:GH+"fuerza/",admin:"",repo:REPO+"fuerza",folder:"fuerza",
   users:"Solo para mí · datos guardados en el celular",stack:"GitHub Pages · sin servidor",
