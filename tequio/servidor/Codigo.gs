@@ -5574,6 +5574,7 @@ function respaldarAhora() { return respaldoSemanal_(true); }
 
 function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
+  try { obsPistasPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar invitaciones pendientes: ' + e.message); }
   try { grupoCorreccion_(); } catch (e) {}
   try { solMigrar_(); } catch (e) {}
   try { correosCorreccion_(); } catch (e) {}
@@ -7665,6 +7666,10 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
     '<p style="margin-top:0">En la Supervisión Escolar, con los directores como testigos. Se imprimen los números obtenidos y el número afortunado se saca de una tómbola. ¡Mucha suerte!</p>' +
     '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +
     '<div style="background:#F1E4CC;padding:12px 24px;font-size:12px;color:#5E5142">Boleto gratuito, sin venta. Las pistas son las mismas para todo el personal de la zona.</div></div></div>'; }
+/* Tarea de las 6:00 (autorizada por la Supervisión): si ya se empezó a enviar la invitación y quedaron personas sin recibirla por la cuota,
+   se les manda primero que nada, con la Mesa Técnica al final. Solo hasta el jueves 17. */
+function obsPistasPendientes_() { if (hoy_() > OBS_CIERRE) return; const ya = obsProp_('obsPistas', {}); if (!Object.keys(ya).length) return;
+  if (obsParticipantes_().some(p => !ya[p.id])) obsEnviarPistas_({ nombre: 'Envío automático de las 6:00' }, {}); }
 function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = leer_('trb'), env = [], sin = [], falta = [];
   mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
     if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
