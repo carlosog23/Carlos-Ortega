@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 124;   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
+const VERSION = 125;   // v125: Visita a distancia: cada ATP ve solo las escuelas de las que es responsable, con el avance por escuela
+  // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
   // v121: v121: Visita a distancia para directores (lectura de la realidad, PMC, programa analítico, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia, seguridad)
@@ -691,7 +692,7 @@ const MODULOS_VALIDOS = ['pendientes', 'acuerdos', 'evidencias', 'sisat', 'eia',
 
 const ACCIONES = {
   /* ---- Visita a distancia (Supervisión y Mesa Técnica) ---- */
-  vdDatos: (yo) => { soloMesa_(yo); return vdDatos_(); },
+  vdDatos: (yo) => { soloMesa_(yo); return vdDatos_(yo); },
   vdRevisar: (yo, d) => { soloMesa_(yo); return vdRevisar_(yo, d); },
   vdNoAplica: (yo, d) => { soloMesa_(yo); return vdNoAplica_(yo, d); },
   vdEnlace: (yo, d) => { soloAdmin_(yo); return vdEnlace_(String(d.id || '')); },
@@ -7676,28 +7677,34 @@ const VD_PUBLICAS = {
       return { registro: vdPublico_(o) }; }
     finally { lock.releaseLock(); } }
 };
-function vdDatos_() {
+/* v125: el ATP solo ve las escuelas de las que es responsable (la Supervisión ve todas) */
+const vdEscuelasDe_ = yo => yo && yo.rol === 'atp' ? escuelasDeAtp_(yo) : null;
+function vdPuede_(yo, p) { const m = vdEscuelasDe_(yo); if (m && m.indexOf(p.cct) < 0) throw new Error('Esa escuela no está entre las que acompaña.'); }
+function vdDatos_(yo) {
   try { vdCorregirIncompletas_(); } catch (e) {}
+  const mias = vdEscuelasDe_(yo);
   const regs = leer_('vdi'), dir = leer_('dir').filter(c => c.tipo === 'director'), env = vdEnviados_(), cola = vdCola_();
-  const lista = vdParticipantes_().map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.persona);
+  const lista = vdParticipantes_().filter(p => !mias || mias.indexOf(p.cct) >= 0).map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.persona);
     return Object.assign({}, p, { correoEnv: env[p.id] || '', enCola: cola.indexOf(p.id) >= 0, enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
       resp: o && !Array.isArray(o.resp) ? o.resp : {}, arch: o && !Array.isArray(o.arch) ? o.arch : {}, carpeta: o ? o.carpeta : '', alerta: o ? o.alerta : '',
       rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
-  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: MailApp.getRemainingDailyQuota(), escuelas: dir.map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
+  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: MailApp.getRemainingDailyQuota(), mias: mias || null, escuelas: dir.filter(c => !mias || mias.indexOf(c.cct) >= 0).map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
 function vdRevisar_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
+  vdPuede_(yo, p);
   const o = vdRegistro_(p), sec = {}, S = (d.rub && d.rub.secciones) || {};
   VD_SECCIONES.forEach(k => { if (VD_NIVELES.indexOf(S[k]) >= 0) sec[k] = S[k]; });
   o.rub = { secciones: sec, notas: String((d.rub && d.rub.notas) || '').slice(0, 4000), visita: String((d.rub && d.rub.visita) || '').replace(/[^\d-]/g, '').slice(0, 10) };
   o.revisor = yo.nombre;
   if (d.revisado === true) { o.estado = 'revisado'; o.revisado = ahora_(); }
   else if (d.revisado === false && o.estado === 'revisado') o.estado = o.enviado ? 'enviado' : 'proceso';
-  guardar_('vdi', o); return vdDatos_(); }
+  guardar_('vdi', o); return vdDatos_(yo); }
 function vdNoAplica_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
+  vdPuede_(yo, p);
   const o = vdRegistro_(p);
   if (d.no) o.estado = 'noaplica'; else o.estado = o.revisado ? 'revisado' : o.enviado ? 'enviado' : 'proceso';
-  o.revisor = yo.nombre; guardar_('vdi', o); return vdDatos_(); }
+  o.revisor = yo.nombre; guardar_('vdi', o); return vdDatos_(yo); }
 function vdEscuela_(cct) {
   const regs = leer_('vdi');
   return { vd: { limite: VD_LIMITE, hoy: hoy_(), lista: vdParticipantes_().filter(p => p.cct === cct && p.tipo === 'docente').map(p => { const o = regs.find(r => r.id === p.id);

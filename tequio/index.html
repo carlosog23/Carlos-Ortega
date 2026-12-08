@@ -7475,6 +7475,7 @@ function vDistancia() {
       <div class="tarjeta cifra ${alertas.length ? 'mal' : ''}"><b>${alertas.length}</b><span>avisos de seguridad y PPIE</span></div>
     </div>
     ${alertas.length ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Seguridad y PPIE: situaciones reportadas</b>${alertas.map(p => `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${p.tipo === 'director' ? 'Dirección · ' : ''}${esc(p.escuela)}</span>${vdAl(p, 'seg') ? `<div class="peq" style="white-space:pre-line"><b>Riesgo:</b> ${esc(vdF(p, 'segd') || 'Indicó que sí hay una situación de riesgo, sin detalle.')}</div>` : ''}${vdAl(p, 'ppie') ? `<div class="peq" style="white-space:pre-line"><b>PPIE, caso en atención:</b> ${esc(vdF(p, 'ppied') || 'Sin detalle.')}</div>` : ''}</div><button class="boton sec chico" data-vdv="${esc(p.id)}">Ver</button></div>`).join('')}</div>` : ''}
+    ${vdPorEscuelaHTML(TODOS)}
     <div class="vis-sub" role="group" aria-label="Quién" style="margin-bottom:12px">${[['docente', 'Docentes frente a grupo'], ['director', 'Direcciones']].map(([k, t]) => `<button data-vdt="${k}" aria-current="${T === k}">${t} · ${TODOS.filter(p => (p.tipo || 'docente') === k && p.estado !== 'noaplica').length}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       ${filtros.map(([k, t, n]) => `<button class="chip ${F === k ? 'indigo' : ''}" data-vdf="${k}" style="cursor:pointer;border:1px solid var(--linea,#e2d8c6);font:inherit;padding:6px 12px">${t} · ${n}</button>`).join('')}
@@ -7508,6 +7509,7 @@ function vDistancia() {
   $('#vd-rec').onclick = () => { VDD = null; vDistancia(); };
   if ($('#vd-mail')) $('#vd-mail').onclick = vdMailForm;
   $$('[data-vdf]').forEach(b => b.onclick = () => { vista.vdF = b.dataset.vdf; vDistancia(); });
+  $$('[data-vdesc]').forEach(b => b.onclick = () => { vista.vdEsc = vista.vdEsc === b.dataset.vdesc ? '' : b.dataset.vdesc; vDistancia(); });
   $$('[data-vdt]').forEach(b => b.onclick = () => { vista.vdT = b.dataset.vdt; vDistancia(); });
   $('#vd-esc').onchange = e => { vista.vdEsc = e.target.value; vDistancia(); };
   $$('[data-vdv]').forEach(b => b.onclick = () => { vista.vdId = b.dataset.vdv; vDistancia(); window.scrollTo(0, 0); });
@@ -7517,6 +7519,23 @@ function vDistancia() {
   $$('[data-vdna]').forEach(b => b.onclick = async () => { const no = !!b.dataset.no;
     if (cfg && cfg.demo) { const p = VDD.lista.find(x => x.id === b.dataset.vdna); p.estado = no ? 'noaplica' : 'sin'; return vDistancia(); }
     const r = await conCarga(() => api('vdNoAplica', { id: b.dataset.vdna, no })); if (r) { VDD = r.vd; vDistancia(); } });
+}
+/* ---- Avance por escuela (v125): cuántos docentes van enviando; el ATP ve solo sus escuelas ---- */
+function vdPorEscuelaHTML(TODOS) {
+  const act = TODOS.filter(p => p.estado !== 'noaplica'), porC = {};
+  act.forEach(p => (porC[p.cct] = porC[p.cct] || { cct: p.cct, n: p.escuela, d: [], r: [] })[(p.tipo || 'docente') === 'director' ? 'r' : 'd'].push(p));
+  const filas = Object.values(porC).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
+  if (!filas.length) return '';
+  const envN = l => l.filter(p => p.estado === 'enviado' || p.estado === 'revisado').length, est = e => l => l.filter(p => p.estado === e).length;
+  const tot = act.filter(p => (p.tipo || 'docente') === 'docente'), totEnv = envN(tot);
+  const atp = S.yo && S.yo.rol === 'atp' && VDD && VDD.mias;
+  return `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="flex:1;min-width:200px">${atp ? 'Mis escuelas' : 'Avance por escuela'}</b><span class="chip ${totEnv === tot.length && tot.length ? 'ok' : 'indigo'}">${totEnv} de ${tot.length} docentes enviaron (${tot.length ? Math.round(totEnv * 100 / tot.length) : 0} %)</span></div>
+    <div class="matriz-caja" style="margin-top:8px"><table class="matriz" style="width:100%"><thead><tr><th style="text-align:left">Escuela</th><th>Docentes que enviaron</th><th>En proceso</th><th>Sin iniciar</th><th>Dirección</th></tr></thead><tbody>
+    ${filas.map(f => { const e = envN(f.d), pr = est('proceso')(f.d), sn = est('sin')(f.d), pct = f.d.length ? Math.round(e * 100 / f.d.length) : 0, dr = f.r[0];
+      return `<tr style="cursor:pointer" data-vdesc="${esc(f.cct)}" title="Ver solo esta escuela"><td style="text-align:left"><b>${esc(f.n)}</b>${vista.vdEsc === f.cct ? ' <span class="chip indigo">filtrada</span>' : ''}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:8px"><span style="width:70px;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden"><span style="display:block;height:8px;width:${pct}%;background:${pct === 100 ? 'var(--ok)' : '#E8A33D'}"></span></span><b>${e} de ${f.d.length}</b></span></td>
+        <td>${pr || '—'}</td><td>${sn ? `<b style="color:var(--alerta)">${sn}</b>` : '—'}</td><td>${dr ? vdEstChip(dr) : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div><p class="peq mudo" style="margin:6px 0 0">Toque una escuela para ver solo a sus docentes.</p></div>`;
 }
 /* ---- Envío de los enlaces por correo (v123) ---- */
 const vdMailOk = p => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.correo || ''));
