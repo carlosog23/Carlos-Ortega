@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 123;   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
+const VERSION = 124;   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
+  // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
   // v121: v121: Visita a distancia para directores (lectura de la realidad, PMC, programa analítico, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia, seguridad)
   // v120: v120: Visita a distancia: cada docente frente a grupo sube con su enlace personal lo que pide la Supervisión; se revisa en Visitas → Visita a distancia (sin correos todavía)
@@ -7614,6 +7615,12 @@ function vdLimpiar_(r) {
   const o = { f: f, ch: ch, nAl: Math.max(3, Math.min(12, parseInt(r.nAl, 10) || 3)), last: Math.max(0, Math.min(20, parseInt(r.last, 10) || 0)) };
   if (JSON.stringify(o).length > 45000) throw new Error('Las respuestas son demasiado largas. Acorte algún texto, por favor.');
   return o; }
+/* v124: la visita solo se envía completa (todos los apartados) */
+const VD_TOT = { docente: 10, director: 13 };
+const vdIncompleta_ = o => (+o.avance || 0) < (VD_TOT[o.tipo || 'docente'] || 10);
+/* Las que se enviaron incompletas (antes de la v124) vuelven a «En proceso» */
+function vdCorregirIncompletas_() {
+  leer_('vdi').forEach(o => { if (o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; guardar_('vdi', o); } }); }
 function vdRegistro_(p) { return buscar_('vdi', p.id) || { id: p.id, tipo: p.tipo, persona: p.persona, cct: p.cct, turno: p.turno, nombre: p.nombre, escuela: p.escuela, estado: 'proceso', avance: '0', secs: '', resp: {}, arch: {}, carpeta: '', alerta: '', rub: [], revisor: '', creado: ahora_(), actualizado: '', enviado: '', revisado: '' }; }
 function vdPublico_(o) { return { tipo: o.tipo || 'docente', estado: o.estado, avance: +o.avance || 0, resp: Array.isArray(o.resp) ? {} : o.resp || {}, arch: Array.isArray(o.arch) ? {} : o.arch || {}, enviado: o.enviado || '', actualizado: o.actualizado || '' }; }
 function vdGuardarResp_(d, enviar) {
@@ -7623,6 +7630,9 @@ function vdGuardarResp_(d, enviar) {
   o.nombre = p.nombre; o.cct = p.cct; o.escuela = p.escuela; o.turno = p.turno; o.tipo = p.tipo; o.persona = p.persona;
   o.alerta = [((o.resp.ch.seg || [])[0] === 'Sí') ? 'seg' : '', ((o.resp.ch.ppieD2 || [])[0] === 'Sí, y siguen en atención') ? 'ppie' : ''].filter(Boolean).join(' ');
   o.actualizado = ahora_();
+  if (enviar && vdIncompleta_(o)) throw new Error('Para enviar tu visita a distancia hay que completar todos los apartados. Revisa los que aparecen como pendientes o en proceso.');
+  // Si una visita enviada se deja incompleta, vuelve a «En proceso» hasta que se complete y se envíe otra vez
+  if (!enviar && o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; }
   if (enviar) { const antes = o.estado; o.enviado = ahora_(); if (o.estado !== 'revisado') o.estado = 'enviado';
     bitacora_('visitaDist', p.id, [], 'Visita a distancia', p.nombre + (antes === 'enviado' || antes === 'revisado' ? ' volvió a enviar' : ' envió') + ' su visita a distancia' + (p.tipo === 'director' ? ' de dirección' : '') + ' (' + p.escuela + ')'); }
   guardar_('vdi', o); return o; }
@@ -7632,7 +7642,8 @@ function vdCarpeta_(o) {
   let base; try { base = carpetaPorNombre_(carpetaVisitasSup_(o.cct), ciclo); } catch (e) { base = carpetaPorNombre_(carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Visita a distancia'), o.escuela || o.cct || 'Sin escuela'); }
   return carpetaPorNombre_(base, nom); }
 const VD_PUBLICAS = {
-  vdMio: (d) => { const p = vdQuien_(d), o = buscar_('vdi', p.id);
+  vdMio: (d) => { const p = vdQuien_(d); let o = buscar_('vdi', p.id);
+    if (o && o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; guardar_('vdi', o); }
     const regs = leer_('vdi'); p.opciones.forEach(x => { const r = regs.find(q => q.id === x.id); x.estado = r ? r.estado : 'sin'; });
     return { perfil: p, roles: p.roles, opciones: p.opciones, registro: o ? vdPublico_(o) : null, limite: p.limite || VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
   vdGuardar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, false)) }),
@@ -7666,6 +7677,7 @@ const VD_PUBLICAS = {
     finally { lock.releaseLock(); } }
 };
 function vdDatos_() {
+  try { vdCorregirIncompletas_(); } catch (e) {}
   const regs = leer_('vdi'), dir = leer_('dir').filter(c => c.tipo === 'director'), env = vdEnviados_(), cola = vdCola_();
   const lista = vdParticipantes_().map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.persona);
     return Object.assign({}, p, { correoEnv: env[p.id] || '', enCola: cola.indexOf(p.id) >= 0, enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',

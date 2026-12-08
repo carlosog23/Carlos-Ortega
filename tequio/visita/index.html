@@ -319,9 +319,9 @@ function pasoHTML() {
 function revisarHTML() { const st = estados(), lbl = { done: 'Completo', part: 'En proceso', '': 'Pendiente' };
       return `<section class="card"><h2 style="font-size:24px">Revisar y enviar</h2><p style="margin:0">Revisa que esté todo. Puedes entrar a cualquier apartado para corregirlo.</p>
         <div style="display:flex;flex-direction:column;gap:8px">${TITULOS.slice(1, ULT()).map((t, k) => { const i = k + 1; return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid #E4D8C3;border-radius:10px;padding:8px 8px 8px 14px"><span class="dot ${st[i] || ''}">${st[i] === 'done' ? '✓' : i + 1}</span><span style="flex:1 1 200px;font-weight:600">${t}</span><span class="small">${lbl[st[i] || '']}</span><button class="btn sec" style="min-height:40px;padding:4px 14px" data-go="${i}">Editar</button></div>`; }).join('')}</div>
-        ${listos() < NSEC() ? `<p class="small" style="margin:0;color:#7A4A0B;font-weight:600">Aún hay apartados pendientes. Puedes enviar así y completarlos después, antes del ${limiteTxt()}.</p>` : ''}
+        ${listos() < NSEC() ? `<p class="small" style="margin:0;color:#7A4A0B;font-weight:600">Para enviar tu visita hay que completar todos los apartados. Te ${NSEC() - listos() === 1 ? 'falta' : 'faltan'}: ${TITULOS.slice(1, ULT()).filter((t, k) => st[k + 1] !== 'done').join(', ')}. Lo que llevas ya está guardado; puedes terminarlo antes del ${limiteTxt()}.</p>` : ''}
         ${ESTADO === 'enviado' || ESTADO === 'revisado' ? '<p class="small" style="margin:0">Ya enviaste tu visita. Si cambiaste algo, vuelve a enviarla para avisar a la Supervisión.</p>' : ''}
-        <div><button class="btn terra" id="enviar">${ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Volver a enviar mi visita a distancia' : 'Enviar mi visita a distancia'}</button></div></section>`; }
+        <div><button class="btn terra" id="enviar"${listos() < NSEC() ? ' disabled style="opacity:.5;cursor:not-allowed"' : ''}>${ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Volver a enviar mi visita a distancia' : 'Enviar mi visita a distancia'}</button></div></section>`; }
 /* ---------- Visita de la dirección ---------- */
 function estadosDir() {
   const f = R.f, ch = R.ch, fsz = k => (ARCH[k] || []).length, has = k => !!(f[k] && String(f[k]).trim()), c1 = k => (ch[k] || [])[0] || '', chn = k => (ch[k] || []).length;
@@ -523,6 +523,7 @@ document.addEventListener('change', e => { if (e.target.id === 'mob-ir') ir(+e.t
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (!k) return; R.f[k] = e.target.value; cambio(); });
 
 async function enviar(b) {
+  if (listos() < NSEC()) return toast('Para enviar hay que completar todos los apartados.');
   if (Object.keys(subiendo).some(k => subiendo[k].length)) return toast('Espera a que terminen de subir tus archivos.');
   b.disabled = true; b.textContent = 'Enviando…';
   try {
