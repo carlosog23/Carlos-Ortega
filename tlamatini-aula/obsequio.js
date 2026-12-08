@@ -75,6 +75,16 @@ const obsEscondite = v => obsAplica() && OBS && ((OBS.regalos || []).find(a => a
 .obs-bt{display:flex;gap:8px;justify-content:center;margin-top:10px}
 `; document.head.appendChild(st); })();
 
+/* ---------- regalo de bienvenida: se abre desde ya y da un boleto SIN número (no participa en la tómbola) ---------- */
+const OBS_BIEN = DEMO ? "obs-bien-demo" : "obs-bienvenida";
+const obsBien = () => { const f = localStorage.getItem(OBS_BIEN); if (!f || !OBS || !OBS.perfil) return null; const p = OBS.perfil, ella = /^Mtra\./.test(p.nombre), el = /^Mtro\./.test(p.nombre);
+  return { bien: true, folio: "ZE050-BIENVENIDA", num: "", saludo: el ? "¡Bienvenido!" : ella ? "¡Bienvenida!" : "¡Bienvenido(a)!", nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: "bien", creado: f }; };
+function obsAbrirBienvenida() { const nuevo = !localStorage.getItem(OBS_BIEN); if (nuevo) localStorage.setItem(OBS_BIEN, new Date().toISOString());
+  const b = obsBien(); dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🎁</div><h3>${esc(b.saludo)}</h3>
+   <p>Este es su <b>boleto de bienvenida</b> al Obsequio Navideño 2026. Así se verán sus boletos de la suerte.</p>
+   <p class="small muted">Este boleto no tiene número ni participa en la tómbola. Sus números se obtienen al abrir los 6 regalitos sembrados en la app, del jueves 10 al jueves 17.</p>
+   <div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsVerB">Ver mi boleto</button></div></div>`, v => v.querySelector("#obsVerB").onclick = () => { cerrarDlg(); ir("obsBoletos", { nuevo: "ZE050-BIENVENIDA" }); }); }
+
 /* ---------- tarjeta en el inicio ---------- */
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
   const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
@@ -86,10 +96,11 @@ function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; cons
     <h3>Obsequio Navideño 2026</h3><p class="small muted" style="margin:2px 0 6px">${esc(OBS_PREMIO)}</p><p class="small" style="margin:0">${txt}</p>
     <div class="obs-pr" style="clear:both" aria-label="Lleva ${n} de 6">${OBS_DIAS.map((d, i) => `<i class="${(OBS.mios || []).some(b => b.dia === d) ? "ok" : ""}" title="Día ${i + 1}"></i>`).join("")}</div>
     <p class="small" style="margin:0 0 8px"><b>Lleva ${n} de 6</b>${mios > n ? ` · más ${mios - n} adicional${mios - n > 1 ? "es" : ""}` : ""}</p>
-    <div class="fila">${mios ? `<button class="btn s" id="obsMis">🎟️ Mis boletos</button>` : ""}${ex && !fin ? `<button class="btn s p" id="obsExtra">Escoger ${ex > 1 ? ex + " boletos adicionales" : "mi boleto adicional"}</button>` : ""}</div></section>`; }
+    ${!localStorage.getItem(OBS_BIEN) && !fin ? `<button class="btn p mb" id="obsBien" style="width:100%;justify-content:center">🎁 Abrir mi regalo de bienvenida</button>` : ""}
+    <div class="fila">${mios || localStorage.getItem(OBS_BIEN) ? `<button class="btn s" id="obsMis">🎟️ Mis boletos</button>` : ""}${ex && !fin ? `<button class="btn s p" id="obsExtra">Escoger ${ex > 1 ? ex + " boletos adicionales" : "mi boleto adicional"}</button>` : ""}</div></section>`; }
 function obsEnlazarInicio() { if (!obsAplica()) return; obsCargar(); const main = $("#app main.wrap"); if (!main || $("#obsCard")) return; const h = obsTarjeta(); if (!h) return;
   const ancla = main.querySelector(".mj-hoy") || main.querySelector(".portada"); if (!ancla) return; ancla.insertAdjacentHTML("afterend", h);
-  $("#obsMis") && ($("#obsMis").onclick = () => ir("obsBoletos")); $("#obsExtra") && ($("#obsExtra").onclick = () => ir("obsTablero", { extra: true })); }
+  $("#obsMis") && ($("#obsMis").onclick = () => ir("obsBoletos")); $("#obsBien") && ($("#obsBien").onclick = obsAbrirBienvenida); $("#obsExtra") && ($("#obsExtra").onclick = () => ir("obsTablero", { extra: true })); }
 
 /* ---------- el regalito escondido ---------- */
 const OBS_REGALO = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#C0392B"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#E04A3A"/><rect x="14" y="9" width="4" height="19" fill="#E8A33D"/><path d="M16 9c-3-6-9-5-8-1 1 2 5 2 8 1zm0 0c3-6 9-5 8-1-1 2-5 2-8 1z" fill="#E8A33D"/></svg>`;
@@ -130,18 +141,24 @@ ENLAZAR.obsTablero = () => { obsCargar(true);
 const obsAscii = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[«»“”]/g, '"').replace(/[·–—]/g, "-").replace(/[^\x20-\x7E\n]/g, "");
 function obsQRtxt(b) { return obsAscii(`Obsequio Navideno 2026 - Zona Escolar 050\nNumero ${b.num} - Folio ${b.folio}\n${b.nombre}\n${b.escuela} (${b.cct})`); }
 function obsDiaTxt(b) { return b.dia === "auto" ? "Número asignado automáticamente" : b.dia === "extra" ? "Boleto adicional" : `Día ${obsDiaN(b.dia)} de 6 · ${fCorta(b.dia)}`; }
-function obsBoletoHTML(b, nuevo) { return `<article class="obs-bol${nuevo ? " nuevo" : ""}" data-folio="${esc(b.folio)}">
+function obsBoletoHTML(b, nuevo) { if (b.bien) return `<article class="obs-bol${nuevo ? " nuevo" : ""}" data-folio="${esc(b.folio)}">
+  <div class="obs-hd"><img src="${OBS_LOGO}" alt="Zona Escolar 050"><div><small>Supervisión Escolar · Zona 050</small><b>Obsequio Navideño 2026</b></div></div>
+  <div class="obs-cu"><img class="tv" src="${OBS_TV}" alt="Pantalla de 40 pulgadas"><p class="pr">${esc(OBS_PREMIO)}</p>
+   <div class="obs-num" style="font-size:46px;letter-spacing:0;margin:10px 0 6px">${esc(b.saludo)}</div><p class="nom">${esc(b.nombre)}</p><p class="esc">${esc(b.escuela)} · ${esc(b.cct)}</p><span class="av">Boleto de bienvenida · sin número</span></div>
+  <div class="obs-ta"><div style="font-size:46px;line-height:1">🎄</div><div><div class="fo" style="font-family:inherit;font-size:17px">Ya está participando</div><div class="gr">Sus números de la suerte se abren del jueves 10 al jueves 17 de diciembre. Este boleto no entra a la tómbola.</div></div></div></article>
+  <div class="obs-bt"><button class="btn s" data-guardar="${esc(b.folio)}">${ic("bajar", 16)} Guardar</button><button class="btn s p" data-compartir="${esc(b.folio)}">Compartir</button></div>`;
+  return `<article class="obs-bol${nuevo ? " nuevo" : ""}" data-folio="${esc(b.folio)}">
   <div class="obs-hd"><img src="${OBS_LOGO}" alt="Zona Escolar 050"><div><small>Supervisión Escolar · Zona 050</small><b>Obsequio Navideño 2026</b></div></div>
   <div class="obs-cu"><img class="tv" src="${OBS_TV}" alt="Pantalla de 40 pulgadas"><p class="pr">${esc(OBS_PREMIO)}</p>
    <div class="obs-num">${esc(b.num)}</div><p class="nom">${esc(b.nombre)}</p><p class="esc">${esc(b.escuela)} · ${esc(b.cct)}</p><span class="av">${esc(obsDiaTxt(b))}</span></div>
   <div class="obs-ta"><div class="obs-qr" data-qr="${esc(b.folio)}"></div><div><div class="fo">${esc(b.folio)}</div><div class="gr">Núm. ${esc(b.num)} · ${esc(b.nombre)}</div><div class="gr"><b>Boleto gratuito, sin venta</b></div></div></div></article>
   <div class="obs-bt"><button class="btn s" data-guardar="${esc(b.folio)}">${ic("bajar", 16)} Guardar</button><button class="btn s p" data-compartir="${esc(b.folio)}">Compartir</button></div>`; }
-VISTAS.obsBoletos = () => { const L = ((OBS && OBS.mios) || []).slice().reverse(), n = obsLlevo(), nuevo = L.find(b => b.folio === S.nuevo);
+VISTAS.obsBoletos = () => { const B = obsBien(), L = ((OBS && OBS.mios) || []).slice().reverse().concat(B ? [B] : []), n = obsLlevo(), nuevo = L.find(b => b.folio === S.nuevo && !b.bien);
   return barra("Obsequio Navideño 2026", "Mis boletos") + `<main class="wrap">
    ${nuevo ? `<section class="card" style="text-align:center;background:#FBEFD5;border-color:#E8C27A"><div style="font-size:40px;line-height:1">🎉</div><h3 style="margin:4px 0;font-family:Fraunces,Georgia,serif;color:#8E1B1B">¡Lo encontraste!</h3><p class="small" style="margin:0">Su número <b>${esc(nuevo.num)}</b> quedó registrado. Guárdelo o compártalo.</p></section>` : ""}
-   <section class="card"><p style="margin:0"><b>Lleva ${n} de 6</b>${L.length > n ? ` y ${L.length - n} adicional${L.length - n > 1 ? "es" : ""}` : ""}. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos: se imprimen todos los números y se sacan de una tómbola.</p></section>
-   ${L.length ? L.map(b => obsBoletoHTML(b, b.folio === S.nuevo)).join("") : `<p class="mt muted">Todavía no tiene números. Busque el regalito escondido con la pista del día, que le llegó por correo.</p>`}${pie()}</main>`; };
-ENLAZAR.obsBoletos = () => { const L = (OBS && OBS.mios) || [];
+   <section class="card"><p style="margin:0"><b>Lleva ${n} de 6</b>${L.filter(b => !b.bien).length > n ? ` y ${L.filter(b => !b.bien).length - n} adicional${L.filter(b => !b.bien).length - n > 1 ? "es" : ""}` : ""}. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos: se imprimen todos los números y se sacan de una tómbola.</p></section>
+   ${L.length ? L.map(b => obsBoletoHTML(b, b.folio === S.nuevo)).join("") + (L.every(b => b.bien) ? `<p class="mt muted" style="text-align:center">Todavía no tiene números de la suerte: los 6 regalitos se abren del jueves 10 al jueves 17.</p>` : "") : `<p class="mt muted">Todavía no tiene números. Busque el regalito escondido con la pista del día, que le llegó por correo.</p>`}${pie()}</main>`; };
+ENLAZAR.obsBoletos = () => { const B = obsBien(), L = ((OBS && OBS.mios) || []).concat(B ? [B] : []);
   cargarJS("qrcode.min.js").then(() => $$("[data-qr]").forEach(el => { const b = L.find(x => x.folio === el.dataset.qr); if (!b) return; el.innerHTML = "";
     new QRCode(el, { text: obsQRtxt(b), width: 256, height: 256, colorDark: "#13244A", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); })).catch(() => {});
   $$("[data-guardar]").forEach(bt => bt.onclick = () => obsImagen(L.find(x => x.folio === bt.dataset.guardar), "guardar"));
@@ -162,17 +179,20 @@ async function obsImagen(b, modo) { if (!b) return; toast("Preparando su boleto�
   if (logo) { x.save(); x.beginPath(); x.arc(160, 135, 70, 0, 7); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(logo, 96, 71, 128, 128); x.restore(); }
   txt("Supervisión Escolar · Zona 050", 260, 115, "600 34px system-ui,sans-serif", "#DCE4F2", "left"); txt("Obsequio Navideño 2026", 260, 175, "700 56px Georgia,serif", "#FBF6EC", "left");
   if (tv) { const tw = 640, th = Math.round(tw * tv.height / tv.width); x.save(); rr((W - tw) / 2, 268, tw, th, 22); x.clip(); x.drawImage(tv, (W - tw) / 2, 268, tw, th); x.restore(); } txt(OBS_PREMIO, W / 2, 712, "500 32px system-ui,sans-serif", "#5E5142");
-  txt(b.num, W / 2, 935, "800 230px system-ui,sans-serif", "#C0392B"); txt(b.nombre, W / 2, 1015, "700 46px system-ui,sans-serif", "#1E2A40", "center", W - 160);
+  if (b.bien) txt(b.saludo, W / 2, 900, "800 110px system-ui,sans-serif", "#C0392B", "center", W - 140); else txt(b.num, W / 2, 935, "800 230px system-ui,sans-serif", "#C0392B"); txt(b.nombre, W / 2, 1015, "700 46px system-ui,sans-serif", "#1E2A40", "center", W - 160);
   txt(b.escuela + " · " + b.cct, W / 2, 1068, "400 34px system-ui,sans-serif", "#5E5142", "center", W - 160);
-  const at = obsDiaTxt(b); x.font = "700 32px system-ui,sans-serif"; const aw = x.measureText(at).width + 56; rr((W - aw) / 2, 1098, aw, 56, 28); x.fillStyle = "#FBE7E5"; x.fill(); txt(at, W / 2, 1137, "700 32px system-ui,sans-serif", "#8E1B1B");
+  const at = b.bien ? "Boleto de bienvenida · sin número" : obsDiaTxt(b); x.font = "700 32px system-ui,sans-serif"; const aw = x.measureText(at).width + 56; rr((W - aw) / 2, 1098, aw, 56, 28); x.fillStyle = "#FBE7E5"; x.fill(); txt(at, W / 2, 1137, "700 32px system-ui,sans-serif", "#8E1B1B");
   x.setLineDash([16, 12]); x.strokeStyle = "#D9C9AC"; x.lineWidth = 4; x.beginPath(); x.moveTo(80, 1210); x.lineTo(W - 80, 1210); x.stroke(); x.setLineDash([]);
   x.fillStyle = "#F6F1E7"; [40, W - 40].forEach(cx => { x.beginPath(); x.arc(cx, 1210, 30, 0, 7); x.fill(); });
-  try { await cargarJS("qrcode.min.js"); const tmp = document.createElement("div"); new QRCode(tmp, { text: obsQRtxt(b), width: 330, height: 330, colorDark: "#13244A", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  if (b.bien) { txt("🎄", 230, 1470, "160px system-ui,sans-serif", "#1B7560"); txt("Ya está participando", 420, 1350, "700 50px system-ui,sans-serif", "#1E2A40", "left");
+    txt("Sus números de la suerte se abren", 420, 1410, "400 34px system-ui,sans-serif", "#5E5142", "left", W - 480); txt("del jueves 10 al jueves 17 de diciembre.", 420, 1455, "400 34px system-ui,sans-serif", "#5E5142", "left", W - 480);
+    txt("Este boleto no entra a la tómbola", 420, 1540, "700 34px system-ui,sans-serif", "#1B7560", "left"); }
+  else try { await cargarJS("qrcode.min.js"); const tmp = document.createElement("div"); new QRCode(tmp, { text: obsQRtxt(b), width: 330, height: 330, colorDark: "#13244A", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
     const qc = tmp.querySelector("canvas"); if (qc) { x.fillStyle = "#fff"; x.fillRect(90, 1250, 350, 350); x.drawImage(qc, 100, 1260, 330, 330); } } catch (e) {}
-  txt(b.folio, 480, 1340, "700 50px ui-monospace,Menlo,monospace", "#1E2A40", "left"); txt("Núm. " + b.num, 480, 1400, "600 38px system-ui,sans-serif", "#5E5142", "left");
-  txt(b.nombre, 480, 1452, "400 32px system-ui,sans-serif", "#5E5142", "left", W - 560); txt("Boleto gratuito, sin venta", 480, 1540, "700 36px system-ui,sans-serif", "#1B7560", "left");
-  const blob = await new Promise(ok => c.toBlob(ok, "image/png")), nom = "Boleto " + b.num + " Obsequio Navideno 2026.png";
-  if (modo === "compartir") { const f = new File([blob], nom, { type: "image/png" }), t = `🎁 Obsequio Navideño 2026 · Zona Escolar 050\nMi número de la suerte: ${b.num} (folio ${b.folio})`;
+  if (!b.bien) { txt(b.folio, 480, 1340, "700 50px ui-monospace,Menlo,monospace", "#1E2A40", "left"); txt("Núm. " + b.num, 480, 1400, "600 38px system-ui,sans-serif", "#5E5142", "left");
+  txt(b.nombre, 480, 1452, "400 32px system-ui,sans-serif", "#5E5142", "left", W - 560); txt("Boleto gratuito, sin venta", 480, 1540, "700 36px system-ui,sans-serif", "#1B7560", "left"); }
+  const blob = await new Promise(ok => c.toBlob(ok, "image/png")), nom = (b.bien ? "Boleto de bienvenida" : "Boleto " + b.num) + " Obsequio Navideno 2026.png";
+  if (modo === "compartir") { const f = new File([blob], nom, { type: "image/png" }), t = b.bien ? `🎁 Obsequio Navideño 2026 · Zona Escolar 050\n¡Ya estoy participando! Del 10 al 17 de diciembre se abren los regalitos en Tlamatini Aula.` : `🎁 Obsequio Navideño 2026 · Zona Escolar 050\nMi número de la suerte: ${b.num} (folio ${b.folio})`;
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text: t }); if (navigator.share) return await navigator.share({ text: t }); } catch (e) { if (e && e.name === "AbortError") return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Su boleto quedó guardado en Descargas."); }
