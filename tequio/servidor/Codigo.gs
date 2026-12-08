@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 122;   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
+const VERSION = 123;   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
+  // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
   // v121: v121: Visita a distancia para directores (lectura de la realidad, PMC, programa analítico, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia, seguridad)
   // v120: v120: Visita a distancia: cada docente frente a grupo sube con su enlace personal lo que pide la Supervisión; se revisa en Visitas → Visita a distancia (sin correos todavía)
   // v119: v119: los directores ven en Tequio (Agenda → Consultas) las consultas donde aparecen
@@ -693,6 +694,8 @@ const ACCIONES = {
   vdRevisar: (yo, d) => { soloMesa_(yo); return vdRevisar_(yo, d); },
   vdNoAplica: (yo, d) => { soloMesa_(yo); return vdNoAplica_(yo, d); },
   vdEnlace: (yo, d) => { soloAdmin_(yo); return vdEnlace_(String(d.id || '')); },
+  vdCorreos: (yo, d) => { soloAdmin_(yo); return vdCorreos_(yo, d || {}); },
+  vdCorreoVista: (yo, d) => { soloAdmin_(yo); return vdCorreoVista_(String(d.id || '')); },
   // La dirección ve solo quién de su escuela ya envió (sin el contenido ni la revisión de la Supervisión)
   vdEscuela: (yo) => { if (yo.rol !== 'director') throw new Error('Esta consulta es para las direcciones.'); return vdEscuela_(cctDe_(yo)); },
   /* ---- Obsequio Navideño 2026 (Supervisión y equipo de Estrategias) ---- */
@@ -5603,6 +5606,7 @@ function tareaDiaria() {
   try { solMigrar_(); } catch (e) {}
   try { correosCorreccion_(); } catch (e) {}
   try { limpiarCorreosNoEnviar_(); } catch (e) {}
+  try { if (vdCola_().length) vdProcesarCola_(15); } catch (e) { bitacora_('visitaDist', '', [], 'Visita a distancia · enlaces por correo', 'error: ' + e.message); }
   try { tlpEnvioDiario_(); } catch (e) { bitacora_('tlamatini', '', [], 'Enlaces personales de Tlamatini', 'error: ' + e.message); }
   try { revisarEvidencias_({ desdeCero: true, limite: 150000 }); } catch (e) { bitacora_('evidencias', '', [], 'Revisión diaria del Drive', 'error: ' + e.message); }
   try { const c = cicloActual_(); cteSincronizar_(c, cteSesionesARevisar_(c, true)); } catch (e) { bitacora_('cte', '', [], 'Revisar el Drive del CTE', 'error: ' + e.message); }
@@ -7556,7 +7560,9 @@ const LL_PUBLICAS = {
    evaluación formativa, trabajos de alumnos y aprendizaje en casa. Lo que llena se guarda solo, poco a poco.
    Los archivos van al Drive de la Supervisión: Visitas a escuelas › <escuela> › Visita a distancia · <ciclo> › <docente>.
    No participan: Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.
-   Todavía NO se envían correos: la Supervisión copia el enlace de cada docente desde Tequio. */
+   v123: quien tiene dos plazas (dos escuelas) tiene una visita por cada escuela: elige cuál llenar y cada una se envía por separado.
+   v123: los enlaces se envían por correo desde Tequio (primero docentes de grupo, luego directores), uno por cada visita;
+   lo que no alcanza la cuota del día sale solo al día siguiente (tarea diaria). Quedan fuera ATP, apoyo y la Mesa Técnica. */
 const VD_LIMITE = '2026-12-16';
 // v122: los encargados de despacho y quienes tienen las dos visitas (dirigen y tienen grupo) entregan hasta el 15 de enero, como docente y como director
 const VD_LIMITE_DOBLE = '2027-01-15';
@@ -7565,29 +7571,40 @@ const VD_CLAVES = /^(lectura|analitico|plan1|plan2|eval|dist|pmc|guia|ppie|comit
 const VD_SECCIONES = ['lectura', 'analitico', 'pmc', 'planeaciones', 'evaluacion', 'alumnos', 'distancia', 'guia', 'ppie', 'comite', 'cte', 'cps', 'ambiente'];
 const VD_NIVELES = ['logrado', 'proceso', 'acomp'];
 const VD_MAX_MB = 12;
-/* Plaza con grupo: docente frente a grupo, director(a) con grupo o encargado(a) de despacho que tiene grupo registrado */
-function vdPlaza_(t) {
-  return tlpActivas_(t).find(p => { const f = String(p.funcion || '');
+/* Plazas con grupo: docente frente a grupo, director(a) con grupo o encargado(a) de despacho que tiene grupo registrado.
+   v123: todas las plazas, no solo la primera (quien tiene dos escuelas tiene una visita por cada una) */
+function vdPlazas_(t) {
+  return tlpActivas_(t).filter(p => { const f = String(p.funcion || '');
     if (/f[ií]sica|ingl[eé]s|usaer|atp|asesor|subdirec|supervis|promotor|secretari|intendent|velador|administrativ|apoyo|conserj|vigilan|cocin/i.test(f)) return false;
-    return /frente a grupo|con grupo/i.test(f) || (/encargad|direct/i.test(f) && String(p.grupo || '').trim()) || (/^docente$/i.test(f.trim())); }) || null; }
-/* Plaza de dirección: director(a), director(a) con grupo o encargado(a) de despacho (no la subdirección) */
-function vdPlazaDir_(t) { return tlpActivas_(t).find(p => { const f = String(p.funcion || ''); return /direct|encargad/i.test(f) && !/subdirec/i.test(f); }) || null; }
+    return /frente a grupo|con grupo/i.test(f) || (/encargad|direct/i.test(f) && String(p.grupo || '').trim()) || (/^docente$/i.test(f.trim())); }); }
+const vdPlaza_ = t => vdPlazas_(t)[0] || null;
+/* Plazas de dirección: director(a), director(a) con grupo o encargado(a) de despacho (no la subdirección) */
+function vdPlazasDir_(t) { return tlpActivas_(t).filter(p => { const f = String(p.funcion || ''); return /direct|encargad/i.test(f) && !/subdirec/i.test(f); }); }
+const vdPlazaDir_ = t => vdPlazasDir_(t)[0] || null;
 function vdParticipantes_() {
   const dir = leer_('dir').filter(c => c.tipo === 'director'), l = [];
-  leer_('trb').filter(t => t.estado !== 'baja').forEach(t => [['docente', vdPlaza_(t)], ['director', vdPlazaDir_(t)]].forEach(([tipo, p]) => { if (!p) return;
+  const usr = leer_('usr');
+  leer_('trb').filter(t => t.estado !== 'baja').forEach(t => [['docente', vdPlazas_(t)], ['director', vdPlazasDir_(t)]].forEach(([tipo, ps]) => {
+    const vistos = {};
+    ps.forEach((p, i) => { const k = p.cct + '|' + (p.turno || ''); if (vistos[k]) return; vistos[k] = 1;
+    // La Mesa Técnica (Supervisión y ATP) no participa
+    if (esMesaTecnica_({ cct: p.cct, nombre: tlpNombre_(t) }, usr)) return;
     const c = dir.find(r => r.cct === p.cct && (!p.turno || !r.turno || r.turno === p.turno)) || dir.find(r => r.cct === p.cct) || {};
-    l.push({ id: tipo === 'director' ? t.id + '-d' : t.id, persona: t.id, tipo: tipo, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: String(c.escuela || p.cct), turno: p.turno || c.turno || '', grupo: String(p.grupo || ''),
-      funcion: String(p.funcion || ''), celular: llCel_(t.celular), correo: String(t.correoInst || '').trim() }); }));
-  const n = {}; l.forEach(p => n[p.persona] = (n[p.persona] || 0) + 1);
+    // La primera plaza conserva el id de siempre; las demás llevan la escuela (y el turno) en el id
+    const extra = i ? '-' + String(p.cct).toLowerCase() + (p.turno ? '-' + String(p.turno).slice(0, 3).toLowerCase() : '') : '';
+    l.push({ id: (tipo === 'director' ? t.id + '-d' : t.id) + extra, persona: t.id, extra: !!i, tipo: tipo, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: String(c.escuela || p.cct), turno: p.turno || c.turno || '', grupo: String(p.grupo || ''),
+      funcion: String(p.funcion || ''), celular: llCel_(t.celular), correo: String(t.correoInst || '').trim() }); }); }));
+  // Hasta el 15 de enero: quien tiene las dos visitas (dirige y tiene grupo) o es encargado de despacho
+  const n = {}; l.forEach(p => { n[p.persona] = n[p.persona] || {}; n[p.persona][p.tipo] = 1; });
   const ed = {}; l.forEach(p => { if (/encargad/i.test(p.funcion)) ed[p.persona] = 1; });
-  l.forEach(p => { p.limite = n[p.persona] > 1 || ed[p.persona] ? VD_LIMITE_DOBLE : VD_LIMITE; });
+  l.forEach(p => { p.limite = Object.keys(n[p.persona]).length > 1 || ed[p.persona] ? VD_LIMITE_DOBLE : VD_LIMITE; });
   return l.sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
-/* d.rol elige cuál visita (si la persona tiene las dos); sin rol, primero la de la dirección */
+/* d.vid elige la visita exacta (escuela); d.rol elige cuál visita (si la persona tiene las dos); sin nada, primero la de la dirección */
 function vdQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('Este enlace no es válido o ya no está vigente. Pida el suyo a la Supervisión.');
   const mias = vdParticipantes_().filter(x => x.persona === v.id);
   if (!mias.length) throw new Error('La visita a distancia es para directores y docentes frente a grupo. Si usted tiene grupo o dirige una escuela y ve este mensaje, coméntelo con la Supervisión para corregir su función en el Personal de la zona.');
-  const p = mias.find(x => x.tipo === d.rol) || mias.find(x => x.tipo === 'director') || mias[0];
-  return Object.assign({ roles: mias.map(x => x.tipo) }, p); }
+  const p = (d.vid && mias.find(x => x.id === String(d.vid))) || mias.find(x => x.tipo === d.rol) || mias.find(x => x.tipo === 'director') || mias[0];
+  return Object.assign({ roles: mias.map(x => x.tipo).filter((v, i, a) => a.indexOf(v) === i), opciones: mias.map(x => ({ id: x.id, tipo: x.tipo, cct: x.cct, escuela: x.escuela, turno: x.turno, grupo: x.grupo, extra: x.extra })) }, p); }
 /* Lo que contesta el docente: solo texto y opciones, con límites para que quepa en la hoja */
 function vdLimpiar_(r) {
   r = r && typeof r === 'object' ? r : {};
@@ -7616,7 +7633,8 @@ function vdCarpeta_(o) {
   return carpetaPorNombre_(base, nom); }
 const VD_PUBLICAS = {
   vdMio: (d) => { const p = vdQuien_(d), o = buscar_('vdi', p.id);
-    return { perfil: p, roles: p.roles, registro: o ? vdPublico_(o) : null, limite: p.limite || VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
+    const regs = leer_('vdi'); p.opciones.forEach(x => { const r = regs.find(q => q.id === x.id); x.estado = r ? r.estado : 'sin'; });
+    return { perfil: p, roles: p.roles, opciones: p.opciones, registro: o ? vdPublico_(o) : null, limite: p.limite || VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
   vdGuardar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, false)) }),
   vdEnviar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, true)) }),
   // El archivo se sube a Drive sin bloqueo (tarda); el registro se guarda ya con el bloqueo
@@ -7648,12 +7666,12 @@ const VD_PUBLICAS = {
     finally { lock.releaseLock(); } }
 };
 function vdDatos_() {
-  const regs = leer_('vdi'), dir = leer_('dir').filter(c => c.tipo === 'director');
+  const regs = leer_('vdi'), dir = leer_('dir').filter(c => c.tipo === 'director'), env = vdEnviados_(), cola = vdCola_();
   const lista = vdParticipantes_().map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.persona);
-    return Object.assign({}, p, { enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
+    return Object.assign({}, p, { correoEnv: env[p.id] || '', enCola: cola.indexOf(p.id) >= 0, enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
       resp: o && !Array.isArray(o.resp) ? o.resp : {}, arch: o && !Array.isArray(o.arch) ? o.arch : {}, carpeta: o ? o.carpeta : '', alerta: o ? o.alerta : '',
       rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
-  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), escuelas: dir.map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
+  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: MailApp.getRemainingDailyQuota(), escuelas: dir.map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
 function vdRevisar_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
   const o = vdRegistro_(p), sec = {}, S = (d.rub && d.rub.secciones) || {};
@@ -7675,7 +7693,75 @@ function vdEscuela_(cct) {
 /* Enlace personal del docente para la visita (el mismo de Tlamatini). No se crea uno nuevo aquí ni se envía nada por correo. */
 function vdEnlace_(id) { const p = vdParticipantes_().find(q => q.id === id), x = p ? tlpDe_(p.persona) : null;
   if (!x || x.anulado || !x.tok) throw new Error('Esta persona aún no tiene enlace personal. Genérelo en Personal → «Enlaces de Tlamatini» y vuelva a intentar.');
-  return { url: VD_URL + '#t=' + x.tok + (p.tipo === 'docente' ? '&r=docente' : '') }; }
+  return { url: vdUrl_(p, x.tok) }; }
+const vdUrl_ = (p, tok) => VD_URL + '#t=' + tok + '&r=' + p.tipo + '&v=' + encodeURIComponent(p.id);
+
+/* ---------- v123: envío de los enlaces por correo ----------
+   Un correo por cada visita (quien tiene dos escuelas recibe uno por escuela). Orden: primero todos los docentes de grupo,
+   luego los directores. Lo que no alcanza la cuota del día queda en cola y sale solo al día siguiente (tarea diaria de las 6:00).
+   VD_CORREOS guarda { id: fecha } de lo ya enviado, para no repetir. */
+const vdProps_ = () => PropertiesService.getScriptProperties();
+const vdEnviados_ = () => { try { return JSON.parse(vdProps_().getProperty('VD_CORREOS') || '{}'); } catch (e) { return {}; } };
+const vdCola_ = () => { try { return JSON.parse(vdProps_().getProperty('VD_COLA') || '[]'); } catch (e) { return []; } };
+function vdCorreoArmar_(p, tok, todas) {
+  const z = Z(), zn = z.numero ? ' Zona ' + z.numero : '', url = vdUrl_(p, tok), dos = todas.filter(x => x.persona === p.persona && x.tipo === p.tipo).length > 1;
+  const dir = p.tipo === 'director', lim = fechaLargaVd_(p.limite || VD_LIMITE);
+  const cuerpo = '<p>' + esc_(p.nombre) + ':</p>' +
+    '<p>Las lluvias nos han impedido visitarle en su escuela, pero no queremos dejar de acompañarle. Por eso le invitamos a esta <b>visita a distancia</b>' +
+    (dir ? ' de la <b>dirección</b>: nos comparte cómo va su escuela (PMC, guía operativa, PPIE, comité, CTE, Consejo de Participación Escolar, ambiente laboral y atención a distancia).' :
+      ': nos comparte cómo trabaja con su grupo (lectura de la realidad, programa analítico, planeaciones, evaluación formativa, trabajos de sus alumnos y aprendizaje en casa).') + '</p>' +
+    '<p style="background:#E8EEF8;border-radius:8px;padding:10px 12px"><b>Escuela:</b> ' + esc_(p.escuela) + (p.turno ? ' · ' + esc_(p.turno) : '') + (!dir && p.grupo ? '<br><b>Grupo:</b> ' + esc_(p.grupo) : '') +
+    '<br><b>Fecha límite:</b> ' + esc_(lim) + '</p>' +
+    (dos ? '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px">Usted tiene <b>dos plazas</b>, así que recibe <b>un correo por cada escuela</b>. Cada escuela se llena y se envía por separado; al abrir el enlace puede elegir la escuela que va a llenar.</p>' : '') +
+    '<p>Lo que va llenando se guarda solo, así que puede avanzar poco a poco, desde el celular o la computadora, y corregir hasta la fecha límite.</p>' +
+    '<p style="text-align:center;margin:26px 0"><a href="' + url + '" style="background:#1F3A6B;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold;display:inline-block">Abrir mi visita a distancia</a></p>' +
+    '<p style="font-size:14px"><b>Este enlace es personal.</b> Por favor no lo comparta. Si tiene alguna dificultad para usarlo, coméntelo con ' + (dir ? 'la Supervisión' : 'su dirección o con la Supervisión') + ' y con gusto le apoyamos.</p>' +
+    '<p style="font-size:13px;color:#6A5C4C">Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>';
+  return { para: p.correo, asunto: 'Visita a distancia' + (dir ? ' de la dirección' : '') + ' · ' + p.escuela + ' · Supervisión Escolar' + zn, html: plantilla_('Visita a distancia' + (dir ? ' de la dirección' : ''), cuerpo), texto: 'Su enlace personal para la visita a distancia (no lo comparta): ' + url };
+}
+function fechaLargaVd_(iso) { const m = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], d = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const p = String(iso).split('-').map(Number), f = new Date(p[0], p[1] - 1, p[2]); return d[f.getDay()] + ' ' + p[2] + ' de ' + m[p[1] - 1] + ' de ' + p[0]; }
+/* Manda los correos de la cola mientras haya cuota. Devuelve el resumen. */
+/* reserva: correos que se dejan libres para los demás avisos de Tequio (en la tarea diaria se deja más) */
+function vdProcesarCola_(reserva) {
+  reserva = reserva || 3;
+  const P = vdProps_(), env = vdEnviados_(), todas = vdParticipantes_(), regs = leer_('vdi');
+  let cola = vdCola_(), enviados = 0; const errores = [], quedan = [];
+  cola.forEach(id => {
+    const p = todas.find(x => x.id === id), r = regs.find(q => q.id === id);
+    if (!p || env[id] || (r && r.estado === 'noaplica')) return;
+    const x = tlpDe_(p.persona); if (!x || x.anulado || !x.tok || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo)) return;
+    if (MailApp.getRemainingDailyQuota() <= reserva) return quedan.push(id);
+    try { const c = vdCorreoArmar_(p, x.tok, todas);
+      MailApp.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: REMITENTE, replyTo: CORREO_SUPERVISION });
+      env[id] = new Date().toISOString(); enviados++; }
+    catch (e) { errores.push(p.nombre + ': ' + e.message); quedan.push(id); } });
+  P.setProperty('VD_CORREOS', JSON.stringify(env)); P.setProperty('VD_COLA', JSON.stringify(quedan));
+  if (enviados || errores.length) bitacora_('visitaDist', '', [], 'Visita a distancia · enlaces por correo', enviados + ' enviados, ' + quedan.length + ' en cola' + (errores.length ? ' · errores: ' + errores.slice(0, 3).join('; ') : ''));
+  return { enviados: enviados, cola: quedan.length, errores: errores.slice(0, 10) };
+}
+/* Pone en la cola a todos los que faltan (primero docentes, luego directores) y empieza a enviar. d.tipo: 'docente', 'director' o vacío (los dos). */
+function vdCorreos_(yo, d) {
+  const env = vdEnviados_(), regs = leer_('vdi'), todas = vdParticipantes_(), tipos = d && d.tipo ? [String(d.tipo)] : ['docente', 'director'];
+  const sinCorreo = [], sinEnlace = [], nuevos = [];
+  tipos.forEach(tipo => todas.filter(p => p.tipo === tipo).forEach(p => {
+    const r = regs.find(q => q.id === p.id); if (env[p.id] || (r && r.estado === 'noaplica')) return;
+    const x = tlpDe_(p.persona);
+    if (!x || x.anulado || !x.tok) return sinEnlace.push(p.nombre + ' (' + p.escuela + ')');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo)) return sinCorreo.push(p.nombre + ' (' + p.escuela + ')');
+    nuevos.push(p.id); }));
+  const cola = vdCola_().filter(id => nuevos.indexOf(id) < 0).concat(nuevos);
+  // docentes primero, luego directores
+  const esDir = id => { const p = todas.find(x => x.id === id); return p && p.tipo === 'director' ? 1 : 0; };
+  cola.sort((a, b) => esDir(a) - esDir(b));
+  vdProps_().setProperty('VD_COLA', JSON.stringify(cola));
+  bitacora_('visitaDist', '', [], 'Visita a distancia · enlaces por correo', (yo.nombre || '') + ' inició el envío (' + nuevos.length + ' correos)');
+  const r = vdProcesarCola_();
+  return Object.assign({ envio: Object.assign(r, { sinCorreo: sinCorreo, sinEnlace: sinEnlace }) }, vdDatos_());
+}
+/* Cómo le llega el correo a una persona (no envía nada) */
+function vdCorreoVista_(id) { const todas = vdParticipantes_(), p = todas.find(q => q.id === id); if (!p) throw new Error('No se encontró a esa persona.');
+  const x = tlpDe_(p.persona), c = vdCorreoArmar_(p, x && !x.anulado && x.tok ? x.tok : 'EJEMPLO-SU-ENLACE', todas); return { para: c.para, asunto: c.asunto, html: c.html }; }
 
 /* ===================== Obsequio Navideño 2026 · Zona 050 (v118) =====================
    Todo el personal de la zona (menos el Supervisor) junta números gratis en Tlamatini Aula: cada día de juego el «regalito»

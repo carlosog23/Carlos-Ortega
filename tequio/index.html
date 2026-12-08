@@ -7395,9 +7395,10 @@ function susModal() {
    Visita a distancia (Supervisión y Mesa Técnica)
    Cada docente frente a grupo abre su enlace personal en tequio/visita/ y comparte cómo trabaja con su grupo.
    Aquí se ve el avance de la zona, se revisa a cada docente con la rúbrica y se preparan los acompañamientos.
-   Por ahora no se envían correos: el enlace de cada docente se copia desde aquí.
+   v123: una visita por cada plaza (quien tiene dos escuelas tiene una por cada una) y envío de los enlaces por correo
+   (primero docentes de grupo, luego directores; lo que no alcanza la cuota del día sale solo al día siguiente).
    ========================================================= */
-const VD_VER = 122;
+const VD_VER = 123;
 let VDD = null;
 const VD_EST = { sin: ['Sin iniciar', ''], proceso: ['En proceso', 'aviso'], enviado: ['Enviado', 'indigo'], revisado: ['Revisado', 'ok'], noaplica: ['No le corresponde', ''] };
 const VD_SEC_DIR = [['lectura', 'Lectura de la realidad'], ['pmc', 'PMC'], ['analitico', 'Programa analítico'], ['guia', 'Guía operativa firmada'], ['ppie', 'PPIE firmado'], ['comite', 'Comité de evaluación y seguimiento'], ['cte', 'Seguimiento del CTE'], ['cps', 'Consejo de Participación Escolar'], ['ambiente', 'Ambiente laboral'], ['distancia', 'Atención a distancia']];
@@ -7444,7 +7445,7 @@ function vdEstChip(p) { const e = VD_EST[p.estado] || VD_EST.sin; return `<span 
 function vdBarra(n, tot) { tot = tot || 10; return `<span style="display:inline-flex;align-items:center;gap:8px;min-width:120px"><span style="flex:1;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden;min-width:60px"><span style="display:block;height:8px;width:${Math.round(n / tot * 100)}%;background:${n >= tot ? 'var(--ok)' : '#E8A33D'}"></span></span><span class="peq">${n} de ${tot}</span></span>`; }
 function vDistancia() {
   if (!esMesa()) { vista.tab = 'agenda'; return pintar(); }
-  const cab = `<div class="titulo-vista"><h1>Visita a distancia</h1><div class="acciones"><button class="boton sec" id="vd-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
+  const cab = `<div class="titulo-vista"><h1>Visita a distancia</h1><div class="acciones">${esAdmin() && VDD && VDD.lista ? `<button class="boton terra" id="vd-mail">${ico('i-correo')}Enviar enlaces por correo</button>` : ''}<button class="boton sec" id="vd-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
   if (!(cfg && cfg.demo) && (S.version || 0) < VD_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${VD_VER}) para la visita a distancia. Se actualiza solo desde GitHub en unos minutos; vuelva a entrar más tarde.</div>`; $('#vd-rec').onclick = () => location.reload(); return; }
   if (!VDD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando la visita a distancia…</div>'; vdCargar(); return; }
   if (VDD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad">${esc(VDD.error)}</div>`; $('#vd-rec').onclick = () => { VDD = null; vDistancia(); }; return; }
@@ -7463,7 +7464,8 @@ function vDistancia() {
   const dias = Math.round((deIso(VDD.limite) - deIso(VDD.hoy || hoy())) / 864e5);
   $('#vista').innerHTML = cab + `
     <div class="aviso-caja" style="margin-bottom:12px">Cada docente frente a grupo comparte desde su <b>enlace personal</b> (el mismo de Tlamatini) cómo trabaja con su grupo, y cada dirección cómo va su escuela (PMC, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia y seguridad). Quien dirige con grupo tiene las dos visitas. Lo que llena se guarda solo y lo puede corregir hasta el <b>${esc(fechaLarga(VDD.limite))}</b>${dias >= 0 ? ` (${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'faltan ' + dias + ' días'})` : ' (ya pasó la fecha)'}. Los <b>encargados de despacho</b> y quienes tienen las dos visitas (dirigen y tienen grupo) tienen hasta el <b>viernes 15 de enero</b>, como docente y como director. Las evidencias se guardan en el Drive de la Supervisión, en la carpeta de visitas de cada escuela.
-      <br><b>Los correos de invitación todavía no se envían.</b> ${esAdmin() ? 'Puede copiar el enlace de cada persona con «Copiar enlace».' : 'La Supervisión copia el enlace de cada docente.'} No participan Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.</div>
+      <br>Quien tiene <b>dos plazas</b> tiene una visita por cada escuela: al abrir su enlace elige cuál llenar y cada una se envía por separado.
+      <br><b>Correos de invitación:</b> ${vdMailResumen()}. ${esAdmin() ? 'También puede copiar el enlace de cada persona con «Copiar enlace» (para WhatsApp).' : ''} No participan Educación Física, Inglés, USAER, ATP, subdirección, personal de apoyo ni la Mesa Técnica.</div>
     <div class="resumen" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="tarjeta cifra"><b>${act.length}</b><span>${T === 'director' ? 'directores y encargados' : 'docentes frente a grupo'}</span></div>
       <div class="tarjeta cifra"><b>${cuenta('sin')}</b><span>sin iniciar</span></div>
@@ -7481,7 +7483,7 @@ function vDistancia() {
     ${Object.keys(porEsc).length ? Object.keys(porEsc).sort((a, b) => String(porEsc[a][0].escuela).localeCompare(String(porEsc[b][0].escuela), 'es')).map(cct => `<div class="tarjeta pad" style="margin-bottom:12px"><b>${esc(porEsc[cct][0].escuela)}</b> <span class="peq mudo">· ${esc(cct)} · ${porEsc[cct].length}</span>
       ${porEsc[cct].map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6);margin-top:8px">
         <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${vdAl(p, 'seg') ? ' <span class="chip mal">Seguridad</span>' : ''}${vdAl(p, 'ppie') ? ' <span class="chip mal">PPIE</span>' : ''}<div class="peq mudo">${esc(T === 'director' ? p.funcion : (p.grupo || 'Grupo sin registrar'))}${p.limite && p.limite !== VDD.limite ? ' · <b>hasta el ' + esc(fechaLarga(p.limite)) + '</b>' : ''}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
-        ${vdEstChip(p)} ${vdBarra(p.avance || 0, vdTot(p))}
+        ${vdEstChip(p)} ${vdMailChip(p)} ${vdBarra(p.avance || 0, vdTot(p))}
         <div style="display:flex;gap:6px;flex-wrap:wrap">${p.estado !== 'sin' && p.estado !== 'noaplica' ? `<button class="boton chico" data-vdv="${esc(p.id)}">Revisar</button>` : ''}${esAdmin() ? `<button class="boton sec chico" data-vdl="${esc(p.id)}" ${p.enlace ? '' : 'title="Aún no tiene enlace personal"'}>${ico('i-llave')}Copiar enlace</button>` : ''}${p.estado === 'noaplica' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="">Sí le corresponde</button>` : p.estado === 'sin' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="1">No le corresponde</button>` : ''}</div>
       </div>`).join('')}</div>`).join('') : '<div class="tarjeta vacio">No hay docentes con este filtro.</div>'}
     <h2 style="font-size:18px;margin:18px 0 8px">Lo que nos dice la zona</h2>
@@ -7504,6 +7506,7 @@ function vDistancia() {
       ${lista('Apoyo que piden sobre el PPIE', tally('ppie3', conResp))}`}
     </div>`;
   $('#vd-rec').onclick = () => { VDD = null; vDistancia(); };
+  if ($('#vd-mail')) $('#vd-mail').onclick = vdMailForm;
   $$('[data-vdf]').forEach(b => b.onclick = () => { vista.vdF = b.dataset.vdf; vDistancia(); });
   $$('[data-vdt]').forEach(b => b.onclick = () => { vista.vdT = b.dataset.vdt; vDistancia(); });
   $('#vd-esc').onchange = e => { vista.vdEsc = e.target.value; vDistancia(); };
@@ -7514,6 +7517,49 @@ function vDistancia() {
   $$('[data-vdna]').forEach(b => b.onclick = async () => { const no = !!b.dataset.no;
     if (cfg && cfg.demo) { const p = VDD.lista.find(x => x.id === b.dataset.vdna); p.estado = no ? 'noaplica' : 'sin'; return vDistancia(); }
     const r = await conCarga(() => api('vdNoAplica', { id: b.dataset.vdna, no })); if (r) { VDD = r.vd; vDistancia(); } });
+}
+/* ---- Envío de los enlaces por correo (v123) ---- */
+const vdMailOk = p => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.correo || ''));
+const vdPorMandar = p => p.estado !== 'noaplica' && !p.correoEnv;
+function vdMailResumen() {
+  const L = (VDD && VDD.lista) || [], env = L.filter(p => p.correoEnv).length, cola = L.filter(p => p.enCola && !p.correoEnv).length, falta = L.filter(vdPorMandar).length;
+  if (!env && !cola) return 'todavía no se envían (' + falta + ' por enviar)';
+  return env + ' enviados' + (cola ? ', ' + cola + ' en cola (salen solos mañana a las 6:00)' : '') + (falta - cola > 0 ? ', ' + (falta - cola) + ' sin enviar' : '');
+}
+function vdMailChip(p) {
+  if (p.correoEnv) return `<span class="chip ok" title="Correo enviado el ${esc(fechaHora(p.correoEnv))}">${ico('i-correo')}Correo enviado</span>`;
+  if (p.estado === 'noaplica') return '';
+  if (p.enCola) return '<span class="chip aviso">Correo en cola</span>';
+  if (!vdMailOk(p)) return '<span class="chip mal" title="No tiene correo institucional en Personal">Sin correo</span>';
+  if (!p.enlace) return '<span class="chip mal" title="Aún no tiene enlace personal de Tlamatini">Sin enlace</span>';
+  return '';
+}
+function vdMailForm() {
+  const L = VDD.lista, falta = t => L.filter(p => (p.tipo || 'docente') === t && vdPorMandar(p));
+  const listos = t => falta(t).filter(p => vdMailOk(p) && p.enlace), sin = L.filter(p => vdPorMandar(p) && (!vdMailOk(p) || !p.enlace));
+  const nd = listos('docente').length, nr = listos('director').length, tot = nd + nr, cuota = VDD.cuota == null ? '—' : VDD.cuota;
+  const dos = {}; L.forEach(p => dos[p.persona + p.tipo] = (dos[p.persona + p.tipo] || 0) + 1); const ndos = Object.values(dos).filter(n => n > 1).length;
+  const ej = listos('docente')[0] || listos('director')[0];
+  modal('Enviar enlaces de la visita a distancia', `
+    <p style="margin-top:0">Cada persona recibe en su <b>correo institucional</b> su enlace personal, con su escuela, su grupo y su fecha límite. Se envía <b>primero a los docentes de grupo</b> y <b>después a los directores</b>.</p>
+    <div class="resumen" style="grid-template-columns:repeat(3,1fr);margin:10px 0"><div class="tarjeta cifra"><b>${nd}</b><span>docentes de grupo</span></div><div class="tarjeta cifra"><b>${nr}</b><span>directores</span></div><div class="tarjeta cifra"><b>${cuota}</b><span>correos disponibles hoy</span></div></div>
+    ${ndos ? `<p class="peq"><b>${ndos} ${ndos === 1 ? 'persona tiene' : 'personas tienen'} dos plazas:</b> reciben un correo por cada escuela y cada visita se envía por separado.</p>` : ''}
+    ${typeof cuota === 'number' && cuota < tot ? `<div class="aviso-caja">Hoy alcanzan unos ${Math.max(0, cuota - 3)} correos (Gmail permite un número limitado al día). <b>Los demás quedan en cola y salen solos mañana a las 6:00</b>, respetando el orden: docentes y luego directores.</div>` : ''}
+    ${sin.length ? `<details style="margin-top:8px"><summary><b>${sin.length}</b> no recibirán correo (sin correo institucional o sin enlace): use «Copiar enlace» y mándelo por WhatsApp</summary><div class="peq" style="margin-top:6px">${sin.map(p => esc(p.nombre) + ' · ' + esc(p.escuela) + (!vdMailOk(p) ? ' (sin correo)' : ' (sin enlace)')).join('<br>')}</div></details>` : ''}
+    <p class="peq mudo">No participan Educación Física, Inglés, USAER, ATP, subdirección, personal de apoyo ni la Mesa Técnica. A quien ya se le envió no se le vuelve a enviar.</p>`,
+    `${ej ? '<button class="boton sec" id="vm-ver">Ver un ejemplo del correo</button>' : ''}<button class="boton sec" id="vm-no">Cancelar</button><button class="boton terra" id="vm-si" ${tot ? '' : 'disabled'}>Enviar ${tot} correos</button>`);
+  $('#vm-no').onclick = cerrarModal;
+  if ($('#vm-ver')) $('#vm-ver').onclick = async () => {
+    if (cfg && cfg.demo) return aviso('En la demostración no hay correos reales.');
+    const r = await conCarga(() => api('vdCorreoVista', { id: ej.id })); if (!r) return;
+    modal('Así le llega a ' + esc(ej.nombre), `<p class="peq mudo" style="margin-top:0">Para: ${esc(r.para)}<br>Asunto: ${esc(r.asunto)}</p><iframe sandbox style="width:100%;height:60vh;border:1px solid #E4D8C3;border-radius:8px" srcdoc="${esc(r.html)}"></iframe>`, '<button class="boton sec" id="vm-atras">Volver</button>');
+    $('#vm-atras').onclick = vdMailForm; };
+  $('#vm-si').onclick = async () => {
+    if (cfg && cfg.demo) { cerrarModal(); return aviso('En la demostración no se envían correos.'); }
+    const r = await conCarga(() => api('vdCorreos', {})); if (!r) return;
+    VDD = r.vd; cerrarModal(); const e = r.envio || {};
+    aviso(`Se enviaron ${e.enviados || 0} correos.${e.cola ? ' ' + e.cola + ' quedan en cola y salen solos mañana a las 6:00.' : ''}${(e.errores || []).length ? ' Hubo errores: ' + esc(e.errores.join('; ')) : ''}`, e.errores && e.errores.length ? 'mal' : 'ok', 12000);
+    vDistancia(); };
 }
 function vdArchHTML(l) {
   return l.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.map(a => a.id ? `<a class="chip indigo" href="https://drive.google.com/file/d/${encodeURIComponent(a.id)}/view" target="_blank" rel="noopener">${ico('i-carpeta')}${esc(a.n)}</a>` : `<span class="chip">${esc(a.n)}</span>`).join('')}</div>` : '<div class="peq" style="color:var(--alerta);margin-top:4px">Sin archivos</div>';

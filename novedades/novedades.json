@@ -65,6 +65,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-08b",
+      "fecha": "2026-12-08",
+      "titulo": "Visita a distancia: envío por correo y dos plazas",
+      "texto": "La Supervisión ya puede enviar por correo el enlace de la visita a distancia: primero a los docentes de grupo y después a los directores. Quien tiene dos plazas tiene una visita por cada escuela: elige cuál llenar y cada una se envía por separado.",
+      "donde": "Seguimiento · Visitas · Visita a distancia"
+    },
+    {
       "id": "2026-12-08",
       "fecha": "2026-12-08",
       "titulo": "Visitas en un solo apartado y Visita a distancia",

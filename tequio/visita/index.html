@@ -84,6 +84,8 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
 const TIT_DOC = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento', 'Revisar y enviar'];
 const TIT_DIR = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'PMC', 'Programa analítico', 'Guía operativa firmada', 'PPIE firmado', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Consejo de Participación Escolar', 'Ambiente laboral', 'Atención a distancia', 'Cierre, seguridad y PPIE', 'Revisar y enviar'];
 let TIPO = 'docente', ROLES = [], TITULOS = TIT_DOC;
+// v123: cada visita es una plaza (quien tiene dos escuelas tiene una visita por cada una). VID = la visita que se está llenando
+let VIS = [], VID = '', ELEGIR = false;
 const NSEC = () => TITULOS.length - 2, ULT = () => TITULOS.length - 1;
 const GRADOS = ['1°', '2°', '3°', '4°', '5°', '6°'];
 const OPC = {
@@ -114,7 +116,7 @@ let TOK = '', SRV = '', PERFIL = null, LIMITE = '2026-12-16';
 let R = { f: {}, ch: { tipo: ['Un solo grado'] }, nAl: 3, last: 0 };  // respuestas
 let ARCH = {}, ESTADO = '', STEP = 0, ENVIADO = false, VOLVIO = false;
 let subiendo = {};  // clave → [nombres que se están subiendo]
-const LKEY = () => 'tq-vd-' + (DEMO ? 'demo' : TOK.slice(0, 10)) + (TIPO === 'director' ? '-d' : '');
+const LKEY = () => 'tq-vd-' + (DEMO ? 'demo' : TOK.slice(0, 10)) + (TIPO === 'director' ? '-d' : '') + (PERFIL && PERFIL.extra ? '-' + String(PERFIL.cct).toLowerCase() + (PERFIL.turno ? '-' + String(PERFIL.turno).slice(0, 3).toLowerCase() : '') : '');
 
 /* ---------- Servidor ---------- */
 async function servidor() {
@@ -126,7 +128,7 @@ async function servidor() {
 }
 async function api(accion, datos) {
   const s = await servidor(); let r;
-  try { r = await (await fetch(s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, datos: Object.assign({ tok: TOK, rol: TIPO }, datos || {}) }) })).json(); }
+  try { r = await (await fetch(s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, datos: Object.assign({ tok: TOK, rol: TIPO, vid: VID }, datos || {}) }) })).json(); }
   catch (e) { const x = new Error('Sin conexión'); x.red = true; throw x; }
   if (!r.ok) throw new Error(r.mensaje || 'Ocurrió un error en el servidor.');
   return r;
@@ -484,17 +486,32 @@ function pintar() {
   $('#app').innerHTML = `<div class="wrap"><nav class="nav" aria-label="Apartados de la visita">${navHTML()}</nav><main>
     <div class="mobnav card" style="padding:12px 14px;gap:6px"><div class="barra"><span style="width:${Math.round(listos() / NSEC() * 100)}%"></span></div><div class="small" id="mob-av">${listos()} de ${NSEC()} apartados completos</div>
       <label for="mob-ir" class="small" style="font-weight:700;margin:4px 0 0">Ir a un apartado</label><select id="mob-ir" style="min-height:44px;border:1px solid #CDBFA6;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;width:100%">${TITULOS.map((t, i) => `<option value="${i}"${i === STEP ? ' selected' : ''}>${i + 1}. ${t}${estados()[i] === 'done' ? ' ✓' : ''}</option>`).join('')}</select></div>
-    ${ROLES.length > 1 ? `<div class="card" style="padding:12px 16px;gap:8px;flex-direction:row;flex-wrap:wrap;align-items:center"><span style="flex:1 1 220px"><b>Tienes dos visitas:</b> como dirección y como docente de tu grupo.</span><div class="chips">${[['director', 'Como dirección'], ['docente', 'Como docente de grupo']].map(([r, t]) => `<button class="chip${TIPO === r ? ' on' : ''}" aria-pressed="${TIPO === r}" data-rol="${r}">${t}</button>`).join('')}</div></div>` : ''}
+    ${opcionesHTML()}
     <div class="paso">Apartado ${STEP + 1} de ${TITULOS.length} · ${TITULOS[STEP]}</div>${pasoHTML()}
     <div class="botones">${STEP > 0 ? `<button class="btn sec" data-go="${STEP - 1}">Anterior</button>` : ''}${STEP < ULT() ? `<button class="btn pri" data-go="${STEP + 1}">${STEP === 0 ? 'Comenzar' : 'Guardar y continuar'}</button>` : ''}<span class="small" style="margin-left:auto">Se guarda automáticamente. Puedes cerrar y volver cuando quieras.</span></div></main></div>`;
   if (foco && document.getElementById(foco)) { const e = document.getElementById(foco); e.focus(); try { if (sel != null) e.setSelectionRange(sel, sel); } catch (x) {} }
+}
+/* ---------- Varias visitas (dirección y grupo, o dos escuelas) ---------- */
+const OPC_EST = { enviado: 'Enviada', revisado: 'Enviada', proceso: 'En proceso' };
+const opcTexto = o => (o.tipo === 'director' ? 'Dirección · ' : (o.grupo ? 'Grupo ' + o.grupo + ' · ' : 'Mi grupo · ')) + o.escuela + (o.turno ? ' (' + o.turno + ')' : '');
+const dosEscuelas = () => VIS.filter(o => o.tipo === 'docente').length > 1 || VIS.filter(o => o.tipo === 'director').length > 1;
+function opcionesHTML() {
+  if (VIS.length < 2) return '';
+  const txt = dosEscuelas() ? '<b>Tienes ' + VIS.length + ' visitas, una por cada plaza.</b> Elige la que vas a llenar: cada una se envía por separado.' : '<b>Tienes dos visitas:</b> como dirección y como docente de tu grupo. Cada una se envía por separado.';
+  return `<div class="card" style="padding:12px 16px;gap:8px"><span>${txt}</span><div class="chips">${VIS.map(o => `<button class="chip${o.id === (PERFIL && PERFIL.id) ? ' on' : ''}" aria-pressed="${o.id === (PERFIL && PERFIL.id)}" data-vid="${esc(o.id)}">${esc(opcTexto(o))}${OPC_EST[o.estado] ? ' · ' + OPC_EST[o.estado] : ''}</button>`).join('')}</div></div>`;
+}
+/* Primera vez que entra quien tiene dos escuelas: elige cuál va a llenar */
+function pantallaElegir() {
+  $('#app').innerHTML = `<div class="msg card" style="gap:14px"><h1 style="font-size:26px">¿Qué escuela vas a llenar?</h1>
+    <p style="margin:0">Tienes <b>${VIS.length} visitas</b>, una por cada plaza. Cada escuela se llena y se <b>envía por separado</b>; puedes cambiar de una a otra cuando quieras desde la parte de arriba del formulario.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">${VIS.map(o => `<button class="btn ${o.id === (PERFIL && PERFIL.id) ? 'pri' : 'sec'}" style="text-align:left;justify-content:flex-start" data-vid="${esc(o.id)}" data-primera="1">${esc(opcTexto(o))}${OPC_EST[o.estado] ? ' · ' + OPC_EST[o.estado] : ''}</button>`).join('')}</div></div>`;
 }
 function ir(i) { STEP = Math.max(0, Math.min(ULT(), i)); ENVIADO = false; VOLVIO = false; R.last = Math.max(R.last || 0, STEP); if (pendiente) guardar(); else LS.set(LKEY(), { R, pend: false }); pintar(); scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.go != null) return ir(+b.dataset.go);
-  if (b.dataset.rol) return cambiarRol(b.dataset.rol);
+  if (b.dataset.vid) { if (b.dataset.primera) { ELEGIR = false; if (b.dataset.vid === (PERFIL && PERFIL.id)) { pintar(); return scrollTo(0, 0); } } return cambiarVisita(b.dataset.vid); }
   if (b.dataset.ch) { const k = b.dataset.ch, v = b.dataset.v, cur = (R.ch[k] || []).slice(), i = cur.indexOf(v);
     R.ch[k] = b.dataset.m ? (i >= 0 ? cur.filter(x => x !== v) : cur.concat([v])) : (i >= 0 ? [] : [v]); cambio(); return pintar(); }
   if (b.dataset.up) return elegir(b.dataset.up);
@@ -524,26 +541,35 @@ function prellenar(p) {
 }
 function error(t) { $('#app').innerHTML = `<div class="msg card"><h1 style="font-size:26px">Visita a distancia</h1><p style="margin:0">${esc(t)}</p></div>`; }
 async function iniciar() {
+  const mv = (location.hash || '').match(/[#&]v=([A-Za-z0-9_%.-]{3,80})/); if (mv) { try { VID = decodeURIComponent(mv[1]); } catch (e) {} }
   const mt = (location.hash || '').match(/[#&]t=([A-Za-z0-9_-]{20,})/);
-  if (mt) { TOK = mt[1]; LS.set('tq-vd-tok', TOK); history.replaceState(null, '', location.pathname + location.search + (DEMO ? '#demo' : '')); }
+  if (mt) { TOK = mt[1]; LS.set('tq-vd-tok', TOK); history.replaceState(null, '', location.pathname + location.search + (DEMO ? '#demo' + (/[#&]dos\b/.test(location.hash) ? '&dos' : '') : '')); }
   else TOK = LS.get('tq-vd-tok', '');
   if (DEMO) {
     const md = (location.hash || '').match(/[#&]r=(docente|director)/); ponerTipo(md ? md[1] : 'docente'); ROLES = ['director', 'docente']; LIMITE = '2027-01-15';
+    // #demo&dos: un docente con dos plazas (dos escuelas); si no, quien dirige y tiene grupo
+    VIS = /[#&]dos\b/.test(location.hash) || /[#&]dos\b/.test(location.search)
+      ? [{ id: 'demo', tipo: 'docente', cct: '02DPR0000X', escuela: 'Escuela de ejemplo', turno: 'Matutino', grupo: '4.° B' }, { id: 'demo-02dpr0001x-ves', tipo: 'docente', cct: '02DPR0001X', escuela: 'Escuela de ejemplo 2', turno: 'Vespertino', grupo: '2.° A', extra: true }]
+      : [{ id: 'demo-d', tipo: 'director', cct: '02DPR0000X', escuela: 'Escuela de ejemplo', turno: 'Matutino' }, { id: 'demo', tipo: 'docente', cct: '02DPR0000X', escuela: 'Escuela de ejemplo', turno: 'Matutino', grupo: '4.° B' }];
+    PERFIL = VIS.find(o => o.tipo === TIPO) || VIS[0]; ponerTipo(PERFIL.tipo); if (VIS.length > 1 && VIS[0].tipo === VIS[1].tipo && !VID) ELEGIR = true;
     const l = LS.get(LKEY(), null);
     if (l && l.R) { R = l.R; ARCH = l.ARCH || {}; VOLVIO = true; }
-    else prellenar(DEMO_PERFIL());
-    $('#zona').textContent = 'Visita a distancia · demostración (nada se envía)'; guardadoTxt('Se guarda automáticamente'); return pintar();
+    else prellenar(Object.assign(DEMO_PERFIL(), PERFIL));
+    $('#zona').textContent = 'Visita a distancia · demostración (nada se envía)'; guardadoTxt('Se guarda automáticamente'); return ELEGIR ? pantallaElegir() : pintar();
   }
   if (!TOK) return error('Para entrar necesitas tu enlace personal. Ábrelo desde el mensaje que te envió la Supervisión. Si no lo tienes, pídelo a la Supervisión o a tu dirección.');
   const mr = (location.hash || '').match(/[#&]r=(docente|director)/); if (mr) TIPO = mr[1];
-  await cargar(mr ? mr[1] : '');
+  const sinVisita = !VID;
+  await cargar(mr ? mr[1] : '', sinVisita);
 }
 function ponerTipo(t) { TIPO = t === 'director' ? 'director' : 'docente'; TITULOS = TIPO === 'director' ? TIT_DIR : TIT_DOC; }
-async function cargar(rol) {
+async function cargar(rol, preguntar) {
   let r;
   try { r = await api('vdMio', { rol }); }
   catch (e) { return error(e.red ? 'No hay conexión con el servidor. Revisa tu internet y vuelve a abrir tu enlace.' : e.message); }
   PERFIL = r.perfil; LIMITE = r.limite || (r.perfil && r.perfil.limite) || LIMITE; ROLES = r.roles || [PERFIL.tipo]; ponerTipo(PERFIL.tipo);
+  VIS = r.opciones || []; VID = PERFIL.id || VID;
+  if (preguntar && dosEscuelas()) ELEGIR = true;
   R = { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = {}; ESTADO = ''; STEP = 0; ENVIADO = false; VOLVIO = false; subiendo = {};
   if (r.zona) $('#zona').textContent = 'Visita a distancia' + (TIPO === 'director' ? ' de la dirección' : '') + ' · Zona Escolar ' + r.zona;
   const l = LS.get(LKEY(), null);
@@ -552,15 +578,18 @@ async function cargar(rol) {
   if (l && l.pend && l.R && l.R.f) { R = l.R; VOLVIO = true; pendiente = true; setTimeout(guardar, 400); }  // lo que se quedó sin enviar en este teléfono
   R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado'];
   guardadoTxt(ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Visita enviada · puedes seguir corrigiendo' : 'Se guarda automáticamente');
+  if (ELEGIR) return pantallaElegir();
   pintar(); scrollTo(0, 0);
 }
-async function cambiarRol(r) {
-  if (r === TIPO) return;
+async function cambiarVisita(id) {
+  if (!ELEGIR && PERFIL && id === PERFIL.id) return;
   if (Object.keys(subiendo).some(k => subiendo[k].length)) return toast('Espera a que terminen de subir tus archivos.');
-  if (pendiente) { clearTimeout(tGuardar); await guardar(); }
-  if (DEMO) { ponerTipo(r); const l = LS.get(LKEY(), null); R = l && l.R ? l.R : { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = (l && l.ARCH) || {}; if (!l) prellenar(DEMO_PERFIL()); R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado']; STEP = 0; VOLVIO = !!l; return pintar(); }
-  $('#app').innerHTML = '<div class="msg card"><p style="margin:0">Cargando…</p></div>';
-  await cargar(r);
+  if (pendiente && !ELEGIR) { clearTimeout(tGuardar); await guardar(); }
+  const o = VIS.find(x => x.id === id); if (!o) return;
+  ELEGIR = false;
+  if (DEMO) { PERFIL = o; ponerTipo(o.tipo); const l = LS.get(LKEY(), null); R = l && l.R ? l.R : { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = (l && l.ARCH) || {}; if (!l) prellenar(Object.assign(DEMO_PERFIL(), o)); R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado']; STEP = 0; ENVIADO = false; VOLVIO = !!l; pintar(); return scrollTo(0, 0); }
+  VID = id; $('#app').innerHTML = '<div class="msg card"><p style="margin:0">Cargando…</p></div>';
+  await cargar(o.tipo);
 }
 iniciar();
 </script>
