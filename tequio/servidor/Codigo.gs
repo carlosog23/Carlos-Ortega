@@ -673,22 +673,22 @@ const MAX_MB = 20;
 const MODULOS_VALIDOS = ['pendientes', 'acuerdos', 'evidencias', 'sisat', 'eia', 'cte', 'seguimiento', 'personal', 'oficios', 'permisos', 'herramientas', 'finanzas', 'videollamadas', 'campo', 'correos', 'relweb', 'asistencia', 'consultas', 'comite'];
 
 const ACCIONES = {
-  /* ---- Obsequio Navideño 2026 (solo la Supervisión) ---- */
-  obsDatos: (yo) => { soloAdmin_(yo); return obsDatos_(); },
-  obsAsignar: (yo, d) => { soloAdmin_(yo); return obsAsignar_(yo, d); },
-  obsExtras: (yo, d) => { soloAdmin_(yo); const p = obsParticipantes_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
+  /* ---- Obsequio Navideño 2026 (Supervisión y equipo de Estrategias) ---- */
+  obsDatos: (yo) => { soloEstrategias_(yo); return obsDatos_(); },
+  obsAsignar: (yo, d) => { soloEstrategias_(yo); return obsAsignar_(yo, d); },
+  obsExtras: (yo, d) => { soloEstrategias_(yo); const p = obsParticipantes_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
     const n = Math.max(0, Math.min(10, parseInt(d.n, 10) || 0)), ya = obsVivos_().filter(b => b.persona === p.id && b.dia === 'extra').length;
     if (n < ya) throw new Error(p.nombre + ' ya escogió ' + ya + ' boleto(s) adicional(es); no se puede bajar de ahí.');
     const ex = obsExtras_(); if (n) ex[p.id] = n; else delete ex[p.id]; obsPropPon_('obsExtras', ex); return obsDatos_(); },
-  obsTope: (yo, d) => { soloAdmin_(yo); const t = OBS_TOPES.indexOf(+d.tope) >= 0 ? +d.tope : 650;
+  obsTope: (yo, d) => { soloEstrategias_(yo); const t = OBS_TOPES.indexOf(+d.tope) >= 0 ? +d.tope : 650;
     if (t < obsTope_() && obsVivos_().some(b => +b.num > t)) throw new Error('Ya hay números arriba del ' + t + '; el tablero se queda en ' + obsTope_() + '.');
     obsPropPon_('obsTope', t); return obsDatos_(); },
-  obsAnular: (yo, d) => { soloAdmin_(yo); const b = buscar_('obn', String(d.folio || '')); if (!b) throw new Error('No se encontró ese folio.');
+  obsAnular: (yo, d) => { soloEstrategias_(yo); const b = buscar_('obn', String(d.folio || '')); if (!b) throw new Error('No se encontró ese folio.');
     b.estado = 'anulado'; b.por = yo.nombre; guardar_('obn', b); bitacora_('obsequio', b.persona, [], 'Obsequio navideño', yo.nombre + ' anuló el número ' + b.num + ' (' + b.id + ') de ' + b.nombre); return obsDatos_(); },
-  obsEnviarListas: (yo) => { soloAdmin_(yo); return obsEnviarListas_(yo); },
-  obsAutomaticos: (yo) => { soloAdmin_(yo); return obsAutomaticos_(yo); },
-  obsEnviarPistas: (yo, d) => { soloAdmin_(yo); return obsEnviarPistas_(yo, d); },
-  obsExcluir: (yo, d) => { soloAdmin_(yo); const p = obsTodos_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
+  obsEnviarListas: (yo) => { soloEstrategias_(yo); return obsEnviarListas_(yo); },
+  obsAutomaticos: (yo) => { soloEstrategias_(yo); return obsAutomaticos_(yo); },
+  obsEnviarPistas: (yo, d) => { soloEstrategias_(yo); return obsEnviarPistas_(yo, d); },
+  obsExcluir: (yo, d) => { soloEstrategias_(yo); const p = obsTodos_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
     const ex = obsExcluidos_(); if (d.fuera) { if (obsVivos_().some(b => b.persona === p.id)) throw new Error(p.nombre + ' ya tiene números. Anúlelos primero en «Números».'); ex[p.id] = { f: hoy_(), por: yo.nombre }; } else delete ex[p.id];
     obsPropPon_('obsExcluir', ex); bitacora_('obsequio', p.id, [], 'Obsequio navideño', yo.nombre + (d.fuera ? ' dejó fuera a ' : ' volvió a incluir a ') + p.nombre); return obsDatos_(); },
   /* ---- Censo por lluvias y trabajo a distancia (solo la Supervisión) ---- */
@@ -6463,8 +6463,12 @@ function limpiarActividad_(d) {
 }
 
 function visible_(u, x) { return !x.confidencial || u.rol === 'admin' || x.creadoPor === u.id; }
+/* Estrategias (Obsequio Navideño, etc.): solo la Supervisión y las ATP Mtra. Isidra Analy Arce Aviña y Mtra. Paola Espinoza Araujo */
+const ESTRATEGIAS_EQUIPO = ['isidra analy arce avina', 'paola espinoza araujo'];
+function puedeEstrategias_(u) { if (!u) return false; if (u.rol === 'admin') return true; const n = nomPlano_(u.nombre); return u.rol === 'atp' && ESTRATEGIAS_EQUIPO.some(x => n.indexOf(x) >= 0 || (n && x.indexOf(n) >= 0 && n.split(' ').length >= 2)); }
+function soloEstrategias_(u) { if (!puedeEstrategias_(u)) throw new Error('Este apartado es solo para la Supervisión y el equipo de Estrategias.'); }
 function soloAdmin_(u) { if (u.rol !== 'admin') throw new Error('Solo la Supervisión puede hacer esto.'); }
-function publico_(u) { return { id: u.id, nombre: u.nombre, rol: u.rol, contacto: u.contacto, correo: u.correo, whatsapp: u.whatsapp, activo: u.activo, conEnlace: !!u.tokenHash }; }
+function publico_(u) { return { id: u.id, nombre: u.nombre, rol: u.rol, contacto: u.contacto, correo: u.correo, whatsapp: u.whatsapp, activo: u.activo, conEnlace: !!u.tokenHash, estrategias: puedeEstrategias_(u) }; }
 
 function usuario_(k) {
   if (!k || String(k).length < 20) return null;

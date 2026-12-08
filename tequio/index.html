@@ -1282,7 +1282,7 @@ function portada(mensaje) {
 // Pestañas, sin los módulos que la zona apagó (agenda, directorio y enlaces siempre están)
 function pestanas() {
   const on = ZONA.modulos;
-  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias', 'ppie'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
+  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias', 'ppie', 'estrategias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
@@ -1303,6 +1303,7 @@ function pestanasTodas() {
   l.push(['ppie', 'Protocolos PPIE', 'i-pend']);
   if (esAdmin()) l.push(['responder', 'Responder mensajes', 'i-wa']);
   if (esAdmin()) l.push(['enlaces', 'Enlaces', 'i-llave']);
+  if (S.yo && S.yo.estrategias) l.push(['estrategias', 'Estrategias', 'i-graf']);   // solo Supervisión, Mtra. Analy y Mtra. Paola (lo decide el servidor)
   return l;
 }
 /* ---------------- Menú lateral ----------------
@@ -1315,7 +1316,8 @@ const LAT_GRUPOS = [
   ['oficios', 'Oficios y trámites', 'i-lapiz', ['oficios', 'correos', 'tramites', 'informe']],
   ['personal', 'Personal', 'i-dir', ['personal', 'permisos', 'lluvias']],
   ['finanzas', 'Recursos financieros', 'i-pesos', ['finanzas']],
-  ['consulta', 'Herramientas', 'i-tlm', ['directorio', 'norma', 'herramientas', 'relweb']]
+  ['consulta', 'Herramientas', 'i-tlm', ['directorio', 'norma', 'herramientas', 'relweb']],
+  ['estrategias', 'Estrategias', 'i-graf', ['estrategias']]
 ];
 const LAT_ARRIBA = ['pendientes', 'enlaces'];
 let latAbiertos = new Set((() => { try { return JSON.parse(localStorage.getItem('tequio.lat') || '[]'); } catch (e) { return []; } })());
@@ -1404,7 +1406,7 @@ function pintar() {
   $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; CNSD = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = 'agenda'; try { localStorage.setItem('tequio.tab', 'agenda'); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
-  ({ herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
+  ({ estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi();
   if (vista.tab === 'agenda') ppieBanda();
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
@@ -3304,6 +3306,20 @@ function irTlamatini(sec) {
   if (tlmEnPrueba()) { location.href = TLM_URL + '#demo'; return; }
   tlmPase();
   location.href = TLM_URL + (sec ? '#ir=' + sec : '');
+}
+/* ---------------- Estrategias (solo Supervisión, Mtra. Analy y Mtra. Paola) ----------------
+   Por ahora: el Obsequio Navideño 2026 (informe de participación, números, pistas y tómbola), dentro de Tequio. */
+function vEstrategias() {
+  if (!(S.yo && S.yo.estrategias)) { $('#vista').innerHTML = '<div class="tarjeta">Este apartado es solo para la Supervisión y el equipo de Estrategias.</div>'; return; }
+  const sub = vista.estr || 'obsequio';
+  $('#vista').innerHTML = `<div class="tarjeta" style="padding:14px 16px"><h1 style="margin:0 0 4px">Estrategias</h1>
+    <p class="peq mudo" style="margin:0">Estrategias de la zona para animar el uso de las herramientas. Solo las ven la Supervisión, la Mtra. Analy y la Mtra. Paola.</p>
+    <div class="botones" style="margin-top:10px"><button class="boton ${sub === 'obsequio' ? 'terra' : 'sec'}" data-estr="obsequio">🎁 Obsequio Navideño 2026</button>
+    <a class="boton sec" href="obsequio.html" target="_blank" rel="noopener">${ico('i-der')}Abrir en otra pestaña</a></div></div>
+    <iframe id="estr-fr" src="obsequio.html?embebido=1${cfg && cfg.demo ? '&demo' : ''}" title="Obsequio Navideño 2026" style="width:100%;border:0;border-radius:14px;margin-top:12px;min-height:80vh;background:#FBF6EC"></iframe>`;
+  $$('[data-estr]').forEach(b => b.onclick = () => { vista.estr = b.dataset.estr; pintar(); });
+  const fr = $('#estr-fr'); fr.onload = () => { const ajusta = () => { try { fr.style.height = Math.max(600, fr.contentDocument.documentElement.scrollHeight + 20) + 'px'; } catch (e) {} };
+    ajusta(); try { new ResizeObserver(ajusta).observe(fr.contentDocument.body); } catch (e) { setInterval(ajusta, 1500); } };
 }
 function vHerramientas() {
   const prueba = tlmEnPrueba();

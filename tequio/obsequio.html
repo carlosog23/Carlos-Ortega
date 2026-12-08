@@ -117,6 +117,8 @@ const qrTxt = b => ascii(`Obsequio Navideno 2026 - Zona Escolar 050\nNumero ${b.
 
 /* ---------- conexión con Tequio (el enlace de Supervisión guardado en este equipo) ---------- */
 const DEMO = new URLSearchParams(location.search).has('demo');
+/* Dentro de Tequio (apartado Estrategias) no se repite el encabezado */
+if (new URLSearchParams(location.search).has('embebido')) { const st = document.createElement('style'); st.textContent = '.top,.firma-autor{display:none!important}.wrap{padding-top:4px}body{background:transparent}'; document.head.appendChild(st); }
 let cfg = null; try { cfg = JSON.parse(localStorage.getItem('tequio.cfg') || 'null'); } catch (e) {}
 async function api(accion, datos) {
   if (DEMO) return demo(accion, datos || {});
@@ -148,7 +150,7 @@ function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Ni�
   return JSON.parse(JSON.stringify(DM)); }
 
 /* ---------- estado y pantalla ---------- */
-let D = null, TAB = 'resumen', Q = '';
+let D = null, TAB = new URLSearchParams(location.search).has('embebido') ? 'informe' : 'resumen', Q = '';
 const vivos = () => D.boletos.filter(b => b.estado !== 'anulado');
 const deP = id => vivos().filter(b => b.persona === id);
 async function cargar() { try { D = await api('obsDatos'); pintar(); } catch (e) { $('#app').innerHTML = `<div class="card"><h3>No se pudo abrir</h3><p>${esc(e.message)}</p><p class="small muted">Si el servidor aún no tiene el Obsequio navideño, espere unos minutos a que se actualice y vuelva a abrir esta página.</p></div>`; } }
