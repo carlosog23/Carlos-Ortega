@@ -7647,6 +7647,7 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
     '<p style="font-size:19px;color:#8E1B1B;font-family:Georgia,serif;margin:6px 0 10px"><b>¡Le invitamos a participar por una pantalla de 40"!</b></p>' +
     '<p>Como reconocimiento al trabajo de todo el año, la Supervisión Escolar obsequiará una <b>' + esc_(OBS_PREMIO) + '</b>, nueva y en su caja, a una persona del personal de la zona.</p>' +
     '<p style="display:inline-block;background:#1B7560;color:#fff;font-weight:bold;border-radius:20px;padding:6px 16px;margin:4px 0">Gratis · sin venta de boletos</p>' +
+    '<p style="background:#E5F2E9;border-radius:8px;padding:10px 12px">🎁 <b>Desde hoy</b> puede abrir su <b>regalo de bienvenida</b> en el inicio de Tlamatini Aula: así verá cómo será su boleto.</p>' +
     h2('¿Cómo participo?') +
     '<table role="presentation" style="width:100%;font-size:16px;line-height:1.45">' +
       paso(1, 'Del <b>jueves 10 al jueves 17 de diciembre</b>, cada día se esconde <b>un regalito</b> en un apartado distinto de <b>Tlamatini Aula</b>.') +
@@ -7654,7 +7655,7 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
       paso(3, 'Su número queda en <b>«Mis boletos»</b>, con su folio y un código QR.') +
       paso(4, 'Puede juntar <b>hasta 6 números</b>: uno por cada día.') + '</table>' +
     h2('Las pistas de los 6 días') +
-    '<p style="margin-top:0">Guarde este correo: el regalito de cada día aparece a partir de su fecha.</p>' +
+    '<p style="margin-top:0">Guarde este correo. Los 6 regalitos ya están sembrados en la app, cada uno con un candado 🔒 que se abre en su fecha.</p>' +
     '<table style="border-collapse:collapse;width:100%;font-size:15px">' + filas + '</table>' +
     '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;margin-top:18px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17</b>, y se le registra el número que elija. Quien no busque su boleto participa con <b>un solo número</b>, que se le asigna automáticamente.</p>' +
     h2('Entrega: viernes 18 de diciembre') +
