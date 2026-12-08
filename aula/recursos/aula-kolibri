@@ -6,6 +6,8 @@
 #   - Ciensación: experimentos cortos de ciencias
 #   - CommonLit (Español): cuentos, poemas y textos para la comprensión lectora
 # Solo funciona con internet. Se puede volver a correr: baja lo que falte y actualiza lo que haya cambiado.
+#   aula-kolibri --disco CARPETA     copia los canales desde una USB preparada (instalación sin internet)
+#   aula-kolibri --exportar CARPETA  guarda en CARPETA los canales que ya tiene esta computadora (para preparar la USB)
 command -v kolibri >/dev/null 2>&1 || { echo "Kolibri no está instalado en esta computadora."; exit 1; }
 
 # Kolibri corre con su propio usuario; los canales se importan con ese mismo usuario
@@ -14,6 +16,20 @@ id "$KU" >/dev/null 2>&1 || { echo "No encontré el usuario de Kolibri ($KU)."; 
 KOLIBRI_HOME="$(getent passwd "$KU" | cut -d: -f6)/.kolibri"
 for f in /etc/kolibri/conf.d/*.conf; do [ -f "$f" ] && . "$f"; done   # puede cambiar KOLIBRI_HOME
 k() { sudo -u "$KU" -H env KOLIBRI_HOME="$KOLIBRI_HOME" kolibri manage "$@"; }
+
+# Kolibri corre con su propio usuario, que no puede leer ni escribir en la USB: se usa una copia en /var/tmp
+MODO=network; DISCO=""; EXPORTAR=""
+case "${1:-}" in
+  --disco) MODO=disco; DISCO="${2:-}"; [ -d "$DISCO/content" ] || { echo "No encuentro los contenidos de Kolibri en $DISCO"; exit 1; } ;;
+  --exportar) EXPORTAR="${2:-}"; [ -n "$EXPORTAR" ] || { echo "Falta la carpeta de destino"; exit 1; } ;;
+esac
+if [ "$MODO" = disco ]; then
+  TMPK=$(mktemp -d /var/tmp/kolibri-usb-XXXX); cp -r "$DISCO"/. "$TMPK"/ && chown -R "$KU" "$TMPK" && chmod -R a+rX "$TMPK"
+  trap 'rm -rf "$TMPK"' EXIT
+fi
+if [ -n "$EXPORTAR" ]; then
+  TMPK=$(mktemp -d /var/tmp/kolibri-exp-XXXX); chown "$KU" "$TMPK"; trap 'rm -rf "$TMPK"' EXIT
+fi
 
 # Nodos en español de un canal (sirve para canales con cuentos en muchos idiomas)
 nodos_es() {
@@ -36,6 +52,12 @@ PY
 mal=0
 canal() { # id nombre [es]
   echo "→ $2"
+  if [ -n "$EXPORTAR" ]; then
+    k exportchannel "$1" "$TMPK" >/dev/null 2>&1 && k exportcontent "$1" "$TMPK" >/dev/null 2>&1 && echo "  ✔ guardado" || { echo "  ! este canal no está en esta computadora"; mal=$((mal+1)); }
+    return; fi
+  if [ "$MODO" = disco ]; then
+    k importchannel disk "$1" "$TMPK" >/dev/null 2>&1 && k importcontent disk "$1" "$TMPK" >/dev/null 2>&1 && echo "  ✔ listo" || { echo "  ! no venía en la USB"; mal=$((mal+1)); }
+    return; fi
   if ! k importchannel network "$1" >/dev/null 2>&1; then
     echo "  ! no se pudo conectar (¿hay internet?)"; mal=$((mal+1)); return; fi
   if [ "${3:-}" = es ]; then
@@ -47,10 +69,11 @@ canal() { # id nombre [es]
   fi && echo "  ✔ listo" || { echo "  ! se cortó la descarga; se continúa la próxima vez"; mal=$((mal+1)); }
 }
 
-echo "Bajando contenidos en español para Kolibri (puede tardar; se puede seguir usando la computadora)…"
+[ "$MODO" = network ] && [ -z "$EXPORTAR" ] && echo "Bajando contenidos en español para Kolibri (puede tardar; se puede seguir usando la computadora)…"
 canal 2d7b056d668a58ee9244ccf76108cbdb "Book Dash · cuentos ilustrados en español" es
 canal b06dd546e8ba4b44bf921862c9948ffe "WiiXii · matemáticas con juegos y acertijos"
 canal 07cd1633691b4473b6fda08caf826253 "Ciensación · experimentos de ciencias"
 canal e0bba57cf3475efbbafc3623c4ea6332 "CommonLit (Español) · lecturas para la comprensión lectora"
+if [ -n "$EXPORTAR" ]; then mkdir -p "$EXPORTAR" && cp -r "$TMPK"/. "$EXPORTAR"/ && echo "Kolibri: canales guardados en $EXPORTAR"; fi
 if [ "$mal" = 0 ]; then echo "Kolibri: contenidos listos."; else echo "Kolibri: $mal canal(es) con problema; vuelva a tocar el ícono cuando haya internet."; fi
 [ "$mal" = 0 ]

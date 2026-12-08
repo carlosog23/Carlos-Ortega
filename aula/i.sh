@@ -12,6 +12,7 @@ V=$(date +%s)
 bajar() { mkdir -p "$(dirname "$TMP/$1")"; wget -q --tries=3 -O "$TMP/$1" "$BASE/$1?v=$V"; }
 bajar 'instalar.sh'
 bajar 'aula.json'
+bajar 'recursos/programas.txt'
 bajar 'recursos/aula-inicio'
 bajar 'recursos/aula-kolibri'
 bajar 'recursos/aula-planetario'

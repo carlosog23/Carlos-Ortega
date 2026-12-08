@@ -25,7 +25,11 @@
 #     sudo bash instalar.sh --clave-maestro CLAVE
 #     sudo bash instalar.sh --clave-maestro CLAVE --impresora 192.168.1.50
 #     sudo bash instalar.sh --clave-maestro CLAVE --servidor              (solo en UNA computadora)
+#     sudo bash instalar.sh --clave-maestro CLAVE --individual            (trabaja sola: biblioteca, Kolibri y Kiwix
+#                                                                           propios, sin depender de otra computadora)
 #     sudo bash instalar.sh --clave-maestro CLAVE --wikipedia             (Wikipedia en español si cabe; también sin --servidor)
+#     sudo bash instalar.sh --clave-maestro CLAVE --sin-internet /ruta/compu-tini   (todo desde la USB, sin internet;
+#                                                                     la USB se prepara con preparar-usb.sh)
 #  Se puede volver a correr sin problema: no duplica nada.
 # =====================================================================
 set -uo pipefail
@@ -40,6 +44,8 @@ CLAVE_MAESTRO=""
 IP_IMPRESORA=""
 SERVIDOR=0
 WIKIPEDIA=0
+INDIVIDUAL=0   # computadora que trabaja sola: tiene todo lo del servidor, pero no se llama «aula-servidor»
+OFFLINE=""     # carpeta compu-tini de la USB (instalación sin internet)
 
 verde() { printf '\033[1;32m%s\033[0m\n' "$*"; }
 amarillo() { printf '\033[1;33m%s\033[0m\n' "$*"; }
@@ -52,7 +58,9 @@ while [ $# -gt 0 ]; do
       [ ${#CLAVE_MAESTRO} -ge 4 ] || { rojo "La clave de la cuenta Maestro debe tener al menos 4 caracteres."; exit 1; } ;;
     --impresora) IP_IMPRESORA="${2:-}"; shift 2 ;;
     --servidor) SERVIDOR=1; shift ;;
+    --individual) SERVIDOR=1; INDIVIDUAL=1; shift ;;
     --wikipedia) WIKIPEDIA=1; shift ;;
+    --sin-internet) OFFLINE="${2:-}"; shift 2 ;;
     -h|--help|--ayuda) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) rojo "Opción no reconocida: $1"; exit 1 ;;
   esac
@@ -73,10 +81,31 @@ grep PRETTY_NAME /etc/os-release
 [ -f "$DIR_RECURSOS/aula-inicio" ] || { rojo "No encuentro la carpeta 'recursos' junto al instalador. Copia la carpeta completa aula-zona050."; exit 1; }
 RAM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 echo "Memoria RAM: ${RAM_MB} MB · Procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)"
-if ! wget -q --spider -T 10 -t 2 http://deb.debian.org/ && ! ping -c 2 -W 3 8.8.8.8 >/dev/null 2>&1; then
+# ---------- instalación sin internet: todo sale de la USB ----------
+# La carpeta de la USB se «monta» también en /mnt/compu-tini para que apt y Kolibri la puedan leer
+APT_FUENTE=""
+if [ -n "$OFFLINE" ]; then
+  [ -f "$OFFLINE/paquetes/Packages" ] || { rojo "No encuentro los programas en la USB ($OFFLINE/paquetes). ¿Se preparó con preparar-usb.sh?"; exit 1; }
+  if [ -f "$OFFLINE/version-mint.txt" ]; then
+    . /etc/os-release
+    USB_VER=$(cat "$OFFLINE/version-mint.txt")
+    if [ "$USB_VER" != "${VERSION_CODENAME:-}" ]; then
+      amarillo "La USB se preparó para Linux Mint «$USB_VER» y esta computadora tiene «${VERSION_CODENAME:-?}»."
+      amarillo "Lo más seguro es instalar en esta computadora el mismo Linux Mint de la USB. Se intentará de todos modos."
+    fi
+  fi
+  mkdir -p /mnt/compu-tini
+  mountpoint -q /mnt/compu-tini || mount --bind "$OFFLINE" /mnt/compu-tini
+  trap 'rm -f /etc/apt/sources.list.d/compu-tini-usb.list; umount /mnt/compu-tini 2>/dev/null' EXIT
+  echo "deb [trusted=yes] file:/mnt/compu-tini/paquetes ./" > /etc/apt/sources.list.d/compu-tini-usb.list
+  # Solo se usa la USB: así apt no intenta bajar nada de internet
+  APT_FUENTE="-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/compu-tini-usb.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0"
+  verde "Instalación sin internet: los programas se toman de la USB."
+elif ! wget -q --spider -T 10 -t 2 http://deb.debian.org/ && ! ping -c 2 -W 3 8.8.8.8 >/dev/null 2>&1; then
   rojo "No hay internet. Revisa el cable de red y vuelve a correr el instalador."; exit 1
+else
+  verde "Internet OK."
 fi
-verde "Internet OK."
 
 # ---------- fecha y hora (sin hora correcta, Firefox rechaza todas las páginas seguras) ----------
 paso "Ajustando la fecha y la hora"
@@ -117,18 +146,18 @@ WantedBy=timers.target
 HORA
 systemctl daemon-reload
 systemctl enable --now zona050-hora.timer >/dev/null 2>&1
-/usr/local/bin/zona050-hora
+[ -n "$OFFLINE" ] || /usr/local/bin/zona050-hora
 verde "Fecha y hora: $(date '+%d/%m/%Y %H:%M')"
 
 export DEBIAN_FRONTEND=noninteractive
-APT="apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+APT="apt-get -y -q $APT_FUENTE -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
 paso "Actualizando la lista de programas"
-apt-get update -q
+apt-get update -q $APT_FUENTE
 instalar() {
   local p
   for p in "$@"; do
     dpkg -s "$p" >/dev/null 2>&1 && continue
-    if apt-cache show "$p" >/dev/null 2>&1; then
+    if apt-cache $APT_FUENTE show "$p" >/dev/null 2>&1; then
       $APT install "$p" >/dev/null 2>&1 && echo "  + $p" || amarillo "  ! no se pudo instalar $p"
     fi
   done
@@ -144,16 +173,8 @@ fi
 
 # ---------- programas ----------
 paso "Instalando programas educativos y de oficina (puede tardar 15 a 30 minutos)"
-instalar firefox firefox-locale-es language-pack-es language-pack-gnome-es \
-  gcompris-qt gcompris-qt-data tuxpaint tuxpaint-stamps-default tuxpaint-config tuxmath tuxtype \
-  libreoffice-writer libreoffice-impress libreoffice-calc libreoffice-gtk3 libreoffice-l10n-es libreoffice-help-es hunspell-es \
-  fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-color-emoji \
-  gnome-calculator python3-gi gir1.2-gtk-3.0 \
-  libavcodec-extra ffmpeg i965-va-driver va-driver-all \
-  zram-tools cups cups-filters printer-driver-all hplip system-config-printer \
-  avahi-daemon libnss-mdns python3 \
-  gbrainy gnome-sudoku klavaro stellarium mesa-utils \
-  xournalpp pdfarranger xreader
+# La lista está en recursos/programas.txt (la usa también preparar-usb.sh para la USB sin internet)
+instalar $(grep -v '^#' "$DIR_RECURSOS/programas.txt")
 verde "Programas instalados."
 
 # ---------- todo en español ----------
@@ -417,9 +438,16 @@ fi
 # ---------- servidor de la escuela (solo con --servidor) ----------
 if [ "$SERVIDOR" = 1 ]; then
   paso "Servidor de la escuela"
+  if [ "$INDIVIDUAL" = 1 ]; then
+    # Trabaja sola: guarda todo como un servidor, pero sin tomar el nombre «aula-servidor» (así no choca con otras en la red)
+    mkdir -p /etc/systemd/system/zona050-red.service.d
+    printf '[Service]\nEnvironment=AULA_SERVIDOR=1\n' > /etc/systemd/system/zona050-red.service.d/individual.conf
+    systemctl daemon-reload
+  else
   hostnamectl set-hostname aula-servidor 2>/dev/null || echo aula-servidor > /etc/hostname
   if grep -q '^127.0.1.1' /etc/hosts; then sed -i 's/^127\.0\.1\.1.*/127.0.1.1\taula-servidor/' /etc/hosts; else printf '127.0.1.1\taula-servidor\n' >> /etc/hosts; fi
   systemctl restart avahi-daemon >/dev/null 2>&1 || true
+  fi
   mkdir -p /srv/aula/compartido/Videos /srv/aula/compartido/Libros /srv/aula/compartido/Audios /srv/aula/kiwix
   printf 'Carpeta de la escuela\n\nTodo lo que pongas aquí (videos .mp4, libros en PDF, audios .mp3, imágenes) lo ven los alumnos\nen la Biblioteca sin internet de todas las computadoras, aunque no haya internet.\n' > /srv/aula/compartido/LEEME.txt
   if id maestro >/dev/null 2>&1; then chown -R maestro:maestro /srv/aula/compartido; fi
@@ -427,8 +455,8 @@ if [ "$SERVIDOR" = 1 ]; then
   # Kolibri: videos y ejercicios de Khan Academy y otros canales, sin internet (puerto 8080)
   if ! dpkg -s kolibri >/dev/null 2>&1; then
     echo "  Instalando Kolibri…"
-    instalar software-properties-common
-    if add-apt-repository -y ppa:learningequality/kolibri >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1; then
+    if [ -n "$OFFLINE" ]; then instalar kolibri
+    elif instalar software-properties-common; add-apt-repository -y ppa:learningequality/kolibri >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1; then
       DEBIAN_FRONTEND=noninteractive $APT install kolibri >/dev/null 2>&1 && echo "  + Kolibri" || amarillo "  ! no se pudo instalar Kolibri"
     else amarillo "  ! no se pudo agregar el repositorio de Kolibri"; fi
   fi
@@ -437,8 +465,13 @@ if [ "$SERVIDOR" = 1 ]; then
     if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then ufw allow 8080/tcp >/dev/null; fi
     # Canales ligeros en español (cuentos ilustrados, matemáticas con juegos, ciencias, lecturas): en segundo plano
     install -m 755 "$DIR_RECURSOS/aula-kolibri" /usr/local/bin/aula-kolibri
-    echo "  Los contenidos en español de Kolibri se descargan en segundo plano (avance en /var/log/aula-kolibri.log)."
-    ( sleep 20; /usr/local/bin/aula-kolibri ) > /var/log/aula-kolibri.log 2>&1 &
+    if [ -n "$OFFLINE" ] && [ -d /mnt/compu-tini/kolibri/content ]; then
+      echo "  Copiando los contenidos de Kolibri desde la USB (puede tardar)…"
+      /usr/local/bin/aula-kolibri --disco /mnt/compu-tini/kolibri 2>&1 | sed 's/^/  /'
+    elif [ -z "$OFFLINE" ]; then
+      echo "  Los contenidos en español de Kolibri se descargan en segundo plano (avance en /var/log/aula-kolibri.log)."
+      ( sleep 20; /usr/local/bin/aula-kolibri ) > /var/log/aula-kolibri.log 2>&1 &
+    fi
   fi
   systemctl restart zona050-red.service >/dev/null 2>&1
   if id maestro >/dev/null 2>&1; then
@@ -448,7 +481,8 @@ if [ "$SERVIDOR" = 1 ]; then
     printf '[Desktop Entry]\nType=Application\nName=Carpeta de la escuela (la ven los alumnos)\nExec=xdg-open /srv/aula/compartido\nIcon=folder-publicshare\nTerminal=false\n' > "$ESC/carpeta-escuela.desktop"
     chmod 755 "$ESC/carpeta-escuela.desktop"; chown maestro:maestro "$ESC/carpeta-escuela.desktop"
   fi
-  verde "Esta computadora es el servidor de la escuela (aula-servidor). Déjala encendida mientras los alumnos trabajan."
+  if [ "$INDIVIDUAL" = 1 ]; then verde "Esta computadora trabaja sola: tiene su propia biblioteca sin internet."
+  else verde "Esta computadora es el servidor de la escuela (aula-servidor). Déjala encendida mientras los alumnos trabajan."; fi
 fi
 
 # ---------- enciclopedia sin internet (Kiwix) ----------
@@ -459,7 +493,10 @@ if [ "$SERVIDOR" = 1 ] || [ "$WIKIPEDIA" = 1 ]; then
   mkdir -p /srv/aula/kiwix
   # Kiwix: enciclopedia, diccionario y simulaciones de ciencias para consultar sin internet
   instalar kiwix-tools
-  if ! command -v kiwix-serve >/dev/null 2>&1; then
+  if ! command -v kiwix-serve >/dev/null 2>&1 && [ -n "$OFFLINE" ] && [ -f /mnt/compu-tini/kiwix/kiwix-tools.tar.gz ]; then
+    T=$(mktemp -d); tar xzf /mnt/compu-tini/kiwix/kiwix-tools.tar.gz -C "$T" && install -m 755 "$T"/kiwix-tools*/kiwix-serve /usr/local/bin/ && echo "  + kiwix-serve"; rm -rf "$T"
+  fi
+  if ! command -v kiwix-serve >/dev/null 2>&1 && [ -z "$OFFLINE" ]; then
     T=$(mktemp -d)
     if wget -q -T 30 -t 2 -O "$T/k.tgz" https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-x86_64.tar.gz; then
       tar xzf "$T/k.tgz" -C "$T" && install -m 755 "$T"/kiwix-tools*/kiwix-serve /usr/local/bin/ && echo "  + kiwix-serve"
@@ -468,10 +505,14 @@ if [ "$SERVIDOR" = 1 ] || [ "$WIKIPEDIA" = 1 ]; then
   fi
   ultimo() { # carpeta patrón → nombre del archivo .zim más reciente
     wget -q -T 30 -t 2 -O - "https://download.kiwix.org/zim/$1/" 2>/dev/null | grep -o "$2_[0-9-]*\.zim" | sort -u | tail -1; }
+  [ -n "$OFFLINE" ] && ultimo() { ls /mnt/compu-tini/kiwix/ 2>/dev/null | grep -o "^$2_[0-9-]*\.zim$" | sort | tail -1; }
   bajar_zim() { # carpeta patrón descripción
     local f; f=$(ultimo "$1" "$2")
     [ -n "$f" ] || { amarillo "  ! no encontré $3"; return; }
     [ -f "/srv/aula/kiwix/$f" ] && { echo "  = $3 ya estaba"; return; }
+    if [ -n "$OFFLINE" ]; then echo "  Copiando $3 desde la USB…"
+      if cp "/mnt/compu-tini/kiwix/$f" "/srv/aula/kiwix/$f.parte"; then mv "/srv/aula/kiwix/$f.parte" "/srv/aula/kiwix/$f"; echo "  + $3"
+      else rm -f "/srv/aula/kiwix/$f.parte"; amarillo "  ! no se pudo copiar $3"; fi; return; fi
     echo "  Descargando $3 ($f)…"
     if wget -q -c -T 60 -t 5 -O "/srv/aula/kiwix/$f.parte" "https://download.kiwix.org/zim/$1/$f"; then
       mv "/srv/aula/kiwix/$f.parte" "/srv/aula/kiwix/$f"; echo "  + $3"
@@ -543,6 +584,12 @@ POLITICAS=$(cat <<'EOF'
 }
 EOF
 )
+# Sin internet: las extensiones se instalan desde la copia de la USB
+if [ -n "$OFFLINE" ] && ls /mnt/compu-tini/firefox/*.xpi >/dev/null 2>&1; then
+  mkdir -p "$DIR_AULA/firefox"; cp -f /mnt/compu-tini/firefox/*.xpi "$DIR_AULA/firefox/"; chmod -R a+rX "$DIR_AULA/firefox"
+  [ -f "$DIR_AULA/firefox/ublock.xpi" ] && POLITICAS=${POLITICAS//https:\/\/addons.mozilla.org\/firefox\/downloads\/latest\/ublock-origin\/latest.xpi/file:\/\/$DIR_AULA\/firefox\/ublock.xpi}
+  [ -f "$DIR_AULA/firefox/h264ify.xpi" ] && POLITICAS=${POLITICAS//https:\/\/addons.mozilla.org\/firefox\/downloads\/latest\/h264ify\/latest.xpi/file:\/\/$DIR_AULA\/firefox\/h264ify.xpi}
+fi
 for d in /etc/firefox/policies /usr/lib/firefox/distribution; do
   if [ "$d" = /etc/firefox/policies ] || [ -d /usr/lib/firefox ]; then mkdir -p "$d"; echo "$POLITICAS" > "$d/policies.json"; fi
 done
@@ -597,6 +644,7 @@ echo
 verde "=============================================================="
 verde "  Listo. Reinicia la computadora:   sudo reboot"
 verde "  Al encender entrará sola la cuenta Alumno."
-[ "$SERVIDOR" = 1 ] && verde "  Esta es la computadora SERVIDOR de la escuela (aula-servidor)."
+[ "$SERVIDOR" = 1 ] && [ "$INDIVIDUAL" = 0 ] && verde "  Esta es la computadora SERVIDOR de la escuela (aula-servidor)."
+[ "$INDIVIDUAL" = 1 ] && verde "  Esta computadora trabaja sola (tiene todo dentro de ella)."
 verde "=============================================================="
 echo "Registro completo en: $LOG"

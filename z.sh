@@ -67,11 +67,18 @@ if [[ "$IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then ARGS+=(--impresora "$IP");
 
 if [ "$TIPO" != 2 ]; then
   echo >$T
-  echo "¿Esta será la computadora SERVIDOR de la escuela?" >$T
-  [ "$TIPO" = 3 ] && echo "(Si la escuela tiene una i5, conviene que esa sea la servidora.)" >$T
-  echo "Guarda la biblioteca sin internet para todas las demás. Solo UNA por escuela." >$T
-  read -rp "Escribe s (sí) o n (no) y presiona Enter: " SRV <$T
-  case "$SRV" in s|S|si|SI|sí|Sí) ARGS+=(--servidor) ;; esac
+  echo "¿Cómo va a trabajar esta computadora?" >$T
+  echo "  1) SOLA: tiene todo dentro de ella (biblioteca sin internet, Wikipedia, Kolibri y avance de los Retos)." >$T
+  echo "     Recomendada si las computadoras no están conectadas entre sí por cable de red." >$T
+  echo "  2) SERVIDOR de la escuela: guarda la biblioteca para todas las demás de la red. Solo UNA por escuela." >$T
+  [ "$TIPO" = 3 ] && echo "     (Si la escuela tiene una i5, conviene que esa sea la servidora.)" >$T
+  echo "  3) CONECTADA al servidor de la escuela (usa la biblioteca de la servidora)." >$T
+  MODO=""
+  while [ "$MODO" != 1 ] && [ "$MODO" != 2 ] && [ "$MODO" != 3 ]; do
+    read -rp "Escribe 1, 2 o 3 y presiona Enter (solo Enter = 1): " MODO <$T
+    [ -z "$MODO" ] && MODO=1
+  done
+  case "$MODO" in 1) ARGS+=(--individual) ;; 2) ARGS+=(--servidor) ;; esac
   # Wikipedia sin internet: en cada computadora que la soporte (15 GB libres)
   ARGS+=(--wikipedia)
   LIBRE=$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc 0-9)

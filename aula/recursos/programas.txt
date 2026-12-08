@@ -1,0 +1,11 @@
+# Programas de Compu-Tini (los instala instalar.sh; preparar-usb.sh los guarda en la USB para instalar sin internet)
+firefox firefox-locale-es language-pack-es language-pack-gnome-es
+gcompris-qt gcompris-qt-data tuxpaint tuxpaint-stamps-default tuxpaint-config tuxmath tuxtype
+libreoffice-writer libreoffice-impress libreoffice-calc libreoffice-gtk3 libreoffice-l10n-es libreoffice-help-es hunspell-es
+fonts-crosextra-carlito fonts-crosextra-caladea fonts-noto-color-emoji
+gnome-calculator python3-gi gir1.2-gtk-3.0
+libavcodec-extra ffmpeg i965-va-driver va-driver-all
+zram-tools cups cups-filters printer-driver-all hplip system-config-printer
+avahi-daemon libnss-mdns python3
+gbrainy gnome-sudoku klavaro stellarium mesa-utils
+xournalpp pdfarranger xreader

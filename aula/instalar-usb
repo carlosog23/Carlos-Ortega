@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# =====================================================================
+#  Compu-Tini · Zona Escolar 050 · Instalador SIN INTERNET (desde la USB)
+#  Esta copia va en la raíz de la USB que se preparó con preparar-usb.sh.
+#  Uso: abrir la USB, clic derecho en un espacio vacío → «Abrir una terminal aquí» y escribir:
+#     sudo bash instalar
+# =====================================================================
+set -uo pipefail
+T=/dev/tty
+az() { printf '\033[1;34m%s\033[0m\n' "$*" >$T; }
+ve() { printf '\033[1;32m%s\033[0m\n' "$*" >$T; }
+ro() { printf '\033[1;31m%s\033[0m\n' "$*" >$T; }
+
+USB="$(cd "$(dirname "$0")" && pwd)"
+CT="$USB/compu-tini"
+[ "$(id -u)" -eq 0 ] || { ro "Escríbelo con sudo:  sudo bash instalar"; exit 1; }
+[ -f "$CT/aula/instalar.sh" ] && [ -f "$CT/paquetes/Packages" ] || { ro "Esta USB no tiene Compu-Tini completo. Prepárala otra vez con preparar-usb.sh."; exit 1; }
+[ "$(uname -m)" = x86_64 ] || { ro "Esta computadora no es de 64 bits: Compu-Tini no se puede instalar en ella."; exit 1; }
+
+clear >$T 2>/dev/null
+az "=========================================================="
+az "   Compu-Tini · Zona Escolar 050 · Instalación SIN internet"
+az "=========================================================="
+echo >$T
+echo "Equipo: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)" >$T
+RAM=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+echo "Memoria: $RAM MB · Procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')" >$T
+[ "$RAM" -lt 1800 ] && ro "Esta computadora tiene poca memoria: funcionará, pero lenta."
+echo >$T
+
+CPU="$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null)"
+case "$CPU" in *Core\(TM\)2*|*"Core 2"*|*Pentium*|*Celeron*) SUGERIDA=1 ;; *) SUGERIDA=3 ;; esac
+echo "¿Qué tipo de computadora es?" >$T
+echo "  1) Pentium, Celeron o Core 2 Duo (cualquier marca): versión ligera" >$T
+echo "  3) i5 o más nueva" >$T
+ve "Por lo que detecté, se recomienda la opción $SUGERIDA."
+TIPO=""
+while [ "$TIPO" != 1 ] && [ "$TIPO" != 3 ]; do
+  read -rp "Escribe 1 o 3 y presiona Enter (solo Enter = $SUGERIDA): " TIPO <$T
+  [ -z "$TIPO" ] && TIPO=$SUGERIDA
+done
+
+echo >$T
+echo "Clave para la cuenta «Maestro» (mínimo 4 letras o números). Al escribirla no se ve." >$T
+while :; do
+  read -rsp "Clave: " C1 <$T; echo >$T
+  read -rsp "Escríbela otra vez: " C2 <$T; echo >$T
+  [ "$C1" = "$C2" ] && [ ${#C1} -ge 4 ] && break
+  ro "No coinciden o es muy corta. Intenta otra vez."
+done
+
+ARGS=()
+echo >$T
+read -rp "Dirección de la impresora de la dirección (ejemplo 192.168.1.50), o solo Enter para omitir: " IP <$T
+if [[ "$IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then ARGS+=(--impresora "$IP"); elif [ -n "$IP" ]; then ro "Dirección no válida: se omite la impresora."; fi
+
+echo >$T
+echo "¿Cómo va a trabajar esta computadora?" >$T
+echo "  1) SOLA: tiene todo dentro de ella (biblioteca sin internet, Wikipedia, Kolibri y avance de los Retos)." >$T
+echo "  2) SERVIDOR de la escuela: guarda la biblioteca para todas las demás de la red. Solo UNA por escuela." >$T
+echo "  3) CONECTADA al servidor de la escuela." >$T
+MODO=""
+while [ "$MODO" != 1 ] && [ "$MODO" != 2 ] && [ "$MODO" != 3 ]; do
+  read -rp "Escribe 1, 2 o 3 y presiona Enter (solo Enter = 1): " MODO <$T
+  [ -z "$MODO" ] && MODO=1
+done
+case "$MODO" in 1) ARGS+=(--individual) ;; 2) ARGS+=(--servidor) ;; esac
+
+ARGS+=(--wikipedia)
+LIBRE=$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc 0-9)
+echo >$T
+if [ "${LIBRE:-0}" -ge 15 ]; then ve "Hay ${LIBRE} GB libres en el disco: se copiará también la Wikipedia en español."
+else ro "Solo hay ${LIBRE:-0} GB libres (se necesitan 15): se omite la Wikipedia."; fi
+
+echo >$T
+ve "Instalando Compu-Tini desde la USB. No la quites hasta que diga «Listo» (tarda de 20 a 40 minutos)…"
+bash "$CT/aula/instalar.sh" --clave-maestro "$C1" --sin-internet "$CT" "${ARGS[@]}" </dev/null
