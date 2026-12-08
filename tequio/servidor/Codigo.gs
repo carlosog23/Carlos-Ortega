@@ -595,6 +595,8 @@ function doPost(e) {
     if (q.accion === 'efEnviar') return json_(Object.assign({ ok: true }, efEnviar_(q)));
     // Ulama: copia del registro de un maestro de Educación Física (se guarda en el Drive de la Supervisión y avisa por correo)
     if (q.accion === 'ulamaRegistro') return json_(Object.assign({ ok: true }, ulamaRegistro_(q)));
+    // Ulama: el maestro abre su enlace por primera vez y recibe la plataforma que le dejó preparada la Supervisión
+    if (q.accion === 'ulamaPrecarga') return json_(Object.assign({ ok: true }, ulamaPrecarga_(q)));
     // Ulama · visita del supervisor: el docente sube su paquete de revisión (dura 6 h) y el supervisor lo baja con el código o el QR
     if (q.accion === 'ulamaRevSubir') return json_(Object.assign({ ok: true }, ulamaRevSubir_(q)));
     if (q.accion === 'ulamaRevBajar') return json_(Object.assign({ ok: true }, ulamaRevBajar_(q)));
@@ -6820,6 +6822,19 @@ function ulamaRegistro_(q) {
     '<p>El archivo quedó en su Drive (carlosog23@gmail.com), carpeta «Ulama · registros»: <a href="' + f.getUrl() + '">' + escH(archivo) + '</a>. También sirve como respaldo: se carga en Ulama con «Tengo un respaldo».</p></div>';
   MailApp.sendEmail({ to: ULAMA_AVISO_A, subject: 'Ulama · registro de ' + nombre, htmlBody: html, body: String(d.resumen || ''), name: 'Ulama · Educación Física' });
   return { archivo: archivo };
+}
+
+/** Plataforma precargada: la Supervisión deja en la carpeta «Ulama · registros» el archivo «ulama-precarga-<huella del enlace>.json»
+    (un respaldo de Ulama ya armado). Al abrir su enlace, Ulama del maestro lo pide aquí y lo carga solo. Solo lo recibe quien tiene ese enlace. */
+function ulamaPrecarga_(q) {
+  const d = q.datos || {}, tok = String(d.tok || '');
+  if (!ulamaEnlace_(tok)) throw new Error('El enlace no está vigente. Pida uno nuevo a la Supervisión.');
+  const nombre = 'ulama-precarga-' + sha_(tok).slice(0, 32) + '.json';
+  let car; try { car = DriveApp.getFolderById(ULAMA_REGISTROS_ID); } catch (e) { return { nada: true }; }
+  const it = car.getFilesByName(nombre);
+  if (!it.hasNext()) return { nada: true };
+  const f = it.next();
+  return { datos: f.getBlob().getDataAsString('UTF-8'), version: String(f.getLastUpdated().getTime()) };
 }
 
 /* ===================== Tlamatini Aula ===================== */

@@ -247,8 +247,23 @@ async function instalarApp() { if (INSTALAR) { INSTALAR.prompt(); const r = awai
   dlg(`<h3>Instalar Ulama en ${d.ipad ? "su iPad" : d.ios ? "su iPhone" : d.android ? "su celular" : "su computadora"}</h3>${h}<p class="small muted mt">Ya instalada se abre como una aplicación, en pantalla completa, y funciona aunque no haya internet.</p><div class="fila fin mt"><button class="btn m" id="iOk">Entendido</button></div>`, v => {
     v.querySelector("#iOk").onclick = cerrarDlg; const c = v.querySelector("#iCop"); if (c) c.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split("#")[0]); toast("Dirección copiada."); }; }); }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---------------- plataforma precargada por la Supervisión ----------------
+   Si la Supervisión dejó lista la plataforma del maestro (archivo en su Drive, ligado a la huella de su enlace),
+   al abrir su enlace se carga sola: escuelas, grupos con alumnos y horarios. Solo una vez por cada versión. */
+async function precargaUlama() { if (!ACCESO_OK || ghTok() || navigator.onLine === false || !tokAcceso()) return false;
+  try { const j = await postServidorR({ accion: "ulamaPrecarga" }); if (!j.datos || lsGet("ulama-precarga", "") === j.version) return false;
+    const x = JSON.parse(j.datos); if (!x || !x.v || !Array.isArray(x.escuelas)) return false;
+    const nA = x.grupos.reduce((t, g) => t + (g.alumnos || []).length, 0), resumen = `${x.escuelas.length} escuelas, ${x.grupos.length} grupos y ${nA} alumnos`;
+    const usada = D.escuelas.length || D.grupos.length || (D.reg && D.reg.escs && D.reg.escs.some(e => e.nombre));
+    if (usada && !(await confirmar(`La Supervisión le dejó preparada su plataforma de Ulama (${resumen}). ¿Cargarla? Reemplaza lo que tiene en este dispositivo.`, "Cargar mi plataforma"))) { lsSet("ulama-precarga", j.version); return false; }
+    const g0 = D.cfg.google; D = Object.assign(VACIO(), x); D.cfg.bienvenida = true; D.cfg.registro = Object.assign({}, D.cfg.registro, { enviado: "precarga" });
+    if (g0 && !D.cfg.google) D.cfg.google = g0; lsSet("ulama-precarga", j.version); guardar(true); S = { v: "inicio" }; PILA.length = 0;
+    setTimeout(() => toast(`<b>¡Bienvenido(a) a Ulama!</b> Su Supervisión ya le dejó lista su plataforma: ${resumen}.`, 7000), 400); return true; }
+  catch (e) { return false; } }
 (async () => { const admin = /[#&]admin\b/.test(location.hash || ""); $("#app").innerHTML = `<main class="wrap"><p class="muted" style="margin-top:40vh;text-align:center">Abriendo Ulama…</p></main>`;
   await verificarAcceso(); gPrecargar(); history.replaceState({ n: 0 }, "", location.pathname + location.search);
   if (ACCESO_OK && !enApp() && !ghTok()) recordarEnlaceAlInstalar(lsGet("ulama-tok", ""));
   if (ACCESO_OK && S.v === "acceso") S = { v: "inicio" };  // si algo la pintó antes de comprobar el enlace
-  if (admin) S = { v: "admin" }; pintar(); })();
+  if (admin) S = { v: "admin" };
+  if (!admin && ACCESO_OK && !ghTok() && !D.cfg.bienvenida) { $("#app").innerHTML = `<main class="wrap"><p class="muted" style="margin-top:40vh;text-align:center">Preparando su plataforma…</p></main>`; await precargaUlama(); }
+  pintar(); if (!admin && D.cfg.bienvenida) precargaUlama().then(ok => ok && pintar()); })();
