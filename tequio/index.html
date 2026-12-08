@@ -7397,9 +7397,13 @@ function susModal() {
    Aquí se ve el avance de la zona, se revisa a cada docente con la rúbrica y se preparan los acompañamientos.
    Por ahora no se envían correos: el enlace de cada docente se copia desde aquí.
    ========================================================= */
-const VD_VER = 120;
+const VD_VER = 121;
 let VDD = null;
 const VD_EST = { sin: ['Sin iniciar', ''], proceso: ['En proceso', 'aviso'], enviado: ['Enviado', 'indigo'], revisado: ['Revisado', 'ok'], noaplica: ['No le corresponde', ''] };
+const VD_SEC_DIR = [['lectura', 'Lectura de la realidad'], ['pmc', 'PMC'], ['analitico', 'Programa analítico'], ['guia', 'Guía operativa firmada'], ['ppie', 'PPIE firmado'], ['comite', 'Comité de evaluación y seguimiento'], ['cte', 'Seguimiento del CTE'], ['cps', 'Consejo de Participación Escolar'], ['ambiente', 'Ambiente laboral'], ['distancia', 'Atención a distancia']];
+const vdSecDe = p => p.tipo === 'director' ? VD_SEC_DIR : VD_SEC;
+const vdTot = p => p.tipo === 'director' ? 13 : 10;
+const vdAl = (p, k) => String(p.alerta || '').split(' ').includes(k);
 const VD_SEC = [['lectura', 'Lectura de la realidad'], ['analitico', 'Programa analítico'], ['pmc', 'PMC'], ['planeaciones', 'Planeaciones'], ['evaluacion', 'Evaluación formativa'], ['alumnos', 'Trabajo de los alumnos'], ['distancia', 'Aprendizaje en casa']];
 const VD_NIV = [['logrado', 'Logrado', 'ok'], ['proceso', 'En proceso', 'aviso'], ['acomp', 'Requiere acompañamiento', 'terra']];
 const vdCh = (p, k) => ((p.resp && p.resp.ch) || {})[k] || [];
@@ -7415,7 +7419,12 @@ function vdDemo() {
         ch: { tipo: ['Un solo grado'], lecOk: ['Sí, los incluye'], instr: ['Lista de cotejo', 'Rúbrica'], dmed: ['WhatsApp', 'Fichas o cuadernillos impresos'], dalc: [i % 2 ? 'Más de la mitad' : 'Menos de la mitad'], ddif: ['Sin señal o internet', 'No regresan los trabajos'], dplan: ['Las estoy preparando'], acomp: i % 2 ? ['Evaluación formativa', 'Educación a distancia'] : ['Planeación por proyectos', 'Educación a distancia'], forma: ['Observación en mi aula'], seg: [i === 0 ? 'Sí' : 'No'], ppie1: [i % 2 ? 'Más o menos' : 'Sí, los conozco'], ppie2: ['No'], ppie3: ['Cómo llenar los formatos'], alf0: ['Cuaderno'], alf1: ['Libro de texto'], alf2: ['Guía'] }, nAl: 3 } : {},
       arch: lleno ? { lectura: [{ id: '', n: 'lectura.jpg', kb: 320 }], analitico: [{ id: '', n: 'analitico.pdf', kb: 900 }], plan1: [{ id: '', n: 'planeacion1.jpg', kb: 280 }], plan2: [{ id: '', n: 'planeacion2.jpg', kb: 300 }], eval: [{ id: '', n: 'registro.jpg', kb: 250 }], al0: [{ id: '', n: 'cuaderno.jpg', kb: 260 }], al1: [{ id: '', n: 'libro.jpg', kb: 240 }], al2: [{ id: '', n: 'guia.jpg', kb: 230 }], dist: [{ id: '', n: 'ficha.jpg', kb: 210 }] } : {},
       alerta: i === 0 ? 'seg' : '', rub: e === 'revisado' ? { secciones: { lectura: 'logrado', analitico: 'proceso', pmc: 'logrado', planeaciones: 'logrado', evaluacion: 'acomp', alumnos: 'logrado', distancia: 'proceso' }, notas: 'Muy buen registro de lectura.' } : {}, actualizado: lleno ? '2026-12-07T18:20:00' : '', enviado: lleno ? '2026-12-07T18:20:00' : '' }; });
-  return { lista, limite: '2026-12-16', hoy: hoy() };
+  const dirs = esc0.slice(0, 2).map((c, i) => ({ id: 'demod' + i, tipo: 'director', nombre: ['Mtro. Jorge Ejemplo Vega', 'Mtra. Sara Ejemplo Luna'][i], cct: c.cct, escuela: c.escuela, turno: 'Matutino', grupo: '', funcion: 'Director(a)', enlace: true, estado: i ? 'proceso' : 'enviado', avance: i ? 5 : 13,
+    resp: { f: { tel: '616 000 1111', ini1: 'Ver crecer al equipo.', ini2: 'Subimos la asistencia de las familias a las reuniones.', ini3: 'El trabajo colaborativo del personal.', pemc0: 'Lectura en voz alta diaria\nReunión mensual con familias', p1: 'Feria de lectura', p1f: 'enero', p2: 'Taller de convivencia', p2f: 'febrero', p3: 'Huerto', p3f: 'marzo', com1: 'Revisamos las metas en cada CTE.', cte1: 'La lectura diaria de 20 minutos.', cps1: 'Apoyan en las mejoras del edificio.', amb1: 'Lo platicamos en reunión y buscamos acuerdos.', d4: 'Les comento por WhatsApp lo que observo.', d5: 'Funcionan las fichas impresas.', c2: 'La carga administrativa.', ndoc: '6', ppied: i ? '' : 'Seguimiento a un caso de convivencia con la familia.' },
+      ch: { cargo: ['Director(a)'], esMulti: ['No'], lecOk: ['Sí, los incluye'], anaAct: ['Este ciclo'], guiaOk: ['Firmada por todo el personal'], ppieOk: [i ? 'Faltan algunas firmas' : 'Firmado por todo el personal'], comInt: ['Sí, está integrado'], comSes: ['En cada CTE'], comTq: ['Sí'], cteSeg: ['Minuta con acuerdos y responsables', 'Registro en Tequio (Minutas)'], cteCum: ['Más de la mitad'], cteTq: ['Sí'], cpsInt: ['Sí, con acta'], cpsSes: ['Dos o más veces'], cpsAct: ['Mejoras al edificio'], amb: [i ? 'Regular' : 'Bueno'], ambF: ['Trabajo en equipo'], ambD: ['Carga administrativa'], ambA: [i ? 'Sí, me gustaría' : 'No por ahora'], dseg: ['Grupo de WhatsApp del personal'], dfre: ['Cada semana'], dent: ['La mayoría'], ddif: ['Sin señal o internet'], dplan: ['Lo estamos preparando'], acomp: ['Gestión del PMC', 'Ambiente laboral'], forma: ['Visita a mi escuela'], seg: ['No'], ppieD1: ['Una parte'], ppieD2: [i ? 'No' : 'Sí, y siguen en atención'], ppieD3: ['Está en proceso'], ppie3: ['Repaso de los protocolos con el personal'] }, nAl: 3 },
+    arch: { lectura: [{ id: '', n: 'lectura.pdf' }], pmc: [{ id: '', n: 'pmc.pdf' }], analitico: [{ id: '', n: 'analitico.pdf' }], guia: [{ id: '', n: 'guia-firmas.jpg' }], ppie: [{ id: '', n: 'ppie-firmas.jpg' }], cps: [{ id: '', n: 'acta-consejo.jpg' }], dist: [{ id: '', n: 'concentrado.jpg' }] },
+    alerta: i ? '' : 'ppie', rub: {}, actualizado: '2026-12-07T19:00:00', enviado: i ? '' : '2026-12-07T19:00:00' }));
+  return { lista: lista.map(p => Object.assign({ tipo: 'docente' }, p)).concat(dirs), limite: '2026-12-16', hoy: hoy() };
 }
 async function vdCargar() {
   try { VDD = cfg && cfg.demo ? (VDD && VDD.demo ? VDD : Object.assign(vdDemo(), { demo: true })) : (await api('vdDatos', {})).vd; }
@@ -7423,7 +7432,7 @@ async function vdCargar() {
   if (vista.tab === 'distancia') vDistancia();
 }
 function vdEstChip(p) { const e = VD_EST[p.estado] || VD_EST.sin; return `<span class="chip ${e[1]}">${e[0]}</span>`; }
-function vdBarra(n) { return `<span style="display:inline-flex;align-items:center;gap:8px;min-width:120px"><span style="flex:1;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden;min-width:60px"><span style="display:block;height:8px;width:${Math.round(n * 10)}%;background:${n >= 10 ? 'var(--ok)' : '#E8A33D'}"></span></span><span class="peq">${n} de 10</span></span>`; }
+function vdBarra(n, tot) { tot = tot || 10; return `<span style="display:inline-flex;align-items:center;gap:8px;min-width:120px"><span style="flex:1;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden;min-width:60px"><span style="display:block;height:8px;width:${Math.round(n / tot * 100)}%;background:${n >= tot ? 'var(--ok)' : '#E8A33D'}"></span></span><span class="peq">${n} de ${tot}</span></span>`; }
 function vDistancia() {
   if (!esMesa()) { vista.tab = 'agenda'; return pintar(); }
   const cab = `<div class="titulo-vista"><h1>Visita a distancia</h1><div class="acciones"><button class="boton sec" id="vd-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
@@ -7431,8 +7440,8 @@ function vDistancia() {
   if (!VDD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando la visita a distancia…</div>'; vdCargar(); return; }
   if (VDD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad">${esc(VDD.error)}</div>`; $('#vd-rec').onclick = () => { VDD = null; vDistancia(); }; return; }
   if (vista.vdId) { const p = VDD.lista.find(x => x.id === vista.vdId); if (p) return vdDetalle(p); vista.vdId = null; }
-  const L = VDD.lista, act = L.filter(p => p.estado !== 'noaplica'), cuenta = e => act.filter(p => p.estado === e).length;
-  const alertas = act.filter(p => p.alerta === 'seg');
+  const T = vista.vdT === 'director' ? 'director' : 'docente', TODOS = VDD.lista, L = TODOS.filter(p => (p.tipo || 'docente') === T), act = L.filter(p => p.estado !== 'noaplica'), cuenta = e => act.filter(p => p.estado === e).length;
+  const alertas = TODOS.filter(p => p.estado !== 'noaplica' && (vdAl(p, 'seg') || vdAl(p, 'ppie')));
   const F = vista.vdF || 'todos', E = vista.vdEsc || '';
   const vis = L.filter(p => (F === 'todos' ? p.estado !== 'noaplica' : p.estado === F) && (!E || p.cct === E));
   const escs = [...new Set(L.map(p => p.cct))].map(c => ({ cct: c, n: (L.find(p => p.cct === c) || {}).escuela })).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
@@ -7443,39 +7452,50 @@ function vDistancia() {
   const lista = (t, arr) => `<div class="tarjeta pad" style="flex:1 1 280px"><b>${t}</b>${arr.length ? arr.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1" class="peq">${esc(k)}</span><span style="width:90px;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden"><span style="display:block;height:8px;background:var(--indigo);width:${Math.round(n / Math.max(1, conResp.length) * 100)}%"></span></span><b class="peq" style="width:24px;text-align:right">${n}</b></div>`).join('') : '<p class="peq mudo" style="margin:6px 0 0">Todavía no hay respuestas.</p>'}</div>`;
   const dias = Math.round((deIso(VDD.limite) - deIso(VDD.hoy || hoy())) / 864e5);
   $('#vista').innerHTML = cab + `
-    <div class="aviso-caja" style="margin-bottom:12px">Cada docente frente a grupo comparte desde su <b>enlace personal</b> (el mismo de Tlamatini) cómo trabaja con su grupo. Lo que llena se guarda solo y lo puede corregir hasta el <b>${esc(fechaLarga(VDD.limite))}</b>${dias >= 0 ? ` (${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'faltan ' + dias + ' días'})` : ' (ya pasó la fecha)'}. Las evidencias se guardan en el Drive de la Supervisión, en la carpeta de visitas de cada escuela.
-      <br><b>Los correos de invitación todavía no se envían.</b> ${esAdmin() ? 'Puede copiar el enlace de cada docente con «Copiar enlace».' : 'La Supervisión copia el enlace de cada docente.'} No participan Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.</div>
+    <div class="aviso-caja" style="margin-bottom:12px">Cada docente frente a grupo comparte desde su <b>enlace personal</b> (el mismo de Tlamatini) cómo trabaja con su grupo, y cada dirección cómo va su escuela (PMC, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia y seguridad). Quien dirige con grupo tiene las dos visitas. Lo que llena se guarda solo y lo puede corregir hasta el <b>${esc(fechaLarga(VDD.limite))}</b>${dias >= 0 ? ` (${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'faltan ' + dias + ' días'})` : ' (ya pasó la fecha)'}. Las evidencias se guardan en el Drive de la Supervisión, en la carpeta de visitas de cada escuela.
+      <br><b>Los correos de invitación todavía no se envían.</b> ${esAdmin() ? 'Puede copiar el enlace de cada persona con «Copiar enlace».' : 'La Supervisión copia el enlace de cada docente.'} No participan Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.</div>
     <div class="resumen" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-      <div class="tarjeta cifra"><b>${act.length}</b><span>docentes frente a grupo</span></div>
+      <div class="tarjeta cifra"><b>${act.length}</b><span>${T === 'director' ? 'directores y encargados' : 'docentes frente a grupo'}</span></div>
       <div class="tarjeta cifra"><b>${cuenta('sin')}</b><span>sin iniciar</span></div>
       <div class="tarjeta cifra"><b>${cuenta('proceso')}</b><span>en proceso</span></div>
       <div class="tarjeta cifra"><b>${cuenta('enviado') + cuenta('revisado')}</b><span>enviaron</span></div>
       <div class="tarjeta cifra"><b>${cuenta('revisado')}</b><span>revisados</span></div>
-      <div class="tarjeta cifra ${alertas.length ? 'mal' : ''}"><b>${alertas.length}</b><span>avisos de seguridad</span></div>
+      <div class="tarjeta cifra ${alertas.length ? 'mal' : ''}"><b>${alertas.length}</b><span>avisos de seguridad y PPIE</span></div>
     </div>
-    ${alertas.length ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Seguridad: situaciones de riesgo reportadas</b>${alertas.map(p => `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuela)}</span><div class="peq" style="white-space:pre-line">${esc(vdF(p, 'segd') || 'Indicó que sí hay una situación de riesgo, sin detalle.')}</div></div><button class="boton sec chico" data-vdv="${esc(p.id)}">Ver</button></div>`).join('')}</div>` : ''}
+    ${alertas.length ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Seguridad y PPIE: situaciones reportadas</b>${alertas.map(p => `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${p.tipo === 'director' ? 'Dirección · ' : ''}${esc(p.escuela)}</span>${vdAl(p, 'seg') ? `<div class="peq" style="white-space:pre-line"><b>Riesgo:</b> ${esc(vdF(p, 'segd') || 'Indicó que sí hay una situación de riesgo, sin detalle.')}</div>` : ''}${vdAl(p, 'ppie') ? `<div class="peq" style="white-space:pre-line"><b>PPIE, caso en atención:</b> ${esc(vdF(p, 'ppied') || 'Sin detalle.')}</div>` : ''}</div><button class="boton sec chico" data-vdv="${esc(p.id)}">Ver</button></div>`).join('')}</div>` : ''}
+    <div class="vis-sub" role="group" aria-label="Quién" style="margin-bottom:12px">${[['docente', 'Docentes frente a grupo'], ['director', 'Direcciones']].map(([k, t]) => `<button data-vdt="${k}" aria-current="${T === k}">${t} · ${TODOS.filter(p => (p.tipo || 'docente') === k && p.estado !== 'noaplica').length}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
       ${filtros.map(([k, t, n]) => `<button class="chip ${F === k ? 'indigo' : ''}" data-vdf="${k}" style="cursor:pointer;border:1px solid var(--linea,#e2d8c6);font:inherit;padding:6px 12px">${t} · ${n}</button>`).join('')}
       <select id="vd-esc" style="margin-left:auto;max-width:280px"><option value="">Todas las escuelas</option>${escs.map(e => `<option value="${esc(e.cct)}" ${E === e.cct ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</select>
     </div>
     ${Object.keys(porEsc).length ? Object.keys(porEsc).sort((a, b) => String(porEsc[a][0].escuela).localeCompare(String(porEsc[b][0].escuela), 'es')).map(cct => `<div class="tarjeta pad" style="margin-bottom:12px"><b>${esc(porEsc[cct][0].escuela)}</b> <span class="peq mudo">· ${esc(cct)} · ${porEsc[cct].length}</span>
       ${porEsc[cct].map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6);margin-top:8px">
-        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${p.alerta === 'seg' ? ' <span class="chip mal">Seguridad</span>' : ''}<div class="peq mudo">${esc(p.grupo || 'Grupo sin registrar')}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
-        ${vdEstChip(p)} ${vdBarra(p.avance || 0)}
+        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${vdAl(p, 'seg') ? ' <span class="chip mal">Seguridad</span>' : ''}${vdAl(p, 'ppie') ? ' <span class="chip mal">PPIE</span>' : ''}<div class="peq mudo">${esc(T === 'director' ? p.funcion : (p.grupo || 'Grupo sin registrar'))}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
+        ${vdEstChip(p)} ${vdBarra(p.avance || 0, vdTot(p))}
         <div style="display:flex;gap:6px;flex-wrap:wrap">${p.estado !== 'sin' && p.estado !== 'noaplica' ? `<button class="boton chico" data-vdv="${esc(p.id)}">Revisar</button>` : ''}${esAdmin() ? `<button class="boton sec chico" data-vdl="${esc(p.id)}" ${p.enlace ? '' : 'title="Aún no tiene enlace personal"'}>${ico('i-llave')}Copiar enlace</button>` : ''}${p.estado === 'noaplica' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="">Sí le corresponde</button>` : p.estado === 'sin' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="1">No le corresponde</button>` : ''}</div>
       </div>`).join('')}</div>`).join('') : '<div class="tarjeta vacio">No hay docentes con este filtro.</div>'}
     <h2 style="font-size:18px;margin:18px 0 8px">Lo que nos dice la zona</h2>
-    <p class="peq mudo" style="margin-top:0">Con base en ${conResp.length} docente${conResp.length === 1 ? '' : 's'} con respuestas. Sirve para planear los talleres y el acompañamiento de enero.</p>
+    <p class="peq mudo" style="margin-top:0">Con base en ${conResp.length} ${T === 'director' ? (conResp.length === 1 ? 'dirección' : 'direcciones') : 'docente' + (conResp.length === 1 ? '' : 's')} con respuestas. Sirve para planear los talleres y el acompañamiento de enero.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       ${lista('Acompañamiento que piden', tally('acomp', conResp))}
       ${lista('Cómo prefieren el acompañamiento', tally('forma', conResp))}
-      ${lista('Dificultades del trabajo a distancia', tally('ddif', conResp))}
+      ${T === 'director' ? `${lista('Ambiente laboral', tally('amb', conResp))}
+      ${lista('Lo que dificulta el ambiente laboral', tally('ambD', conResp))}
+      ${lista('Comité de evaluación y seguimiento', tally('comInt', conResp))}
+      ${lista('Consejo de Participación Escolar', tally('cpsInt', conResp))}
+      ${lista('Acuerdos del CTE que se cumplen', tally('cteCum', conResp))}
+      ${lista('Guía operativa firmada', tally('guiaOk', conResp))}
+      ${lista('PPIE firmado', tally('ppieOk', conResp))}
+      ${lista('El personal conoce los protocolos del PPIE', tally('ppieD1', conResp))}
+      ${lista('Docentes que entregan trabajo a distancia', tally('dent', conResp))}
+      ${lista('Dificultades del seguimiento a distancia', tally('ddif', conResp))}` : `${lista('Dificultades del trabajo a distancia', tally('ddif', conResp))}
       ${lista('Alumnos que trabajan desde casa', tally('dalc', conResp))}
       ${lista('Conocen los formatos del PPIE (Anexos D y E)', tally('ppie1', conResp))}
-      ${lista('Apoyo que piden sobre el PPIE', tally('ppie3', conResp))}
+      ${lista('Apoyo que piden sobre el PPIE', tally('ppie3', conResp))}`}
     </div>`;
   $('#vd-rec').onclick = () => { VDD = null; vDistancia(); };
   $$('[data-vdf]').forEach(b => b.onclick = () => { vista.vdF = b.dataset.vdf; vDistancia(); });
+  $$('[data-vdt]').forEach(b => b.onclick = () => { vista.vdT = b.dataset.vdt; vDistancia(); });
   $('#vd-esc').onchange = e => { vista.vdEsc = e.target.value; vDistancia(); };
   $$('[data-vdv]').forEach(b => b.onclick = () => { vista.vdId = b.dataset.vdv; vDistancia(); window.scrollTo(0, 0); });
   $$('[data-vdl]').forEach(b => b.onclick = async () => {
@@ -7502,17 +7522,32 @@ function vdDetalle(p) {
     alumnos: Array.from({ length: nAl }, (_, i) => vdArch(p, 'al' + i).length || f('al' + i) ? `<div style="margin-top:8px"><b>${esc(f('al' + i) || 'Alumno ' + (i + 1))}</b> ${ch('alf' + i).map(x => `<span class="chip">${esc(x)}</span>`).join(' ')} ${multi ? ch('alg' + i).map(x => `<span class="chip indigo">${esc(x)}</span>`).join(' ') : ''}${vdArchHTML(vdArch(p, 'al' + i))}</div>` : '').join('') || '<div class="peq" style="color:var(--alerta)">Sin trabajos de alumnos</div>',
     distancia: chips('Cómo se comunica con alumnos y familias', ch('dmed')) + chips('Alumnos que trabajan desde casa', ch('dalc')) + chips('Dificultades', ch('ddif')) + txt('Seguimiento y retroalimentación', f('d4')) + txt('Lo que le funciona y lo que quiere mejorar', f('d5')) + chips('Actividades para próximas suspensiones', ch('dplan')) + `<div class="peq mudo" style="margin-top:8px">Evidencias</div>` + vdArchHTML(vdArch(p, 'dist'))
   };
+  const esDir = p.tipo === 'director', c1 = k => ch(k)[0] || '';
+  if (esDir) Object.assign(cont, {
+    lectura: vdArchHTML(vdArch(p, 'lectura')) + chips('¿Incluye matrícula, alumnos que requieren apoyo y contexto?', ch('lecOk')),
+    pmc: vdArchHTML(vdArch(p, 'pmc')) + cont.pmc,
+    analitico: vdArchHTML(vdArch(p, 'analitico')) + chips('Actualizado', ch('anaAct')),
+    guia: vdArchHTML(vdArch(p, 'guia')) + chips('Firmas', ch('guiaOk')),
+    ppie: vdArchHTML(vdArch(p, 'ppie')) + chips('Firmas', ch('ppieOk')),
+    comite: chips('Integrado', ch('comInt')) + chips('Sesiona', ch('comSes')) + chips('Registrado en Tequio (Comité del PMC)', ch('comTq')) + (vdArch(p, 'comite').length || c1('comTq') !== 'Sí' ? vdArchHTML(vdArch(p, 'comite')) : '') + txt('Cómo da seguimiento al PMC', f('com1')),
+    cte: chips('Cómo dan seguimiento a los acuerdos', ch('cteSeg')) + chips('Acuerdos que se cumplen', ch('cteCum')) + chips('Minutas en Tequio', ch('cteTq')) + (vdArch(p, 'cte').length || c1('cteTq') !== 'Sí' ? vdArchHTML(vdArch(p, 'cte')) : '') + txt('Un acuerdo que se notó en las aulas', f('cte1')),
+    cps: chips('Integrado', ch('cpsInt')) + chips('Sesiones', ch('cpsSes')) + chips('En qué ha participado', ch('cpsAct')) + vdArchHTML(vdArch(p, 'cps')) + txt('Participación de las familias', f('cps1')),
+    ambiente: '<p class="peq mudo" style="margin:4px 0 0">Confidencial: solo lo ve la Supervisión.</p>' + chips('Cómo es el ambiente de trabajo', ch('amb')) + chips('Lo fortalece', ch('ambF')) + chips('Lo dificulta', ch('ambD')) + txt('Cómo atienden las diferencias', f('amb1')) + chips('Quiere apoyo de la Supervisión', ch('ambA')),
+    distancia: chips('Cómo da seguimiento al trabajo a distancia', ch('dseg')) + chips('Con qué frecuencia', ch('dfre')) + chips('Docentes que entregan evidencias', ch('dent')) + chips('Dificultades', ch('ddif')) + txt('Cómo retroalimenta a sus docentes', f('d4')) + txt('Lo que funciona y lo que quiere mejorar', f('d5')) + chips('Plan para próximas suspensiones', ch('dplan')) + '<div class="peq mudo" style="margin-top:8px">Evidencias</div>' + vdArchHTML(vdArch(p, 'dist'))
+  });
   const vol = `<button class="boton sec chico" id="vd-vol">${ico('i-izq')}Volver a la lista</button>`;
   $('#vista').innerHTML = `<div style="margin-bottom:8px">${vol}</div>
     <div class="titulo-vista"><h1>${esc(p.nombre)}</h1><div class="acciones">${vdEstChip(p)}${p.carpeta ? `<a class="boton sec" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta en Drive</a>` : ''}</div></div>
-    <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)} · ${esc(p.cct)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${multi ? 'Multigrado: ' + esc(ch('grados').join(', ')) : 'Grupo ' + esc(f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}${f('tel') ? ' · Tel. ' + esc(f('tel')) : ''}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}${p.actualizado && p.actualizado !== p.enviado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</p>
-    ${p.alerta === 'seg' ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Situación de riesgo reportada</b><div style="white-space:pre-line;margin-top:4px">${esc(f('segd') || 'Sin detalle.')}</div></div>` : ''}
+    <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)} · ${esc(p.cct)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${esDir ? esc(c1('cargo') || p.funcion) + (c1('esMulti') === 'Sí' ? ' · multigrado' : '') + (f('ndoc') ? ' · ' + esc(f('ndoc')) + ' docentes' : '') : multi ? 'Multigrado: ' + esc(ch('grados').join(', ')) : 'Grupo ' + esc(f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}${f('tel') ? ' · Tel. ' + esc(f('tel')) : ''}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}${p.actualizado && p.actualizado !== p.enviado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</p>
+    ${vdAl(p, 'seg') ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Situación de riesgo reportada</b><div style="white-space:pre-line;margin-top:4px">${esc(f('segd') || 'Sin detalle.')}</div></div>` : ''}
     <div class="tarjeta pad" style="margin-bottom:12px"><b>Lo que nos contó</b>
-      ${txt('Lo que más disfruta de trabajar con su grupo', f('ini1'))}${txt('Un logro de sus alumnos', f('ini2'))}${txt('Lo que le gustaría que la Supervisión conozca o reconozca', f('ini3'))}${!f('ini1') && !f('ini2') && !f('ini3') ? '<p class="peq mudo" style="margin:6px 0 0">Aún no contesta.</p>' : ''}</div>
-    ${VD_SEC.map(([k, t]) => `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:180px;font-size:16.5px">${t}</b>
+      ${txt(esDir ? 'Lo que más disfruta de dirigir su escuela' : 'Lo que más disfruta de trabajar con su grupo', f('ini1'))}${txt(esDir ? 'Un logro de su escuela o su equipo' : 'Un logro de sus alumnos', f('ini2'))}${txt('Lo que le gustaría que la Supervisión conozca o reconozca', f('ini3'))}${!f('ini1') && !f('ini2') && !f('ini3') ? '<p class="peq mudo" style="margin:6px 0 0">Aún no contesta.</p>' : ''}</div>
+    ${vdAl(p, 'ppie') ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">PPIE: caso en atención</b><div style="white-space:pre-line;margin-top:4px">${esc(f('ppied') || 'Sin detalle.')}</div></div>` : ''}
+    ${vdSecDe(p).map(([k, t]) => `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:180px;font-size:16.5px">${t}</b>
       <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Valoración de ${t}">${VD_NIV.map(([v, n, c]) => `<button type="button" class="chip ${sec[k] === v ? c : ''}" data-vdr="${k}" data-v="${v}" aria-pressed="${sec[k] === v}" style="cursor:pointer;font:inherit;padding:6px 12px;border:1px solid ${sec[k] === v ? 'transparent' : 'var(--linea,#e2d8c6)'}${sec[k] === v ? ';font-weight:700' : ''}">${n}</button>`).join('')}</div></div>${cont[k]}</div>`).join('')}
-    <div class="tarjeta pad" style="margin-bottom:12px"><b>Cierre y acompañamiento</b>
+    <div class="tarjeta pad" style="margin-bottom:12px"><b>${esDir ? 'Seguridad, PPIE y acompañamiento' : 'Cierre y acompañamiento'}</b>
       ${chips('Acompañamiento que pide', ch('acomp'))}${chips('Cómo lo prefiere', ch('forma'))}${txt('Lo más retador', f('c2'))}
+      ${esDir ? chips('Situación de riesgo', ch('seg')) + chips('El personal conoce los protocolos del PPIE', ch('ppieD1')) + chips('Protocolos activados o incidencias este ciclo', ch('ppieD2')) + chips('Croquis y rutas de evacuación actualizados', ch('ppieD3')) : ''}
       ${chips('Conoce los formatos del PPIE (Anexos D y E)', ch('ppie1'))}${chips('Registró incidencias este ciclo', ch('ppie2'))}${chips('Apoyo que pide sobre el PPIE', ch('ppie3'))}${txt('Algo más', f('com'))}</div>
     <div class="tarjeta pad" style="margin-bottom:12px"><label for="vd-not"><b>Notas para la retroalimentación</b></label><textarea id="vd-not" style="min-height:110px;margin-top:6px;width:100%;box-sizing:border-box">${esc(r.notas || '')}</textarea>
       <label for="vd-fv" style="display:block;margin-top:10px"><b>Fecha de la visita presencial</b> <span class="peq mudo">(opcional)</span></label><input type="date" id="vd-fv" value="${esc(r.visita || '')}" style="max-width:220px;margin-top:6px">
@@ -7529,8 +7564,8 @@ function vdDetalle(p) {
   if ($('#vd-nr')) $('#vd-nr').onclick = () => guardar(false);
   $('#vd-guion').onclick = () => {
     const nv = v => (VD_NIV.find(n => n[0] === v) || [])[1];
-    const fort = VD_SEC.filter(([k]) => sec[k] === 'logrado').map(s => s[1]), proc = VD_SEC.filter(([k]) => sec[k] === 'proceso').map(s => s[1]), aco = VD_SEC.filter(([k]) => sec[k] === 'acomp').map(s => s[1]);
-    const t = [`Retroalimentación de la visita a distancia · ${p.nombre}`, `${p.escuela} · ${multi ? 'Multigrado ' + ch('grados').join(', ') : (f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}`, '',
+    const fort = vdSecDe(p).filter(([k]) => sec[k] === 'logrado').map(s => s[1]), proc = vdSecDe(p).filter(([k]) => sec[k] === 'proceso').map(s => s[1]), aco = vdSecDe(p).filter(([k]) => sec[k] === 'acomp').map(s => s[1]);
+    const t = [`Retroalimentación de la visita a distancia · ${p.nombre}`, `${p.escuela} · ${esDir ? (c1('cargo') || 'Dirección') : multi ? 'Multigrado ' + ch('grados').join(', ') : (f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}`, '',
       '1. Reconocer', f('ini2') ? `· Su logro: «${f('ini2')}»` : '· Agradecer el tiempo y el trabajo compartido.', f('ini1') ? `· Lo que disfruta: «${f('ini1')}»` : '', fort.length ? '· Fortalezas: ' + fort.join(', ') + '.' : '', '',
       '2. Dialogar', proc.length ? '· En proceso: ' + proc.join(', ') + '.' : '', aco.length ? '· Requiere acompañamiento: ' + aco.join(', ') + '.' : '', f('c2') ? `· Lo que le resultó retador: «${f('c2')}»` : '', '',
       '3. Acordar', ch('acomp').length ? '· Pidió acompañamiento en: ' + ch('acomp').join(', ') + (ch('forma').length ? ' (de preferencia: ' + ch('forma').join(', ').toLowerCase() + ')' : '') + '.' : '', ch('ddif').length ? '· Trabajo a distancia: ' + ch('ddif').join(', ').toLowerCase() + '.' : '', ch('ppie3').filter(x => x !== 'Nada por ahora').length ? '· PPIE: ' + ch('ppie3').filter(x => x !== 'Nada por ahora').join(', ').toLowerCase() + '.' : '', '',

@@ -81,7 +81,10 @@ main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
 <div id="toast" role="status"></div>
 <script>
 'use strict';
-const TITULOS = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento', 'Revisar y enviar'];
+const TIT_DOC = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento', 'Revisar y enviar'];
+const TIT_DIR = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'PMC', 'Programa analítico', 'Guía operativa firmada', 'PPIE firmado', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Consejo de Participación Escolar', 'Ambiente laboral', 'Atención a distancia', 'Cierre, seguridad y PPIE', 'Revisar y enviar'];
+let TIPO = 'docente', ROLES = [], TITULOS = TIT_DOC;
+const NSEC = () => TITULOS.length - 2, ULT = () => TITULOS.length - 1;
 const GRADOS = ['1°', '2°', '3°', '4°', '5°', '6°'];
 const OPC = {
   tipo: [['Un solo grado', 'Multigrado'], false], grados: [GRADOS, true], lecOk: [['Sí, los incluye', 'Le falta alguno'], false],
@@ -111,7 +114,7 @@ let TOK = '', SRV = '', PERFIL = null, LIMITE = '2026-12-16';
 let R = { f: {}, ch: { tipo: ['Un solo grado'] }, nAl: 3, last: 0 };  // respuestas
 let ARCH = {}, ESTADO = '', STEP = 0, ENVIADO = false, VOLVIO = false;
 let subiendo = {};  // clave → [nombres que se están subiendo]
-const LKEY = () => 'tq-vd-' + (DEMO ? 'demo' : TOK.slice(0, 10));
+const LKEY = () => 'tq-vd-' + (DEMO ? 'demo' : TOK.slice(0, 10)) + (TIPO === 'director' ? '-d' : '');
 
 /* ---------- Servidor ---------- */
 async function servidor() {
@@ -123,7 +126,7 @@ async function servidor() {
 }
 async function api(accion, datos) {
   const s = await servidor(); let r;
-  try { r = await (await fetch(s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, datos: Object.assign({ tok: TOK }, datos || {}) }) })).json(); }
+  try { r = await (await fetch(s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, datos: Object.assign({ tok: TOK, rol: TIPO }, datos || {}) }) })).json(); }
   catch (e) { const x = new Error('Sin conexión'); x.red = true; throw x; }
   if (!r.ok) throw new Error(r.mensaje || 'Ocurrió un error en el servidor.');
   return r;
@@ -131,6 +134,7 @@ async function api(accion, datos) {
 
 /* ---------- Avance ---------- */
 function estados() {
+  if (TIPO === 'director') return estadosDir();
   const f = R.f, ch = R.ch, fsz = k => (ARCH[k] || []).length, has = k => !!(f[k] && String(f[k]).trim()), chn = k => (ch[k] || []).length;
   const multi = (ch.tipo || [])[0] === 'Multigrado', gsel = GRADOS.filter(g => (ch.grados || []).indexOf(g) >= 0);
   let alOk = 0; for (let j = 0; j < (R.nAl || 3); j++) if (fsz('al' + j) > 0) alOk++;
@@ -149,7 +153,7 @@ function estados() {
     null];
 }
 const listos = () => estados().filter(x => x === 'done').length;
-const secsTxt = () => estados().slice(1, 11).map(x => x === 'done' ? 'd' : x === 'part' ? 'p' : '-').join('');
+const secsTxt = () => estados().slice(1, ULT()).map(x => x === 'done' ? 'd' : x === 'part' ? 'p' : '-').join('');
 
 /* ---------- Guardado poco a poco ---------- */
 let tGuardar = null, guardando = false, pendiente = false;
@@ -215,7 +219,7 @@ async function quitar(clave, id) {
 }
 
 /* ---------- Pantalla ---------- */
-const chips = (k, opts, multi) => { opts = opts || OPC[k][0]; multi = multi == null ? OPC[k][1] : multi; const cur = R.ch[k] || [];
+const chips = (k, opts, multi) => { const O = (TIPO === 'director' && OPC_DIR[k]) || OPC[k]; opts = opts || O[0]; multi = multi == null ? O[1] : multi; const cur = R.ch[k] || [];
   return `<div class="chips" role="group">${opts.map(t => `<button type="button" class="chip${cur.indexOf(t) >= 0 ? ' on' : ''}" aria-pressed="${cur.indexOf(t) >= 0}" data-ch="${esc(k)}" data-v="${esc(t)}" data-m="${multi ? 1 : ''}">${esc(t)}</button>`).join('')}</div>`; };
 const campo = (k, lbl, ph, cls) => `<div${cls ? ` class="${cls}"` : ''}><label for="f-${k}">${lbl}</label><input id="f-${k}" data-f="${k}" value="${esc(R.f[k] || '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}></div>`;
 const texto = (k, lbl, extra) => `<div><label for="f-${k}">${lbl}</label>${extra || ''}<textarea id="f-${k}" data-f="${k}">${esc(R.f[k] || '')}</textarea></div>`;
@@ -228,6 +232,8 @@ const caja = (k, t, d, btn) => `<div class="drop">${ICO_UP}<div style="flex:1 1 
 const limiteTxt = () => 'miércoles 16 de diciembre';
 
 function pasoHTML() {
+  if (STEP === ULT()) return revisarHTML();
+  if (TIPO === 'director') return pasoDir();
   const f = R.f, multi = (R.ch.tipo || [])[0] === 'Multigrado';
   const gsel = GRADOS.filter(g => (R.ch.grados || []).indexOf(g) >= 0), gopts = gsel.length ? gsel : GRADOS;
   const nom = esc(String(f.nombre || '').trim() || 'maestra, maestro');
@@ -304,46 +310,190 @@ function pasoHTML() {
         <div><div class="lbl">En este ciclo, ¿has tenido que registrar alguna incidencia de tu grupo?</div>${chips('ppie2')}</div>
         <div><div class="lbl">¿Qué apoyo te serviría sobre el PPIE?</div>${chips('ppie3')}</div></div>
       ${texto('com', '¿Algo más que quieras decirnos? (opcional)')}</section>`;
-    case 11: { const st = estados(), lbl = { done: 'Completo', part: 'En proceso', '': 'Pendiente' };
+  }
+  return '';
+}
+function revisarHTML() { const st = estados(), lbl = { done: 'Completo', part: 'En proceso', '': 'Pendiente' };
       return `<section class="card"><h2 style="font-size:24px">Revisar y enviar</h2><p style="margin:0">Revisa que esté todo. Puedes entrar a cualquier apartado para corregirlo.</p>
-        <div style="display:flex;flex-direction:column;gap:8px">${TITULOS.slice(1, 11).map((t, k) => { const i = k + 1; return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid #E4D8C3;border-radius:10px;padding:8px 8px 8px 14px"><span class="dot ${st[i] || ''}">${st[i] === 'done' ? '✓' : i + 1}</span><span style="flex:1 1 200px;font-weight:600">${t}</span><span class="small">${lbl[st[i] || '']}</span><button class="btn sec" style="min-height:40px;padding:4px 14px" data-go="${i}">Editar</button></div>`; }).join('')}</div>
-        ${listos() < 10 ? `<p class="small" style="margin:0;color:#7A4A0B;font-weight:600">Aún hay apartados pendientes. Puedes enviar así y completarlos después, antes del ${limiteTxt()}.</p>` : ''}
+        <div style="display:flex;flex-direction:column;gap:8px">${TITULOS.slice(1, ULT()).map((t, k) => { const i = k + 1; return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid #E4D8C3;border-radius:10px;padding:8px 8px 8px 14px"><span class="dot ${st[i] || ''}">${st[i] === 'done' ? '✓' : i + 1}</span><span style="flex:1 1 200px;font-weight:600">${t}</span><span class="small">${lbl[st[i] || '']}</span><button class="btn sec" style="min-height:40px;padding:4px 14px" data-go="${i}">Editar</button></div>`; }).join('')}</div>
+        ${listos() < NSEC() ? `<p class="small" style="margin:0;color:#7A4A0B;font-weight:600">Aún hay apartados pendientes. Puedes enviar así y completarlos después, antes del ${limiteTxt()}.</p>` : ''}
         ${ESTADO === 'enviado' || ESTADO === 'revisado' ? '<p class="small" style="margin:0">Ya enviaste tu visita. Si cambiaste algo, vuelve a enviarla para avisar a la Supervisión.</p>' : ''}
         <div><button class="btn terra" id="enviar">${ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Volver a enviar mi visita a distancia' : 'Enviar mi visita a distancia'}</button></div></section>`; }
+/* ---------- Visita de la dirección ---------- */
+function estadosDir() {
+  const f = R.f, ch = R.ch, fsz = k => (ARCH[k] || []).length, has = k => !!(f[k] && String(f[k]).trim()), c1 = k => (ch[k] || [])[0] || '', chn = k => (ch[k] || []).length;
+  const st = (ok, part) => ok ? 'done' : (part ? 'part' : '');
+  return [null,
+    st(has('nombre') && has('escuela') && has('cct') && chn('cargo') > 0, true),
+    st(has('ini1') && has('ini2') && has('ini3'), has('ini1') || has('ini2') || has('ini3')),
+    st(fsz('lectura') > 0 && c1('lecOk') === 'Sí, los incluye', fsz('lectura') > 0),
+    st(fsz('pmc') > 0 && has('pemc0') && has('p1') && has('p2') && has('p3'), fsz('pmc') > 0 || has('pemc0') || has('p1')),
+    st(fsz('analitico') > 0 && chn('anaAct') > 0, fsz('analitico') > 0 || chn('anaAct') > 0),
+    st(fsz('guia') > 0 && chn('guiaOk') > 0, fsz('guia') > 0),
+    st(fsz('ppie') > 0 && chn('ppieOk') > 0, fsz('ppie') > 0),
+    st(chn('comInt') > 0 && chn('comSes') > 0 && (fsz('comite') > 0 || c1('comTq') === 'Sí'), chn('comInt') > 0 || fsz('comite') > 0 || has('com1')),
+    st(chn('cteSeg') > 0 && chn('cteCum') > 0 && (fsz('cte') > 0 || c1('cteTq') === 'Sí'), chn('cteSeg') > 0 || fsz('cte') > 0 || has('cte1')),
+    st(chn('cpsInt') > 0 && chn('cpsSes') > 0 && (fsz('cps') > 0 || c1('cpsInt') === 'Aún no'), chn('cpsInt') > 0 || fsz('cps') > 0 || has('cps1')),
+    st(chn('amb') > 0 && chn('ambF') > 0 && chn('ambD') > 0, chn('amb') > 0 || has('amb1')),
+    st(chn('dseg') > 0 && chn('dfre') > 0 && fsz('dist') > 0, chn('dseg') > 0 || fsz('dist') > 0 || has('d4')),
+    st(chn('acomp') > 0 && chn('forma') > 0 && chn('seg') > 0 && chn('ppieD1') > 0 && chn('ppieD2') > 0, chn('acomp') > 0 || chn('seg') > 0),
+    null];
+}
+const OPC_DIR = {
+  cargo: [['Director(a)', 'Director(a) con grupo', 'Encargado(a) de despacho'], false], esMulti: [['Sí', 'No'], false],
+  lecOk: [['Sí, los incluye', 'Le falta alguno'], false], anaAct: [['Este ciclo', 'El ciclo pasado', 'Está en proceso'], false],
+  guiaOk: [['Firmada por todo el personal', 'Faltan algunas firmas'], false], ppieOk: [['Firmado por todo el personal', 'Faltan algunas firmas'], false],
+  comInt: [['Sí, está integrado', 'Está en proceso', 'Aún no'], false], comSes: [['Cada mes', 'Cada bimestre', 'En cada CTE', 'Solo al inicio del ciclo', 'Aún no sesiona'], false], comTq: [['Sí', 'No'], false],
+  cteSeg: [['Minuta con acuerdos y responsables', 'Revisamos los acuerdos al inicio de cada sesión', 'Reuniones de personal', 'Visitas a las aulas', 'Registro en Tequio (Minutas)', 'Otro'], true],
+  cteCum: [['Casi todos', 'Más de la mitad', 'Menos de la mitad'], false], cteTq: [['Sí', 'No'], false],
+  cpsInt: [['Sí, con acta', 'Está en proceso', 'Aún no'], false], cpsSes: [['Una vez', 'Dos o más veces', 'Aún no sesiona'], false],
+  cpsAct: [['Mejoras al edificio', 'Seguridad y protección civil', 'Lectura y actividades con familias', 'Alimentación saludable', 'Eventos y festividades', 'Otro'], true],
+  amb: [['Muy bueno', 'Bueno', 'Regular', 'Difícil'], false],
+  ambF: [['Comunicación', 'Trabajo en equipo', 'Apoyo entre compañeros', 'Reconocimiento', 'Organización clara', 'Otro'], true],
+  ambD: [['Nada en especial', 'Comunicación', 'Carga administrativa', 'Diferencias entre compañeros', 'Falta de personal', 'Traslados y distancia', 'Otro'], true],
+  ambA: [['Sí, me gustaría', 'No por ahora'], false],
+  dseg: [['Reportes o planeaciones que me envían', 'Grupo de WhatsApp del personal', 'Reviso evidencias de los alumnos', 'Llamadas o mensajes a familias', 'Reunión con el personal', 'Otro'], true],
+  dfre: [['Diario', 'Cada semana', 'En cada suspensión', 'Pocas veces'], false], dent: [['Todos', 'La mayoría', 'Algunos', 'Ninguno todavía'], false],
+  ddif: [['Sin señal o internet', 'Familias sin celular o dispositivo', 'Docentes sin señal', 'No regresan los trabajos', 'Difícil revisar a tiempo', 'Otro'], true],
+  dplan: [['Sí, ya lo tenemos', 'Lo estamos preparando', 'Todavía no'], false],
+  acomp: [['Gestión del PMC', 'Programa analítico', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Acompañamiento a docentes en el aula', 'Trabajo multigrado', 'Educación a distancia', 'Ambiente laboral', 'Convivencia escolar', 'PPIE y protocolos', 'Participación de las familias', 'Otro'], true],
+  forma: [['Visita a mi escuela', 'Reunión individual', 'Taller con directores', 'Materiales y ejemplos'], true],
+  seg: [['No', 'Sí'], false],
+  ppieD1: [['Todo el personal', 'Una parte', 'Aún no'], false], ppieD2: [['No', 'Sí, y se les dio seguimiento', 'Sí, y siguen en atención'], false],
+  ppieD3: [['Sí', 'Está en proceso', 'No'], false],
+  ppie3: [['Repaso de los protocolos con el personal', 'Cómo llenar los formatos', 'Qué hacer ante un caso', 'Nada por ahora'], true]
+};
+const pregunta = (t, k) => `<div><div class="lbl">${t}</div>${chips(k)}</div>`;
+function pasoDir() {
+  const f = R.f, nom = esc(String(f.nombre || '').trim() || 'directora, director'), c1 = k => (R.ch[k] || [])[0] || '';
+  switch (STEP) {
+    case 0: return `<section class="card">
+      ${VOLVIO && (R.last || 0) > 0 ? `<div class="tip" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 300px"><b>¡Qué bueno verte de nuevo!</b> Todo lo que llenaste sigue guardado. Te quedaste en <b>${esc(TITULOS[R.last])}</b>.</div><button class="btn pri" data-go="${R.last}">Continuar donde me quedé</button></div>` : ''}
+      <h1 style="font-size:30px">Hola, ${nom}</h1>
+      <p style="margin:0;font-size:17px">Las lluvias nos han impedido visitar tu escuela, pero no queremos dejar de acompañarte. Por eso te invitamos a esta <b>visita a distancia de la dirección</b>: compartes con nosotros cómo va tu escuela y, al regresar en enero, llegamos con una retroalimentación concreta sobre lo que subiste.</p>
+      <p style="margin:0">No es una evaluación ni un trámite: es el punto de partida de nuestro acompañamiento a tu escuela y a tu equipo.</p>
+      <div style="background:#E5F2E9;border-radius:10px;padding:16px;display:flex;gap:12px;align-items:flex-start"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22603C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        <div><b style="color:#22603C">Puedes llenarlo poco a poco.</b> Cada cosa que escribes o subes se guarda sola en el momento. Si cierras la página, se te va la señal o se apaga el celular, no pierdes nada: con tu mismo enlace vuelves justo a donde te quedaste.</div></div>
+      <div class="lbl" style="margin-top:4px">Ten a la mano (foto o PDF):</div>
+      <div class="g2" style="gap:8px 20px;font-size:15.5px"><div>· Lectura de la realidad de la escuela</div><div>· PMC de la escuela</div><div>· Programa analítico de la escuela</div><div>· Guía operativa firmada por el personal</div><div>· PPIE firmado por el personal</div><div>· Acta o seguimiento del comité</div><div>· Minuta o seguimiento del CTE</div><div>· Acta del Consejo de Participación Escolar</div><div>· Evidencias del seguimiento a distancia</div></div>
+      <p class="small" style="margin:0"><b>En las fotos no deben aparecer rostros.</b> Lo que ya está en Tequio no hace falta subirlo otra vez: solo indícalo.</p>
+      <p class="small" style="margin:0">Fecha límite: <b>${limiteTxt()}</b>. Tiempo aproximado: 40 a 50 minutos en total, en las sesiones que tú quieras.</p></section>`;
+    case 1: return `<section class="card"><h2 style="font-size:24px">Tus datos</h2>
+      <p style="margin:0">Los llenamos por ti con la información de la Supervisión. <b>Si algo está mal o cambió, corrígelo aquí.</b></p>
+      <div class="g2">${campo('nombre', 'Nombre completo', '', 'full')}${campo('escuela', 'Escuela', '', 'full')}${campo('cct', 'CCT')}${campo('turno', 'Turno')}</div>
+      ${pregunta('Tu cargo', 'cargo')}${pregunta('¿Es escuela multigrado?', 'esMulti')}
+      <div class="g2">${campo('ndoc', '¿Cuántos docentes frente a grupo tiene la escuela?', 'Ej. 6')}${campo('tel', 'Teléfono / WhatsApp', 'Para avisarte la fecha de la visita')}</div></section>`;
+    case 2: return `<section class="card"><h2 style="font-size:24px">Antes de empezar, cuéntanos de ti</h2>
+      <p style="margin:0">Queremos conocerte un poco más. No hay respuestas correctas; escribe con toda libertad, aunque sea breve.</p>
+      ${texto('ini1', '1. ¿Qué es lo que más disfrutas de dirigir tu escuela este ciclo?')}${texto('ini2', '2. Cuéntanos un logro de tu escuela o de tu equipo del que te sientas orgulloso(a).')}${texto('ini3', '3. ¿Qué te gustaría que la Supervisión conozca o reconozca de tu escuela y tu equipo?')}</section>`;
+    case 3: return `<section class="card"><h2 style="font-size:24px">Lectura de la realidad de la escuela</h2>
+      <p style="margin:0">Sube la lectura de la realidad (diagnóstico) de tu escuela tal como la tienes.</p>
+      <div class="tip"><div class="lbl">Revisa que incluya:</div><div>· Matrícula por grado (niñas y niños)</div><div>· Alumnos con alguna discapacidad o condición que requiera apoyo específico, y cuántos</div><div>· El contexto de la comunidad y de las familias</div><div>· Las principales necesidades de aprendizaje que detectaron</div></div>
+      ${caja('lectura', 'Toma una foto o elige un archivo', 'Fotos o PDF. Puedes subir varias páginas.')}
+      ${pregunta('¿Tu lectura de la realidad incluye esos datos?', 'lecOk')}</section>`;
+    case 4: return `<section class="card"><h2 style="font-size:24px">PMC</h2>
+      <p style="margin:0">Sube el Programa de Mejora Continua de tu escuela y cuéntanos qué han hecho y qué sigue.</p>
+      ${caja('pmc', 'PMC de la escuela', 'Foto o PDF.')}
+      ${texto('pemc0', 'Acciones del PMC que ya implementaron', '<p class="small" style="margin:0 0 6px">Una por renglón. Si puedes, di brevemente cómo les fue.</p>')}
+      <div class="lbl">Las próximas 3 acciones</div>
+      <div class="pmc">${[1, 2, 3].map(i => campo('p' + i, 'Acción ' + i) + campo('p' + i + 'f', '¿Cuándo?', i === 1 ? 'Ej. febrero' : '')).join('')}</div></section>`;
+    case 5: return `<section class="card"><h2 style="font-size:24px">Programa analítico de la escuela</h2>
+      <p style="margin:0">Sube el programa analítico de tu escuela.</p>
+      ${caja('analitico', 'Toma una foto o elige un archivo', 'Fotos o PDF.')}
+      ${pregunta('¿Cuándo se actualizó?', 'anaAct')}</section>`;
+    case 6: return `<section class="card"><h2 style="font-size:24px">Guía operativa firmada</h2>
+      <p style="margin:0">Sube la hoja donde el personal de tu escuela firmó de enterado la Guía operativa (o el documento con sus firmas).</p>
+      ${caja('guia', 'Guía operativa con las firmas del personal', 'Foto o PDF.')}
+      ${pregunta('¿Está firmada por todo el personal?', 'guiaOk')}</section>`;
+    case 7: return `<section class="card"><h2 style="font-size:24px">PPIE firmado</h2>
+      <p style="margin:0">Sube el Programa de Protección Integral Escolar (PPIE) de tu escuela con las firmas de enterado del personal.</p>
+      ${caja('ppie', 'PPIE con las firmas del personal', 'Foto o PDF.')}
+      ${pregunta('¿Está firmado por todo el personal?', 'ppieOk')}</section>`;
+    case 8: return `<section class="card"><h2 style="font-size:24px">Comité de evaluación y seguimiento</h2>
+      ${pregunta('¿Está integrado el comité este ciclo?', 'comInt')}${pregunta('¿Cada cuánto sesiona?', 'comSes')}
+      ${pregunta('¿Ya registraste el comité en Tequio (Comité del PMC)?', 'comTq')}
+      ${c1('comTq') === 'Sí' ? '<p class="small" style="margin:0">Perfecto: no necesitas subir el acta otra vez. Si quieres, agrega alguna evidencia de su seguimiento.</p>' : ''}
+      ${caja('comite', 'Acta de integración o evidencias de seguimiento', 'Fotos o PDF.')}
+      ${texto('com1', '¿Cómo da seguimiento el comité a las acciones del PMC?')}</section>`;
+    case 9: return `<section class="card"><h2 style="font-size:24px">Seguimiento del CTE</h2>
+      ${pregunta('¿Cómo dan seguimiento a los acuerdos del Consejo Técnico Escolar? (marca todas)', 'cteSeg')}
+      ${pregunta('Aproximadamente, ¿cuántos de los acuerdos se cumplen?', 'cteCum')}
+      ${pregunta('¿Las minutas del CTE ya están en Tequio?', 'cteTq')}
+      ${caja('cte', 'Minuta o evidencia del seguimiento', c1('cteTq') === 'Sí' ? 'Opcional: ya están en Tequio.' : 'Fotos o PDF de la última sesión.')}
+      ${texto('cte1', 'Cuéntanos un acuerdo del CTE que se haya notado en las aulas.')}</section>`;
+    case 10: return `<section class="card"><h2 style="font-size:24px">Consejo de Participación Escolar</h2>
+      ${pregunta('¿Está integrado este ciclo?', 'cpsInt')}${pregunta('¿Cuántas veces ha sesionado?', 'cpsSes')}
+      ${pregunta('¿En qué ha participado? (marca todas)', 'cpsAct')}
+      ${caja('cps', 'Acta de integración o minutas', 'Fotos o PDF.')}
+      ${texto('cps1', '¿Cómo participan las familias en la vida de la escuela?')}</section>`;
+    case 11: return `<section class="card"><h2 style="font-size:24px">Ambiente laboral</h2>
+      <p style="margin:0">Un buen ambiente de trabajo hace la diferencia para todos. <b>Lo que respondas aquí solo lo ve la Supervisión.</b></p>
+      ${pregunta('¿Cómo describirías el ambiente de trabajo en tu escuela?', 'amb')}
+      ${pregunta('¿Qué lo fortalece? (marca todas)', 'ambF')}${pregunta('¿Qué lo dificulta? (marca todas)', 'ambD')}
+      ${texto('amb1', '¿Cómo atienden las diferencias o los desacuerdos en el equipo?')}
+      ${pregunta('¿Te gustaría apoyo de la Supervisión para fortalecer el ambiente de trabajo?', 'ambA')}</section>`;
+    case 12: return `<section class="card" style="gap:18px"><h2 style="font-size:24px">Atención a distancia</h2>
+      <p style="margin:0">La temporada de lluvias va a seguir. Queremos conocer cómo das seguimiento y revisas el trabajo a distancia de tus docentes, para fortalecerlo juntos.</p>
+      ${pregunta('1. ¿Cómo das seguimiento al trabajo a distancia de tus docentes? (marca todos)', 'dseg')}
+      ${pregunta('2. ¿Con qué frecuencia lo revisas?', 'dfre')}
+      ${pregunta('3. ¿Cuántos de tus docentes entregan evidencias del trabajo a distancia?', 'dent')}
+      ${pregunta('4. ¿Cuáles son las principales dificultades? (marca todas)', 'ddif')}
+      ${texto('d4', '5. ¿Cómo retroalimentas a tus docentes sobre su trabajo a distancia?')}${texto('d5', '6. ¿Qué ha funcionado en tu escuela y qué te gustaría mejorar?')}
+      ${pregunta('7. ¿Tu escuela tiene un plan para las próximas suspensiones?', 'dplan')}
+      <div class="tip"><div class="lbl">Evidencias del seguimiento</div>Por ejemplo: tu registro o concentrado de lo que entregan los docentes, indicaciones al personal (captura de pantalla) o ejemplos de las actividades que se enviaron. Cuida que no aparezcan rostros.</div>
+      ${caja('dist', 'Toma una foto o elige un archivo', 'Fotos, capturas o PDF.')}</section>`;
+    case 13: return `<section class="card" style="gap:18px"><h2 style="font-size:24px">Cierre: seguridad, PPIE y acompañamiento</h2>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="font-family:Fraunces,Georgia,serif;font-size:20px;color:#24427A">Seguridad y PPIE</div>
+        ${pregunta('¿Hay alguna situación de riesgo en tu escuela o la comunidad que debamos conocer? (daños por lluvias, accesos, instalaciones, convivencia)', 'seg')}
+        ${c1('seg') === 'Sí' ? texto('segd', 'Cuéntanos brevemente') : ''}
+        ${pregunta('¿Tu personal conoce los protocolos de actuación del PPIE?', 'ppieD1')}
+        ${pregunta('En este ciclo, ¿se han activado protocolos o registrado incidencias en tu escuela?', 'ppieD2')}
+        ${c1('ppieD2') === 'Sí, y siguen en atención' ? texto('ppied', 'Sin nombres, cuéntanos en qué consiste y cómo te podemos apoyar') : ''}
+        ${pregunta('¿Tienen actualizados el croquis y las rutas de evacuación de la escuela?', 'ppieD3')}
+        ${pregunta('¿Qué apoyo te serviría sobre el PPIE?', 'ppie3')}</div>
+      <div style="border-top:1px solid #E4D8C3;padding-top:16px;display:flex;flex-direction:column;gap:14px">
+        <div style="font-family:Fraunces,Georgia,serif;font-size:20px;color:#24427A">¿Cómo te podemos acompañar?</div>
+        ${pregunta('1. ¿En qué te gustaría recibir acompañamiento? (marca los que quieras)', 'acomp')}
+        ${texto('c2', '2. ¿Qué es lo más retador de dirigir tu escuela en este momento?')}
+        ${pregunta('3. ¿Cómo prefieres que sea el acompañamiento?', 'forma')}</div>
+      ${texto('com', '¿Algo más que quieras decirnos? (opcional)')}</section>`;
   }
   return '';
 }
 function navHTML() {
   const st = estados(), n = listos();
-  return `<div class="card" style="padding:16px;gap:0"><div style="font-weight:700;margin-bottom:4px">Tu avance</div><div class="barra"><span style="width:${n * 10}%"></span></div><div class="small" style="margin:6px 0 12px">${n} de 10 apartados completos</div>
+  return `<div class="card" style="padding:16px;gap:0"><div style="font-weight:700;margin-bottom:4px">Tu avance</div><div class="barra"><span style="width:${Math.round(n / NSEC() * 100)}%"></span></div><div class="small" style="margin:6px 0 12px">${n} de ${NSEC()} apartados completos</div>
     <div style="display:flex;flex-direction:column;gap:2px">${TITULOS.map((t, i) => `<button class="${i === STEP && !ENVIADO ? 'on' : ''}" data-go="${i}"${i === STEP && !ENVIADO ? ' aria-current="step"' : ''}><span class="dot ${st[i] || ''}">${st[i] === 'done' ? '✓' : i + 1}</span><span>${t}</span></button>`).join('')}</div>
     <p class="small" style="margin:12px 4px 0">Puedes saltar entre apartados y volver a editar cualquiera cuando quieras.</p></div>`;
 }
-function refrescarNav() { const n = $('.nav'); if (n) n.innerHTML = navHTML(); const m = $('#mob-av'); if (m) m.textContent = listos() + ' de 10 apartados completos'; }
+function refrescarNav() { const n = $('.nav'); if (n) n.innerHTML = navHTML(); const m = $('#mob-av'); if (m) m.textContent = listos() + ' de ' + NSEC() + ' apartados completos'; }
 function pintar() {
   const foco = document.activeElement && document.activeElement.id, sel = foco && document.activeElement.selectionStart;
   if (ENVIADO) {
     $('#app').innerHTML = `<div class="wrap"><nav class="nav" aria-label="Apartados de la visita">${navHTML()}</nav><main><section class="card" style="padding:36px;text-align:center;align-items:center">
       <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2E7A4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
       <h1 style="font-size:32px">¡Muchas gracias, ${esc(String(R.f.nombre || '').trim() || 'maestra, maestro')}!</h1>
-      <p style="margin:0;max-width:620px;font-size:17px">Tu visita a distancia quedó registrada. Sabemos que reunir todo esto lleva tiempo y lo valoramos mucho: lo que compartiste nos permite llegar a tu aula con una retroalimentación pensada para ti y tu grupo.</p>
+      <p style="margin:0;max-width:620px;font-size:17px">Tu visita a distancia quedó registrada. Sabemos que reunir todo esto lleva tiempo y lo valoramos mucho: lo que compartiste nos permite llegar ${TIPO === 'director' ? 'a tu escuela con una retroalimentación pensada para ti y tu equipo' : 'a tu aula con una retroalimentación pensada para ti y tu grupo'}.</p>
       <div class="card" style="text-align:left;max-width:620px;width:100%;background:#fff;gap:6px"><b>¿Qué sigue?</b><p style="margin:0">1. La Supervisión revisa lo que subiste.</p><p style="margin:0">2. Te avisamos la fecha de tu visita presencial.</p><p style="margin:0">3. En la visita platicamos la retroalimentación y el acompañamiento que pediste.</p></div>
       <p class="small" style="margin:0">Hasta el ${limiteTxt()} puedes volver con tu mismo enlace y corregir lo que necesites.</p>
-      <button class="btn sec" data-go="11">Volver a mi formulario</button></section></main></div>`;
+      <button class="btn sec" data-go="${ULT()}">Volver a mi formulario</button></section></main></div>`;
     return;
   }
   $('#app').innerHTML = `<div class="wrap"><nav class="nav" aria-label="Apartados de la visita">${navHTML()}</nav><main>
-    <div class="mobnav card" style="padding:12px 14px;gap:6px"><div class="barra"><span style="width:${listos() * 10}%"></span></div><div class="small" id="mob-av">${listos()} de 10 apartados completos</div>
+    <div class="mobnav card" style="padding:12px 14px;gap:6px"><div class="barra"><span style="width:${Math.round(listos() / NSEC() * 100)}%"></span></div><div class="small" id="mob-av">${listos()} de ${NSEC()} apartados completos</div>
       <label for="mob-ir" class="small" style="font-weight:700;margin:4px 0 0">Ir a un apartado</label><select id="mob-ir" style="min-height:44px;border:1px solid #CDBFA6;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;width:100%">${TITULOS.map((t, i) => `<option value="${i}"${i === STEP ? ' selected' : ''}>${i + 1}. ${t}${estados()[i] === 'done' ? ' ✓' : ''}</option>`).join('')}</select></div>
-    <div class="paso">Apartado ${STEP + 1} de 12 · ${TITULOS[STEP]}</div>${pasoHTML()}
-    <div class="botones">${STEP > 0 ? `<button class="btn sec" data-go="${STEP - 1}">Anterior</button>` : ''}${STEP < 11 ? `<button class="btn pri" data-go="${STEP + 1}">${STEP === 0 ? 'Comenzar' : 'Guardar y continuar'}</button>` : ''}<span class="small" style="margin-left:auto">Se guarda automáticamente. Puedes cerrar y volver cuando quieras.</span></div></main></div>`;
+    ${ROLES.length > 1 ? `<div class="card" style="padding:12px 16px;gap:8px;flex-direction:row;flex-wrap:wrap;align-items:center"><span style="flex:1 1 220px"><b>Tienes dos visitas:</b> como dirección y como docente de tu grupo.</span><div class="chips">${[['director', 'Como dirección'], ['docente', 'Como docente de grupo']].map(([r, t]) => `<button class="chip${TIPO === r ? ' on' : ''}" aria-pressed="${TIPO === r}" data-rol="${r}">${t}</button>`).join('')}</div></div>` : ''}
+    <div class="paso">Apartado ${STEP + 1} de ${TITULOS.length} · ${TITULOS[STEP]}</div>${pasoHTML()}
+    <div class="botones">${STEP > 0 ? `<button class="btn sec" data-go="${STEP - 1}">Anterior</button>` : ''}${STEP < ULT() ? `<button class="btn pri" data-go="${STEP + 1}">${STEP === 0 ? 'Comenzar' : 'Guardar y continuar'}</button>` : ''}<span class="small" style="margin-left:auto">Se guarda automáticamente. Puedes cerrar y volver cuando quieras.</span></div></main></div>`;
   if (foco && document.getElementById(foco)) { const e = document.getElementById(foco); e.focus(); try { if (sel != null) e.setSelectionRange(sel, sel); } catch (x) {} }
 }
-function ir(i) { STEP = Math.max(0, Math.min(11, i)); ENVIADO = false; VOLVIO = false; R.last = Math.max(R.last || 0, STEP); if (pendiente) guardar(); else LS.set(LKEY(), { R, pend: false }); pintar(); scrollTo(0, 0); }
+function ir(i) { STEP = Math.max(0, Math.min(ULT(), i)); ENVIADO = false; VOLVIO = false; R.last = Math.max(R.last || 0, STEP); if (pendiente) guardar(); else LS.set(LKEY(), { R, pend: false }); pintar(); scrollTo(0, 0); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.go != null) return ir(+b.dataset.go);
+  if (b.dataset.rol) return cambiarRol(b.dataset.rol);
   if (b.dataset.ch) { const k = b.dataset.ch, v = b.dataset.v, cur = (R.ch[k] || []).slice(), i = cur.indexOf(v);
     R.ch[k] = b.dataset.m ? (i >= 0 ? cur.filter(x => x !== v) : cur.concat([v])) : (i >= 0 ? [] : [v]); cambio(); return pintar(); }
   if (b.dataset.up) return elegir(b.dataset.up);
@@ -365,9 +515,11 @@ async function enviar(b) {
 }
 
 /* ---------- Inicio ---------- */
+const DEMO_PERFIL = () => ({ nombre: 'Mtra. Ana Ejemplo Díaz', escuela: 'Escuela de ejemplo', cct: '02DPR0000X', turno: 'Matutino', grupo: '4.° B', funcion: 'Director(a) con grupo' });
 function prellenar(p) {
   const g = String(p.grupo || ''), m = g.match(/^\s*(\d)\s*[.°º]*\s*°?\s*(.*)$/);
   R.f = { nombre: p.nombre || '', escuela: p.escuela || '', cct: p.cct || '', turno: p.turno || '', grado: m ? m[1] + '.°' : '', grupo: m ? m[2].trim() : g, tel: p.celular || '' };
+  if (TIPO === 'director') { const c = /encargad/i.test(p.funcion || '') ? 'Encargado(a) de despacho' : /con grupo/i.test(p.funcion || '') ? 'Director(a) con grupo' : 'Director(a)'; R.ch = { cargo: [c] }; delete R.f.grado; delete R.f.grupo; }
 }
 function error(t) { $('#app').innerHTML = `<div class="msg card"><h1 style="font-size:26px">Visita a distancia</h1><p style="margin:0">${esc(t)}</p></div>`; }
 async function iniciar() {
@@ -375,24 +527,39 @@ async function iniciar() {
   if (mt) { TOK = mt[1]; LS.set('tq-vd-tok', TOK); history.replaceState(null, '', location.pathname + location.search + (DEMO ? '#demo' : '')); }
   else TOK = LS.get('tq-vd-tok', '');
   if (DEMO) {
+    const md = (location.hash || '').match(/[#&]r=(docente|director)/); ponerTipo(md ? md[1] : 'docente'); ROLES = ['director', 'docente'];
     const l = LS.get(LKEY(), null);
     if (l && l.R) { R = l.R; ARCH = l.ARCH || {}; VOLVIO = true; }
-    else prellenar({ nombre: 'Mtra. Ana Ejemplo Díaz', escuela: 'Escuela de ejemplo', cct: '02DPR0000X', turno: 'Matutino', grupo: '4.° B' });
+    else prellenar(DEMO_PERFIL());
     $('#zona').textContent = 'Visita a distancia · demostración (nada se envía)'; guardadoTxt('Se guarda automáticamente'); return pintar();
   }
   if (!TOK) return error('Para entrar necesitas tu enlace personal. Ábrelo desde el mensaje que te envió la Supervisión. Si no lo tienes, pídelo a la Supervisión o a tu dirección.');
+  const mr = (location.hash || '').match(/[#&]r=(docente|director)/); if (mr) TIPO = mr[1];
+  await cargar(mr ? mr[1] : '');
+}
+function ponerTipo(t) { TIPO = t === 'director' ? 'director' : 'docente'; TITULOS = TIPO === 'director' ? TIT_DIR : TIT_DOC; }
+async function cargar(rol) {
   let r;
-  try { r = await api('vdMio', {}); }
+  try { r = await api('vdMio', { rol }); }
   catch (e) { return error(e.red ? 'No hay conexión con el servidor. Revisa tu internet y vuelve a abrir tu enlace.' : e.message); }
-  PERFIL = r.perfil; LIMITE = r.limite || LIMITE;
-  if (r.zona) $('#zona').textContent = 'Visita a distancia · Zona Escolar ' + r.zona;
+  PERFIL = r.perfil; LIMITE = r.limite || LIMITE; ROLES = r.roles || [PERFIL.tipo]; ponerTipo(PERFIL.tipo);
+  R = { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = {}; ESTADO = ''; STEP = 0; ENVIADO = false; VOLVIO = false; subiendo = {};
+  if (r.zona) $('#zona').textContent = 'Visita a distancia' + (TIPO === 'director' ? ' de la dirección' : '') + ' · Zona Escolar ' + r.zona;
   const l = LS.get(LKEY(), null);
   if (r.registro && r.registro.resp && r.registro.resp.f) { R = Object.assign({ ch: {}, nAl: 3, last: 0 }, r.registro.resp); ARCH = r.registro.arch || {}; ESTADO = r.registro.estado; VOLVIO = true; }
   else { prellenar(PERFIL); ARCH = (r.registro && r.registro.arch) || {}; }
   if (l && l.pend && l.R && l.R.f) { R = l.R; VOLVIO = true; pendiente = true; setTimeout(guardar, 400); }  // lo que se quedó sin enviar en este teléfono
-  R.ch = R.ch || {}; if (!(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado'];
+  R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado'];
   guardadoTxt(ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Visita enviada · puedes seguir corrigiendo' : 'Se guarda automáticamente');
-  pintar();
+  pintar(); scrollTo(0, 0);
+}
+async function cambiarRol(r) {
+  if (r === TIPO) return;
+  if (Object.keys(subiendo).some(k => subiendo[k].length)) return toast('Espera a que terminen de subir tus archivos.');
+  if (pendiente) { clearTimeout(tGuardar); await guardar(); }
+  if (DEMO) { ponerTipo(r); const l = LS.get(LKEY(), null); R = l && l.R ? l.R : { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = (l && l.ARCH) || {}; if (!l) prellenar(DEMO_PERFIL()); R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado']; STEP = 0; VOLVIO = !!l; return pintar(); }
+  $('#app').innerHTML = '<div class="msg card"><p style="margin:0">Cargando…</p></div>';
+  await cargar(r);
 }
 iniciar();
 </script>
