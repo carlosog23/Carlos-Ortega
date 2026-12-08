@@ -209,6 +209,9 @@ const HOJAS = {
   // dir: la validación de cada dirección { cct: { e: 'si' | 'no', nota, por, f } }; primero valida la dirección y después la Supervisión
   // Obsequio Navideño 2026 (v118): los números que junta el personal en Tlamatini Aula. Solo nombre, escuela, número, día y folio.
   // dia: AAAA-MM-DD o 'extra'; tipo: app | supervision; estado: '' o 'anulado'
+  // Visita a distancia (v120): id = id del trabajador. resp: lo que contestó; arch: { clave: [{ id, n, t, kb, f }] } (archivos en el Drive de la Supervisión);
+  // estado: proceso | enviado | revisado | noaplica; rub: la revisión de la Supervisión { secciones: { clave: logrado | proceso | acomp }, notas }
+  vdi: ['id', 'cct', 'turno', 'nombre', 'escuela', 'estado', 'avance', 'secs', 'resp', 'arch', 'carpeta', 'alerta', 'rub', 'revisor', 'creado', 'actualizado', 'enviado', 'revisado'],
   obn: ['id', 'num', 'persona', 'nombre', 'escuela', 'cct', 'dia', 'tipo', 'estado', 'creado', 'por'],
   llc: ['id', 'nombre', 'escuelas', 'comunidad', 'motivos', 'detalle', 'tiempo', 'celular', 'correo', 'activo', 'creado', 'actualizado', 'estado', 'nota', 'validadoPor', 'validado', 'dirVal'],
   // Trabajo a distancia por lluvia: solo la Supervisión lo activa. ccts: [] = todo el censo. personas: [{ id, nombre, ccts, escuelas, comunidad, celular, correo, enterado, modos, forma }]
@@ -277,11 +280,12 @@ const HOJAS = {
   tra: ['id', 'tipo', 'asunto', 'persona', 'cct', 'instancia', 'oficioId', 'folio', 'fechaInicio', 'estado', 'proxima', 'responsable', 'notas', 'historial', 'creadoPor', 'creado', 'actualizado', 'cerrado'],
   pen: ['id', 'titulo', 'detalle', 'prioridad', 'categoria', 'cct', 'limite', 'estado', 'confidencial', 'respuestas', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'atendido', 'atendidoPor', 'visto', 'editado']
 };
-const NOMBRES = { obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
+const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 119;   // v119: los directores ven en Tequio (Agenda → Consultas) las consultas donde aparecen
+const VERSION = 120;   // v120: Visita a distancia: cada docente frente a grupo sube con su enlace personal lo que pide la Supervisión; se revisa en Visitas → Visita a distancia (sin correos todavía)
+  // v119: v119: los directores ven en Tequio (Agenda → Consultas) las consultas donde aparecen
   // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
   //   // v116: clases a distancia en una o varias escuelas completas por una contingencia (inundación, daño en el edificio…): avisa a todo su personal y a la dirección
   //   // v115: los correos de Tlamatini Aula que no alcanzan la cuota del día salen solos al día siguiente a las 6:00
@@ -301,7 +305,7 @@ const CORREOS_APAGADOS = {
 const CARPETA_EVIDENCIAS = Z().carpetaEvidencias;
 // Carpetas con datos personales: solo se cuentan archivos, no se guardan nombres
 const CARPETAS_PRIVADAS = /^01-Expedientes/i;
-const JSON_COLS = ['dirVal', 'motivos', 'ccts', 'personas', 'modos', 'integrantes', 'evals', 'informe', 'meses', 'apartados', 'anexos', 'datos', 'obs', 'plazas', 'historial', 'escuelas', 'destinatarios', 'responsables', 'avisos', 'enviado', 'acuerdos', 'recientes', 'envios', 'lec', 'tex', 'cal', 'tip', 'comp', 'cr', 'rz', 'v', 'items', 'temas', 'cifras', 'pendientes', 'respuestas', 'presentacion', 'cuadernillo', 'insumos', 'evid', 'prod', 'nv', 'niv', 'aspectos', 'fotos', 'conectados', 'preguntas', 'respuestas', 'factura', 'adjuntos', 'archivos', 'pa', 'grupos', 'equipo', 'participantes', 'acceso'];
+const JSON_COLS = ['resp', 'arch', 'rub', 'dirVal', 'motivos', 'ccts', 'personas', 'modos', 'integrantes', 'evals', 'informe', 'meses', 'apartados', 'anexos', 'datos', 'obs', 'plazas', 'historial', 'escuelas', 'destinatarios', 'responsables', 'avisos', 'enviado', 'acuerdos', 'recientes', 'envios', 'lec', 'tex', 'cal', 'tip', 'comp', 'cr', 'rz', 'v', 'items', 'temas', 'cifras', 'pendientes', 'respuestas', 'presentacion', 'cuadernillo', 'insumos', 'evid', 'prod', 'nv', 'niv', 'aspectos', 'fotos', 'conectados', 'preguntas', 'respuestas', 'factura', 'adjuntos', 'archivos', 'pa', 'grupos', 'equipo', 'participantes', 'acceso'];
 const BOOL_COLS = ['confidencial', 'minutaEnviada', 'multigrado', 'activo', 'firma', 'sello', 'confirmar', 'descuenta', 'expediente'];
 
 /* El directorio inicial (ESCUELAS y ATPS) está en el archivo Directorio.gs,
@@ -631,6 +635,12 @@ function doPost(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { return json_(Object.assign({ ok: true }, LL_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
     }
+    // Visita a distancia: el docente llena y sube sus evidencias con su enlace personal (los archivos se suben sin bloqueo; se bloquea solo al guardar)
+    if (VD_PUBLICAS[q.accion]) {
+      if (q.accion === 'vdSubir' || q.accion === 'vdQuitar') return json_(Object.assign({ ok: true }, VD_PUBLICAS[q.accion](q.datos || {})));
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { return json_(Object.assign({ ok: true }, VD_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
+    }
     // Obsequio Navideño 2026: el personal toma su número en Tlamatini Aula con su enlace personal
     if (OBS_PUBLICAS[q.accion]) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -663,7 +673,7 @@ function doPost(e) {
 }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['vdEscuela', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
 const SIN_BLOQUEO = ['obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
@@ -675,6 +685,13 @@ const MAX_MB = 20;
 const MODULOS_VALIDOS = ['pendientes', 'acuerdos', 'evidencias', 'sisat', 'eia', 'cte', 'seguimiento', 'personal', 'oficios', 'permisos', 'herramientas', 'finanzas', 'videollamadas', 'campo', 'correos', 'relweb', 'asistencia', 'consultas', 'comite'];
 
 const ACCIONES = {
+  /* ---- Visita a distancia (Supervisión y Mesa Técnica) ---- */
+  vdDatos: (yo) => { soloMesa_(yo); return vdDatos_(); },
+  vdRevisar: (yo, d) => { soloMesa_(yo); return vdRevisar_(yo, d); },
+  vdNoAplica: (yo, d) => { soloMesa_(yo); return vdNoAplica_(yo, d); },
+  vdEnlace: (yo, d) => { soloAdmin_(yo); return vdEnlace_(String(d.id || '')); },
+  // La dirección ve solo quién de su escuela ya envió (sin el contenido ni la revisión de la Supervisión)
+  vdEscuela: (yo) => { if (yo.rol !== 'director') throw new Error('Esta consulta es para las direcciones.'); return vdEscuela_(cctDe_(yo)); },
   /* ---- Obsequio Navideño 2026 (Supervisión y equipo de Estrategias) ---- */
   obsDatos: (yo) => { soloEstrategias_(yo); return obsDatos_(); },
   obsAsignar: (yo, d) => { soloEstrategias_(yo); return obsAsignar_(yo, d); },
@@ -7530,6 +7547,124 @@ const LL_PUBLICAS = {
     if (forma.length < 15) throw new Error('Describa en unas líneas lo que trabajará con su grupo.');
     p.enterado = ahora_(); p.modos = modos; p.forma = forma; guardar_('lla', a); return { aviso: llPublico_(a, t.id) }; }
 };
+/* ===================== Visita a distancia (v120) =====================
+   Las lluvias impidieron visitar las escuelas. Cada docente frente a grupo abre su enlace personal (el mismo de Tlamatini)
+   en tequio/visita/ y comparte cómo trabaja con su grupo: lectura de la realidad, programa analítico, PMC, planeaciones,
+   evaluación formativa, trabajos de alumnos y aprendizaje en casa. Lo que llena se guarda solo, poco a poco.
+   Los archivos van al Drive de la Supervisión: Visitas a escuelas › <escuela> › Visita a distancia · <ciclo> › <docente>.
+   No participan: Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.
+   Todavía NO se envían correos: la Supervisión copia el enlace de cada docente desde Tequio. */
+const VD_LIMITE = '2026-12-16';
+const VD_URL = 'https://carlosog23.github.io/Carlos-Ortega/tequio/visita/';
+const VD_CLAVES = /^(lectura|analitico|plan1|plan2|eval|dist|al\d{1,2})$/;
+const VD_SECCIONES = ['lectura', 'analitico', 'pmc', 'planeaciones', 'evaluacion', 'alumnos', 'distancia'];
+const VD_NIVELES = ['logrado', 'proceso', 'acomp'];
+const VD_MAX_MB = 12;
+/* Plaza con grupo: docente frente a grupo, director(a) con grupo o encargado(a) de despacho que tiene grupo registrado */
+function vdPlaza_(t) {
+  return tlpActivas_(t).find(p => { const f = String(p.funcion || '');
+    if (/f[ií]sica|ingl[eé]s|usaer|atp|asesor|subdirec|supervis|promotor|secretari|intendent|velador|administrativ|apoyo|conserj|vigilan|cocin/i.test(f)) return false;
+    return /frente a grupo|con grupo/i.test(f) || (/encargad|direct/i.test(f) && String(p.grupo || '').trim()) || (/^docente$/i.test(f.trim())); }) || null; }
+function vdParticipantes_() {
+  const dir = leer_('dir').filter(c => c.tipo === 'director');
+  return leer_('trb').filter(t => t.estado !== 'baja').map(t => { const p = vdPlaza_(t); if (!p) return null;
+    const c = dir.find(r => r.cct === p.cct && (!p.turno || !r.turno || r.turno === p.turno)) || dir.find(r => r.cct === p.cct) || {};
+    return { id: t.id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: String(c.escuela || p.cct), turno: p.turno || c.turno || '', grupo: String(p.grupo || ''),
+      funcion: String(p.funcion || ''), celular: llCel_(t.celular), correo: String(t.correoInst || '').trim() }; }).filter(Boolean)
+    .sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
+function vdQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('Este enlace no es válido o ya no está vigente. Pida el suyo a la Supervisión.');
+  const p = vdParticipantes_().find(x => x.id === v.id);
+  if (!p) throw new Error('La visita a distancia es para docentes frente a grupo. Si usted tiene grupo y ve este mensaje, coméntelo con la Supervisión para corregir su función en el Personal de la zona.');
+  return p; }
+/* Lo que contesta el docente: solo texto y opciones, con límites para que quepa en la hoja */
+function vdLimpiar_(r) {
+  r = r && typeof r === 'object' ? r : {};
+  const f = {}, ch = {}, F = r.f || {}, C = r.ch || {};
+  Object.keys(F).slice(0, 80).forEach(k => { if (/^[a-z0-9]{1,12}$/i.test(k)) f[k] = String(F[k] == null ? '' : F[k]).slice(0, 2500); });
+  Object.keys(C).slice(0, 80).forEach(k => { if (/^[a-z0-9]{1,12}$/i.test(k) && Array.isArray(C[k])) ch[k] = C[k].slice(0, 15).map(x => String(x).slice(0, 80)); });
+  const o = { f: f, ch: ch, nAl: Math.max(3, Math.min(12, parseInt(r.nAl, 10) || 3)), last: Math.max(0, Math.min(11, parseInt(r.last, 10) || 0)) };
+  if (JSON.stringify(o).length > 45000) throw new Error('Las respuestas son demasiado largas. Acorte algún texto, por favor.');
+  return o; }
+function vdRegistro_(p) { return buscar_('vdi', p.id) || { id: p.id, cct: p.cct, turno: p.turno, nombre: p.nombre, escuela: p.escuela, estado: 'proceso', avance: '0', secs: '', resp: {}, arch: {}, carpeta: '', alerta: '', rub: [], revisor: '', creado: ahora_(), actualizado: '', enviado: '', revisado: '' }; }
+function vdPublico_(o) { return { estado: o.estado, avance: +o.avance || 0, resp: Array.isArray(o.resp) ? {} : o.resp || {}, arch: Array.isArray(o.arch) ? {} : o.arch || {}, enviado: o.enviado || '', actualizado: o.actualizado || '' }; }
+function vdGuardarResp_(d, enviar) {
+  const p = vdQuien_(d), o = vdRegistro_(p);
+  if (o.estado === 'noaplica') throw new Error('La Supervisión indicó que esta visita no le corresponde. Si es un error, coméntelo con la Supervisión.');
+  o.resp = vdLimpiar_(d.resp); o.avance = String(Math.max(0, Math.min(10, parseInt(d.avance, 10) || 0))); o.secs = String(d.secs || '').replace(/[^a-z-]/gi, '').slice(0, 12);
+  o.nombre = p.nombre; o.cct = p.cct; o.escuela = p.escuela; o.turno = p.turno;
+  o.alerta = ((o.resp.ch.seg || [])[0] === 'Sí') ? 'seg' : '';
+  o.actualizado = ahora_();
+  if (enviar) { const antes = o.estado; o.enviado = ahora_(); if (o.estado !== 'revisado') o.estado = 'enviado';
+    bitacora_('visitaDist', p.id, [], 'Visita a distancia', p.nombre + (antes === 'enviado' || antes === 'revisado' ? ' volvió a enviar' : ' envió') + ' su visita a distancia (' + p.escuela + ')'); }
+  guardar_('vdi', o); return o; }
+function vdCarpeta_(o) {
+  if (o.carpeta) { try { return DriveApp.getFolderById(o.carpeta); } catch (e) {} }
+  const nom = String(o.nombre || o.id).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 100), ciclo = 'Visita a distancia · ' + cicloActual_();
+  let base; try { base = carpetaPorNombre_(carpetaVisitasSup_(o.cct), ciclo); } catch (e) { base = carpetaPorNombre_(carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Visita a distancia'), o.escuela || o.cct || 'Sin escuela'); }
+  return carpetaPorNombre_(base, nom); }
+const VD_PUBLICAS = {
+  vdMio: (d) => { const p = vdQuien_(d), o = buscar_('vdi', p.id);
+    return { perfil: p, registro: o ? vdPublico_(o) : null, limite: VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
+  vdGuardar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, false)) }),
+  vdEnviar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, true)) }),
+  // El archivo se sube a Drive sin bloqueo (tarda); el registro se guarda ya con el bloqueo
+  vdSubir: (d) => {
+    const p = vdQuien_(d), clave = String(d.clave || '');
+    if (!VD_CLAVES.test(clave)) throw new Error('Apartado no válido.');
+    const datos = String(d.datos || ''); if (!datos) throw new Error('El archivo llegó vacío.');
+    const bytes = Utilities.base64Decode(datos); if (bytes.length > VD_MAX_MB * 1024 * 1024) throw new Error('El archivo pesa más de ' + VD_MAX_MB + ' MB. Si es un PDF, súbalo por partes o como fotos.');
+    const tipo = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i.test(String(d.tipo || '')) ? String(d.tipo) : 'image/jpeg';
+    const nombre = (String(d.nombre || 'archivo').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) || 'archivo');
+    let carpeta;
+    { const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { const o = vdRegistro_(p); carpeta = vdCarpeta_(o); if (o.carpeta !== carpeta.getId()) { o.carpeta = carpeta.getId(); if (!o.actualizado) o.actualizado = ahora_(); guardar_('vdi', o); } } finally { lock.releaseLock(); } }
+    const f = carpeta.createFile(Utilities.newBlob(bytes, tipo, clave + ' · ' + nombre));
+    f.setDescription('Visita a distancia · subido por ' + p.nombre);
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { const o = vdRegistro_(p), a = Array.isArray(o.arch) ? {} : (o.arch || {});
+      a[clave] = (a[clave] || []).concat([{ id: f.getId(), n: nombre, t: tipo, kb: Math.round(bytes.length / 1024), f: ahora_() }]).slice(-30);
+      o.arch = a; o.actualizado = ahora_(); if (o.estado === 'noaplica') o.estado = 'proceso'; guardar_('vdi', o); return { registro: vdPublico_(o) }; }
+    finally { lock.releaseLock(); } },
+  vdQuitar: (d) => {
+    const p = vdQuien_(d), clave = String(d.clave || ''), fid = String(d.fid || '');
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { const o = vdRegistro_(p), a = Array.isArray(o.arch) ? {} : (o.arch || {}), l = a[clave] || [];
+      if (!l.some(x => x.id === fid)) throw new Error('Ese archivo ya no está.');
+      a[clave] = l.filter(x => x.id !== fid); o.arch = a; o.actualizado = ahora_(); guardar_('vdi', o);
+      try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+      return { registro: vdPublico_(o) }; }
+    finally { lock.releaseLock(); } }
+};
+function vdDatos_() {
+  const regs = leer_('vdi'), dir = leer_('dir').filter(c => c.tipo === 'director');
+  const lista = vdParticipantes_().map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.id);
+    return Object.assign({}, p, { enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
+      resp: o && !Array.isArray(o.resp) ? o.resp : {}, arch: o && !Array.isArray(o.arch) ? o.arch : {}, carpeta: o ? o.carpeta : '', alerta: o ? o.alerta : '',
+      rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
+  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), escuelas: dir.map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
+function vdRevisar_(yo, d) {
+  const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
+  const o = vdRegistro_(p), sec = {}, S = (d.rub && d.rub.secciones) || {};
+  VD_SECCIONES.forEach(k => { if (VD_NIVELES.indexOf(S[k]) >= 0) sec[k] = S[k]; });
+  o.rub = { secciones: sec, notas: String((d.rub && d.rub.notas) || '').slice(0, 4000), visita: String((d.rub && d.rub.visita) || '').replace(/[^\d-]/g, '').slice(0, 10) };
+  o.revisor = yo.nombre;
+  if (d.revisado === true) { o.estado = 'revisado'; o.revisado = ahora_(); }
+  else if (d.revisado === false && o.estado === 'revisado') o.estado = o.enviado ? 'enviado' : 'proceso';
+  guardar_('vdi', o); return vdDatos_(); }
+function vdNoAplica_(yo, d) {
+  const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
+  const o = vdRegistro_(p);
+  if (d.no) o.estado = 'noaplica'; else o.estado = o.revisado ? 'revisado' : o.enviado ? 'enviado' : 'proceso';
+  o.revisor = yo.nombre; guardar_('vdi', o); return vdDatos_(); }
+function vdEscuela_(cct) {
+  const regs = leer_('vdi');
+  return { vd: { limite: VD_LIMITE, hoy: hoy_(), lista: vdParticipantes_().filter(p => p.cct === cct).map(p => { const o = regs.find(r => r.id === p.id);
+    return { id: p.id, nombre: p.nombre, grupo: p.grupo, turno: p.turno, estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, enviado: o ? o.enviado : '', actualizado: o ? o.actualizado : '' }; }).filter(p => p.estado !== 'noaplica') } }; }
+/* Enlace personal del docente para la visita (el mismo de Tlamatini). No se crea uno nuevo aquí ni se envía nada por correo. */
+function vdEnlace_(id) { const x = tlpDe_(id);
+  if (!x || x.anulado || !x.tok) throw new Error('Este docente aún no tiene enlace personal. Genérelo en Personal → «Enlaces de Tlamatini» y vuelva a intentar.');
+  return { url: VD_URL + '#t=' + x.tok }; }
+
 /* ===================== Obsequio Navideño 2026 · Zona 050 (v118) =====================
    Todo el personal de la zona (menos el Supervisor) junta números gratis en Tlamatini Aula: cada día de juego el «regalito»
    se esconde en un apartado distinto de la app; quien lo encuentra escoge su número en el tablero (001 a 650, u 800).

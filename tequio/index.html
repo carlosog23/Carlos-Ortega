@@ -745,6 +745,11 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .migas-sec{font-size:13.5px;color:var(--gris);margin:0 0 8px;display:flex;gap:6px;align-items:center}
 .migas-sec svg{width:13px;height:13px}
 .migas-sec b{color:var(--tinta);font-weight:600}
+.vis-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:4px;background:var(--papel-2,#F4EEE2);border-radius:12px;width:fit-content;max-width:100%}
+.vis-sub button{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;font:inherit;font-weight:600;color:var(--gris);cursor:pointer}
+.vis-sub button svg{width:17px;height:17px}
+.vis-sub button[aria-current="true"]{background:#fff;color:var(--indigo);box-shadow:0 1px 3px rgba(30,42,64,.15)}
+@media print{.vis-sub{display:none}}
 .barra-ico{display:flex;align-items:center;gap:4px;margin-left:12px}
 .rec-ent-ed{border:0;background:none;padding:2px 0;font:inherit;color:var(--indigo,#24427A);text-decoration:underline dotted;cursor:pointer}.rec-ent-ed:hover{color:var(--terra-d,#A64B2A)}
 .barra-ico button{position:relative;background:none;border:0;color:#E9D8BA;width:40px;height:40px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -1284,12 +1289,14 @@ function pestanas() {
   const on = ZONA.modulos;
   return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias', 'ppie', 'estrategias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
+      || (t[0] === 'distancia' && (on.includes('seguimiento') || on.includes('campo')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
 }
 function pestanasTodas() {
   if (esDirector()) return [['agenda', 'Agenda', 'i-cal'], ['consultas', 'Consultas', 'i-chk'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
   const l = [['agenda', 'Agenda', 'i-cal'], ['videollamadas', 'Videollamadas', 'i-video'], ['pendientes', 'Tablón', 'i-pend'], ['acuerdos', 'Acuerdos', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['insumos', 'Insumos para Tlamatini', 'i-tlm'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['seguimiento', 'Seguimiento', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['asistencia', 'Asistencia', 'i-chk'], ['campo', 'Revisión en campo', 'i-cam'], ['directorio', 'Directorio', 'i-dir']];
+  if (esMesa()) l.push(['distancia', 'Visita a distancia', 'i-seg']);
   l.push(['personal', 'Personal', 'i-dir']);
   l.push(['oficios', 'Oficios', 'i-lapiz']);
   if (esMesa()) { l.push(['informe', 'Informe del mes', 'i-graf']); l.push(['tramites', 'Trámites en seguimiento', 'i-reloj']); l.push(['norma', 'Pregúntale a la norma', 'i-tlm']); }
@@ -1324,10 +1331,22 @@ let latAbiertos = new Set((() => { try { return JSON.parse(localStorage.getItem(
 function nombreLat(t) {
   return ({ agenda: 'Agenda de la zona', acuerdos: esDirector() ? t[1] : 'Acuerdos y programas', seguimiento: 'Visitas de supervisión', herramientas: 'Tlamatini', permisos: 'Permisos y facilidades', relweb: 'Claves de la RELweb', asistencia: 'Asistencia en contingencias', comite: 'Comité de Planeación y Evaluación (PMC)', minutas: 'Minutas de CTE y CTZ', correos: 'Correo de la Supervisión', personal: esDirector() ? t[1] : 'Base del personal' })[t[0]] || t[1];
 }
+/* Visitas: las visitas de supervisión, la revisión en campo y la visita a distancia viven en un solo apartado del menú,
+   con pestañas arriba para pasar de una a otra */
+const VIS_SUB = [['seguimiento', 'Visitas de supervisión', 'i-seg'], ['campo', 'Revisión en campo', 'i-cam'], ['distancia', 'Visita a distancia', 'i-seg']];
+const esVisTab = id => VIS_SUB.some(v => v[0] === id);
+const visSubs = tabs => VIS_SUB.filter(v => tabs.some(t => t[0] === v[0]));
+const latActual = id => vista.tab === id || (esVisTab(id) && esVisTab(vista.tab));
+function visSubnav(tabs) {
+  const l = visSubs(tabs);
+  if (l.length < 2 || !esVisTab(vista.tab)) return '';
+  return `<nav class="vis-sub" aria-label="Visitas">${l.map(v => `<button data-tab="${v[0]}" aria-current="${vista.tab === v[0]}">${ico(v[2])}${esc(v[1])}</button>`).join('')}</nav>`;
+}
 function gruposLat(tabs) {
-  const usados = new Set(LAT_ARRIBA), gr = [];
+  const usados = new Set(LAT_ARRIBA), gr = [], vs = visSubs(tabs);
+  vs.forEach(v => usados.add(v[0]));
   LAT_GRUPOS.forEach(([id, nom, ic, ids]) => {
-    const items = ids.map(x => tabs.find(t => t[0] === x)).filter(Boolean);
+    const items = ids.map(x => tabs.find(t => t[0] === x)).filter(Boolean).filter(t => !esVisTab(t[0]) || (vs.length && t[0] === vs[0][0]));
     items.forEach(t => usados.add(t[0]));
     if (items.length) gr.push({ id, nom, ic, items });
   });
@@ -1338,11 +1357,11 @@ function lateralHTML(tabs) {
   return gruposLat(tabs).map(g => {
     if (g.items.length === 1) {
       const t = g.items[0], nom = g.id === 'personal' || g.id === 'finanzas' || g.id === 'agenda' ? g.nom : nombreLat(t);
-      return `<div class="lat-g"><button class="lat-c" data-tab="${t[0]}" aria-current="${vista.tab === t[0]}">${ico(g.items.length === 1 && g.id.startsWith('g-') ? t[2] : g.ic)}${esc(nom)}</button></div>`;
+      return `<div class="lat-g"><button class="lat-c" data-tab="${t[0]}" aria-current="${latActual(t[0])}">${ico(g.items.length === 1 && g.id.startsWith('g-') ? t[2] : g.ic)}${esc(nom)}</button></div>`;
     }
-    const activo = g.items.some(t => t[0] === vista.tab), ab = activo || latAbiertos.has(g.id);
+    const activo = g.items.some(t => latActual(t[0])), ab = activo || latAbiertos.has(g.id);
     return `<div class="lat-g${ab ? ' abierto' : ''}"><button class="lat-c" data-grp="${g.id}" aria-expanded="${ab}">${ico(g.ic)}${esc(g.nom)}${ico('i-der', 'cv')}</button>
-      <div class="lat-sub">${g.items.map(t => `<button data-tab="${t[0]}" aria-current="${vista.tab === t[0]}">${esc(nombreLat(t))}</button>`).join('')}</div></div>`;
+      <div class="lat-sub">${g.items.map(t => `<button data-tab="${t[0]}" aria-current="${latActual(t[0])}">${esc(esVisTab(t[0]) ? 'Visitas' : nombreLat(t))}</button>`).join('')}</div></div>`;
   }).join('');
 }
 function barraIconos(tabs) {
@@ -1352,10 +1371,10 @@ function barraIconos(tabs) {
   return b.length || inst ? `<div class="barra-ico">${inst}${b.map(t => `<button data-tab="${t[0]}" aria-current="${vista.tab === t[0]}" title="${tit[t[0]] || t[1]}" aria-label="${tit[t[0]] || t[1]}">${ico(t[2])}${insigniaPest(t[0])}</button>`).join('')}</div>` : '';
 }
 function migasSec(tabs) {
-  const g = gruposLat(tabs).find(x => x.items.length > 1 && x.items.some(t => t[0] === vista.tab));
+  const g = gruposLat(tabs).find(x => x.items.length > 1 && x.items.some(t => latActual(t[0])));
   if (!g) return '';
-  const t = g.items.find(x => x[0] === vista.tab);
-  return `<nav class="migas-sec" aria-label="Ubicación"><span>${esc(g.nom)}</span>${ico('i-der')}<b>${esc(nombreLat(t))}</b></nav>`;
+  const t = g.items.find(x => latActual(x[0]));
+  return `<nav class="migas-sec" aria-label="Ubicación"><span>${esc(g.nom)}</span>${ico('i-der')}${esVisTab(t[0]) ? `<span>Visitas</span>${ico('i-der')}<b>${esc((VIS_SUB.find(v => v[0] === vista.tab) || [])[1] || '')}</b>` : `<b>${esc(nombreLat(t))}</b>`}</nav>`;
 }
 /* ---------------- App de visitas ----------------
    La misma Tequio, abierta con «?campo»: solo la revisión en campo y las visitas de atención, con botones grandes,
@@ -1393,7 +1412,7 @@ function pintar() {
   <div class="marco" id="marco">
   <aside class="lateral" id="lateral" aria-label="Secciones">${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
-  <div><main><div class="envoltura">${migasSec(tabs)}<div id="vista"></div></div></main>
+  <div><main><div class="envoltura">${migasSec(tabs)}${visSubnav(tabs)}<div id="vista"></div></div></main>
   <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)} · <a href="#" onclick="window.Novedades&&Novedades.abrir({app:'tequio',nombre:'Tequio',color:'#1F3A6B'});return false" style="color:inherit">Novedades</a> · <a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></div>
   </div></div>`;
   $$('[data-grp]').forEach(b => b.onclick = () => { const g = b.parentElement, ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', ab); ab ? latAbiertos.add(b.dataset.grp) : latAbiertos.delete(b.dataset.grp); try { localStorage.setItem('tequio.lat', JSON.stringify([...latAbiertos])); } catch (e) {} });
@@ -1403,10 +1422,10 @@ function pintar() {
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n ? '#0D2266' : '#1F3A6B'; pintar(); });
   if ($('#b-instalar')) $('#b-instalar').onclick = tqInstalar;
   $('#velo-lat').onclick = () => $('#marco').classList.remove('lat-abierta');
-  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; CNSD = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
+  $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; vista.vdId = null; VDE = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; CNSD = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = 'agenda'; try { localStorage.setItem('tequio.tab', 'agenda'); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
-  ({ estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
+  ({ estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi();
   if (vista.tab === 'agenda') ppieBanda();
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
@@ -4168,8 +4187,27 @@ function vVisitasDir() {
   if (!S.vis) { $('#vista').innerHTML = '<div class="titulo-vista"><h1>Visitas de supervisión</h1></div><div class="tarjeta vacio">Esta sección estará disponible cuando la Supervisión actualice Tequio.</div>'; return; }
   $('#vista').innerHTML = `<div class="titulo-vista"><h1>Visitas de supervisión</h1></div>
     <div class="aviso-caja peq">Aquí están las guías de las visitas de la Supervisión a su escuela. Ábralas antes de cada visita para preparar los temas y subir sus fotos de evidencia.</div>
+    <div id="vd-dir"></div>
     ${bloqueVisitas(cct)}`;
   enlazarVisitas(cct);
+  vdDirPintar();
+}
+/* Visita a distancia: la dirección ve qué docentes de su escuela ya enviaron (para dar seguimiento al cumplimiento) */
+let VDE = null;
+async function vdDirPintar() {
+  const c = $('#vd-dir'); if (!c) return;
+  if (!(cfg && cfg.demo) && (S.version || 0) < VD_VER) return;
+  if (!VDE) { c.innerHTML = '<div class="tarjeta vacio" style="margin-bottom:14px">Cargando la visita a distancia…</div>';
+    try { VDE = cfg && cfg.demo ? { lista: vdDemo().lista.slice(0, 5).map((p, i) => Object.assign({}, p, { estado: ['enviado', 'proceso', 'sin', 'revisado', 'proceso'][i] })), limite: '2026-12-16' } : (await api('vdEscuela', {})).vd; }
+    catch (e) { c.innerHTML = ''; return; }
+    if (!$('#vd-dir')) return; }
+  const L = VDE.lista || []; if (!L.length) { c.innerHTML = ''; return; }
+  const env = L.filter(p => p.estado === 'enviado' || p.estado === 'revisado'), proc = L.filter(p => p.estado === 'proceso'), sin = L.filter(p => p.estado === 'sin');
+  const orden = { sin: 0, proceso: 1, enviado: 2, revisado: 2 }, txt = { sin: ['Sin iniciar', 'mal'], proceso: ['En proceso', 'aviso'], enviado: ['Enviado', 'ok'], revisado: ['Enviado', 'ok'] };
+  $('#vd-dir').innerHTML = `<div class="tarjeta pad" style="margin-bottom:14px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="font-size:19px;margin:0;flex:1;min-width:220px">Visita a distancia</h2><span class="peq mudo">Fecha límite: ${esc(fechaLarga(VDE.limite))}</span></div>
+    <p class="peq" style="margin:6px 0 10px">Cada docente frente a grupo comparte con la Supervisión cómo trabaja con su grupo. Aquí puede ver quién ya envió para acompañar a quienes les falta. El contenido solo lo revisa la Supervisión.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip ok">${env.length} de ${L.length} enviaron</span><span class="chip aviso">${proc.length} en proceso</span><span class="chip ${sin.length ? 'mal' : ''}">${sin.length} sin iniciar</span></div>
+    ${L.slice().sort((a, b) => orden[a.estado] - orden[b.estado] || String(a.nombre).localeCompare(String(b.nombre), 'es')).map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">${esc(p.grupo || '')}</span></div><span class="chip ${txt[p.estado][1]}">${txt[p.estado][0]}${p.enviado && (p.estado === 'enviado' || p.estado === 'revisado') ? ' · ' + esc(fechaHora(p.enviado)) : ''}</span>${p.estado === 'proceso' ? vdBarra(p.avance || 0) : ''}</div>`).join('')}</div>`;
 }
 
 /* =========================================================
@@ -7353,6 +7391,154 @@ function susModal() {
   };
 }
 
+/* =========================================================
+   Visita a distancia (Supervisión y Mesa Técnica)
+   Cada docente frente a grupo abre su enlace personal en tequio/visita/ y comparte cómo trabaja con su grupo.
+   Aquí se ve el avance de la zona, se revisa a cada docente con la rúbrica y se preparan los acompañamientos.
+   Por ahora no se envían correos: el enlace de cada docente se copia desde aquí.
+   ========================================================= */
+const VD_VER = 120;
+let VDD = null;
+const VD_EST = { sin: ['Sin iniciar', ''], proceso: ['En proceso', 'aviso'], enviado: ['Enviado', 'indigo'], revisado: ['Revisado', 'ok'], noaplica: ['No le corresponde', ''] };
+const VD_SEC = [['lectura', 'Lectura de la realidad'], ['analitico', 'Programa analítico'], ['pmc', 'PMC'], ['planeaciones', 'Planeaciones'], ['evaluacion', 'Evaluación formativa'], ['alumnos', 'Trabajo de los alumnos'], ['distancia', 'Aprendizaje en casa']];
+const VD_NIV = [['logrado', 'Logrado', 'ok'], ['proceso', 'En proceso', 'aviso'], ['acomp', 'Requiere acompañamiento', 'terra']];
+const vdCh = (p, k) => ((p.resp && p.resp.ch) || {})[k] || [];
+const vdF = (p, k) => String(((p.resp && p.resp.f) || {})[k] || '').trim();
+const vdArch = (p, k) => ((p.arch || {})[k] || []);
+function vdDemo() {
+  const esc0 = ((S && S.dir) || []).filter(c => c.tipo === 'director').slice(0, 3);
+  const nom = ['Mtra. Laura Ejemplo Ruiz', 'Mtro. Pedro Ejemplo Soto', 'Mtra. Ana Ejemplo Díaz', 'Mtro. Luis Ejemplo Mora', 'Mtra. Rosa Ejemplo León', 'Mtro. Juan Ejemplo Paz'];
+  const est = ['enviado', 'proceso', 'sin', 'revisado', 'enviado', 'proceso'];
+  const lista = nom.map((n, i) => { const c = esc0[i % Math.max(1, esc0.length)] || { cct: '02DPR0000X', escuela: 'Escuela de ejemplo' }, e = est[i], lleno = e === 'enviado' || e === 'revisado';
+    return { id: 'demo' + i, nombre: n, cct: c.cct, escuela: c.escuela, turno: 'Matutino', grupo: (i % 6 + 1) + '.° A', funcion: 'Docente frente a grupo', enlace: true, estado: e, avance: lleno ? 10 : e === 'proceso' ? 4 : 0,
+      resp: lleno || e === 'proceso' ? { f: { tel: '616 000 00' + i, ini1: 'Ver cómo mis alumnos se ayudan entre ellos.', ini2: 'Todo el grupo ya lee en voz alta frente a sus compañeros.', ini3: 'El trabajo por proyectos con las familias.', pemc0: 'Lectura diaria de 20 minutos\nTaller de convivencia con familias', p1: 'Club de lectura', p1f: 'enero', p2: 'Feria de matemáticas', p2f: 'febrero', p3: 'Huerto escolar', p3f: 'marzo', pl1: 'Proyecto «Cuidemos el agua»', pl2: 'Tres días de fracciones', ev1: 'Reviso la lista de cotejo cada viernes y ajusto la planeación.', al0: 'Alumno de ejemplo 1', al1: 'Alumno de ejemplo 2', al2: 'Alumno de ejemplo 3', d4: 'Reviso fotos de los trabajos por WhatsApp y les mando un audio.', d5: 'Funcionan las fichas impresas; quiero mejorar la retroalimentación.', c2: 'Juntar las fotos de los cuadernos.', segd: i === 0 ? 'El arroyo cerca de la escuela creció y el acceso está dañado.' : '' },
+        ch: { tipo: ['Un solo grado'], lecOk: ['Sí, los incluye'], instr: ['Lista de cotejo', 'Rúbrica'], dmed: ['WhatsApp', 'Fichas o cuadernillos impresos'], dalc: [i % 2 ? 'Más de la mitad' : 'Menos de la mitad'], ddif: ['Sin señal o internet', 'No regresan los trabajos'], dplan: ['Las estoy preparando'], acomp: i % 2 ? ['Evaluación formativa', 'Educación a distancia'] : ['Planeación por proyectos', 'Educación a distancia'], forma: ['Observación en mi aula'], seg: [i === 0 ? 'Sí' : 'No'], ppie1: [i % 2 ? 'Más o menos' : 'Sí, los conozco'], ppie2: ['No'], ppie3: ['Cómo llenar los formatos'], alf0: ['Cuaderno'], alf1: ['Libro de texto'], alf2: ['Guía'] }, nAl: 3 } : {},
+      arch: lleno ? { lectura: [{ id: '', n: 'lectura.jpg', kb: 320 }], analitico: [{ id: '', n: 'analitico.pdf', kb: 900 }], plan1: [{ id: '', n: 'planeacion1.jpg', kb: 280 }], plan2: [{ id: '', n: 'planeacion2.jpg', kb: 300 }], eval: [{ id: '', n: 'registro.jpg', kb: 250 }], al0: [{ id: '', n: 'cuaderno.jpg', kb: 260 }], al1: [{ id: '', n: 'libro.jpg', kb: 240 }], al2: [{ id: '', n: 'guia.jpg', kb: 230 }], dist: [{ id: '', n: 'ficha.jpg', kb: 210 }] } : {},
+      alerta: i === 0 ? 'seg' : '', rub: e === 'revisado' ? { secciones: { lectura: 'logrado', analitico: 'proceso', pmc: 'logrado', planeaciones: 'logrado', evaluacion: 'acomp', alumnos: 'logrado', distancia: 'proceso' }, notas: 'Muy buen registro de lectura.' } : {}, actualizado: lleno ? '2026-12-07T18:20:00' : '', enviado: lleno ? '2026-12-07T18:20:00' : '' }; });
+  return { lista, limite: '2026-12-16', hoy: hoy() };
+}
+async function vdCargar() {
+  try { VDD = cfg && cfg.demo ? (VDD && VDD.demo ? VDD : Object.assign(vdDemo(), { demo: true })) : (await api('vdDatos', {})).vd; }
+  catch (e) { VDD = { error: e.message }; }
+  if (vista.tab === 'distancia') vDistancia();
+}
+function vdEstChip(p) { const e = VD_EST[p.estado] || VD_EST.sin; return `<span class="chip ${e[1]}">${e[0]}</span>`; }
+function vdBarra(n) { return `<span style="display:inline-flex;align-items:center;gap:8px;min-width:120px"><span style="flex:1;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden;min-width:60px"><span style="display:block;height:8px;width:${Math.round(n * 10)}%;background:${n >= 10 ? 'var(--ok)' : '#E8A33D'}"></span></span><span class="peq">${n} de 10</span></span>`; }
+function vDistancia() {
+  if (!esMesa()) { vista.tab = 'agenda'; return pintar(); }
+  const cab = `<div class="titulo-vista"><h1>Visita a distancia</h1><div class="acciones"><button class="boton sec" id="vd-rec">${ico('i-reloj')}Actualizar</button></div></div>`;
+  if (!(cfg && cfg.demo) && (S.version || 0) < VD_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${VD_VER}) para la visita a distancia. Se actualiza solo desde GitHub en unos minutos; vuelva a entrar más tarde.</div>`; $('#vd-rec').onclick = () => location.reload(); return; }
+  if (!VDD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando la visita a distancia…</div>'; vdCargar(); return; }
+  if (VDD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad">${esc(VDD.error)}</div>`; $('#vd-rec').onclick = () => { VDD = null; vDistancia(); }; return; }
+  if (vista.vdId) { const p = VDD.lista.find(x => x.id === vista.vdId); if (p) return vdDetalle(p); vista.vdId = null; }
+  const L = VDD.lista, act = L.filter(p => p.estado !== 'noaplica'), cuenta = e => act.filter(p => p.estado === e).length;
+  const alertas = act.filter(p => p.alerta === 'seg');
+  const F = vista.vdF || 'todos', E = vista.vdEsc || '';
+  const vis = L.filter(p => (F === 'todos' ? p.estado !== 'noaplica' : p.estado === F) && (!E || p.cct === E));
+  const escs = [...new Set(L.map(p => p.cct))].map(c => ({ cct: c, n: (L.find(p => p.cct === c) || {}).escuela })).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
+  const porEsc = {}; vis.forEach(p => (porEsc[p.cct] = porEsc[p.cct] || []).push(p));
+  const filtros = [['todos', 'Todos', act.length], ['sin', 'Sin iniciar', cuenta('sin')], ['proceso', 'En proceso', cuenta('proceso')], ['enviado', 'Enviados', cuenta('enviado')], ['revisado', 'Revisados', cuenta('revisado')], ['noaplica', 'No le corresponde', L.length - act.length]];
+  const tally = (k, base) => { const m = {}; base.forEach(p => vdCh(p, k).forEach(x => m[x] = (m[x] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const conResp = act.filter(p => p.estado === 'enviado' || p.estado === 'revisado' || p.avance > 0);
+  const lista = (t, arr) => `<div class="tarjeta pad" style="flex:1 1 280px"><b>${t}</b>${arr.length ? arr.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1" class="peq">${esc(k)}</span><span style="width:90px;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden"><span style="display:block;height:8px;background:var(--indigo);width:${Math.round(n / Math.max(1, conResp.length) * 100)}%"></span></span><b class="peq" style="width:24px;text-align:right">${n}</b></div>`).join('') : '<p class="peq mudo" style="margin:6px 0 0">Todavía no hay respuestas.</p>'}</div>`;
+  const dias = Math.round((deIso(VDD.limite) - deIso(VDD.hoy || hoy())) / 864e5);
+  $('#vista').innerHTML = cab + `
+    <div class="aviso-caja" style="margin-bottom:12px">Cada docente frente a grupo comparte desde su <b>enlace personal</b> (el mismo de Tlamatini) cómo trabaja con su grupo. Lo que llena se guarda solo y lo puede corregir hasta el <b>${esc(fechaLarga(VDD.limite))}</b>${dias >= 0 ? ` (${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'faltan ' + dias + ' días'})` : ' (ya pasó la fecha)'}. Las evidencias se guardan en el Drive de la Supervisión, en la carpeta de visitas de cada escuela.
+      <br><b>Los correos de invitación todavía no se envían.</b> ${esAdmin() ? 'Puede copiar el enlace de cada docente con «Copiar enlace».' : 'La Supervisión copia el enlace de cada docente.'} No participan Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.</div>
+    <div class="resumen" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="tarjeta cifra"><b>${act.length}</b><span>docentes frente a grupo</span></div>
+      <div class="tarjeta cifra"><b>${cuenta('sin')}</b><span>sin iniciar</span></div>
+      <div class="tarjeta cifra"><b>${cuenta('proceso')}</b><span>en proceso</span></div>
+      <div class="tarjeta cifra"><b>${cuenta('enviado') + cuenta('revisado')}</b><span>enviaron</span></div>
+      <div class="tarjeta cifra"><b>${cuenta('revisado')}</b><span>revisados</span></div>
+      <div class="tarjeta cifra ${alertas.length ? 'mal' : ''}"><b>${alertas.length}</b><span>avisos de seguridad</span></div>
+    </div>
+    ${alertas.length ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Seguridad: situaciones de riesgo reportadas</b>${alertas.map(p => `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${esc(p.escuela)}</span><div class="peq" style="white-space:pre-line">${esc(vdF(p, 'segd') || 'Indicó que sí hay una situación de riesgo, sin detalle.')}</div></div><button class="boton sec chico" data-vdv="${esc(p.id)}">Ver</button></div>`).join('')}</div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      ${filtros.map(([k, t, n]) => `<button class="chip ${F === k ? 'indigo' : ''}" data-vdf="${k}" style="cursor:pointer;border:1px solid var(--linea,#e2d8c6);font:inherit;padding:6px 12px">${t} · ${n}</button>`).join('')}
+      <select id="vd-esc" style="margin-left:auto;max-width:280px"><option value="">Todas las escuelas</option>${escs.map(e => `<option value="${esc(e.cct)}" ${E === e.cct ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</select>
+    </div>
+    ${Object.keys(porEsc).length ? Object.keys(porEsc).sort((a, b) => String(porEsc[a][0].escuela).localeCompare(String(porEsc[b][0].escuela), 'es')).map(cct => `<div class="tarjeta pad" style="margin-bottom:12px"><b>${esc(porEsc[cct][0].escuela)}</b> <span class="peq mudo">· ${esc(cct)} · ${porEsc[cct].length}</span>
+      ${porEsc[cct].map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6);margin-top:8px">
+        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${p.alerta === 'seg' ? ' <span class="chip mal">Seguridad</span>' : ''}<div class="peq mudo">${esc(p.grupo || 'Grupo sin registrar')}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
+        ${vdEstChip(p)} ${vdBarra(p.avance || 0)}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${p.estado !== 'sin' && p.estado !== 'noaplica' ? `<button class="boton chico" data-vdv="${esc(p.id)}">Revisar</button>` : ''}${esAdmin() ? `<button class="boton sec chico" data-vdl="${esc(p.id)}" ${p.enlace ? '' : 'title="Aún no tiene enlace personal"'}>${ico('i-llave')}Copiar enlace</button>` : ''}${p.estado === 'noaplica' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="">Sí le corresponde</button>` : p.estado === 'sin' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="1">No le corresponde</button>` : ''}</div>
+      </div>`).join('')}</div>`).join('') : '<div class="tarjeta vacio">No hay docentes con este filtro.</div>'}
+    <h2 style="font-size:18px;margin:18px 0 8px">Lo que nos dice la zona</h2>
+    <p class="peq mudo" style="margin-top:0">Con base en ${conResp.length} docente${conResp.length === 1 ? '' : 's'} con respuestas. Sirve para planear los talleres y el acompañamiento de enero.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      ${lista('Acompañamiento que piden', tally('acomp', conResp))}
+      ${lista('Cómo prefieren el acompañamiento', tally('forma', conResp))}
+      ${lista('Dificultades del trabajo a distancia', tally('ddif', conResp))}
+      ${lista('Alumnos que trabajan desde casa', tally('dalc', conResp))}
+      ${lista('Conocen los formatos del PPIE (Anexos D y E)', tally('ppie1', conResp))}
+      ${lista('Apoyo que piden sobre el PPIE', tally('ppie3', conResp))}
+    </div>`;
+  $('#vd-rec').onclick = () => { VDD = null; vDistancia(); };
+  $$('[data-vdf]').forEach(b => b.onclick = () => { vista.vdF = b.dataset.vdf; vDistancia(); });
+  $('#vd-esc').onchange = e => { vista.vdEsc = e.target.value; vDistancia(); };
+  $$('[data-vdv]').forEach(b => b.onclick = () => { vista.vdId = b.dataset.vdv; vDistancia(); window.scrollTo(0, 0); });
+  $$('[data-vdl]').forEach(b => b.onclick = async () => {
+    if (cfg && cfg.demo) return aviso('En la demostración no hay enlaces reales.');
+    const r = await conCarga(() => api('vdEnlace', { id: b.dataset.vdl })); if (r && r.url) copiar(r.url, 'Enlace copiado. Envíelo solo a esa persona: es personal.'); });
+  $$('[data-vdna]').forEach(b => b.onclick = async () => { const no = !!b.dataset.no;
+    if (cfg && cfg.demo) { const p = VDD.lista.find(x => x.id === b.dataset.vdna); p.estado = no ? 'noaplica' : 'sin'; return vDistancia(); }
+    const r = await conCarga(() => api('vdNoAplica', { id: b.dataset.vdna, no })); if (r) { VDD = r.vd; vDistancia(); } });
+}
+function vdArchHTML(l) {
+  return l.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.map(a => a.id ? `<a class="chip indigo" href="https://drive.google.com/file/d/${encodeURIComponent(a.id)}/view" target="_blank" rel="noopener">${ico('i-carpeta')}${esc(a.n)}</a>` : `<span class="chip">${esc(a.n)}</span>`).join('')}</div>` : '<div class="peq" style="color:var(--alerta);margin-top:4px">Sin archivos</div>';
+}
+function vdDetalle(p) {
+  const r = p.rub || {}, sec = Object.assign({}, r.secciones || {}), ch = k => vdCh(p, k), f = k => vdF(p, k);
+  const multi = ch('tipo')[0] === 'Multigrado', nAl = Math.max(3, (p.resp && p.resp.nAl) || 3);
+  const txt = (t, v) => v ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div><div style="white-space:pre-line">${esc(v)}</div></div>` : '';
+  const chips = (t, l) => l.length ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div>${l.map(x => `<span class="chip" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join('')}</div>` : '';
+  const cont = {
+    lectura: vdArchHTML(vdArch(p, 'lectura')) + chips('¿Incluye número de alumnos y alumnos que requieren apoyo?', ch('lecOk')),
+    analitico: vdArchHTML(vdArch(p, 'analitico')),
+    pmc: txt('Acciones implementadas', f('pemc0')) + ([1, 2, 3].some(i => f('p' + i)) ? `<div style="margin-top:8px"><div class="peq mudo">Próximas 3 acciones</div>${[1, 2, 3].map(i => f('p' + i) ? `<div>${i}. ${esc(f('p' + i))}${f('p' + i + 'f') ? ` <span class="peq mudo">· ${esc(f('p' + i + 'f'))}</span>` : ''}</div>` : '').join('')}</div>` : ''),
+    planeaciones: [1, 2].map(i => `<div style="margin-top:8px"><b>Planeación ${i}</b> ${ch('plt' + i).map(x => `<span class="chip">${esc(x)}</span>`).join(' ')} ${multi ? ch('plg' + i).map(x => `<span class="chip indigo">${esc(x)}</span>`).join(' ') : ''}${f('pl' + i) ? `<div class="peq">${esc(f('pl' + i))}</div>` : ''}${vdArchHTML(vdArch(p, 'plan' + i))}</div>`).join(''),
+    evaluacion: chips('Instrumentos', ch('instr')) + vdArchHTML(vdArch(p, 'eval')) + txt('Cómo usa lo que registra', f('ev1')),
+    alumnos: Array.from({ length: nAl }, (_, i) => vdArch(p, 'al' + i).length || f('al' + i) ? `<div style="margin-top:8px"><b>${esc(f('al' + i) || 'Alumno ' + (i + 1))}</b> ${ch('alf' + i).map(x => `<span class="chip">${esc(x)}</span>`).join(' ')} ${multi ? ch('alg' + i).map(x => `<span class="chip indigo">${esc(x)}</span>`).join(' ') : ''}${vdArchHTML(vdArch(p, 'al' + i))}</div>` : '').join('') || '<div class="peq" style="color:var(--alerta)">Sin trabajos de alumnos</div>',
+    distancia: chips('Cómo se comunica con alumnos y familias', ch('dmed')) + chips('Alumnos que trabajan desde casa', ch('dalc')) + chips('Dificultades', ch('ddif')) + txt('Seguimiento y retroalimentación', f('d4')) + txt('Lo que le funciona y lo que quiere mejorar', f('d5')) + chips('Actividades para próximas suspensiones', ch('dplan')) + `<div class="peq mudo" style="margin-top:8px">Evidencias</div>` + vdArchHTML(vdArch(p, 'dist'))
+  };
+  const vol = `<button class="boton sec chico" id="vd-vol">${ico('i-izq')}Volver a la lista</button>`;
+  $('#vista').innerHTML = `<div style="margin-bottom:8px">${vol}</div>
+    <div class="titulo-vista"><h1>${esc(p.nombre)}</h1><div class="acciones">${vdEstChip(p)}${p.carpeta ? `<a class="boton sec" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta en Drive</a>` : ''}</div></div>
+    <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)} · ${esc(p.cct)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${multi ? 'Multigrado: ' + esc(ch('grados').join(', ')) : 'Grupo ' + esc(f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}${f('tel') ? ' · Tel. ' + esc(f('tel')) : ''}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}${p.actualizado && p.actualizado !== p.enviado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</p>
+    ${p.alerta === 'seg' ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Situación de riesgo reportada</b><div style="white-space:pre-line;margin-top:4px">${esc(f('segd') || 'Sin detalle.')}</div></div>` : ''}
+    <div class="tarjeta pad" style="margin-bottom:12px"><b>Lo que nos contó</b>
+      ${txt('Lo que más disfruta de trabajar con su grupo', f('ini1'))}${txt('Un logro de sus alumnos', f('ini2'))}${txt('Lo que le gustaría que la Supervisión conozca o reconozca', f('ini3'))}${!f('ini1') && !f('ini2') && !f('ini3') ? '<p class="peq mudo" style="margin:6px 0 0">Aún no contesta.</p>' : ''}</div>
+    ${VD_SEC.map(([k, t]) => `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:180px;font-size:16.5px">${t}</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Valoración de ${t}">${VD_NIV.map(([v, n, c]) => `<button type="button" class="chip ${sec[k] === v ? c : ''}" data-vdr="${k}" data-v="${v}" aria-pressed="${sec[k] === v}" style="cursor:pointer;font:inherit;padding:6px 12px;border:1px solid ${sec[k] === v ? 'transparent' : 'var(--linea,#e2d8c6)'}${sec[k] === v ? ';font-weight:700' : ''}">${n}</button>`).join('')}</div></div>${cont[k]}</div>`).join('')}
+    <div class="tarjeta pad" style="margin-bottom:12px"><b>Cierre y acompañamiento</b>
+      ${chips('Acompañamiento que pide', ch('acomp'))}${chips('Cómo lo prefiere', ch('forma'))}${txt('Lo más retador', f('c2'))}
+      ${chips('Conoce los formatos del PPIE (Anexos D y E)', ch('ppie1'))}${chips('Registró incidencias este ciclo', ch('ppie2'))}${chips('Apoyo que pide sobre el PPIE', ch('ppie3'))}${txt('Algo más', f('com'))}</div>
+    <div class="tarjeta pad" style="margin-bottom:12px"><label for="vd-not"><b>Notas para la retroalimentación</b></label><textarea id="vd-not" style="min-height:110px;margin-top:6px;width:100%;box-sizing:border-box">${esc(r.notas || '')}</textarea>
+      <label for="vd-fv" style="display:block;margin-top:10px"><b>Fecha de la visita presencial</b> <span class="peq mudo">(opcional)</span></label><input type="date" id="vd-fv" value="${esc(r.visita || '')}" style="max-width:220px;margin-top:6px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="boton sec" id="vd-gu">${ico('i-chk')}Guardar</button>${p.estado === 'revisado' ? `<button class="boton sec" id="vd-nr">Quitar «revisado»</button>` : `<button class="boton" id="vd-rv">${ico('i-chk')}Guardar y marcar como revisado</button>`}<button class="boton sec" id="vd-guion">${ico('i-lapiz')}Guion de retroalimentación</button></div></div>`;
+  $('#vd-vol').onclick = () => { vista.vdId = null; vDistancia(); };
+  $$('[data-vdr]').forEach(b => b.onclick = () => { const k = b.dataset.vdr, v = b.dataset.v; sec[k] = sec[k] === v ? '' : v;
+    $$(`[data-vdr="${k}"]`).forEach(x => { const on = sec[k] === x.dataset.v, c = VD_NIV.find(n => n[0] === x.dataset.v)[2]; x.className = 'chip ' + (on ? c : ''); x.setAttribute('aria-pressed', on); x.style.border = '1px solid ' + (on ? 'transparent' : 'var(--linea,#e2d8c6)'); x.style.fontWeight = on ? '700' : ''; }); });
+  const guardar = async revisado => {
+    const rub = { secciones: sec, notas: $('#vd-not').value, visita: $('#vd-fv').value };
+    if (cfg && cfg.demo) { p.rub = rub; if (revisado === true) p.estado = 'revisado'; if (revisado === false) p.estado = 'enviado'; aviso('Guardado (demostración).', 'ok'); return vDistancia(); }
+    const x = await conCarga(() => api('vdRevisar', { id: p.id, rub, revisado })); if (x) { VDD = x.vd; aviso(revisado === true ? 'Revisión guardada y marcada como revisada.' : 'Revisión guardada.', 'ok'); vDistancia(); } };
+  $('#vd-gu').onclick = () => guardar(undefined);
+  if ($('#vd-rv')) $('#vd-rv').onclick = () => guardar(true);
+  if ($('#vd-nr')) $('#vd-nr').onclick = () => guardar(false);
+  $('#vd-guion').onclick = () => {
+    const nv = v => (VD_NIV.find(n => n[0] === v) || [])[1];
+    const fort = VD_SEC.filter(([k]) => sec[k] === 'logrado').map(s => s[1]), proc = VD_SEC.filter(([k]) => sec[k] === 'proceso').map(s => s[1]), aco = VD_SEC.filter(([k]) => sec[k] === 'acomp').map(s => s[1]);
+    const t = [`Retroalimentación de la visita a distancia · ${p.nombre}`, `${p.escuela} · ${multi ? 'Multigrado ' + ch('grados').join(', ') : (f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}`, '',
+      '1. Reconocer', f('ini2') ? `· Su logro: «${f('ini2')}»` : '· Agradecer el tiempo y el trabajo compartido.', f('ini1') ? `· Lo que disfruta: «${f('ini1')}»` : '', fort.length ? '· Fortalezas: ' + fort.join(', ') + '.' : '', '',
+      '2. Dialogar', proc.length ? '· En proceso: ' + proc.join(', ') + '.' : '', aco.length ? '· Requiere acompañamiento: ' + aco.join(', ') + '.' : '', f('c2') ? `· Lo que le resultó retador: «${f('c2')}»` : '', '',
+      '3. Acordar', ch('acomp').length ? '· Pidió acompañamiento en: ' + ch('acomp').join(', ') + (ch('forma').length ? ' (de preferencia: ' + ch('forma').join(', ').toLowerCase() + ')' : '') + '.' : '', ch('ddif').length ? '· Trabajo a distancia: ' + ch('ddif').join(', ').toLowerCase() + '.' : '', ch('ppie3').filter(x => x !== 'Nada por ahora').length ? '· PPIE: ' + ch('ppie3').filter(x => x !== 'Nada por ahora').join(', ').toLowerCase() + '.' : '', '',
+      $('#vd-not').value ? 'Notas:\n' + $('#vd-not').value : ''].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
+    modal('Guion de retroalimentación', `<p class="peq mudo" style="margin-top:0">Un apoyo para la visita presencial: reconocer, dialogar y acordar. Puede copiarlo y ajustarlo.</p><textarea id="vd-gt" style="min-height:320px;width:100%">${esc(t)}</textarea>`, '<button class="boton sec" id="vd-gc">Cerrar</button><button class="boton" id="vd-gp">Copiar</button>');
+    $('#vd-gc').onclick = cerrarModal; $('#vd-gp').onclick = () => copiar($('#vd-gt').value, 'Guion copiado');
+  };
+}
 function vLluvias() {
   if (esDirector()) return vLluviasDir();
   if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
