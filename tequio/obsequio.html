@@ -167,6 +167,7 @@ function informe() { const F = filasInforme(), G = {}; F.forEach(f => (G[f.p.esc
   const ab = F.filter(f => f.bien).length, con = F.filter(f => f.total).length, nada = F.filter(f => !f.bien && !f.total).length;
   return `<div class="kpis"><div class="kpi"><b>${ab}</b><span>abrieron su regalo de bienvenida (de ${F.length})</span></div><div class="kpi"><b>${con}</b><span>ya tienen al menos un número</span></div>
     <div class="kpi"><b>${vivos().length}</b><span>números generados en total</span></div><div class="kpi"><b>${nada}</b><span>aún no abren nada</span></div></div>
+   ${D.primero ? `<div class="aviso">🏆 <b>Primera persona en abrir el regalito del día 1:</b> ${esc(D.primero.nombre)} (${esc(D.primero.escuela)}), ${esc(hora(D.primero.f))}. Se ganó un boleto extra.</div>` : ''}
    <div class="card"><div class="fila" style="justify-content:space-between"><h3>Avance por persona</h3><div class="fila"><button class="btn s" id="infAct">Actualizar</button><button class="btn s p" id="infImp">Imprimir o guardar en PDF</button></div></div>
     <p class="small muted">Por acuerdo de directores, quien no genere boletos no participa: no se le asigna ningún número.</p>
     ${orden.map(e => { const L = G[e].sort((a, b) => a.p.nombre.replace(/^(Mtr[oa]|C)\.\s*/, '').localeCompare(b.p.nombre.replace(/^(Mtr[oa]|C)\.\s*/, ''), 'es')), ab2 = L.filter(f => f.bien).length, c2 = L.filter(f => f.total).length;

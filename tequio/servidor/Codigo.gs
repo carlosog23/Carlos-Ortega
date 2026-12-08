@@ -7595,14 +7595,18 @@ const OBS_PUBLICAS = {
     else { const a = obsAbiertos_(p, mios).find(x => x.dia === String(d.dia || ''));
       if (!a) throw new Error('Este regalito ya no está disponible. Revise la pista del día.');
       if (String(d.v || '') !== a.v) throw new Error('Este no es el escondite del día. Siga buscando.'); dia = a.dia; }
+    /* Premio: la primera persona que abre el regalito del día 1 en la app se gana un boleto extra */
+    const primero = dia === OBS_DIAS[0].d && !obsProp_('obsPrimero', null) && !obsVivos_().some(x => x.dia === dia);
     const b = obsCrear_(p, dia, d.num, 'app', '');
-    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b) }); }
+    if (primero) { obsPropPon_('obsPrimero', { id: p.id, nombre: p.nombre, escuela: p.escuela, f: ahora_() }); const ex = obsExtras_(); ex[p.id] = (parseInt(ex[p.id], 10) || 0) + 1; obsPropPon_('obsExtras', ex);
+      bitacora_('obsequio', p.id, [], 'Obsequio navideño', p.nombre + ' fue la primera persona en abrir el regalito del día 1 y se ganó un boleto extra'); }
+    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b), premio: primero }); }
 };
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
   const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_(), bien = obsProp_('obsBien', {});
-  return { bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+  return { primero: obsProp_('obsPrimero', null), bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }

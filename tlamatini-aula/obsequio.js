@@ -24,7 +24,8 @@ async function obsPost(accion, d) {
   if (accion === "obsTomar") { const n = parseInt(d.num, 10); if (E.ocupados.includes(n)) throw new Error("El " + obsN(n) + " ya está ocupado. Escoja otro.");
     if (d.extra && !E.extras) throw new Error("No tiene boletos adicionales por escoger.");
     const b = { folio: "ZE050-R-" + ("0000" + (E.ocupados.length + 1)).slice(-4), num: obsN(n), nombre: E.perfil.nombre, escuela: E.perfil.escuela, cct: E.perfil.cct, dia: d.extra ? "extra" : d.dia, creado: new Date().toISOString() };
-    E.ocupados.push(n); E.mios.push(b); if (d.extra) E.extras--; E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b }); }
+    const premio = !d.extra && b.dia === OBS_DIAS[0] && !E.primero; if (premio) { E.primero = 1; E.extras = (E.extras || 0) + 1; }
+    E.ocupados.push(n); E.mios.push(b); if (d.extra) E.extras--; if (premio) { E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b, premio: true }); } E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b }); }
   E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return E; }
 const OBS_VDEMO = ["dinamicas", "libros", "mjCalendario", "estudio", "herramientasT", "ajustes"], OBS_HASTA_D = ["2026-12-14", "2026-12-14", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
 function obsRegalosDemo(E) { const k = hoy(); return OBS_DIAS.map((d, i) => { const b = E.mios.find(m => m.dia === d), h = OBS_HASTA_D[i];
@@ -135,7 +136,8 @@ ENLAZAR.obsTablero = () => { obsCargar(true);
       v.querySelector("#obsNo").onclick = cerrarDlg;
       v.querySelector("#obsSi").onclick = async () => { const bt = v.querySelector("#obsSi"); bt.disabled = true; bt.textContent = "Apartando…";
         try { const r = await obsPost("obsTomar", S.extra ? { extra: true, num: n } : { dia: S.dia, v: S.ev, num: n }); OBS = Object.assign(r, { f: Date.now() }); delete OBS.nuevo; localStorage.setItem(OBS_CLAVE, JSON.stringify(OBS));
-          cerrarDlg(); ir("obsBoletos", { nuevo: r.nuevo && r.nuevo.folio }, true); }
+          cerrarDlg(); ir("obsBoletos", { nuevo: r.nuevo && r.nuevo.folio }, true);
+          if (r.premio) setTimeout(() => dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏆</div><h3>¡Te ganaste un boleto extra!</h3><p>Fue la <b>primera persona de toda la zona</b> en abrir el regalito del día 1. Como premio, tiene un boleto más para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto extra</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }), 700); }
         catch (e) { cerrarDlg(); toast(esc(e.message || e), 4200); if (/ocupado/.test(e.message)) { OBS_CARGA = 0; await obsCargar(true); re(); } } }; }); };
   $("#obsBus").oninput = e => { const n = parseInt(e.target.value, 10); const b = n && $(`#obsTab button[data-n="${n}"]`); if (b) { b.scrollIntoView({ block: "center", behavior: "smooth" }); b.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], 700); } }; };
 
