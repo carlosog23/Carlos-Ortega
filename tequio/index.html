@@ -4207,7 +4207,7 @@ async function vdDirPintar() {
   $('#vd-dir').innerHTML = `<div class="tarjeta pad" style="margin-bottom:14px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="font-size:19px;margin:0;flex:1;min-width:220px">Visita a distancia</h2><span class="peq mudo">Fecha límite: ${esc(fechaLarga(VDE.limite))}</span></div>
     <p class="peq" style="margin:6px 0 10px">Cada docente frente a grupo comparte con la Supervisión cómo trabaja con su grupo. Aquí puede ver quién ya envió para acompañar a quienes les falta. El contenido solo lo revisa la Supervisión.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip ok">${env.length} de ${L.length} enviaron</span><span class="chip aviso">${proc.length} en proceso</span><span class="chip ${sin.length ? 'mal' : ''}">${sin.length} sin iniciar</span></div>
-    ${L.slice().sort((a, b) => orden[a.estado] - orden[b.estado] || String(a.nombre).localeCompare(String(b.nombre), 'es')).map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">${esc(p.grupo || '')}${p.limite && p.limite !== VDE.limite ? ' · hasta el ' + esc(fechaLarga(p.limite)) : ''}</span></div><span class="chip ${txt[p.estado][1]}">${txt[p.estado][0]}${p.enviado && (p.estado === 'enviado' || p.estado === 'revisado') ? ' · ' + esc(fechaHora(p.enviado)) : ''}</span>${p.estado === 'proceso' ? vdBarra(p.avance || 0) : ''}</div>`).join('')}</div>`;
+    ${L.slice().sort(vdPorGrupo).map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">${esc(p.grupo || '')}${p.limite && p.limite !== VDE.limite ? ' · hasta el ' + esc(fechaLarga(p.limite)) : ''}</span></div><span class="chip ${txt[p.estado][1]}">${txt[p.estado][0]}${p.enviado && (p.estado === 'enviado' || p.estado === 'revisado') ? ' · ' + esc(fechaHora(p.enviado)) : ''}</span>${p.estado === 'proceso' ? vdBarra(p.avance || 0) : ''}</div>`).join('')}</div>`;
 }
 
 /* =========================================================
@@ -7403,6 +7403,14 @@ const VD_EST = { sin: ['Sin iniciar', ''], proceso: ['En proceso', 'aviso'], env
 const VD_SEC_DIR = [['lectura', 'Lectura de la realidad'], ['pmc', 'PMC'], ['analitico', 'Programa analítico'], ['guia', 'Guía operativa firmada'], ['ppie', 'PPIE firmado'], ['comite', 'Comité de evaluación y seguimiento'], ['cte', 'Seguimiento del CTE'], ['cps', 'Consejo de Participación Escolar'], ['ambiente', 'Ambiente laboral'], ['distancia', 'Atención a distancia']];
 const vdSecDe = p => p.tipo === 'director' ? VD_SEC_DIR : VD_SEC;
 const vdTot = p => p.tipo === 'director' ? 13 : 10;
+/* Orden por grado y grupo (1.° A, 1.° B, 2.° A…); multigrado y sin grupo al final. Si el docente corrigió su grado y grupo en la visita, se usa ese. */
+function vdGrupoClave(p) {
+  const f = (p.resp && p.resp.f) || {}, ch = (p.resp && p.resp.ch) || {};
+  if ((ch.tipo || [])[0] === 'Multigrado') { const g = (ch.grados || []).map(x => parseInt(x, 10)).filter(Boolean).sort(); return [g.length ? g[0] + 0.5 : 8, String(f.grupo || '').trim().toUpperCase()]; }
+  const t = f.grado ? String(f.grado) + ' ' + String(f.grupo || '') : String(p.grupo || ''), m = t.match(/(\d)\s*[.°º]*\s*°?\s*([A-Za-zÑñ]?)/);
+  return m ? [+m[1], m[2].toUpperCase()] : [9, t.trim().toUpperCase()];
+}
+const vdPorGrupo = (a, b) => { const x = vdGrupoClave(a), y = vdGrupoClave(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'es') || String(a.nombre).localeCompare(String(b.nombre), 'es'); };
 const vdAl = (p, k) => String(p.alerta || '').split(' ').includes(k);
 const VD_SEC = [['lectura', 'Lectura de la realidad'], ['analitico', 'Programa analítico'], ['pmc', 'PMC'], ['planeaciones', 'Planeaciones'], ['evaluacion', 'Evaluación formativa'], ['alumnos', 'Trabajo de los alumnos'], ['distancia', 'Aprendizaje en casa']];
 const VD_NIV = [['logrado', 'Logrado', 'ok'], ['proceso', 'En proceso', 'aviso'], ['acomp', 'Requiere acompañamiento', 'terra']];
@@ -7447,6 +7455,7 @@ function vDistancia() {
   const vis = L.filter(p => (F === 'todos' ? p.estado !== 'noaplica' : p.estado === F) && (!E || p.cct === E));
   const escs = [...new Set(L.map(p => p.cct))].map(c => ({ cct: c, n: (L.find(p => p.cct === c) || {}).escuela })).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
   const porEsc = {}; vis.forEach(p => (porEsc[p.cct] = porEsc[p.cct] || []).push(p));
+  Object.values(porEsc).forEach(l => l.sort(vdPorGrupo));
   const filtros = [['todos', 'Todos', act.length], ['sin', 'Sin iniciar', cuenta('sin')], ['proceso', 'En proceso', cuenta('proceso')], ['enviado', 'Enviados', cuenta('enviado')], ['revisado', 'Revisados', cuenta('revisado')], ['noaplica', 'No le corresponde', L.length - act.length]];
   const tally = (k, base) => { const m = {}; base.forEach(p => vdCh(p, k).forEach(x => m[x] = (m[x] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
   const conResp = act.filter(p => p.estado === 'enviado' || p.estado === 'revisado' || p.avance > 0);
