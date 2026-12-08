@@ -570,6 +570,19 @@
       "creado": "2026-12-07T23:45:29.000Z",
       "gen": 1,
       "por": "generador"
+    },
+    {
+      "h": "68104ebd9f6f761f69ec7471dc15459fe4eedea67dfe945869f760ef708fdb5b",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. María Berenice Alcalá Hernández",
+      "escuela": "Primaria Niños Héroes · Zona 050",
+      "correo": "malcalah@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-08T00:26:06.908Z",
+      "gen": 1,
+      "por": "generador"
     }
   ],
   "tequio": "https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
