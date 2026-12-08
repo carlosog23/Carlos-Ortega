@@ -229,7 +229,8 @@ function archivos(k) {
     + (subiendo[k] || []).map(n => `<div class="file sub"><span>Subiendo «${esc(n)}»…</span></div>`).join('');
 }
 const caja = (k, t, d, btn) => `<div class="drop">${ICO_UP}<div style="flex:1 1 240px"><b>${t}</b><div class="small">${d}</div></div><button class="btn sec" data-up="${k}">${btn || 'Subir archivos'}</button></div>${archivos(k)}`;
-const limiteTxt = () => 'miércoles 16 de diciembre';
+const limiteTxt = () => { const d = new Date(LIMITE + 'T12:00:00'); if (isNaN(d)) return 'miércoles 16 de diciembre';
+  return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()] + (d.getFullYear() !== 2026 ? ' de ' + d.getFullYear() : ''); };
 
 function pasoHTML() {
   if (STEP === ULT()) return revisarHTML();
@@ -527,7 +528,7 @@ async function iniciar() {
   if (mt) { TOK = mt[1]; LS.set('tq-vd-tok', TOK); history.replaceState(null, '', location.pathname + location.search + (DEMO ? '#demo' : '')); }
   else TOK = LS.get('tq-vd-tok', '');
   if (DEMO) {
-    const md = (location.hash || '').match(/[#&]r=(docente|director)/); ponerTipo(md ? md[1] : 'docente'); ROLES = ['director', 'docente'];
+    const md = (location.hash || '').match(/[#&]r=(docente|director)/); ponerTipo(md ? md[1] : 'docente'); ROLES = ['director', 'docente']; LIMITE = '2027-01-15';
     const l = LS.get(LKEY(), null);
     if (l && l.R) { R = l.R; ARCH = l.ARCH || {}; VOLVIO = true; }
     else prellenar(DEMO_PERFIL());
@@ -542,7 +543,7 @@ async function cargar(rol) {
   let r;
   try { r = await api('vdMio', { rol }); }
   catch (e) { return error(e.red ? 'No hay conexión con el servidor. Revisa tu internet y vuelve a abrir tu enlace.' : e.message); }
-  PERFIL = r.perfil; LIMITE = r.limite || LIMITE; ROLES = r.roles || [PERFIL.tipo]; ponerTipo(PERFIL.tipo);
+  PERFIL = r.perfil; LIMITE = r.limite || (r.perfil && r.perfil.limite) || LIMITE; ROLES = r.roles || [PERFIL.tipo]; ponerTipo(PERFIL.tipo);
   R = { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = {}; ESTADO = ''; STEP = 0; ENVIADO = false; VOLVIO = false; subiendo = {};
   if (r.zona) $('#zona').textContent = 'Visita a distancia' + (TIPO === 'director' ? ' de la dirección' : '') + ' · Zona Escolar ' + r.zona;
   const l = LS.get(LKEY(), null);

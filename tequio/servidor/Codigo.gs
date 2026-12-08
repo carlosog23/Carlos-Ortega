@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 121;   // v121: Visita a distancia para directores (lectura de la realidad, PMC, programa analítico, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia, seguridad)
+const VERSION = 122;   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
+  // v121: v121: Visita a distancia para directores (lectura de la realidad, PMC, programa analítico, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia, seguridad)
   // v120: v120: Visita a distancia: cada docente frente a grupo sube con su enlace personal lo que pide la Supervisión; se revisa en Visitas → Visita a distancia (sin correos todavía)
   // v119: v119: los directores ven en Tequio (Agenda → Consultas) las consultas donde aparecen
   // v117: instrucciones precisas para el personal al activar el trabajo o las clases a distancia (van en el comunicado y en Tlamatini Aula)
@@ -7557,6 +7558,8 @@ const LL_PUBLICAS = {
    No participan: Educación Física, Inglés, USAER, ATP, subdirección ni personal de apoyo.
    Todavía NO se envían correos: la Supervisión copia el enlace de cada docente desde Tequio. */
 const VD_LIMITE = '2026-12-16';
+// v122: los encargados de despacho y quienes tienen las dos visitas (dirigen y tienen grupo) entregan hasta el 15 de enero, como docente y como director
+const VD_LIMITE_DOBLE = '2027-01-15';
 const VD_URL = 'https://carlosog23.github.io/Carlos-Ortega/tequio/visita/';
 const VD_CLAVES = /^(lectura|analitico|plan1|plan2|eval|dist|pmc|guia|ppie|comite|cte|cps|al\d{1,2})$/;
 const VD_SECCIONES = ['lectura', 'analitico', 'pmc', 'planeaciones', 'evaluacion', 'alumnos', 'distancia', 'guia', 'ppie', 'comite', 'cte', 'cps', 'ambiente'];
@@ -7575,6 +7578,9 @@ function vdParticipantes_() {
     const c = dir.find(r => r.cct === p.cct && (!p.turno || !r.turno || r.turno === p.turno)) || dir.find(r => r.cct === p.cct) || {};
     l.push({ id: tipo === 'director' ? t.id + '-d' : t.id, persona: t.id, tipo: tipo, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), cct: p.cct, escuela: String(c.escuela || p.cct), turno: p.turno || c.turno || '', grupo: String(p.grupo || ''),
       funcion: String(p.funcion || ''), celular: llCel_(t.celular), correo: String(t.correoInst || '').trim() }); }));
+  const n = {}; l.forEach(p => n[p.persona] = (n[p.persona] || 0) + 1);
+  const ed = {}; l.forEach(p => { if (/encargad/i.test(p.funcion)) ed[p.persona] = 1; });
+  l.forEach(p => { p.limite = n[p.persona] > 1 || ed[p.persona] ? VD_LIMITE_DOBLE : VD_LIMITE; });
   return l.sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
 /* d.rol elige cuál visita (si la persona tiene las dos); sin rol, primero la de la dirección */
 function vdQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('Este enlace no es válido o ya no está vigente. Pida el suyo a la Supervisión.');
@@ -7610,7 +7616,7 @@ function vdCarpeta_(o) {
   return carpetaPorNombre_(base, nom); }
 const VD_PUBLICAS = {
   vdMio: (d) => { const p = vdQuien_(d), o = buscar_('vdi', p.id);
-    return { perfil: p, roles: p.roles, registro: o ? vdPublico_(o) : null, limite: VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
+    return { perfil: p, roles: p.roles, registro: o ? vdPublico_(o) : null, limite: p.limite || VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
   vdGuardar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, false)) }),
   vdEnviar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, true)) }),
   // El archivo se sube a Drive sin bloqueo (tarda); el registro se guarda ya con el bloqueo
@@ -7665,7 +7671,7 @@ function vdNoAplica_(yo, d) {
 function vdEscuela_(cct) {
   const regs = leer_('vdi');
   return { vd: { limite: VD_LIMITE, hoy: hoy_(), lista: vdParticipantes_().filter(p => p.cct === cct && p.tipo === 'docente').map(p => { const o = regs.find(r => r.id === p.id);
-    return { id: p.id, nombre: p.nombre, grupo: p.grupo, turno: p.turno, estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, enviado: o ? o.enviado : '', actualizado: o ? o.actualizado : '' }; }).filter(p => p.estado !== 'noaplica') } }; }
+    return { id: p.id, nombre: p.nombre, grupo: p.grupo, turno: p.turno, limite: p.limite, estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, enviado: o ? o.enviado : '', actualizado: o ? o.actualizado : '' }; }).filter(p => p.estado !== 'noaplica') } }; }
 /* Enlace personal del docente para la visita (el mismo de Tlamatini). No se crea uno nuevo aquí ni se envía nada por correo. */
 function vdEnlace_(id) { const p = vdParticipantes_().find(q => q.id === id), x = p ? tlpDe_(p.persona) : null;
   if (!x || x.anulado || !x.tok) throw new Error('Esta persona aún no tiene enlace personal. Genérelo en Personal → «Enlaces de Tlamatini» y vuelva a intentar.');
