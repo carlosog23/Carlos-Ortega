@@ -14914,14 +14914,16 @@ async function recExcel(r, t) {
 /* ---------- Lista de actividades ---------- */
 function recLista(r) {
   const acts = recActs(), ab = acts.filter(a => a.datos.estado !== 'cerrada'), ce = acts.filter(a => a.datos.estado === 'cerrada');
-  const tabla = l => `<div class="fin-tabla-caja"><table class="fin-tabla"><thead><tr><th>Actividad</th><th class="d">Vendido</th><th class="d">Cobrado</th><th class="d">Nos deben</th><th class="d">Debemos</th><th class="d">Utilidad</th></tr></thead>
+  const tabla = l => `<div class="fin-tabla-caja"><table class="fin-tabla"><thead><tr><th>Actividad</th><th class="d">Vendido</th><th class="d">Cobrado</th><th class="d">Nos deben</th><th class="d">Debemos</th><th class="d">Utilidad</th>${esAdmin() ? '<th></th>' : ''}</tr></thead>
     <tbody>${l.map(a => { const c = recCuenta(a); return `<tr class="clic" data-ract="${a.id}"><td><b>${esc(a.datos.nombre)}</b><div class="ayuda">${esc(a.datos.proveedor || 'Sin proveedor')} · desde ${fechaCorta(a.fecha)}</div></td>
-      <td class="d">${finM(c.ventas)}</td><td class="d">${finM(c.cobrado)}</td><td class="d">${finM(c.nosDeben)}</td><td class="d">${finM(c.debemos)}</td><td class="d"><b>${finM(c.utilidad)}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+      <td class="d">${finM(c.ventas)}</td><td class="d">${finM(c.cobrado)}</td><td class="d">${finM(c.nosDeben)}</td><td class="d">${finM(c.debemos)}</td><td class="d"><b>${finM(c.utilidad)}</b></td>${esAdmin() ? `<td class="d"><button class="icono-btn" data-rldel="${a.id}" aria-label="Eliminar actividad" title="Eliminar actividad">${ico('i-x')}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
   $('#rec-cuerpo').innerHTML = `<div class="fin-botones"><button class="boton terra" id="rl-nueva">${ico('i-mas')}Nueva actividad</button></div>
   <div class="tarjeta"><div class="seccion-t">En curso (${ab.length})</div>${ab.length ? tabla(ab) : '<div class="vacio peq">No hay actividades en curso.</div>'}</div>
   ${ce.length ? `<div class="tarjeta"><div class="seccion-t">Cerradas · historial (${ce.length})</div>${tabla(ce)}</div>` : ''}`;
   $('#rl-nueva').onclick = () => recFormAct();
   recEnlazar(r);
+  // Solo la Supervisión: eliminar una actividad desde la lista (p. ej. una creada por error)
+  $$('[data-rldel]').forEach(b => b.onclick = e => { e.stopPropagation(); const a = recAct(b.dataset.rldel); if (a) recEliminar(a, 'la actividad «' + a.datos.nombre + '» (sus entregas, abonos y pagos dejan de contar en la contabilidad)'); });
 }
 
 /* ---------- Una actividad ---------- */
@@ -15014,7 +15016,7 @@ function recEditarEntrega(id) {
   const a = recAct(o.act); if (!a) return aviso('La actividad de esta entrega está eliminada.', 'mal');
   recFormPedido(a, o);
   const pie = $('#velo .modal-pie');
-  if (pie && !$('#rf-delent')) { pie.insertAdjacentHTML('afterbegin', '<button class="boton peligro" id="rf-delent" style="margin-right:auto">Eliminar entrega</button>'); $('#rf-delent').onclick = () => recEliminar(o, 'esta entrega de ' + finM(recTotal(o.datos.lineas, 'precio'))); }
+  if (pie && esAdmin() && !$('#rf-delent')) { pie.insertAdjacentHTML('afterbegin', '<button class="boton peligro" id="rf-delent" style="margin-right:auto">Eliminar entrega</button>'); $('#rf-delent').onclick = () => recEliminar(o, 'esta entrega de ' + finM(recTotal(o.datos.lineas, 'precio'))); }
 }
 // Nombre de una escuela o persona por su clave (aunque todavía no tenga entregas)
 function recNomClave(a, k) {
@@ -15075,14 +15077,14 @@ function recActDatos(r, a) {
     ${a.datos.obs ? `<p class="peq"><b>Notas:</b> ${esc(a.datos.obs)}</p>` : ''}${finHistorial(a)}
     <div class="fin-botones" style="margin:14px 0 0"><button class="boton terra" id="rd-ed">${ico('i-lapiz')}Editar actividad y productos</button>
       <button class="boton sec" id="rd-est">${a.datos.estado === 'cerrada' ? 'Reabrir actividad' : 'Cerrar actividad'}</button>
-      <span style="flex:1"></span><button class="boton peligro" id="rd-del">Eliminar actividad</button></div></div>`;
+      ${esAdmin() ? '<span style="flex:1"></span><button class="boton peligro" id="rd-del">Eliminar actividad</button>' : ''}</div></div>`;
   $('#rd-ed').onclick = () => recFormAct(a);
   $('#rd-est').onclick = () => {
     const c = recCuenta(a), cerrar = a.datos.estado !== 'cerrada';
     if (cerrar && (c.nosDeben > 0 || c.debemos > 0) && !confirm('Todavía hay saldos pendientes (nos deben ' + finM(c.nosDeben) + ', debemos ' + finM(c.debemos) + '). ¿Cerrar de todos modos? Podrá reabrirla.')) return;
     recGuardar({ id: a.id, tipo: 'act', fecha: a.fecha, datos: Object.assign({}, a.datos, { estado: cerrar ? 'cerrada' : 'abierta' }) }, cerrar ? 'Actividad cerrada; queda en el historial.' : 'Actividad reabierta.');
   };
-  $('#rd-del').onclick = () => recEliminar(a, 'la actividad «' + a.datos.nombre + '» (sus pedidos, abonos y pagos dejan de contar en la contabilidad)', () => { r.act = ''; r.secc = 'acts'; });
+  if ($('#rd-del')) $('#rd-del').onclick = () => recEliminar(a, 'la actividad «' + a.datos.nombre + '» (sus pedidos, abonos y pagos dejan de contar en la contabilidad)', () => { r.act = ''; r.secc = 'acts'; });
 }
 
 /* ---------- Estado de cuenta de una escuela ---------- */
@@ -15101,7 +15103,7 @@ function recEstadoCuenta(a, key) {
     <table class="fin-tabla" style="margin-top:10px"><thead><tr><th>Fecha</th><th>Movimiento</th><th class="d">Cargo</th><th class="d">Abono</th><th class="d">Saldo</th><th></th></tr></thead>
     <tbody>${l.map(f => `<tr class="clic" data-rdet="${f.o.id}"><td>${fechaCorta(f.o.fecha)}</td><td>${f.o.tipo === 'pedido' ? 'Entrega: ' + esc((f.o.datos.lineas || []).filter(x => finN(x.cant)).map(x => finN(x.cant) + ' ' + x.nombre).join(', ')) : 'Abono' + (finN(f.o.datos.cajas) ? ' de ' + finN(f.o.datos.cajas) + ' caja' + (finN(f.o.datos.cajas) === 1 ? '' : 's') : '') + ' · folio ' + esc(f.o.datos.folio || '') + (recMulti(a) ? ' · ' + esc(recProdNom(a, recProdDe(a, f.o))) : '') + ' (' + esc(f.o.datos.forma || '') + ')'}</td>
       <td class="d">${f.x > 0 ? finM(f.x) : ''}</td><td class="d">${f.x < 0 ? finM(-f.x) : ''}</td><td class="d"><b>${finM(f.s)}</b></td><td><button class="boton sec chico" data-ecd="${f.o.id}">${ico('i-lapiz')}Editar</button></td></tr>`).join('')}</tbody></table>
-    <p class="peq mudo">Toque «Editar» para corregir cantidades, fecha o escuela. Para eliminar un registro, toque el renglón y elija «Eliminar».</p>`,
+    <p class="peq mudo">Toque «Editar» para corregir cantidades, fecha o escuela.${esAdmin() ? ' Para eliminar un registro, toque el renglón y elija «Eliminar».' : ' Si hay un registro de más, avise a la Supervisión: solo ella puede eliminarlo.'}</p>`,
     `<button class="boton sec" id="ec-pdf" style="margin-right:auto">Estado de cuenta (PDF)</button><button class="boton sec" id="ec-ped">Nuevo pedido</button><button class="boton terra" id="ec-ab">${ico('i-mas')}Registrar abono</button>`);
   $$('[data-rdet]', $('#velo')).forEach(b => b.onclick = () => recDetalle(b.dataset.rdet));
   $$('[data-ecd]', $('#velo')).forEach(b => b.onclick = e => { e.stopPropagation(); const o = (S.rec || []).find(x => x.id === b.dataset.ecd); if (!o) return; if (o.tipo === 'pedido') return recEditarEntrega(o.id); recFormAbono(a, o); });
@@ -15123,14 +15125,14 @@ function recDetalle(id) {
     <div class="peq mudo">${a ? esc(a.datos.nombre) + ' · ' : ''}${d.cat ? esc(d.cat) + ' · ' : ''}${d.forma ? esc(d.forma) + ' · ' : ''}${d.clase === 'traspaso' ? (d.direccion === 'retiro' ? 'Del banco a caja' : 'De caja al banco') : d.medio ? (d.medio === 'banco' ? 'Banco' : 'Caja') : ''}${d.ref ? ' · Ref. ' + esc(d.ref) : ''}</div>
     ${lins.length ? `<table class="fin-tabla" style="margin-top:10px"><tbody>${lins.map(l => `<tr><td>${finN(l.cant)} × ${esc(l.nombre)}</td><td class="d">${finM(l[o.tipo === 'compra' ? 'costo' : 'precio'])}</td><td class="d">${finM(finN(l.cant) * finN(l[o.tipo === 'compra' ? 'costo' : 'precio']))}</td></tr>`).join('')}</tbody></table>` : ''}
     ${d.obs ? `<p class="peq" style="margin-top:8px"><b>Observaciones:</b> ${esc(d.obs)}</p>` : ''}${finHistorial(o)}</div>`,
-    `<button class="boton peligro" id="rx-del" style="margin-right:auto">Eliminar</button>${o.tipo === 'abono' ? '<button class="boton sec" id="rx-rec">Recibo (PDF)</button>' : o.tipo === 'pedido' ? '<button class="boton sec" id="rx-rec">Recibo de entrega (PDF)</button>' : ''}<button class="boton terra" id="rx-ed">${ico('i-lapiz')}Editar</button>`);
+    `${esAdmin() ? '<button class="boton peligro" id="rx-del" style="margin-right:auto">Eliminar</button>' : ''}${o.tipo === 'abono' ? '<button class="boton sec" id="rx-rec">Recibo (PDF)</button>' : o.tipo === 'pedido' ? '<button class="boton sec" id="rx-rec">Recibo de entrega (PDF)</button>' : ''}<button class="boton terra" id="rx-ed">${ico('i-lapiz')}Editar</button>`);
   $('#rx-ed').onclick = () => {
     if (o.tipo === 'mov') return recFormMov(o);
     if (!a) return aviso('La actividad de este registro está eliminada.', 'mal');
     ({ pedido: recFormPedido, abono: recFormAbono, compra: recFormCompra, pago: recFormPago })[o.tipo](a, o);
   };
   if ($('#rx-rec')) $('#rx-rec').onclick = () => o.tipo === 'pedido' ? recReciboEntrega(o) : recRecibo(o);
-  $('#rx-del').onclick = () => recEliminar(o, 'este registro de ' + finM(monto));
+  if ($('#rx-del')) $('#rx-del').onclick = () => recEliminar(o, 'este registro de ' + finM(monto));
 }
 
 /* ---------- Guardar, eliminar, papelera ---------- */
@@ -15138,7 +15140,8 @@ function recGuardar(q, msg, despues) {
   return accion('recGuardar', q, r => { recRecibir(r.rec); recRedibujar(); aviso(msg || 'Guardado.', 'ok', 2500); if (despues) despues(r.rec); });
 }
 function recEliminar(o, que, antes) {
-  if (!confirm('¿Eliminar ' + que + '? ' + (esAdmin() ? 'Podrá restaurarlo desde «Eliminados».' : 'Si fue un error, la Supervisión puede restaurarlo.'))) return;
+  if (!esAdmin()) return aviso('Solo la Supervisión puede eliminar registros.', 'mal');
+  if (!confirm('¿Eliminar ' + que + '? Podrá restaurarlo desde «Eliminados».')) return;
   accion('recEliminar', { id: o.id }, r => { recRecibir(r.rec); if (antes) antes(); recRedibujar(); aviso('Registro eliminado.', 'ok', 2500); });
 }
 function recPapelera() {

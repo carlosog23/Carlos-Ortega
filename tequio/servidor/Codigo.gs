@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 125;   // v125: Visita a distancia: cada ATP ve solo las escuelas de las que es responsable, con el avance por escuela
+const VERSION = 126;   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
@@ -1782,8 +1782,9 @@ const ACCIONES_CPE_ = {
     guardar_('rec', o);
     return { rec: o };
   },
+  // Solo la Supervisión puede eliminar registros y actividades recaudatorias (los ATP capturan y editan)
   recEliminar: (yo, d) => {
-    soloMesa_(yo);
+    soloAdmin_(yo);
     const o = buscar_('rec', String(d.id || ''));
     if (!o) throw new Error('No se encontró el registro.');
     const laAct = buscar_('rec', o.tipo === 'act' ? o.id : String(o.act || ''));
