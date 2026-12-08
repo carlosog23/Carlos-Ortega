@@ -79,7 +79,10 @@ const obsEscondite = v => obsAplica() && OBS && ((OBS.regalos || []).find(a => a
 const OBS_BIEN = DEMO ? "obs-bien-demo" : "obs-bienvenida";
 const obsBien = () => { const f = localStorage.getItem(OBS_BIEN); if (!f || !OBS || !OBS.perfil) return null; const p = OBS.perfil, ella = /^Mtra\./.test(p.nombre), el = /^Mtro\./.test(p.nombre);
   return { bien: true, folio: "ZE050-BIENVENIDA", num: "", saludo: el ? "¡Bienvenido!" : ella ? "¡Bienvenida!" : "¡Bienvenido(a)!", nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: "bien", creado: f }; };
-function obsAbrirBienvenida() { const nuevo = !localStorage.getItem(OBS_BIEN); if (nuevo) localStorage.setItem(OBS_BIEN, new Date().toISOString());
+/* Avisa a la Supervisión (para su informe) que abrió el regalo; si no hay internet, se reintenta al volver a abrir la app */
+function obsBienAvisar() { if (DEMO || !localStorage.getItem(OBS_BIEN) || localStorage.getItem(OBS_BIEN + "-ok")) return;
+  aulaPost("obsBienvenida", {}).then(() => localStorage.setItem(OBS_BIEN + "-ok", "1")).catch(() => {}); }
+function obsAbrirBienvenida() { const nuevo = !localStorage.getItem(OBS_BIEN); if (nuevo) localStorage.setItem(OBS_BIEN, new Date().toISOString()); obsBienAvisar();
   const b = obsBien(); dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🎁</div><h3>${esc(b.saludo)}</h3>
    <p>Este es su <b>boleto de bienvenida</b> al Obsequio Navideño 2026. Así se verán sus boletos de la suerte.</p>
    <p class="small muted">Este boleto no tiene número ni participa en la tómbola. Sus números se obtienen al abrir los 6 regalitos sembrados en la app, del jueves 10 al jueves 17.</p>
@@ -89,7 +92,7 @@ function obsAbrirBienvenida() { const nuevo = !localStorage.getItem(OBS_BIEN); i
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
   const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
   const txt = k < OBS_DIAS[0] ? `Los <b>6 regalitos ya están sembrados</b> en distintos apartados de Tlamatini Aula, y cada uno se abre en su fecha, del <b>jueves 10 al jueves 17 de diciembre</b>. Las pistas le llegan por correo: búsquelos desde ya.`
-    : fin ? `Ya se cerró el registro de números. Quien no buscó su boleto participa con un número asignado automáticamente. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
+    : fin ? `Ya se cerró el registro de números. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
     : ab ? `<b>¡Hoy hay un regalito escondido${ab > 1 ? " (y le quedan días por recuperar)" : ""}!</b> Búsquelo en la app con la pista del día (está en el correo de las pistas) y escoja su número.`
     : sig ? `Ya tiene su número de hoy. El <b>${fLarga(sig)}</b> habrá otro regalito escondido: la pista está en su correo.` : `Ya juntó sus números de esta semana. La entrega es el <b>viernes 18 de diciembre</b>.`;
   return `<section class="card mt obs-card" id="obsCard"><img class="obs-tv" src="${OBS_TV}" alt="">
@@ -203,4 +206,4 @@ const OBS_VISTAS = ["dinamicas", "libros", "mjCalendario", "estudio", "herramien
 const _obsPintar = pintar;
 pintar = function () { _obsPintar.apply(this, arguments);
   try { if (S.v === "inicio") obsEnlazarInicio(); else if (OBS_VISTAS.includes(S.v)) { obsCargar(); obsEsconder(); } } catch (e) { console.error("Obsequio navideño", e); } };
-setTimeout(() => obsCargar(true), 1500);
+setTimeout(() => { obsCargar(true); if (obsAplica()) obsBienAvisar(); }, 1500);

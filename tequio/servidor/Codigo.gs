@@ -7586,6 +7586,8 @@ function obsCrear_(p, dia, num, tipo, por) {
   guardar_('obn', b); return b; }
 const OBS_PUBLICAS = {
   obsMio: (d) => obsEstado_(obsQuien_(d)),
+  // Regalo de bienvenida: solo se anota quién lo abrió y cuándo (no da número ni entra a la tómbola)
+  obsBienvenida: (d) => { const p = obsQuien_(d), B = obsProp_('obsBien', {}); if (!B[p.id]) { B[p.id] = ahora_(); obsPropPon_('obsBien', B); } return { bienvenida: B[p.id] }; },
   obsTomar: (d) => { const p = obsQuien_(d), mios = obsVivos_().filter(b => b.persona === p.id); let dia;
     if (d.extra) { if (hoy_() > OBS_CIERRE) throw new Error('Los boletos adicionales se escogían hasta el ' + fechaLarga_(OBS_CIERRE) + '.');
       if (!obsExtrasDe_(p.id, mios)) throw new Error('No tiene boletos adicionales por escoger.'); dia = 'extra'; }
@@ -7598,8 +7600,8 @@ const OBS_PUBLICAS = {
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
-  const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_();
-  return { excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
+  const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_(), bien = obsProp_('obsBien', {});
+  return { bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, entrega: OBS_ENTREGA, premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }
@@ -7613,7 +7615,8 @@ function obsAsignar_(yo, d) { const h = hoy_(); if (h > OBS_CIERRE) throw new Er
   return obsDatos_(); }
 const OBS_FILA_ = (cols, th) => '<tr>' + cols.map(c => '<' + (th ? 'th' : 'td') + ' style="border:1px solid #E4D8C3;padding:6px 8px;text-align:left' + (th ? ';background:#EEF3FA' : '') + '">' + c + '</' + (th ? 'th' : 'td') + '>').join('') + '</tr>';
 /* Al cerrar el registro: a quien no tiene ningún número se le asigna uno libre al azar (participa solo con ese) */
-function obsAutomaticos_(yo) { if (hoy_() <= OBS_CIERRE) throw new Error('Los números automáticos se asignan cuando cierra el registro, después del ' + fechaLarga_(OBS_CIERRE) + '.');
+function obsAutomaticos_(yo) { throw new Error('Por acuerdo de directores, a quien no genera boletos no se le asigna ningún número.');
+  if (hoy_() <= OBS_CIERRE) throw new Error('Los números automáticos se asignan cuando cierra el registro, después del ' + fechaLarga_(OBS_CIERRE) + '.');
   const vivos = obsVivos_(), con = {}, oc = {}; vivos.forEach(b => { con[b.persona] = 1; oc[+b.num] = 1; });
   const sin = obsParticipantes_().filter(p => !con[p.id]), tope = obsTope_(), libres = [];
   for (let n = 1; n <= tope; n++) if (!oc[n]) libres.push(n);
@@ -7657,7 +7660,7 @@ function obsPistasHtml_(nombre) { const MES = ['enero','febrero','marzo','abril'
     h2('Las pistas de los 6 días') +
     '<p style="margin-top:0">Guarde este correo. Los 6 regalitos ya están sembrados en la app, cada uno con un candado 🔒 que se abre en su fecha.</p>' +
     '<table style="border-collapse:collapse;width:100%;font-size:15px">' + filas + '</table>' +
-    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;margin-top:18px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17</b>, y se le registra el número que elija. Quien no busque su boleto participa con <b>un solo número</b>, que se le asigna automáticamente.</p>' +
+    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;margin-top:18px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17</b>, y se le registra el número que elija.</p>' +
     h2('Entrega: viernes 18 de diciembre') +
     '<p style="margin-top:0">En la Supervisión Escolar, con los directores como testigos. Se imprimen los números obtenidos y el número afortunado se saca de una tómbola. ¡Mucha suerte!</p>' +
     '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +

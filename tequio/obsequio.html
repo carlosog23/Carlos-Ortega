@@ -50,6 +50,7 @@ input,select{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;b
 .tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#EEF3FA;color:var(--indigo)}
 .tag.ok{background:var(--ok-f);color:var(--ok)}.tag.no{background:var(--mal-f);color:var(--mal)}.tag.am{background:var(--aviso-f);color:#8A5A08}
 .num{font:800 18px/1 'Source Sans 3',sans-serif;color:var(--rojo)}
+table.inf{font-size:14px}table.inf th{font-size:12px}table.inf td.n,table.inf th.n{text-align:center;white-space:nowrap}
 .anulado{opacity:.5;text-decoration:line-through}
 .aviso{background:var(--aviso-f);border-radius:12px;padding:10px 14px;margin-top:12px}
 .pista{white-space:pre-wrap;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;margin:8px 0;font-size:15px}
@@ -90,6 +91,8 @@ input,select{border:1px solid var(--borde);border-radius:10px;padding:7px 10px;b
   .com .fi{margin-top:6mm;text-align:center;break-inside:avoid}.com .fi .l{margin:10mm auto 1mm;width:70mm;border-top:1px solid #1E2A40}
   .com .anexo{break-before:page}.com .esc{break-inside:avoid;margin-bottom:3mm}.com .esc h3{font:700 11.5pt/1.2 'Source Sans 3',sans-serif;color:#1F3A6B;margin:3mm 0 1mm}
   .com .esc td.n{width:8mm;text-align:center}.com .esc td.v{width:22mm}
+  .com .kpis{display:flex;gap:3mm;margin:3mm 0}.com .kpi{flex:1;border:1px solid #E4D8C3;border-radius:3mm;padding:2mm 3mm}.com .kpi b{font-size:16pt;color:#1F3A6B;display:block}.com .kpi span{font-size:9pt}
+  .com .card{border:0;padding:0;margin:0}.com table.inf{font-size:8.5pt;border-collapse:collapse;width:100%}.com table.inf th,.com table.inf td{border:1px solid #D9C9AC;padding:.8mm 1.5mm}.com h3{break-after:avoid}.com .tag{padding:0 1mm}
 }
 </style>
 </head>
@@ -127,6 +130,7 @@ function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Ni�
     DM = { hoy: '2026-12-14', tope: 650, cierre: '2026-12-17', entrega: '2026-12-18', premio: 'Pantalla Insignia de 40" Full HD Smart Fire TV',
       dias: [['2026-12-10','2026-12-14','dinamicas','Dinámicas y juegos'],['2026-12-11','2026-12-14','libros','Libros de texto'],['2026-12-14','2026-12-14','mjCalendario','Calendario escolar'],['2026-12-15','2026-12-15','estudio','Mi actualización profesional'],['2026-12-16','2026-12-16','herramientasT','Herramientas de Tlami'],['2026-12-17','2026-12-17','ajustes','Ajustes y respaldo']].map(([d, hasta, v, n]) => ({ d, hasta, v, n })),
       personas: nom.map((n, i) => ({ id: 'p' + i, nombre: (i % 5 === 4 ? 'C. ' : i % 2 ? 'Mtro. ' : 'Mtra. ') + n, cct: cct0[i % 4], escuela: esc0[i % 4], funcion: i % 5 === 4 ? 'Intendente' : 'Docente', apoyo: i % 5 === 4, extras: i === 2 ? 1 : 0, docs: (i * 37) % 120, diasUso: (i * 7) % 30 })), boletos: [] };
+    DM.bienvenida = {}; DM.personas.forEach((p, i) => { if (i % 3) DM.bienvenida[p.id] = '2026-12-0' + (7 + i % 2) + 'T1' + (i % 9) + ':2' + (i % 6) + ':00'; });
     let f = 1; DM.personas.forEach((p, i) => ['2026-12-10', '2026-12-11', '2026-12-14'].slice(0, i % 4).forEach(dd => DM.boletos.push({ folio: 'ZE050-R-' + ('000' + f).slice(-4), num: n3((f++ * 97) % 650 + 1), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: dd, tipo: 'app', estado: '', creado: dd + 'T08:00:00', por: '' }))); }
   if (accion === 'obsAsignar') { const p = DM.personas.find(x => x.id === d.persona); if (DM.boletos.some(b => +b.num === +d.num && b.estado !== 'anulado')) throw new Error('El ' + n3(d.num) + ' ya está ocupado. Escoja otro.');
     DM.boletos.push({ folio: 'ZE050-R-' + ('000' + (DM.boletos.length + 1)).slice(-4), num: n3(d.num), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: d.dia, tipo: 'supervision', estado: '', creado: DM.hoy + 'T09:00:00', por: 'Supervisión (demo)' }); }
@@ -138,6 +142,7 @@ function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Ni�
     DM.personas.filter(p => !con.has(p.id)).forEach(p => { let n; do { n = 1 + Math.floor(Math.random() * DM.tope); } while (oc.has(n)); oc.add(n); k++;
       DM.boletos.push({ folio: 'ZE050-R-' + ('000' + (DM.boletos.length + 1)).slice(-4), num: n3(n), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: 'auto', tipo: 'automatico', estado: '', creado: DM.hoy + 'T09:00:00', por: 'Supervisión (demo)' }); });
     return Object.assign(JSON.parse(JSON.stringify(DM)), { automaticos: k }); }
+  if (accion === 'obsEnviarPistas') { DM.pistasA = {}; DM.personas.forEach(p => DM.pistasA[p.id] = DM.hoy); }
   if (accion === 'obsEnviarPistas') { DM.pistas = DM.personas.length; return { enviados: DM.personas.length, sinCorreo: ['C. Rosa Vega (Belisario Domínguez)'], pendientes: 0 }; }
   if (accion === 'obsEnviarListas') return { envios: [{ escuela: 'Belisario Domínguez', n: 3, enviado: true }, { escuela: 'Niños Héroes', n: 3, enviado: true }] };
   return JSON.parse(JSON.stringify(DM)); }
@@ -148,10 +153,31 @@ const vivos = () => D.boletos.filter(b => b.estado !== 'anulado');
 const deP = id => vivos().filter(b => b.persona === id);
 async function cargar() { try { D = await api('obsDatos'); pintar(); } catch (e) { $('#app').innerHTML = `<div class="card"><h3>No se pudo abrir</h3><p>${esc(e.message)}</p><p class="small muted">Si el servidor aún no tiene el Obsequio navideño, espere unos minutos a que se actualice y vuelva a abrir esta página.</p></div>`; } }
 function pintar() { const T = { resumen: resumen, personal: personal, boletos: boletos, pistas: pistas, imprimir: imprimir };
+  T.informe = informe;
   $('#app').innerHTML = `${DEMO ? '<div class="aviso"><b>Demostración</b> con datos ficticios: nada se guarda.</div>' : ''}
-   <nav class="tabs">${[['resumen', 'Resumen'], ['personal', 'Personal'], ['boletos', 'Números'], ['pistas', 'Pistas del día'], ['imprimir', 'Tómbola e impresión']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${t}</button>`).join('')}</nav>${T[TAB]()}`;
+   <nav class="tabs">${[['resumen', 'Resumen'], ['informe', 'Informe'], ['personal', 'Personal'], ['boletos', 'Números'], ['pistas', 'Pistas del día'], ['imprimir', 'Tómbola e impresión']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${t}</button>`).join('')}</nav>${T[TAB]()}`;
   $$('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; pintar(); }); (ENL[TAB] || (() => {}))(); }
 const ENL = {};
+/* Informe: quién abrió su regalo de bienvenida y quién va generando boletos, por escuela */
+const hora = t => { if (!t) return ''; const d = new Date(t); return isNaN(d) ? String(t).slice(0, 10) : d.getDate() + ' ' + MES[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function filasInforme() { const B = D.bienvenida || {}, P = D.pistasA || {};
+  return D.personas.map(p => { const bs = deP(p.id); return { p, bien: B[p.id] || '', correo: P[p.id] || '', dias: D.dias.map(x => (bs.find(b => b.dia === x.d) || {}).num || ''), extra: bs.filter(b => b.dia === 'extra').map(b => b.num), total: bs.length }; }); }
+function informe() { const F = filasInforme(), G = {}; F.forEach(f => (G[f.p.escuela] = G[f.p.escuela] || []).push(f));
+  const orden = Object.keys(G).sort((a, b) => (/Supervisi/.test(a) ? 1 : 0) - (/Supervisi/.test(b) ? 1 : 0) || a.localeCompare(b, 'es'));
+  const ab = F.filter(f => f.bien).length, con = F.filter(f => f.total).length, nada = F.filter(f => !f.bien && !f.total).length;
+  return `<div class="kpis"><div class="kpi"><b>${ab}</b><span>abrieron su regalo de bienvenida (de ${F.length})</span></div><div class="kpi"><b>${con}</b><span>ya tienen al menos un número</span></div>
+    <div class="kpi"><b>${vivos().length}</b><span>números generados en total</span></div><div class="kpi"><b>${nada}</b><span>aún no abren nada</span></div></div>
+   <div class="card"><div class="fila" style="justify-content:space-between"><h3>Avance por persona</h3><div class="fila"><button class="btn s" id="infAct">Actualizar</button><button class="btn s p" id="infImp">Imprimir o guardar en PDF</button></div></div>
+    <p class="small muted">Por acuerdo de directores, quien no genere boletos no participa: no se le asigna ningún número.</p>
+    ${orden.map(e => { const L = G[e].sort((a, b) => a.p.nombre.replace(/^(Mtr[oa]|C)\.\s*/, '').localeCompare(b.p.nombre.replace(/^(Mtr[oa]|C)\.\s*/, ''), 'es')), ab2 = L.filter(f => f.bien).length, c2 = L.filter(f => f.total).length;
+      return `<h3 class="mt" style="font-size:16px">${esc(e)} <span class="small muted" style="font-weight:400">· ${L.length} personas · ${ab2} abrieron su regalo · ${c2} con número</span></h3>
+      <div style="overflow:auto"><table class="inf"><thead><tr><th>Nombre</th><th class="n">Regalo de bienvenida</th>${D.dias.map((x, i) => `<th class="n">Día ${i + 1}<br><small>${fC(x.d)}</small></th>`).join('')}<th class="n">Adic.</th><th class="n">Total</th></tr></thead><tbody>
+      ${L.map(f => `<tr><td>${esc(f.p.nombre)}</td><td class="n">${f.bien ? `<span class="tag ok">✓</span> <small class="muted">${esc(hora(f.bien))}</small>` : '<span class="muted">—</span>'}</td>${f.dias.map(n => `<td class="n">${n ? `<span class="num" style="font-size:15px">${esc(n)}</span>` : '<span class="muted">·</span>'}</td>`).join('')}<td class="n">${f.extra.length ? esc(f.extra.join(', ')) : ''}</td><td class="n"><b>${f.total}</b></td></tr>`).join('')}</tbody></table></div>`; }).join('')}
+    <p class="small muted mt">Se actualiza cada vez que abre esta pestaña. Hoy: ${esc(fL(D.hoy))}.</p></div>`; }
+ENL.informe = () => { $('#infAct').onclick = async () => { $('#infAct').textContent = 'Actualizando…'; try { D = await api('obsDatos'); pintar(); toast('Informe actualizado.'); } catch (e) { toast(esc(e.message), 4000); } };
+  $('#infImp').onclick = () => { const h = $('#app').innerHTML; const ini = h.indexOf('<div class="kpis">');
+    $('#imprimir').innerHTML = `<div class="com"><div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Obsequio Navideño 2026 · Informe de participación</b><small>Supervisión Escolar Zona 050 · al ${esc(fL(D.hoy))}, ${new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</small></div></div>${h.slice(ini).replace(/<button[^>]*>[^<]*<\/button>/g, '')}</div>`;
+    setTimeout(() => window.print(), 400); }; };
 
 function resumen() { const ps = D.personas, vb = vivos(), con = ps.filter(p => deP(p.id).length).length, porDia = D.dias.map(x => [fC(x.d) + ' · ' + x.n, vb.filter(b => b.dia === x.d).length]), ex = vb.filter(b => b.dia === 'extra').length;
   const porEsc = {}; ps.forEach(p => { const e = porEsc[p.escuela] = porEsc[p.escuela] || { n: 0, con: 0, b: 0 }; e.n++; const k = deP(p.id).length; if (k) e.con++; e.b += k; });
@@ -239,19 +265,13 @@ ENL.pistas = () => { $('#envPis').onclick = () => dlg(`<h3>¿Enviar la invitaci�
   $$('[data-cp]').forEach(b => b.onclick = async () => { const t = pistaTxt(D.dias[+b.dataset.cp], +b.dataset.cp);
   try { await navigator.clipboard.writeText(t); toast('Pista copiada. Péguela en WhatsApp.'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } }); };
 
-function imprimir() { const n = vivos().length, sin = D.personas.filter(p => !deP(p.id).length).length, cerrado = D.hoy > D.cierre;
-  return `<div class="card"><h3>Números automáticos</h3><p>Quien no buscó su boleto participa solo con <b>1 número</b>, que se le asigna al azar cuando cierra el registro (después del ${fL(D.cierre)}).</p>
-   <p><b>${sin}</b> ${sin === 1 ? 'persona no tiene' : 'personas no tienen'} ningún número.</p>
-   <div class="fila"><button class="btn p" id="auto" ${cerrado && sin ? '' : 'disabled'}>Asignar número automático a ${sin === 1 ? 'esa persona' : 'esas personas'}</button></div>
-   ${cerrado ? '' : '<p class="small muted">El botón se activa el viernes 18, ya cerrado el registro. Al imprimir las fichas ese día, se asignan solos primero.</p>'}</div>
-  <div class="card"><h3>Hoja de números para la tómbola</h3><p>Se imprimen <b>solo los ${n} números generados</b>, 20 por hoja carta (${Math.ceil(n / 20)} ${Math.ceil(n / 20) === 1 ? 'hoja' : 'hojas'}). Cada ficha lleva el número, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
+function imprimir() { const n = vivos().length;
+  return `<div class="card"><h3>Hoja de números para la tómbola</h3><p>Se imprimen <b>solo los ${n} números generados</b>, 20 por hoja carta (${Math.ceil(n / 20)} ${Math.ceil(n / 20) === 1 ? 'hoja' : 'hojas'}). Cada ficha lleva el número, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
    <div class="fila"><button class="btn p" id="impT" ${n ? '' : 'disabled'}>Imprimir fichas de la tómbola</button><button class="btn" id="impL">Imprimir listado por escuela</button></div>
    <p class="small muted">Imprima el viernes 18 por la mañana, ya cerrado el registro (jueves 17), para que salgan todos los números. El listado por escuela sirve para que los directores, como testigos, revisen los números de su personal.</p></div>`; }
 const qrImg = t => { const d = document.createElement('div'); new QRCode(d, { text: t, width: 220, height: 220, colorDark: '#13244A', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); const c = d.querySelector('canvas'); return c ? c.toDataURL('image/png') : ''; };
-async function autoAsignar() { const r = await api('obsAutomaticos'); D = r; toast(r.automaticos ? `Se asignaron ${r.automaticos} número(s) automático(s).` : 'Todas las personas ya tienen número.'); }
 ENL.imprimir = () => {
-  $('#auto').onclick = async () => { const b = $('#auto'); b.disabled = true; b.textContent = 'Asignando…'; try { await autoAsignar(); } catch (e) { toast(esc(e.message), 4500); } pintar(); };
-  $('#impT').onclick = async () => { if (D.hoy > D.cierre && D.personas.some(p => !deP(p.id).length)) { try { await autoAsignar(); } catch (e) { return toast(esc(e.message), 4500); } } const L = vivos().slice().sort((a, b) => a.num.localeCompare(b.num)), H = [];
+  $('#impT').onclick = async () => { const L = vivos().slice().sort((a, b) => a.num.localeCompare(b.num)), H = [];
     for (let i = 0; i < L.length; i += 20) H.push(`<div class="hoja">${L.slice(i, i + 20).map(b => `<div class="ficha"><div class="t">Obsequio Navideño 2026 · Zona 050</div><div class="nu">${esc(b.num)}</div><img src="${qrImg(qrTxt(b))}" alt=""><div class="fo">${esc(b.folio)}</div></div>`).join('')}</div>`);
     $('#imprimir').innerHTML = H.join(''); pintar(); setTimeout(() => window.print(), 300); };
   $('#impL').onclick = () => { const G = {}; D.personas.forEach(p => (G[p.escuela] = G[p.escuela] || []).push(p));
@@ -283,7 +303,6 @@ function comunicado() { const G = {};
    <li>Quien lo encuentra escoge su número de la suerte en un tablero del 001 al ${n3(D.tope)}. En el tablero solo se ve qué números están ocupados, no de quién son.</li>
    <li>El número queda en «Mis boletos», con su folio y un código QR. Se puede guardar como imagen o compartir.</li></ol>
   <p class="nota">Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17 de diciembre</b>. La Supervisión le registra el número que elija.</p>
-  <p class="nota">Quien no busque su boleto <b>participa con un solo número</b>, que la Supervisión le asigna automáticamente al cerrar el registro.</p>
   <p>La Supervisión también podrá dar boletos adicionales a quienes más aprovechen Tlamatini Aula. La cantidad y el criterio se informarán más adelante.</p>
   <h2>Entrega: viernes 18 de diciembre</h2>
   <p>La entrega será el <b>viernes 18 de diciembre de 2026 en la Supervisión Escolar</b>, en Camalú, con los directores como testigos. La hora se confirmará por WhatsApp.</p>
