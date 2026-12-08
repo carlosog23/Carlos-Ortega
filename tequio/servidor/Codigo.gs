@@ -7566,10 +7566,15 @@ function obsAbiertos_(p, mios) { const h = hoy_();
   return OBS_DIAS.filter(x => h >= x.d && h <= x.hasta && !mios.some(b => b.dia === x.d)).map(x => ({ dia: x.d, v: x.v, hasta: x.hasta })); }
 function obsExtrasDe_(id, mios) { return Math.max(0, (parseInt(obsExtras_()[id], 10) || 0) - mios.filter(b => b.dia === 'extra').length); }
 function obsPublico_(b) { return { folio: b.id, num: b.num, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, creado: b.creado }; }
+/* Los 6 regalitos ya sembrados en su apartado: se ven desde antes, pero cada uno se abre hasta su fecha.
+   estado: pronto (aún no es su día) | abierto (hoy se puede tomar) | tomado (ya tiene ese número) | cerrado (ya pasó) */
+function obsRegalos_(mios) { const h = hoy_();
+  return OBS_DIAS.map(x => { const b = mios.find(m => m.dia === x.d);
+    return { dia: x.d, v: x.v, hasta: x.hasta, estado: b ? 'tomado' : h < x.d ? 'pronto' : h <= x.hasta ? 'abierto' : 'cerrado', num: b ? b.num : '' }; }); }
 function obsEstado_(p) { const todos = obsVivos_(), mios = todos.filter(b => b.persona === p.id), h = hoy_();
   return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA,
     ocupados: todos.map(b => +b.num), mios: mios.map(obsPublico_).sort((a, b) => String(a.creado).localeCompare(String(b.creado))),
-    abiertos: obsAbiertos_(p, mios), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
+    abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
 /* Aparta el número: valida el día, que esté libre y que la persona no tenga ya el de ese día */
 function obsCrear_(p, dia, num, tipo, por) {
   const tope = obsTope_(); num = parseInt(num, 10);
