@@ -4160,6 +4160,7 @@ const CORREO_INSTITUCIONAL = Z().correoInstitucional;
  * Propiedades del script (nunca en el repositorio):
  *   RELEVOS      = URLs /exec de los relevos, separadas por coma, en el orden en que se usan
  *   RELEVO_CLAVE = la misma clave secreta que la propiedad CLAVE de cada relevo
+ * También se pueden dar con el secreto RELEVO_CLAVE de GitHub (la publicación automática crea el archivo «Relevos»).
  * Sin estas propiedades todo funciona igual que antes (solo la cuenta de la Supervisión).
  * Las respuestas siempre van a la Supervisión (replyTo), salga de la cuenta que salga.
  */
