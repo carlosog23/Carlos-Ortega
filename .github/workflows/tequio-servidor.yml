@@ -13,7 +13,7 @@ env:
   DEPLOYMENT_ID: AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw
   CLASP: npx -y @google/clasp@2.4.2
   # Cuentas de relevo para los correos, en orden de uso (tlamatini023, luego tequio023). La clave va en el secreto RELEVO_CLAVE.
-  RELEVOS_URLS: https://script.google.com/macros/s/AKfycbwKgBhVn-MtnkeahXl4RZBUcE4ycsncVWxJS3wjp-LqY42fmzbzNA32JPN9UEcP20s_/exec
+  RELEVOS_URLS: https://script.google.com/macros/s/AKfycbwKgBhVn-MtnkeahXl4RZBUcE4ycsncVWxJS3wjp-LqY42fmzbzNA32JPN9UEcP20s_/exec,https://script.google.com/macros/s/AKfycbx0n74p-Ds4ZO7HGxIblM9oHDq21oqGg5LZlYI-0QpA6qGE19kgAOi0lp_iSgIbSmajHA/exec
 jobs:
   publicar:
     runs-on: ubuntu-latest
