@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 126;   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
+const VERSION = 127;   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
+  // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
   // v122: hasta el 15 de enero para encargados de despacho y quienes tienen las dos visitas (docente y director)
@@ -364,7 +365,7 @@ function instalar() {
     boton_(enlace, 'Abrir Tequio') +
     '<p style="font-size:13px;color:#6A5C4C;word-break:break-all">' + enlace + '</p>' +
     '<p>La hoja de datos se llama «Tequio · Zona ' + Z().numero + ' (datos, no editar a mano)» y está en el Drive de esta cuenta.</p>');
-  MailApp.sendEmail({ to: Z().correosAdmin, subject: 'Tequio · Su enlace de administrador', htmlBody: html, name: REMITENTE });
+  Envio.sendEmail({ to: Z().correosAdmin, subject: 'Tequio · Su enlace de administrador', htmlBody: html, name: REMITENTE });
   Logger.log('Listo. Enlace de administrador (también se envió por correo):\n' + enlace);
 }
 
@@ -538,7 +539,7 @@ function instalarZonaPasos_(d, inv, hecho) {
   props.setProperty('REGISTRO_LLAVE', reg.llave); props.setProperty('REGISTRO_ESTADO', 'activa');
 
   try {
-    MailApp.sendEmail({ to: usuarios[0].correo, subject: 'Tequio · Su enlace de supervisor(a)', name: Z().nombre + ' · Tequio',
+    Envio.sendEmail({ to: usuarios[0].correo, subject: 'Tequio · Su enlace de supervisor(a)', name: Z().nombre + ' · Tequio',
       htmlBody: plantilla_('Tequio quedó instalado en su zona', '<p>Este es su <b>enlace personal de supervisor(a)</b>. Ábralo en su teléfono y en su computadora; no lo comparta.</p>' +
         boton_(enlace, 'Abrir Tequio') + '<p style="font-size:13px;color:#6A5C4C;word-break:break-all">' + enlace + '</p>' +
         '<p>Los datos de su zona están en la carpeta «' + esc_(perfil.nombreCarpeta) + '» de su Drive. Desde Tequio › Enlaces puede generar los de sus ATP y directores.</p>') });
@@ -724,7 +725,7 @@ const ACCIONES = {
     if (!o || !o.activo || !(o.escuelas || []).some(e => e.cct === cct)) throw new Error('Esta persona no está inscrita en su escuela.');
     const dv = (o.dirVal && !Array.isArray(o.dirVal)) ? o.dirVal : {}; dv[cct] = { e: d.e === 'no' ? 'no' : 'si', nota: String(d.nota || '').trim().slice(0, 400), por: yo.nombre, f: ahora_() }; o.dirVal = dv; guardar_('llc', o);
     bitacora_('lluvia', o.id, [], 'Censo por lluvias', o.nombre + ': la dirección (' + yo.nombre + ') indica ' + (dv[cct].e === 'si' ? 'información correcta' : 'que no es correcta'));
-    try { MailApp.sendEmail({ to: CORREO_SUPERVISION, subject: 'Censo por lluvias: la dirección ' + (dv[cct].e === 'si' ? 'validó' : 'NO validó') + ' a ' + o.nombre, name: REMITENTE,
+    try { Envio.sendEmail({ to: CORREO_SUPERVISION, subject: 'Censo por lluvias: la dirección ' + (dv[cct].e === 'si' ? 'validó' : 'NO validó') + ' a ' + o.nombre, name: REMITENTE,
       htmlBody: plantilla_('Validación de la dirección', '<p>' + esc_(yo.nombre) + ' ' + (dv[cct].e === 'si' ? 'confirmó que es correcta' : '<b>indicó que no es correcta</b>') + ' la información de <b>' + esc_(o.nombre) + '</b> en el censo por lluvias.' + (dv[cct].nota ? ' Nota: ' + esc_(dv[cct].nota) : '') + '</p><p>Ahora le toca la validación de la Supervisión.</p>' + boton_(PAGINA, 'Abrir Tequio'), true) }); } catch (e) {}
     return llDatosDir_(yo); },
   llActivar: (yo, d) => { soloAdmin_(yo); return llActivar_(yo, d); },
@@ -735,7 +736,7 @@ const ACCIONES = {
   llValidar: (yo, d) => { soloAdmin_(yo); const o = buscar_('llc', String(d.id || '')); if (!o) throw new Error('No se encontró a la persona en el censo.');
     o.estado = ['validado', 'no'].indexOf(d.estado) >= 0 ? d.estado : ''; o.nota = String(d.nota || '').trim().slice(0, 400); o.validadoPor = yo.nombre; o.validado = ahora_(); guardar_('llc', o);
     bitacora_('lluvia', o.id, [], 'Censo por lluvias', o.nombre + ': ' + (o.estado === 'validado' ? 'validado' : o.estado === 'no' ? 'no procede' : 'por validar') + ' (' + yo.nombre + ')');
-    if (o.estado === 'validado' && /@/.test(o.correo || '')) { try { MailApp.sendEmail({ to: o.correo, subject: 'Quedó inscrito en el padrón de trabajo a distancia por inclemencias del tiempo', name: REMITENTE, replyTo: CORREO_SUPERVISION,
+    if (o.estado === 'validado' && /@/.test(o.correo || '')) { try { Envio.sendEmail({ to: o.correo, subject: 'Quedó inscrito en el padrón de trabajo a distancia por inclemencias del tiempo', name: REMITENTE, replyTo: CORREO_SUPERVISION,
       htmlBody: plantilla_('Inscripción validada', '<p>' + esc_(o.nombre) + ':</p><p>Su dirección y la Supervisión Escolar validaron su información. <b>Quedó inscrito(a) en el padrón de maestros factibles de trabajo a distancia por inclemencias del tiempo.</b></p>' +
         '<p>El trabajo a distancia es una <b>medida de carácter extraordinario</b>: se aplica únicamente cuando las condiciones climáticas representen un riesgo real para su traslado, y la Supervisión se lo notificará por correo y en Tlamatini Aula. Ese día, registre en Tlamatini Aula cómo trabajará con su grupo.</p>' +
         '<p style="background:#FFF4E0;border-radius:8px;padding:10px 12px">La inscripción en el padrón no implica la autorización del trabajo a distancia ante cualquier lluvia. Mientras no reciba una notificación de la Supervisión, preséntese en su escuela de manera habitual.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
@@ -750,7 +751,7 @@ const ACCIONES = {
     const prev = buscar_('llc', t.id), r = llArmar_(t, d.censo || {}, prev), o = r.o; guardar_('llc', o);
     bitacora_('lluvia', t.id, [], 'Censo por lluvias', o.nombre + ' fue inscrito(a) por ' + yo.nombre + ' (' + o.escuelas.map(e => e.escuela).join(', ') + ')' + (r.revisar ? ' · por validar' : ''));
     if (r.revisar) llAvisoInscripcion_(o, true);
-    if (r.revisar && /@/.test(o.correo || '')) { try { MailApp.sendEmail({ to: o.correo, subject: 'La Supervisión le inscribió en el censo por lluvias', name: REMITENTE, replyTo: CORREO_SUPERVISION,
+    if (r.revisar && /@/.test(o.correo || '')) { try { Envio.sendEmail({ to: o.correo, subject: 'La Supervisión le inscribió en el censo por lluvias', name: REMITENTE, replyTo: CORREO_SUPERVISION,
       htmlBody: plantilla_('Inscripción al censo por lluvias', '<p>' + esc_(o.nombre) + ':</p><p>A petición suya, la Supervisión Escolar le inscribió en el <b>censo por lluvias</b>, para el personal al que se le dificulta llegar a su escuela cuando llueve mucho' + (o.comunidad ? ' (vive en ' + esc_(o.comunidad) + ')' : '') + '.</p>' +
         '<p>Su director(a) y la Supervisión validarán su información. Cuando quede validada, le llegará otro correo.</p>' +
         '<p style="background:#FFF4E0;border-radius:8px;padding:10px 12px">El trabajo a distancia es una <b>medida extraordinaria</b>: solo aplica cuando la Supervisión se lo notifique, por correo y en Tlamatini Aula. Mientras no reciba esa notificación, preséntese en su escuela de manera habitual.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula')) }); } catch (e) {} }
@@ -1096,7 +1097,7 @@ const ACCIONES_CPE_ = {
     tra: yo.rol === 'admin' || yo.rol === 'atp' ? leer_('tra') : undefined,
     iaDirectorio: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'),
     version: VERSION,
-    cuota: MailApp.getRemainingDailyQuota()
+    cuota: Envio.getRemainingDailyQuota()
   })),
 
   /* ---- SisAT (Sistema de Alerta Temprana): resultados por grupo y observaciones ---- */
@@ -1279,7 +1280,7 @@ const ACCIONES_CPE_ = {
       nota: r.asunto + ' · a ' + r.a + ' · desde ' + r.de, marcadoPor: yo.id, marcadoNombre: yo.nombre, actualizado: ahora_() };
     guardar_('ctr', o);
     bitacora_('cte', cct, r.lista, r.asunto, 'felicitación enviada por ' + yo.nombre + ' desde ' + r.de);
-    return { ctr: o, nota: r.nota, cuota: MailApp.getRemainingDailyQuota() };
+    return { ctr: o, nota: r.nota, cuota: Envio.getRemainingDailyQuota() };
   },
   // Aviso a la dirección de lo que le falta del CTE (Supervisión y ATP). Puede ir a una o varias escuelas a la vez.
   cteAvisar: (yo, d) => {
@@ -1298,7 +1299,7 @@ const ACCIONES_CPE_ = {
         res.push({ cct: cct, ok: true, mensaje: 'Enviado' + (r.nota ? '. ' + r.nota : '') });
       } catch (e) { res.push({ cct: cct, ok: false, mensaje: e.message }); }
     });
-    return { resultados: res, ctr: ctr, cuota: MailApp.getRemainingDailyQuota() };
+    return { resultados: res, ctr: ctr, cuota: Envio.getRemainingDailyQuota() };
   },
   // Presentación, cuadernillo u otro insumo de la Supervisión (archivo o enlace). Se comparte «cualquiera con el enlace puede ver».
   cteSubirInsumo: (yo, d) => {
@@ -2031,7 +2032,7 @@ const ACCIONES_CPE_ = {
       if (d.avisarAhora && !CORREOS_APAGADOS.agendaAviso) aviso.push(enviarAviso_(a, previa ? 'cambio' : 'aviso'));
     }
     guardar_('act', a);
-    return { act: a, avisos: aviso.filter(Boolean), cuota: MailApp.getRemainingDailyQuota() };
+    return { act: a, avisos: aviso.filter(Boolean), cuota: Envio.getRemainingDailyQuota() };
   },
 
   estadoActividad: (yo, d) => {
@@ -2073,7 +2074,7 @@ const ACCIONES_CPE_ = {
     const aviso = [];
     if (d.enviarMinuta && !s.confidencial && s.origen !== 'ate') aviso.push(enviarMinuta_(s));
     guardar_('seg', s);
-    return { seg: s, avisos: aviso.filter(Boolean), cuota: MailApp.getRemainingDailyQuota() };
+    return { seg: s, avisos: aviso.filter(Boolean), cuota: Envio.getRemainingDailyQuota() };
   },
 
   guardarContacto: (yo, d) => {
@@ -2324,7 +2325,7 @@ const ACCIONES_CPE_ = {
       let resultado = '';
       if (!para.length) resultado = 'Sin correo de la dirección en el Directorio; quedó guardado en Tequio.';
       else {
-        try { MailApp.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION }); resultado = 'Enviado'; }
+        try { Envio.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION }); resultado = 'Enviado'; }
         catch (e) { resultado = 'No se pudo enviar: ' + e.message; }
       }
       const o = { id: 'inf-' + Utilities.getUuid().slice(0, 8), cct: x.cct, fecha: hoy_(), asunto: asunto, cifras: x.cifras || {}, pendientes: (x.pendientes || []).slice(0, 60),
@@ -2336,7 +2337,7 @@ const ACCIONES_CPE_ = {
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try { guardarVarios_('inf', nuevos); } finally { lock.releaseLock(); }
-    return { resultados: res, inf: leer_('inf').map(sinHtml_), cuota: MailApp.getRemainingDailyQuota() };
+    return { resultados: res, inf: leer_('inf').map(sinHtml_), cuota: Envio.getRemainingDailyQuota() };
   },
   verInforme: (yo, d) => {
     const x = buscar_('inf', String(d.id || ''));
@@ -2524,7 +2525,7 @@ const ACCIONES_CPE_ = {
     if (datos.length * 0.75 > 20 * 1024 * 1024) throw new Error('El informe pesa más de 20 MB.');
     const para = String(d.para || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
     if (d.enviar && !para.length) throw new Error('Escriba al menos un correo válido.');
-    if (para.length && MailApp.getRemainingDailyQuota() < para.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Descargue el informe y envíelo desde su correo, o intente mañana.');
+    if (para.length && Envio.getRemainingDailyQuota() < para.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Descargue el informe y envíelo desde su correo, o intente mañana.');
     // carpeta: la de la visita (fotos) en el Drive de la Supervisión
     const sub = (padre, nombre) => { const it = padre.getFoldersByName(nombre); return it.hasNext() ? it.next() : padre.createFolder(nombre); };
     let carpeta;
@@ -2558,13 +2559,13 @@ const ACCIONES_CPE_ = {
       }
       if (de === CORREO_SUPERVISION) {
         const inst = yo.rol === 'admin' && d.de === CORREO_INSTITUCIONAL;
-        MailApp.sendEmail({ to: para.join(','), subject: asunto, name: inst ? Z().firmaCorreo : Z().nombre, replyTo: inst ? CORREO_INSTITUCIONAL : CORREO_SUPERVISION, htmlBody: html, attachments: [pdf] });
+        Envio.sendEmail({ to: para.join(','), subject: asunto, name: inst ? Z().firmaCorreo : Z().nombre, replyTo: inst ? CORREO_INSTITUCIONAL : CORREO_SUPERVISION, htmlBody: html, attachments: [pdf] });
       }
       o.informe.envios = (o.informe.envios || []).concat([{ f: ahora_(), por: 'correo', de: de, a: para.join(', '), u: yo.nombre }]).slice(-20);
       bitacora_('informe de visita', o.id, para, nombre, 'enviado por ' + yo.nombre + ' desde ' + de);
     }
     guardar_(tipo === 'ate' ? 'ate' : 'vis', o);
-    return tipo === 'ate' ? { ate: o, cuota: MailApp.getRemainingDailyQuota(), nota: nota } : { vis: o, cuota: MailApp.getRemainingDailyQuota(), nota: nota };
+    return tipo === 'ate' ? { ate: o, cuota: Envio.getRemainingDailyQuota(), nota: nota } : { vis: o, cuota: Envio.getRemainingDailyQuota(), nota: nota };
   },
 
   /* ---- Fotos de una visita para el informe en PDF (servidor v88) ----
@@ -3077,7 +3078,7 @@ const ACCIONES_CPE_ = {
     soloMesa_(yo);
     const para = String(d.para || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
     if (!para.length) throw new Error('Escriba al menos un correo válido.');
-    if (MailApp.getRemainingDailyQuota() < para.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana o envíelo desde su correo.');
+    if (Envio.getRemainingDailyQuota() < para.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana o envíelo desde su correo.');
     const o = archivar_(d.id, d.pdf);
     const pdf = DriveApp.getFileById(o.pdfId).getBlob().setName(o.folio.replace(/\//g, '-') + '.pdf');
     const adjuntos = [pdf];
@@ -3103,7 +3104,7 @@ const ACCIONES_CPE_ = {
     }
     if (de === CORREO_SUPERVISION) {
       const institucional = yo.rol === 'admin' && d.de === CORREO_INSTITUCIONAL;
-      MailApp.sendEmail({ to: para.join(','), subject: asunto, name: institucional ? Z().firmaCorreo : Z().nombre,
+      Envio.sendEmail({ to: para.join(','), subject: asunto, name: institucional ? Z().firmaCorreo : Z().nombre,
         replyTo: institucional ? CORREO_INSTITUCIONAL : CORREO_SUPERVISION, attachments: adjuntos, htmlBody: html });
     }
     const envio = { f: ahora_(), por: 'correo', de: de, a: para.join(', '), u: yo.id };
@@ -3113,7 +3114,7 @@ const ACCIONES_CPE_ = {
     o.envios = (o.envios || []).concat([envio]);
     guardar_('ofi', o);
     bitacora_('oficio', o.id, para, 'Oficio ' + o.folio, 'enviado por ' + yo.nombre + ' desde ' + de);
-    return { oficio: o, cuota: MailApp.getRemainingDailyQuota(), nota: nota };
+    return { oficio: o, cuota: Envio.getRemainingDailyQuota(), nota: nota };
   },
 
   // Número con el que sigue el conteo (Supervisión y ATP), por si se hicieron oficios fuera de Tequio
@@ -3807,13 +3808,13 @@ function recordatoriosRevisar() {
     l.forEach(r => {
       if (r.estado !== 'pendiente' || r.cuando > ahora) { quedan.push(r); return; }
       if (r.cuando < Utilities.formatDate(new Date(Date.now() - 2 * 864e5), TZ, "yyyy-MM-dd'T'HH:mm")) return;   // vencido hace más de 2 días: se descarta
-      if (MailApp.getRemainingDailyQuota() < 1) { quedan.push(r); return; }
+      if (Envio.getRemainingDailyQuota() < 1) { quedan.push(r); return; }
       const asunto = relDescifrar_(r.asunto), texto = relDescifrar_(r.texto);
       const html = '<div style="background:#F3EBDD;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1B2740"><div style="max-width:560px;margin:0 auto;background:#FFFDF9;border-radius:14px;overflow:hidden;border:1px solid #E2D6C2">' +
         '<div style="background:#1F3A6B;color:#FBF6EC;padding:16px 22px;border-bottom:4px solid #E3A63B"><div style="font-family:Georgia,serif;font-size:24px;font-weight:bold">Tlamatini</div><div style="font-family:Georgia,serif;font-style:italic;font-size:13px;color:#E9D8BA">Mi agenda · recordatorio</div></div>' +
         '<div style="padding:22px;font-size:16px;line-height:1.55"><h2 style="font-size:21px;color:#1F3A6B;margin:0 0 10px">' + esc_(asunto) + '</h2><p style="white-space:pre-line;margin:0">' + esc_(texto) + '</p></div>' +
         '<div style="background:#F1E4CC;padding:12px 22px;font-size:12px;color:#5E5446">Usted programó este aviso en su agenda de Tlamatini. Su agenda solo está en su equipo; este aviso ya se borró del servidor.</div></div></div>';
-      try { MailApp.sendEmail({ to: r.correo, subject: '⏰ ' + asunto, htmlBody: html, body: asunto + '\n' + texto, name: 'Tlamatini · Mi agenda' }); }
+      try { Envio.sendEmail({ to: r.correo, subject: '⏰ ' + asunto, htmlBody: html, body: asunto + '\n' + texto, name: 'Tlamatini · Mi agenda' }); }
       catch (e) { quedan.push(r); }
     });
     if (quedan.length !== l.length) reemplazarTodo_('rcd', quedan);
@@ -4149,6 +4150,107 @@ function cfgOficios_() {
 
 const CORREO_SUPERVISION = Z().correoSupervision;
 const CORREO_INSTITUCIONAL = Z().correoInstitucional;
+
+/* ===================== Envío de correos con cuentas de relevo =====================
+ * Gmail permite a cada cuenta unos 100 destinatarios al día. Para los envíos grandes,
+ * Tequio usa primero la cuenta de la Supervisión y, cuando se le acaba la cuota, sigue
+ * con las cuentas de relevo (tlamatini023@gmail.com, tequio023@gmail.com…), cada una con
+ * el script «tequio/servidor/relevo/Relevo.gs» publicado como aplicación web.
+ * Propiedades del script (nunca en el repositorio):
+ *   RELEVOS      = URLs /exec de los relevos, separadas por coma, en el orden en que se usan
+ *   RELEVO_CLAVE = la misma clave secreta que la propiedad CLAVE de cada relevo
+ * Sin estas propiedades todo funciona igual que antes (solo la cuenta de la Supervisión).
+ * Las respuestas siempre van a la Supervisión (replyTo), salga de la cuenta que salga.
+ */
+const Envio = {
+  _r: null,
+  _clave: '',
+  relevos_() {
+    if (this._r) return this._r;
+    const p = PropertiesService.getScriptProperties();
+    this._clave = p.getProperty('RELEVO_CLAVE') || '';
+    const urls = this._clave ? String(p.getProperty('RELEVOS') || '').split(/[\s,]+/).filter(u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) : [];
+    this._r = urls.map(u => ({ url: u, k: 'relevo:' + u.split('/s/')[1].slice(0, 120), cuota: null }));
+    if (!this._r.length) return this._r;
+    const cache = CacheService.getScriptCache(), guardado = cache.getAll(this._r.map(r => r.k));
+    this._r.forEach(r => { if (guardado[r.k] !== undefined && guardado[r.k] !== null) r.cuota = +guardado[r.k]; });
+    const faltan = this._r.filter(r => r.cuota === null);
+    if (faltan.length) {
+      let resp = [];
+      try { resp = UrlFetchApp.fetchAll(faltan.map(r => this.peticion_(r, { accion: 'cuota' }))); } catch (e) { resp = []; }
+      faltan.forEach((r, i) => { const j = this.leer_(resp[i]); this.anotar_(r, j && j.ok ? +j.cuota || 0 : 0); });
+    }
+    return this._r;
+  },
+  peticion_(r, cuerpo) {
+    return { url: r.url, method: 'post', contentType: 'application/json', muteHttpExceptions: true, followRedirects: true,
+      payload: JSON.stringify(Object.assign({ clave: this._clave }, cuerpo)) };
+  },
+  leer_(res) { try { return res && res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null; } catch (e) { return null; } },
+  anotar_(r, cuota) { r.cuota = Math.max(0, cuota); try { CacheService.getScriptCache().put(r.k, String(r.cuota), 600); } catch (e) {} },
+  local_() { try { return MailApp.getRemainingDailyQuota(); } catch (e) { return 0; } },
+  lista_(s) { return String(s || '').split(',').map(x => x.trim()).filter(Boolean); },
+  cuenta_(op) { return this.lista_(op.to).length + this.lista_(op.cc).length + this.lista_(op.bcc).length; },
+  esCuota_(e) { return /too many times|demasiadas veces|quota|cuota|limit/i.test(String(e && e.message || e)); },
+  blob_(b) { const x = typeof b.getBytes === 'function' ? b : b.getBlob(); return { n: x.getName() || 'archivo', t: x.getContentType(), d: Utilities.base64Encode(x.getBytes()) }; },
+  /** Correos que quedan hoy sumando la Supervisión y todas las cuentas de relevo. */
+  getRemainingDailyQuota() { return this.local_() + this.relevos_().reduce((s, r) => s + (r.cuota || 0), 0); },
+  /** Igual que MailApp.sendEmail({...}), pero si la Supervisión ya no tiene cuota, sale por un relevo. */
+  sendEmail(op) {
+    const rel = this.relevos_();
+    if (!rel.length) return MailApp.sendEmail(op);
+    const n = this.cuenta_(op);
+    if (this.local_() >= n) {
+      try { return MailApp.sendEmail(op); } catch (e) { if (!this.esCuota_(e)) throw e; }
+    }
+    for (const r of rel) if (r.cuota >= n && this.porRelevo_(r, op)) return;
+    // Copia oculta grande: se reparte entre las cuentas (cada parte lleva los mismos «Para» y «CC»)
+    const ocultos = this.lista_(op.bcc), fijos = n - ocultos.length;
+    if (ocultos.length > 1) {
+      const cuentas = [{ local: true, cuota: this.local_() }].concat(rel);
+      if (cuentas.reduce((s, c) => s + Math.max(0, (c.cuota || 0) - fijos), 0) >= ocultos.length) {
+        let i = 0;
+        for (const c of cuentas) {
+          const cabe = Math.min(Math.max(0, (c.cuota || 0) - fijos), ocultos.length - i);
+          if (!cabe) continue;
+          const parte = Object.assign({}, op, { bcc: ocultos.slice(i, i + cabe).join(',') });
+          if (c.local) { try { MailApp.sendEmail(parte); } catch (e) { if (!this.esCuota_(e)) throw e; continue; } }
+          else if (!this.porRelevo_(c, parte)) continue;
+          i += cabe;
+          if (i >= ocultos.length) return;
+        }
+        throw new Error('Se enviaron ' + i + ' de ' + ocultos.length + ' correos; los demás ya no alcanzaron la cuota de hoy. Intente mañana.');
+      }
+    }
+    throw new Error('Hoy ya no quedan envíos de correo disponibles en las cuentas de la Supervisión. Intente mañana.');
+  },
+  porRelevo_(r, op) {
+    const m = {};
+    ['to', 'cc', 'bcc', 'subject', 'body', 'htmlBody', 'name', 'replyTo', 'noReply'].forEach(k => { if (op[k] !== undefined && op[k] !== null && op[k] !== '') m[k] = op[k]; });
+    if (!m.replyTo && !m.noReply) m.replyTo = CORREO_SUPERVISION;
+    if (op.attachments && op.attachments.length) m.attachments = op.attachments.map(b => this.blob_(b));
+    if (op.inlineImages) { m.inlineImages = {}; Object.keys(op.inlineImages).forEach(k => { m.inlineImages[k] = this.blob_(op.inlineImages[k]); }); }
+    let j = null;
+    try { j = this.leer_(UrlFetchApp.fetch(r.url, this.peticion_(r, { accion: 'enviar', mensaje: m }))); } catch (e) { j = null; }
+    if (j && j.ok) { this.anotar_(r, +j.cuota || 0); return true; }
+    this.anotar_(r, j && j.cuota !== undefined ? +j.cuota || 0 : 0);
+    if (j && j.error && !this.esCuota_(j.error)) throw new Error(j.error);
+    return false;
+  }
+};
+
+/** Ejecútela desde el editor para ver cuántos correos le quedan hoy a cada cuenta. */
+function probarRelevos() {
+  Logger.log(Session.getEffectiveUser().getEmail() + ' (Supervisión): ' + Envio.local_() + ' correos disponibles hoy');
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('RELEVO_CLAVE') || !p.getProperty('RELEVOS')) { Logger.log('No hay relevos: faltan las propiedades RELEVOS y RELEVO_CLAVE.'); return; }
+  Envio.relevos_().forEach(r => {
+    const j = Envio.leer_(UrlFetchApp.fetch(r.url, Envio.peticion_(r, { accion: 'cuota' })));
+    if (j && j.ok) { Envio.anotar_(r, +j.cuota || 0); Logger.log(j.cuenta + ' (relevo): ' + j.cuota + ' correos disponibles hoy'); }
+    else Logger.log('Relevo sin respuesta (' + r.url.slice(0, 60) + '…): ' + (j && j.error ? j.error : 'revise que esté publicado como aplicación web para «Cualquier persona»'));
+  });
+  Logger.log('Total disponible hoy: ' + Envio.getRemainingDailyQuota());
+}
 
 function carpetaPorNombre_(padre, nombre) {
   const it = padre.getFoldersByName(nombre);
@@ -4498,7 +4600,7 @@ function avisoPendiente_(p, asunto, cuerpo) {
   const para = leer_('usr').filter(u => u.rol === 'admin' && u.activo).map(u => u.correo).join(',');
   const l = String(para || '').split(',').map(m => m.trim()).filter(m => /@/.test(m));
   if (!l.length) return;
-  try { MailApp.sendEmail({ to: l.join(','), subject: 'Tequio · ' + asunto, htmlBody: plantilla_(asunto, cuerpo + boton_(PAGINA, 'Abrir el tablón de pendientes'), true), name: REMITENTE }); } catch (e) {}
+  try { Envio.sendEmail({ to: l.join(','), subject: 'Tequio · ' + asunto, htmlBody: plantilla_(asunto, cuerpo + boton_(PAGINA, 'Abrir el tablón de pendientes'), true), name: REMITENTE }); } catch (e) {}
 }
 function fichaPendiente_(p) {
   const esc = p.cct ? ((leer_('dir').find(c => c.tipo === 'director' && c.cct === p.cct) || {}).escuela || p.cct) : '';
@@ -4529,7 +4631,7 @@ function resumenPendientes_() {
 function avisoAclaracion_(para, asunto, cuerpo) {
   const l = String(para || '').split(',').map(m => m.trim()).filter(m => /@/.test(m));
   if (!l.length) return;
-  try { MailApp.sendEmail({ to: l.join(','), subject: 'Tequio · ' + asunto, htmlBody: plantilla_(asunto, cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); } catch (e) {}
+  try { Envio.sendEmail({ to: l.join(','), subject: 'Tequio · ' + asunto, htmlBody: plantilla_(asunto, cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); } catch (e) {}
 }
 // Visitas de supervisión: ciclo escolar (agosto a julio) y registro de la visita de una escuela
 function cicloVis_(c) {
@@ -4811,12 +4913,12 @@ function correosDe_(a) {
 
 function enviarCorreo_(para, asunto, html, tipo, ref) {
   if (!para.length) return { tipo: tipo, ok: false, mensaje: 'Sin destinatarios con correo.' };
-  const cuota = MailApp.getRemainingDailyQuota();
+  const cuota = Envio.getRemainingDailyQuota();
   if (cuota < para.length + 1) {
     bitacora_(tipo, ref, para, asunto, 'pendiente: cuota insuficiente (' + cuota + ')');
     return { tipo: tipo, ok: false, pendiente: true, mensaje: 'Hoy quedan ' + cuota + ' envíos disponibles y se necesitan ' + para.length + '. Se enviará mañana a primera hora.' };
   }
-  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: para.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION });
+  Envio.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: para.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION });
   bitacora_(tipo, ref, para, asunto, 'enviado');
   return { tipo: tipo, ok: true, mensaje: 'Correo enviado a ' + para.length + ' direcciones.' };
 }
@@ -6194,8 +6296,8 @@ function informeSemanal_(prueba) {
     let resultado;
     if (prueba) resultado = 'Prueba (solo a la Supervisión)';
     else if (!para.length) resultado = 'Sin correo de la dirección en el Directorio';
-    else if (MailApp.getRemainingDailyQuota() < para.length + cc.length + 2) resultado = 'No se envió: se agotó la cuota de correos del día';
-    else { try { MailApp.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION }); resultado = 'Enviado'; }
+    else if (Envio.getRemainingDailyQuota() < para.length + cc.length + 2) resultado = 'No se envió: se agotó la cuota de correos del día';
+    else { try { Envio.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION }); resultado = 'Enviado'; }
       catch (e) { resultado = 'No se pudo enviar: ' + e.message; } }
     if (!prueba) {
       nuevos.push({ id: 'inf-' + Utilities.getUuid().slice(0, 8), cct: c.cct, fecha: hoy, asunto: asunto,
@@ -6211,7 +6313,7 @@ function informeSemanal_(prueba) {
   if (correosSup.length) {
     const cuerpo = resumenSemanal_(res, z, hoy, prueba);
     const adj = prueba ? res.map(x => Utilities.newBlob(x.html, 'text/html', 'Informe semanal - ' + x.c.escuela.replace(/[\\/:*?"<>|]/g, '') + '.html')) : [];
-    try { MailApp.sendEmail({ to: correosSup.join(','), subject: (prueba ? 'PRUEBA · ' : '') + 'Resumen semanal de la zona · ' + fechaCorta_(hoy), htmlBody: cuerpo, name: REMITENTE, attachments: adj }); }
+    try { Envio.sendEmail({ to: correosSup.join(','), subject: (prueba ? 'PRUEBA · ' : '') + 'Resumen semanal de la zona · ' + fechaCorta_(hoy), htmlBody: cuerpo, name: REMITENTE, attachments: adj }); }
     catch (e) { bitacora_('informe semanal', '', correosSup, 'Resumen semanal', 'error: ' + e.message); }
   }
   return res.length;
@@ -6314,7 +6416,7 @@ function correoCte_(yo, cct, d) {
   if (!para.length) throw new Error('La escuela no tiene correo de la dirección en el Directorio.');
   const atp = d.atpId ? leer_('usr').find(u => u.id === d.atpId && u.rol === 'atp') : null;
   const cc = d.copiaAtp && atp ? String(atp.correo || '').split(',').map(m => m.trim()).filter(m => /@/.test(m)) : [];
-  if (MailApp.getRemainingDailyQuota() < para.length + cc.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana.');
+  if (Envio.getRemainingDailyQuota() < para.length + cc.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana.');
   const asunto = String(d.asunto || 'Consejo Técnico Escolar').trim().slice(0, 200);
   const texto = String(d.texto || '').trim().slice(0, 6000);
   if (!texto) throw new Error('Escriba el mensaje.');
@@ -6348,7 +6450,7 @@ function correoCte_(yo, cct, d) {
       de = CORREO_INSTITUCIONAL;
     } else nota = CORREO_INSTITUCIONAL + ' aún no está dada de alta en el Gmail de la Supervisión: se envió desde ' + CORREO_SUPERVISION + ' y las respuestas le llegarán a ' + CORREO_INSTITUCIONAL + '.';
   }
-  if (de === CORREO_SUPERVISION) MailApp.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, inlineImages: inline,
+  if (de === CORREO_SUPERVISION) Envio.sendEmail({ to: para.join(','), cc: cc.join(','), subject: asunto, htmlBody: html, inlineImages: inline,
     name: sup ? Z().firmaCorreo : Z().nombre, replyTo: sup && d.de === CORREO_INSTITUCIONAL ? CORREO_INSTITUCIONAL : CORREO_SUPERVISION });
   return { asunto: asunto, de: de, nota: nota, a: para.concat(cc).join(', '), lista: para.concat(cc) };
 }
@@ -6572,7 +6674,7 @@ function efEnviar_(q) {
     if (para.some(x => rv.correos.indexOf(x) < 0)) throw new Error('Con el código de revisión, el informe solo se puede enviar al correo del docente revisado (' + rv.correos.join(', ') + ').');
     if (cc.length > 3) throw new Error('Con el código de revisión se permiten hasta 3 correos con copia.');
   }
-  if (MailApp.getRemainingDailyQuota() < para.length + cc.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana.');
+  if (Envio.getRemainingDailyQuota() < para.length + cc.length) throw new Error('Hoy ya no quedan envíos de correo disponibles. Intente mañana.');
   const html = String(d.html || ''), css = String(d.css || '').slice(0, 20000);
   if (!html || html.length > 4500000) throw new Error('El reporte está vacío o es demasiado grande.');
   const AULA = d.app === 'aula', APP = AULA ? 'Tlamatini Aula' : 'Ulama · Educación Física', AREA = AULA ? 'Tlamatini Aula' : 'Educación Física';
@@ -6587,8 +6689,8 @@ function efEnviar_(q) {
     htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#1B2740">' + escH(mensaje).replace(/\n/g, '<br>') + '</div>' + pie };
   if (cc.length) op.cc = cc.join(',');
   if (resp) op.replyTo = resp;
-  MailApp.sendEmail(op);
-  return { enviados: para.length + cc.length, cuota: MailApp.getRemainingDailyQuota() };
+  Envio.sendEmail(op);
+  return { enviados: para.length + cc.length, cuota: Envio.getRemainingDailyQuota() };
 }
 const ULAMA_REGISTROS_ID = '1tBjcThjqWCzEQG2j6GIAzik9YOQIqp5g', ULAMA_AVISO_A = 'carlosog23@gmail.com';
 const ULAMA_ACCESO_URL = 'https://raw.githubusercontent.com/carlosog23/carlos-ortega/main/educacion-fisica/acceso.json';
@@ -6687,14 +6789,14 @@ function tlpCorreoArmar_(t, tok, app) {
     '<p>Atentamente,<br>' + esc_(z.supervisor || 'Supervisión Escolar') + '<br>' + esc_(z.cargoSupervisor || 'Supervisor Escolar') + esc_(zn) + '</p></div>';
   return { para: String(t.correoInst || '').trim(), asunto: 'Su enlace personal a Tlamatini · Supervisión Escolar' + zn, html: html, texto: 'Su enlace personal a Tlamatini (no lo comparta): ' + url, de: 'Supervisión Escolar' + zn };
 }
-function tlpCorreo_(t, tok, app) { const c = tlpCorreoArmar_(t, tok, app); MailApp.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: c.de }); }
+function tlpCorreo_(t, tok, app) { const c = tlpCorreoArmar_(t, tok, app); Envio.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: c.de }); }
 function tlpNuevo_(id, P, quien) { const tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
   const x = { tok: tok, h: sha_(tok), creado: new Date().toISOString(), por: quien || '' }; P.setProperty('tlpH-' + x.h, id); return x; }
 const tlpCorreoOk_ = t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(t.correoInst || '').trim());
 /** Envío automático: cada día (con la tarea diaria de las 6 a. m.) manda el enlace a los siguientes N trabajadores que aún no lo tienen */
 function tlpEnvioLote_(n) {
   const P = tlpProps_(), cfg = JSON.parse(P.getProperty('TLP_AUTO') || 'null');
-  n = Math.max(0, Math.min(n || (cfg && cfg.porDia) || 50, MailApp.getRemainingDailyQuota() - 5));
+  n = Math.max(0, Math.min(n || (cfg && cfg.porDia) || 50, Envio.getRemainingDailyQuota() - 5));
   const dir = leer_('dir'), orden = t => { const p = tlpActivas_(t)[0] || {}; const c = dir.find(r => r.tipo === 'director' && r.cct === p.cct) || {}; return (c.escuela || p.cct || 'zzz') + ' ' + tlpNombre_(t); };
   const faltan = leer_('trb').filter(t => t.estado !== 'baja' && tlpCorreoOk_(t) && tlpActivas_(t).length).filter(t => { const x = tlpDe_(t.id); return !x || (!x.enviado && !x.anulado); })
     .sort((a, b) => orden(a).localeCompare(orden(b), 'es'));
@@ -6712,7 +6814,7 @@ function tlpEnvioDiario_() { const cfg = JSON.parse(tlpProps_().getProperty('TLP
 function tlpAulaCola_() { const P = tlpProps_(), cola = JSON.parse(P.getProperty('TLP_AULA_COLA') || '[]'); if (!cola.length) return;
   const l = leer_('trb'), quedan = [], hechos = [];
   cola.forEach(id => { const t = l.find(r => r.id === id); let x = tlpDe_(id); if (!t || t.estado === 'baja' || !x || x.anulado || x.aula) return;
-    if (MailApp.getRemainingDailyQuota() < 1) return quedan.push(id);
+    if (Envio.getRemainingDailyQuota() < 1) return quedan.push(id);
     try { tlpCorreo_(Object.assign({}, t, { correoInst: String(t.correoInst || '').trim() }), x.tok, 'aula'); x.aula = new Date().toISOString(); P.setProperty('tlpT-' + id, JSON.stringify(x)); hechos.push(tlpNombre_(t)); }
     catch (e) { quedan.push(id); bitacora_('tlamatini', '', [], 'Correo de Tlamatini Aula', tlpNombre_(t) + ': ' + e.message); } });
   P.setProperty('TLP_AULA_COLA', JSON.stringify(quedan));
@@ -6724,7 +6826,7 @@ const TLP_ACCIONES = {
     soloAdmin_(yo);
     const l = leer_('trb').filter(t => t.estado !== 'baja');
     return { enlaces: l.map(t => { const x = tlpDe_(t.id); return { id: t.id, correo: t.correoInst || '', estado: !x ? 'sin' : x.anulado ? 'anulado' : x.enviado ? 'enviado' : 'pendiente', creado: x && x.creado || '', enviado: x && x.enviado || '', aula: x && !x.anulado && x.aula || '', usado: x && x.usado || '', url: x && !x.anulado ? TLP_URL + '#t=' + x.tok : '' }; }),
-      cuota: MailApp.getRemainingDailyQuota(), url: TLP_URL, auto: JSON.parse(tlpProps_().getProperty('TLP_AUTO') || 'null') };
+      cuota: Envio.getRemainingDailyQuota(), url: TLP_URL, auto: JSON.parse(tlpProps_().getProperty('TLP_AUTO') || 'null') };
   },
   // Genera (si no tiene) y envía el enlace a cada trabajador elegido; los que no alcancen la cuota del día quedan pendientes
   tlpEnviar: (yo, d) => {
@@ -6736,7 +6838,7 @@ const TLP_ACCIONES = {
       let x = tlpDe_(id);
       if (!x || x.anulado || d.nuevo) { if (x && x.h) P.deleteProperty('tlpH-' + x.h); x = tlpNuevo_(id, P, yo.nombre); }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(t.correoInst || '').trim())) { sinCorreo++; P.setProperty('tlpT-' + id, JSON.stringify(x)); return; }
-      if (MailApp.getRemainingDailyQuota() < 1) { pendientes++; P.setProperty('tlpT-' + id, JSON.stringify(x)); return; }
+      if (Envio.getRemainingDailyQuota() < 1) { pendientes++; P.setProperty('tlpT-' + id, JSON.stringify(x)); return; }
       const app = d.app === 'aula' ? 'aula' : '';
       try { tlpCorreo_(Object.assign({}, t, { correoInst: String(t.correoInst).trim() }), x.tok, app); if (app) x.aula = new Date().toISOString(); else x.enviado = new Date().toISOString(); enviados++; }
       catch (e) { errores.push(tlpNombre_(t) + ': ' + e.message); }
@@ -6847,7 +6949,7 @@ function ulamaRegistro_(q) {
     '<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">' + escH(String(d.resumen || '').slice(0, 6000)) + '</pre>' +
     (gmail ? '<p style="background:#FAEBCB;padding:10px;border-radius:8px">Para que pueda conectar su Gmail y su Drive, agregue <b>' + escH(gmail) + '</b> como usuario de prueba en Google Cloud (proyecto Ulama → Google Auth Platform → Público).</p>' : '') +
     '<p>El archivo quedó en su Drive (carlosog23@gmail.com), carpeta «Ulama · registros»: <a href="' + f.getUrl() + '">' + escH(archivo) + '</a>. También sirve como respaldo: se carga en Ulama con «Tengo un respaldo».</p></div>';
-  MailApp.sendEmail({ to: ULAMA_AVISO_A, subject: 'Ulama · registro de ' + nombre, htmlBody: html, body: String(d.resumen || ''), name: 'Ulama · Educación Física' });
+  Envio.sendEmail({ to: ULAMA_AVISO_A, subject: 'Ulama · registro de ' + nombre, htmlBody: html, body: String(d.resumen || ''), name: 'Ulama · Educación Física' });
   return { archivo: archivo };
 }
 
@@ -6899,7 +7001,7 @@ function ppieAviso_(q) {
     '<p>' + (o.emergencia ? '<b style="color:#B91C1C">Es una situación de emergencia.</b> ' : '') + 'El docente está siguiendo los pasos del protocolo en su celular. Comuníquese con la escuela para acompañar el caso; el avance se ve en Tequio › Seguimiento › Protocolos PPIE.</p>' +
     '<p style="font-size:13px;color:#6A5C4C">Por protección de los alumnos, este aviso no incluye nombres ni detalles del caso: esos los integra la Dirección en el expediente (anexos del PPIE).</p>';
   if (para.length) {
-    try { MailApp.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_(asunto, cuerpo + boton_(PAGINA, 'Abrir Tequio'), true), name: REMITENTE, replyTo: CORREO_SUPERVISION });
+    try { Envio.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_(asunto, cuerpo + boton_(PAGINA, 'Abrir Tequio'), true), name: REMITENTE, replyTo: CORREO_SUPERVISION });
       o.avisados = (dirCorreos.length ? 'Dirección y ' : '') + 'Supervisión'; } catch (e) { o.avisados = 'No se pudo enviar el correo: ' + e.message; }
   }
   guardar_('ppie', o);
@@ -7689,7 +7791,7 @@ function vdDatos_(yo) {
     return Object.assign({}, p, { correoEnv: env[p.id] || '', enCola: cola.indexOf(p.id) >= 0, enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
       resp: o && !Array.isArray(o.resp) ? o.resp : {}, arch: o && !Array.isArray(o.arch) ? o.arch : {}, carpeta: o ? o.carpeta : '', alerta: o ? o.alerta : '',
       rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
-  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: MailApp.getRemainingDailyQuota(), mias: mias || null, escuelas: dir.filter(c => !mias || mias.indexOf(c.cct) >= 0).map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
+  return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: Envio.getRemainingDailyQuota(), mias: mias || null, escuelas: dir.filter(c => !mias || mias.indexOf(c.cct) >= 0).map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
 function vdRevisar_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
   vdPuede_(yo, p);
@@ -7751,9 +7853,9 @@ function vdProcesarCola_(reserva) {
     const p = todas.find(x => x.id === id), r = regs.find(q => q.id === id);
     if (!p || env[id] || (r && r.estado === 'noaplica')) return;
     const x = tlpDe_(p.persona); if (!x || x.anulado || !x.tok || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo)) return;
-    if (MailApp.getRemainingDailyQuota() <= reserva) return quedan.push(id);
+    if (Envio.getRemainingDailyQuota() <= reserva) return quedan.push(id);
     try { const c = vdCorreoArmar_(p, x.tok, todas);
-      MailApp.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: REMITENTE, replyTo: CORREO_SUPERVISION });
+      Envio.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: REMITENTE, replyTo: CORREO_SUPERVISION });
       env[id] = new Date().toISOString(); enviados++; }
     catch (e) { errores.push(p.nombre + ': ' + e.message); quedan.push(id); } });
   P.setProperty('VD_CORREOS', JSON.stringify(env)); P.setProperty('VD_COLA', JSON.stringify(quedan));
@@ -7961,8 +8063,8 @@ function obsPistasPendientes_() { if (hoy_() > OBS_CIERRE) return; const ya = ob
 function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = leer_('trb'), env = [], sin = [], falta = [];
   mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id] && !d.reenviar) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
     if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
-    if (MailApp.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
-    try { MailApp.sendEmail({ to: c, subject: '🎁 Invitación · Obsequio Navideño 2026 (con las pistas de los 6 días)', htmlBody: obsPistasHtml_(p.nombre), name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = hoy_(); env.push(p.nombre); }
+    if (Envio.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
+    try { Envio.sendEmail({ to: c, subject: '🎁 Invitación · Obsequio Navideño 2026 (con las pistas de los 6 días)', htmlBody: obsPistasHtml_(p.nombre), name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = hoy_(); env.push(p.nombre); }
     catch (e) { falta.push(p.nombre); } });
   obsPropPon_('obsPistas', ya);
   if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' envió las pistas por correo a ' + env.length + ' persona(s)');
@@ -7972,7 +8074,7 @@ function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env
   Object.keys(grupos).sort((a, b) => (/^02FIZ/i.test(a) ? 1 : 0) - (/^02FIZ/i.test(b) ? 1 : 0)).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
     if (!para.length) { env.push({ escuela: esc, n: L.length, enviado: false }); return; }
     const tabla = '<table style="border-collapse:collapse;width:100%;font-size:14px">' + OBS_FILA_(['#', 'Nombre', 'Función'], true) + L.map((p, i) => OBS_FILA_([i + 1, esc_(p.nombre) + (p.otra ? '<br><span style="font-size:12px;color:#8A5A08">Doble plaza: también en ' + esc_(p.otra) + '. Participa una sola vez.</span>' : ''), esc_(p.funcion || '')])).join('') + '</table>';
-    try { MailApp.sendEmail({ to: para.join(','), subject: 'Obsequio Navideño 2026 · Personal de ' + esc + ' para validar', name: REMITENTE, replyTo: CORREO_SUPERVISION,
+    try { Envio.sendEmail({ to: para.join(','), subject: 'Obsequio Navideño 2026 · Personal de ' + esc + ' para validar', name: REMITENTE, replyTo: CORREO_SUPERVISION,
       htmlBody: plantilla_('Obsequio Navideño 2026', '<p>Estimada dirección:</p><p>Para el <b>Obsequio Navideño 2026</b> de la Zona Escolar 050 participa todo el personal de la zona (docentes, directivos, ATP y personal de apoyo). Este es el personal de <b>' + esc_(esc) + '</b> registrado en la Supervisión (' + L.length + ' ' + (L.length === 1 ? 'persona' : 'personas') + '):</p>' + tabla +
         '<p style="margin-top:14px">Le pedimos <b>revisar la lista</b> y responder a este correo si falta alguien, si alguien ya no labora en la escuela o si un nombre está mal escrito.</p>' +
         '<p>Los números se obtienen gratis, de preferencia en Tlamatini Aula, del jueves 10 al jueves 17 de diciembre. Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, y se le registra su número.</p><p>La entrega será el viernes 18 de diciembre en la Supervisión, con los directores como testigos.</p>') });
@@ -8005,13 +8107,13 @@ function llActivar_(yo, d) {
       (p.escuelas ? ' (' + esc_(p.escuelas) + ')' : '') + '. No se arriesgue a salir.</p>' + msj + ins +
       '<p>Le pedimos informar <b>cómo va a trabajar a distancia</b> con su grupo. <b>Como recomendación</b>, puede hacerlo de preferencia en Tlamatini Aula; si no lo usa, basta con informarlo a su dirección.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula (opcional)') +
       '<p style="font-size:13px;color:#6A5C4C">Recibe este aviso porque está inscrito en el censo por lluvias de Tlamatini Aula.</p>';
-    try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Trabajo a distancia por lluvia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
+    try { Envio.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Trabajo a distancia por lluvia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   const porEsc = {}; personas.forEach(p => p.ccts.forEach(c => (porEsc[c] = porEsc[c] || []).push(p)));
   Object.keys(porEsc).forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const esc = ((leer_('dir').find(r => r.cct === cct && r.tipo === 'director')) || {}).escuela || cct;
     const cuerpo = '<p>Por las condiciones del tiempo, la Supervisión indicó que el siguiente personal de la <b>' + esc_(esc) + '</b>, inscrito en el censo por lluvias, <b>trabaje a distancia ' + esc_(cuando) + '</b>, por su seguridad:</p>' +
       '<ul>' + porEsc[cct].map(p => '<li><b>' + esc_(p.nombre) + '</b>' + (p.comunidad ? ' · vive en ' + esc_(p.comunidad) : '') + '</li>').join('') + '</ul>' + msj + ins +
       '<p>Cada docente informará cómo trabajará con su grupo: de preferencia en Tlamatini Aula (la Supervisión lo ve en Tequio) o directamente con usted.</p>';
-    try { MailApp.sendEmail({ to: para.join(','), subject: asunto + ' · ' + esc, htmlBody: plantilla_('Personal que trabajará a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(esc + ': ' + e.message); } });
+    try { Envio.sendEmail({ to: para.join(','), subject: asunto + ' · ' + esc, htmlBody: plantilla_('Personal que trabajará a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(esc + ': ' + e.message); } });
   a.avisados = nM + ' docente' + (nM === 1 ? '' : 's') + ' y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');
   guardar_('lla', a); bitacora_('lluvia', a.id, [], 'Trabajo a distancia por lluvia ' + cuando, personas.length + ' docentes · ' + a.avisados);
   return Object.assign(llDatos_(), { activada: a.id, avisados: a.avisados, errores: errores.slice(0, 5) });
@@ -8034,12 +8136,12 @@ function llActivarEscuela_(yo, d) {
     const cuerpo = '<p>' + esc_(p.nombre) + ':</p><p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(p.escuelas) + '</b>, y para no poner en riesgo a las niñas y los niños, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>.</p>' +
       '<p>Durante esos días usted <b>' + esc_(llLugarTxt_(lugar)) + '</b> y atenderá a su grupo con <b>actividades a distancia</b>.</p>' + msj + ins +
       '<p>Le pedimos informar <b>cómo va a trabajar a distancia</b> con su grupo. <b>Como recomendación</b>, puede hacerlo de preferencia en Tlamatini Aula; si no lo usa, basta con informarlo a su dirección. <b>Como sugerencia</b>, si utiliza Tlamatini Aula, ahí puede preparar un <b>cuadernillo para contingencias</b> con actividades y juegos para imprimir y entregar a las familias.</p>' + boton_(LL_AULA, 'Abrir Tlamatini Aula (opcional)');
-    try { MailApp.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
+    try { Envio.sendEmail({ to: p.correo, subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nM++; } catch (e) { errores.push(p.nombre + ': ' + e.message); } });
   ccts.forEach(cct => { const para = ppieCorreosDir_(cct); if (!para.length) return; const L = personas.filter(p => p.ccts.indexOf(cct) >= 0);
     const cuerpo = '<p>Por <b>' + esc_(motivo.toLowerCase()) + '</b> en la <b>' + esc_(escN(cct)) + '</b>, la Supervisión indica que <b>los alumnos no asistan a clases ' + esc_(cuando) + '</b>, para no ponerlos en riesgo. El personal ' + esc_(llLugarTxt_(lugar)) + ' y atenderá a sus grupos con actividades a distancia.</p>' + msj +
       ins + '<p><b>Por favor, avise hoy mismo a las madres y padres de familia</b> que sus hijas e hijos no asistirán y cómo recibirán las actividades (por ejemplo, un cuadernillo impreso o por WhatsApp).</p>' +
       '<p>Cada docente informará cómo trabajará con su grupo: de preferencia en Tlamatini Aula (la Supervisión lo ve en Tequio) o directamente con usted:</p><ul>' + L.map(p => '<li>' + esc_(p.nombre) + '</li>').join('') + '</ul>';
-    try { MailApp.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(escN(cct) + ': ' + e.message); } });
+    try { Envio.sendEmail({ to: para.join(','), subject: asunto, htmlBody: plantilla_('Clases a distancia por contingencia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); nD++; } catch (e) { errores.push(escN(cct) + ': ' + e.message); } });
   a.avisados = nM + ' persona' + (nM === 1 ? '' : 's') + ' del personal y ' + nD + ' dirección' + (nD === 1 ? '' : 'es') + ' por correo' + (errores.length ? ' · no se pudo enviar a ' + errores.length : '');
   guardar_('lla', a); bitacora_('lluvia', a.id, [], 'Clases a distancia por ' + motivo.toLowerCase() + ' ' + cuando, ccts.map(escN).join(', ') + ' · ' + personas.length + ' personas · ' + a.avisados);
   return Object.assign(llDatos_(), { activada: a.id, avisados: a.avisados, errores: errores.slice(0, 5) });
@@ -8049,7 +8151,7 @@ function llCancelar_(yo, d) {
   a.cancelada = ahora_(); guardar_('lla', a);
   if (d.avisar) { const asunto = (a.tipo === 'escuela' ? 'Se reanudan las clases presenciales · ' : 'Se cancela el trabajo a distancia por lluvia · ') + fechaLarga_(a.desde), para = (a.personas || []).map(p => p.correo).filter(m => /@/.test(m || '')).concat(a.tipo === 'escuela' ? (a.ccts || []).reduce((l, c) => l.concat(ppieCorreosDir_(c)), []) : []).filter((v, i, l) => l.indexOf(v) === i);
     const esc = a.tipo === 'escuela', cuerpo = '<p>La Supervisión cancela el aviso de ' + (esc ? 'clases a distancia por ' + esc_(String(a.motivo || 'contingencia').toLowerCase()) : 'trabajo a distancia por lluvia') + ' ' + esc_(llFechas_(a)) + '. ' + (String(d.nota || '').trim() ? esc_(String(d.nota).trim().slice(0, 600)) : esc ? 'Se reanudan las clases presenciales: las alumnas y los alumnos regresan a la escuela.' : 'Las condiciones mejoraron: si puede llegar con seguridad, preséntese en su escuela.') + '</p>';
-    para.forEach(m => { try { MailApp.sendEmail({ to: m, subject: asunto, htmlBody: plantilla_('Se cancela el trabajo a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); } catch (e) {} }); }
+    para.forEach(m => { try { Envio.sendEmail({ to: m, subject: asunto, htmlBody: plantilla_('Se cancela el trabajo a distancia', cuerpo), name: REMITENTE, replyTo: CORREO_SUPERVISION }); } catch (e) {} }); }
   bitacora_('lluvia', a.id, [], 'Trabajo a distancia por lluvia', 'cancelado por ' + yo.nombre);
   return llDatos_();
 }
@@ -8075,10 +8177,10 @@ function llAvisoInscripcion_(o, porSup) {
     .filter(r => r[1]).map(r => '<tr><td style="padding:4px 10px 4px 0;color:#6A5C4C;vertical-align:top">' + r[0] + '</td><td style="padding:4px 0"><b>' + esc_(r[1]) + '</b></td></tr>').join('') + '</table>';
   const asunto = 'Censo por lluvias: ' + o.nombre + (porSup ? ' fue inscrito(a) por la Supervisión' : ' se inscribió') + ' · por validar';
   (o.escuelas || []).forEach(e => { const para = ppieCorreosDir_(e.cct); if (!para.length) return;
-    try { MailApp.sendEmail({ to: para.join(','), subject: asunto, name: REMITENTE, replyTo: CORREO_SUPERVISION, htmlBody: plantilla_('Inscripción al censo por lluvias',
+    try { Envio.sendEmail({ to: para.join(','), subject: asunto, name: REMITENTE, replyTo: CORREO_SUPERVISION, htmlBody: plantilla_('Inscripción al censo por lluvias',
       '<p>' + (porSup ? 'La Supervisión Escolar inscribió a un integrante de su personal' : 'Un docente de su escuela se inscribió desde Tlamatini Aula') + ' en el <b>censo por lluvias</b> (personal al que se le dificulta llegar cuando llueve mucho y que, cuando las condiciones no son favorables, trabaja a distancia por su seguridad):</p>' + ficha +
       '<p>Por favor, <b>valide que la información es correcta</b> en Tequio › Censo por lluvias. Después la validará la Supervisión.</p>' + boton_(PAGINA, 'Validar en Tequio')) }); } catch (er) {} });
-  try { MailApp.sendEmail({ to: CORREO_SUPERVISION, subject: asunto, name: REMITENTE, htmlBody: plantilla_('Inscripción al censo por lluvias', ficha + '<p>Valídela en Tequio › Personal › Censo por lluvias.</p>' + boton_(PAGINA, 'Abrir Tequio'), true) }); } catch (er) {}
+  try { Envio.sendEmail({ to: CORREO_SUPERVISION, subject: asunto, name: REMITENTE, htmlBody: plantilla_('Inscripción al censo por lluvias', ficha + '<p>Valídela en Tequio › Personal › Censo por lluvias.</p>' + boton_(PAGINA, 'Abrir Tequio'), true) }); } catch (er) {}
 }
 
 /* La dirección ve solo al personal de su escuela inscrito en el censo (sin celular ni avisos de otras escuelas) */
@@ -8094,7 +8196,7 @@ function llDatosDir_(yo) { const cct = cctDe_(yo);
 const SUS_MAX_MB = 15;
 function susPublico_(a) { return { id: a.id, titulo: a.titulo, desde: a.desde, hasta: a.hasta, turno: a.turno || '', mensaje: a.mensaje, archivo: a.archivo && a.archivo.url ? { nombre: a.archivo.nombre, tipo: a.archivo.tipo, url: a.archivo.url } : null }; }
 function susVigentes_() { const h = hoy_(); return leer_('sus').filter(a => !a.cancelada && String(a.hasta || a.desde) >= h).sort((a, b) => String(a.desde).localeCompare(String(b.desde))).map(susPublico_); }
-function susDatos_() { return { suspensiones: leer_('sus').sort((a, b) => String(b.creado).localeCompare(String(a.creado))).slice(0, 30), cuota: MailApp.getRemainingDailyQuota() }; }
+function susDatos_() { return { suspensiones: leer_('sus').sort((a, b) => String(b.creado).localeCompare(String(a.creado))).slice(0, 30), cuota: Envio.getRemainingDailyQuota() }; }
 /* todo el personal activo de la zona con correo, las direcciones primero */
 function susDestinatarios_() {
   const dirs = [], otros = [], vistos = {};
@@ -8132,13 +8234,13 @@ function susActivar_(yo, d) {
       (a.archivo ? '<p>Se adjunta el comunicado oficial.</p>' + boton_(a.archivo.url, 'Ver el comunicado') : '') +
       '<p>Por su seguridad, atienda las indicaciones de Protección Civil y manténgase informado por los medios oficiales.</p>';
     const html = plantilla_(titulo, cuerpo), asunto = '📢 ' + titulo + ' · ' + (hasta !== desde ? fechaCorta_(desde) + ' al ' + fechaCorta_(hasta) : fechaLarga_(desde));
-    let cuota = MailApp.getRemainingDailyQuota();
+    let cuota = Envio.getRemainingDailyQuota();
     const adj = blob && blob.getBytes().length < 20 * 1024 * 1024 ? [blob] : [];
     for (let i = 0; i < todos.length; i += 45) {
       // cada envío cuenta un correo por destinatario más el de la propia Supervisión
       const lote = todos.slice(i, i + Math.min(45, Math.max(0, cuota - 1)));
       if (!lote.length) { faltan = todos.length - i; break; }
-      try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: lote.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION, attachments: adj }); nE += lote.length; cuota -= lote.length + 1; }
+      try { Envio.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: lote.join(','), subject: asunto, htmlBody: html, name: REMITENTE, replyTo: CORREO_SUPERVISION, attachments: adj }); nE += lote.length; cuota -= lote.length + 1; }
       catch (e) { errores.push(e.message); faltan = todos.length - i; break; }
       if (lote.length < Math.min(45, todos.length - i)) { faltan = todos.length - i - lote.length; break; }
     }
@@ -8194,11 +8296,11 @@ const SOL_ACCIONES = {
     o.correo = cor;
     const texto = String(d.texto || '').slice(0, 6000), asunto = String(d.asunto || 'Su enlace de acceso').slice(0, 150);
     if (!/#acceso=/.test(texto)) throw new Error('El mensaje no trae el enlace.');
-    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Hoy ya no quedan envíos de correo disponibles. Copie el mensaje y envíelo por WhatsApp o desde su correo.');
+    if (Envio.getRemainingDailyQuota() < 1) throw new Error('Hoy ya no quedan envíos de correo disponibles. Copie el mensaje y envíelo por WhatsApp o desde su correo.');
     const html = '<div style="font:15px/1.55 Arial,sans-serif;color:#1B2740">' + texto.split('\n').map(l => { const t = l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); return /^https?:\/\//.test(l.trim()) ? '<a href="' + t.trim() + '">' + t + '</a>' : t; }).join('<br>') + '</div>';
-    MailApp.sendEmail({ to: o.correo, subject: asunto, body: texto, htmlBody: html, name: Z().supervisor || REMITENTE, replyTo: CORREO_SUPERVISION });
+    Envio.sendEmail({ to: o.correo, subject: asunto, body: texto, htmlBody: html, name: Z().supervisor || REMITENTE, replyTo: CORREO_SUPERVISION });
     o.estado = 'atendida'; o.atendida = ahora_(); o.por = yo.nombre || ''; guardar_('sen', o);
-    return { ok: true, correo: o.correo, cuota: MailApp.getRemainingDailyQuota() };
+    return { ok: true, correo: o.correo, cuota: Envio.getRemainingDailyQuota() };
   }
 };
 /* Las solicitudes de enlace de la v98 a la v100 se guardaron por error en la hoja de las solicitudes a Tlami (las dos usaban la clave «sol»).
