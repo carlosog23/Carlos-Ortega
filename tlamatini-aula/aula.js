@@ -810,14 +810,22 @@ function docPlan(p) { const g = grDe(p.gid);
   <table class="firmas"><tr><td>${esc(yo().nombre)}<br>Docente del grupo</td><td>${esc(dirTxt(g))}<br>Dirección de la escuela · Vo. Bo.</td></tr></table></div>`; }
 /* Guardar en PDF lo mismo que se imprime (html2pdf). nombre: sin extensión. salto: selector donde empieza hoja nueva. */
 const nomArchivo = t => String(t || "Documento").normalize("NFC").replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Documento";
-async function guardarPDF(html, nombre, salto) { toast("Preparando el PDF…", 6000);
+async function guardarPDF(html, nombre, salto, horizontal) { toast("Preparando el PDF…", 6000);
   try { await cargarJS(H2P); } catch (e) { return toast("Para guardar en PDF se necesita internet. También puede usar <b>Imprimir</b> y elegir «Guardar como PDF».", 6000); }
   /* html2pdf arma su propia copia de la hoja (no se ve en pantalla); se le da el documento como texto */
-  const pagina = `<div style="width:190mm;background:#fff;color:#111">${html}</div>`;
+  const pagina = `<div style="width:${horizontal ? 255 : 190}mm;background:#fff;color:#111">${html}</div>`;
   try { await html2pdf().set({ margin: [12, 12, 12, 12], filename: nomArchivo(nombre) + ".pdf", image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-      jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }, pagebreak: { mode: ["css", "avoid-all"], before: salto || [] } }).from(pagina, "string").save(); toast("Su PDF quedó guardado en Descargas."); }
+      jsPDF: { unit: "mm", format: "letter", orientation: horizontal ? "landscape" : "portrait" }, pagebreak: { mode: ["css", "avoid-all"], before: salto || [] } }).from(pagina, "string").save(); toast("Su PDF quedó guardado en Descargas."); }
   catch (e) { toast("No se pudo crear el PDF. Use <b>Imprimir</b> y elija «Guardar como PDF».", 6000); } }
-function imprimir(html, horizontal) { $("#imprimir").innerHTML = (horizontal ? "<style>@page{size:letter landscape;margin:9mm}</style>" : "") + html; const imgs = [...$("#imprimir").querySelectorAll("img")]; Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 2500); }))).then(() => setTimeout(() => window.print(), 120)); }
+/* Todo documento que genera la app: se elige imprimirlo o descargarlo en PDF */
+function tituloDoc(html) { const d = document.createElement("div"); d.innerHTML = String(html).replace(/<img[^>]*>/gi, "");
+  const t = d.querySelector(".tt, h1, h2, h3"); return ((t && t.textContent) || "Documento").replace(/\s+/g, " ").trim(); }
+function imprimir(html, horizontal) { const nombre = tituloDoc(html);
+  dlg(`<h3>Su documento está listo</h3><p class="mb">${esc(nombre)}</p><div class="fila fin"><button class="btn" id="imX">Cancelar</button><button class="btn" id="imP">🖨️ Imprimir</button><button class="btn p" id="imD">📄 Descargar PDF</button></div>`, v => {
+    v.querySelector("#imX").onclick = cerrarDlg;
+    v.querySelector("#imP").onclick = () => { cerrarDlg(); imprimirYa(html, horizontal); };
+    v.querySelector("#imD").onclick = () => { cerrarDlg(); guardarPDF(html, nombre, null, horizontal); }; }); }
+function imprimirYa(html, horizontal) { $("#imprimir").innerHTML = (horizontal ? "<style>@page{size:letter landscape;margin:9mm}</style>" : "") + html; const imgs = [...$("#imprimir").querySelectorAll("img")]; Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 2500); }))).then(() => setTimeout(() => window.print(), 120)); }
 
 /* =================================================================== EVALUACIÓN FORMATIVA (etapa 2) */
 const NIV4 = [[4, "Destacado", "D", "#1E8E5A"], [3, "Logrado", "L", "#5FA36B"], [2, "En proceso", "P", "#C98A0B"], [1, "Requiere apoyo", "R", "#C2362B"]];
