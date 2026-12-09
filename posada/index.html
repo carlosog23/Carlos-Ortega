@@ -987,6 +987,12 @@ var HOST={
     var mx=0;R.g.forEach(function(g){if(g.n>mx)mx=g.n;});
     S.players.forEach(function(p){if(!R.g.some(function(g){return g.f===p.id;})&&!giftHeld(S,p.id))R.g.push({n:++mx,d:"",f:p.id,o:p.id,r:0,l:false});});
   },
+  /* Reinicia solo el intercambio: regalos a su origen, sin candados ni robos; jugadores y puntos se quedan */
+  regReiniciar:function(){var S=this.S,R=S.reg;if(!R||!R.on)return;
+    if(!confirm(R.origen==="mesa"?"¿Reiniciar el juego de regalos? Todos los regalos regresan a la mesa.":"¿Reiniciar el juego de regalos? Cada regalo regresa a quien lo trajo."))return;
+    R.g.forEach(function(g){g.o=R.origen==="mesa"?null:g.f;g.r=0;g.l=false;});
+    R.cola=[];R.turn=null;R.ev=null;R.pend=null;R.log=[];R.banner=null;S.mini=null;this.mp=null;S.race=null;S.fish=null;selCambio=[];
+    this.regSync();this.publish();toast("Juego de regalos reiniciado");},
   regLog:function(txt,e){var R=this.S.reg;R.log.push(txt);if(R.log.length>40)R.log.shift();R.banner={k:rid(5),txt:txt,e:e||"🎁",t:Date.now()};},
   setTurn:function(k,id,other){var R=this.S.reg;R.ev=null;R.pend=null;R.turn={k:k,id:id,other:other||null,rid:rid(5)};selCambio=[];},
   cancelTurn:function(){this.S.reg.turn=null;this.publish();},
@@ -1239,7 +1245,9 @@ var HOST={
         '<button class="btn gris" id="rVoto">🗳️ Votación: ¿quién merece robar?</button>'+
         '<button class="btn gris" id="rFinal">🔚 Robo final (al último en puntos)</button>'+
         '<label>Dar un poder a alguien</label><div class="row"><select id="rQuien">'+S.players.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.emoji+" "+p.name)+'</option>';}).join("")+'</select><button class="btn" id="rPoder" style="flex:.6;margin:0">⚡ Dar</button></div>'+
-        '<p class="muted small">Quien gane la carrera relámpago o la pesca también gana un poder: robar, escudo 🛡️ o cambio forzado.</p></div>'+
+        '<p class="muted small">Quien gane la carrera relámpago o la pesca también gana un poder: robar, escudo 🛡️ o cambio forzado.</p>'+
+        '<button class="btn gris" id="rReinicia" style="margin-top:8px">♻️ Reiniciar el juego de regalos</button>'+
+        '<p class="muted small" style="margin:4px 0 0">'+(regMesa(S)?'Todos los regalos regresan a la mesa.':'Cada regalo regresa a quien lo trajo.')+' Se quitan candados, poderes y la fila de turnos. Los jugadores y sus puntos se quedan.</p></div>'+
         viewRegBoard(S,myId);
       if(myId&&S.phase==="lobby"&&!regMesa(S)){var mg=null;S.reg.g.forEach(function(x){if(x.f===myId)mg=x;});h+='<div class="card"><h2>Tu regalo</h2><div class="row"><input type="text" id="midesc" maxlength="30" placeholder="¿Qué trajiste? Ej. Cobija" value="'+esc(mg&&mg.d||"")+'"><button class="btn" id="miGuarda" style="flex:.5;margin:0">Guardar</button></div></div>';}
     }
@@ -1288,6 +1296,7 @@ var HOST={
     app.querySelectorAll("[data-mini]").forEach(function(b){b.onclick=function(){self.startMini(b.getAttribute("data-mini"));};});
     var mk=$("#miniK");if(mk)mk.onchange=function(){S.miniK=parseInt(mk.value,10)||1;self.save();};
     on("#rAzar",function(){self.repartirAzar();});
+    on("#rReinicia",function(){self.regReiniciar();});
     on("#rVaciaCola",function(){S.reg.cola=[];self.publish();});
     var rgo=$("#regOrig");if(rgo)rgo.onchange=function(){var R=S.reg,movido=R.g.some(function(g){return g.o&&(R.origen==="mesa"||g.o!==g.f);});
       if(movido&&!confirm("Se reinicia la lista de quién tiene cada regalo. ¿Continuar?")){rgo.value=R.origen||"traen";return;}
