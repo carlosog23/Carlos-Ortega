@@ -1378,7 +1378,13 @@ function lecGuiada(g, listo) { const Q = [["Su grupo", "¿Cuántos alumnos son, 
       g.lectura = { sint: t.slice(0, 3500), problemas: [], nombres: ["Escrita en Tlamatini Aula"], fecha: hoy(), sinIA: true }; guardar(); cerrarDlg();
       toast("<b>Lectura de la realidad guardada.</b> Sus planeaciones se contextualizarán con ella.", 4000); listo && listo(); }; }); }
 window.addEventListener("hashchange", () => { if (/[#&](demo(?![\w-])|capacitacion\b|t=|acceso=|rev=|admin)/.test(location.hash)) location.reload(); });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* Actualización: al volver a la app se busca versión nueva; si llega, se avisa con una barra para recargar (no se recarga solo para no perder lo que se esté escribiendo) */
+if ("serviceWorker" in navigator) { let habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(r => { const ver = () => r.update().catch(() => {}); document.addEventListener("visibilitychange", () => { if (!document.hidden) ver(); }); setInterval(ver, 30 * 60000); }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!habia) { habia = true; return; } if (document.getElementById("avNueva")) return;
+    const b = document.createElement("button"); b.id = "avNueva"; b.type = "button"; b.innerHTML = "✨ Hay una versión nueva de la app. <b>Toque aquí para actualizar</b>";
+    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;padding:14px 16px;border:0;border-radius:14px;background:#1F3A6B;color:#fff;font:inherit;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3);text-align:center";
+    b.onclick = () => location.reload(); document.body.appendChild(b); }); }
 (async () => { $("#app").innerHTML = `<p style="margin-top:40vh;text-align:center;color:#6A5C4C">Abriendo Tlamatini Aula…</p>`; const rv = (location.hash.match(/[#&]rev=([A-Za-z0-9]{6})/) || [])[1], adm = /[#&]admin\b/.test(location.hash), cen = /[#&]censo\b/.test(location.hash); if (rv || adm) history.replaceState(null, "", location.pathname);
   calendario(); ACCESO_OK = await acceso(); await arrancarDatos(); pintar(); typeof llCargar === "function" && llCargar(true); if (AUTO_G && ACCESO_OK && !dobleP()) { S = { v: "inicio" }; PILA.length = 0; ir("grupo", { id: AUTO_G, nuevo: true }); toast("<b>Ya está registrado su grupo</b> con los datos de su escuela. Ahora agregue a sus alumnos.", 5000); } { const mp = (location.hash.match(/[#&]plan=([\w-]+)/) || [])[1], pp = mp && ACCESO_OK && D.planes.find(x => x.id === decodeURIComponent(mp)); if (pp) { history.replaceState(null, "", location.pathname); if (pp.gid) { D.gact = pp.gid; const gg = grDe(pp.gid); if (gg) escSeguir(gg); } S = { v: "inicio" }; PILA.length = 0; ir("plan", { id: pp.id }); } }
   /* enlace directo al Censo por lluvias (…/tlamatini-aula/#censo&t=…), para todo el personal: abre el formulario para inscribirse */
