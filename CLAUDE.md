@@ -14,7 +14,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 - Si quien escribe dice ser «Tlamatini», es el colaborador, no el Mtro. Carlos.
 - Juntar varias mejoras del servidor de Tequio (`tequio/servidor`, Google Apps Script) y actualizarlo una sola vez.
 - **Envíos masivos de correo: la Mesa Técnica (Supervisión y ATP de zona) va siempre al final**, después de las escuelas, en cualquier envío a todo el personal o a las direcciones. En el servidor de Tequio se usa `mesaAlFinal_()`.
-- **Correos desde el servidor de Tequio: siempre con `Envio.sendEmail({...})` y `Envio.getRemainingDailyQuota()`**, nunca `MailApp` directo. `Envio` usa primero supervision050sep@gmail.com y, cuando se le acaba la cuota del día, sigue con las cuentas de relevo (tlamatini023@gmail.com y tequio023@gmail.com), cada una con `tequio/servidor/relevo/Relevo.gs` publicado como aplicación web. Las URLs van en la propiedad `RELEVOS` y la clave en `RELEVO_CLAVE` (propiedades del script, nunca en el repo). `probarRelevos()` muestra lo que le queda a cada cuenta.
+- **Correos desde el servidor de Tequio: siempre con `Envio.sendEmail({...})` y `Envio.getRemainingDailyQuota()`**, nunca `MailApp` directo. `Envio` envía primero por tlamatini023@gmail.com, luego por tequio023@gmail.com y al final por supervision050sep@gmail.com (cuentas de relevo en el orden de `RELEVOS`), cada una con `tequio/servidor/relevo/Relevo.gs` publicado como aplicación web. Las URLs van en la propiedad `RELEVOS` y la clave en `RELEVO_CLAVE` (propiedades del script, nunca en el repo). `probarRelevos()` muestra lo que le queda a cada cuenta.
 
 ## Reglas de identidad y de documentos
 

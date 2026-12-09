@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 127;   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
+const VERSION = 128;   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
+  // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
   // v123: Visita a distancia: una visita por cada plaza (quien tiene dos escuelas elige cuál llenar y envía cada una por separado) y envío de los enlaces por correo (primero docentes, luego directores)
@@ -4152,10 +4153,10 @@ const CORREO_SUPERVISION = Z().correoSupervision;
 const CORREO_INSTITUCIONAL = Z().correoInstitucional;
 
 /* ===================== Envío de correos con cuentas de relevo =====================
- * Gmail permite a cada cuenta unos 100 destinatarios al día. Para los envíos grandes,
- * Tequio usa primero la cuenta de la Supervisión y, cuando se le acaba la cuota, sigue
- * con las cuentas de relevo (tlamatini023@gmail.com, tequio023@gmail.com…), cada una con
- * el script «tequio/servidor/relevo/Relevo.gs» publicado como aplicación web.
+ * Gmail permite a cada cuenta unos 100 destinatarios al día. Tequio envía primero por las
+ * cuentas de relevo, en el orden de RELEVOS (tlamatini023@gmail.com y luego tequio023@gmail.com),
+ * y al final por la cuenta de la Supervisión. Cada relevo tiene el script
+ * «tequio/servidor/relevo/Relevo.gs» publicado como aplicación web.
  * Propiedades del script (nunca en el repositorio):
  *   RELEVOS      = URLs /exec de los relevos, separadas por coma, en el orden en que se usan
  *   RELEVO_CLAVE = la misma clave secreta que la propiedad CLAVE de cada relevo
@@ -4195,19 +4196,20 @@ const Envio = {
   blob_(b) { const x = typeof b.getBytes === 'function' ? b : b.getBlob(); return { n: x.getName() || 'archivo', t: x.getContentType(), d: Utilities.base64Encode(x.getBytes()) }; },
   /** Correos que quedan hoy sumando la Supervisión y todas las cuentas de relevo. */
   getRemainingDailyQuota() { return this.local_() + this.relevos_().reduce((s, r) => s + (r.cuota || 0), 0); },
-  /** Igual que MailApp.sendEmail({...}), pero si la Supervisión ya no tiene cuota, sale por un relevo. */
+  /** Igual que MailApp.sendEmail({...}), pero sale primero por los relevos y al final por la Supervisión. */
   sendEmail(op) {
     const rel = this.relevos_();
     if (!rel.length) return MailApp.sendEmail(op);
     const n = this.cuenta_(op);
+    // Orden: primero los relevos (tlamatini023, luego tequio023) y al final la cuenta de la Supervisión
+    for (const r of rel) if (r.cuota >= n && this.porRelevo_(r, op)) return;
     if (this.local_() >= n) {
       try { return MailApp.sendEmail(op); } catch (e) { if (!this.esCuota_(e)) throw e; }
     }
-    for (const r of rel) if (r.cuota >= n && this.porRelevo_(r, op)) return;
     // Copia oculta grande: se reparte entre las cuentas (cada parte lleva los mismos «Para» y «CC»)
     const ocultos = this.lista_(op.bcc), fijos = n - ocultos.length;
     if (ocultos.length > 1) {
-      const cuentas = [{ local: true, cuota: this.local_() }].concat(rel);
+      const cuentas = rel.concat([{ local: true, cuota: this.local_() }]);
       if (cuentas.reduce((s, c) => s + Math.max(0, (c.cuota || 0) - fijos), 0) >= ocultos.length) {
         let i = 0;
         for (const c of cuentas) {
