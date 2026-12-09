@@ -4169,8 +4169,10 @@ const Envio = {
   relevos_() {
     if (this._r) return this._r;
     const p = PropertiesService.getScriptProperties();
-    this._clave = p.getProperty('RELEVO_CLAVE') || '';
-    const urls = this._clave ? String(p.getProperty('RELEVOS') || '').split(/[\s,]+/).filter(u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) : [];
+    // RELEVOS_CFG lo escribe la publicación automática de GitHub (archivo «Relevos» del proyecto, con el secreto RELEVO_CLAVE)
+    const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
+    this._clave = p.getProperty('RELEVO_CLAVE') || cfg.clave || '';
+    const urls = this._clave ? String(p.getProperty('RELEVOS') || cfg.urls || '').split(/[\s,]+/).filter(u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) : [];
     this._r = urls.map(u => ({ url: u, k: 'relevo:' + u.split('/s/')[1].slice(0, 120), cuota: null }));
     if (!this._r.length) return this._r;
     const cache = CacheService.getScriptCache(), guardado = cache.getAll(this._r.map(r => r.k));
@@ -4245,7 +4247,7 @@ const Envio = {
 function probarRelevos() {
   Logger.log(Session.getEffectiveUser().getEmail() + ' (Supervisión): ' + Envio.local_() + ' correos disponibles hoy');
   const p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('RELEVO_CLAVE') || !p.getProperty('RELEVOS')) { Logger.log('No hay relevos: faltan las propiedades RELEVOS y RELEVO_CLAVE.'); return; }
+  if (!Envio.relevos_().length) { Logger.log('No hay relevos: faltan las propiedades RELEVOS y RELEVO_CLAVE (o el secreto RELEVO_CLAVE en GitHub).'); return; }
   Envio.relevos_().forEach(r => {
     const j = Envio.leer_(UrlFetchApp.fetch(r.url, Envio.peticion_(r, { accion: 'cuota' })));
     if (j && j.ok) { Envio.anotar_(r, +j.cuota || 0); Logger.log(j.cuenta + ' (relevo): ' + j.cuota + ' correos disponibles hoy'); }

@@ -12,6 +12,8 @@ env:
   SCRIPT_ID: 1clFSU8f45Jg_mQFqd6alXtcKgALI3Vo8XfyFIjesbFpgMLHUy59VnhMm
   DEPLOYMENT_ID: AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw
   CLASP: npx -y @google/clasp@2.4.2
+  # Cuentas de relevo para los correos, en orden de uso (tlamatini023, luego tequio023). La clave va en el secreto RELEVO_CLAVE.
+  RELEVOS_URLS: https://script.google.com/macros/s/AKfycbwKgBhVn-MtnkeahXl4RZBUcE4ycsncVWxJS3wjp-LqY42fmzbzNA32JPN9UEcP20s_/exec
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -38,6 +40,8 @@ jobs:
           ls -la
       - name: Poner el código del repositorio
         if: env.OMITIR != '1'
+        env:
+          RELEVO_CLAVE: ${{ secrets.RELEVO_CLAVE }}
         # Reemplaza el archivo principal del proyecto (el que tiene doPost, se llame «Código» o «Codigo»).
         # Registro.gs es OTRO proyecto (el registro central) y nunca va aquí.
         run: |
@@ -49,6 +53,11 @@ jobs:
           done
           [ -n "$principal" ] || principal="Código.gs"
           cp ../tequio/servidor/Codigo.gs "$principal"
+          # Configuración de las cuentas de relevo (el archivo vive solo en Apps Script, nunca en el repositorio)
+          if [ -n "$RELEVO_CLAVE" ]; then
+            printf "const RELEVOS_CFG = { clave: '%s', urls: '%s' };\n" "$RELEVO_CLAVE" "$RELEVOS_URLS" > Relevos.gs
+            echo "Relevos de correo configurados."
+          else echo "::warning::Sin el secreto RELEVO_CLAVE: los correos salen solo de la cuenta de la Supervisión."; fi
           echo "Archivo principal: $principal"; ls -la
       - name: Subir y publicar en la misma implementación
         if: env.OMITIR != '1'
