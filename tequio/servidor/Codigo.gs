@@ -4245,6 +4245,22 @@ const Envio = {
   }
 };
 
+/** Ejecútela desde el editor para mandar YA todos los correos que quedaron en espera por falta de cuota
+ *  (Visita a distancia, Tlamatini Aula, Obsequio navideño y avisos de la Agenda). No repite lo ya enviado. */
+function enviarPendientes() {
+  Logger.log('Correos disponibles al empezar: ' + Envio.getRemainingDailyQuota());
+  try { const r = vdProcesarCola_(1); Logger.log('Visita a distancia: ' + r.enviados + ' enviados, ' + r.cola + ' siguen en espera' + (r.errores.length ? ' · ' + r.errores.join('; ') : '')); }
+  catch (e) { Logger.log('Visita a distancia: error · ' + e.message); }
+  try { tlpAulaCola_(); Logger.log('Tlamatini Aula: cola procesada.'); } catch (e) { Logger.log('Tlamatini Aula: error · ' + e.message); }
+  try { obsPistasPendientes_(); Logger.log('Obsequio navideño: pendientes procesados.'); } catch (e) { Logger.log('Obsequio navideño: error · ' + e.message); }
+  try {
+    const acts = leer_('act'); let n = 0;
+    acts.forEach(a => { if (a.enviado && a.enviado.pendiente && a.estado === 'programada' && !a.confidencial) { const k = a.enviado.pendiente; delete a.enviado.pendiente; enviarAviso_(a, k); guardar_('act', a); n++; } });
+    Logger.log('Avisos de la Agenda en espera: ' + n + ' procesados.');
+  } catch (e) { Logger.log('Agenda: error · ' + e.message); }
+  Logger.log('Correos disponibles al terminar: ' + Envio.getRemainingDailyQuota());
+}
+
 /** Ejecútela desde el editor para ver cuántos correos le quedan hoy a cada cuenta. */
 function probarRelevos() {
   Logger.log(Session.getEffectiveUser().getEmail() + ' (Supervisión): ' + Envio.local_() + ' correos disponibles hoy');
