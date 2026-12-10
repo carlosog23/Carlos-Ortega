@@ -46,6 +46,8 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid #E8A33D;outlin
 main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .dot{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1.5px solid #B6A78E;color:#5E5142;background:#fff}
 .dot.done{background:#2E7A4F;border-color:#2E7A4F;color:#fff}.dot.part{background:#E8A33D;border-color:#E8A33D;color:#1E2A40}
+.file.err{background:#FCE8E6;color:#8A1C12}
+.drop.sobre{border-color:#24427A;background:#EEF3FB}
 .file{display:flex;align-items:center;gap:10px;background:#F4EEE2;border-radius:8px;padding:6px 6px 6px 12px;font-size:14.5px;overflow-wrap:anywhere}
 .file.sub{background:#E8EDF6}
 .rm{margin-left:auto;min-height:36px;border:0;background:transparent;color:#8E1F18;font:inherit;font-weight:700;cursor:pointer;flex:none}
@@ -103,7 +105,11 @@ const OPC = {
   ppie3: [['Repaso de los protocolos', 'Cómo llenar los formatos', 'Qué hacer ante un caso', 'Nada por ahora'], true]
 };
 const NOM_ARCH = { lectura: 'Lectura de la realidad', analitico: 'Programa analítico', plan1: 'Planeación 1', plan2: 'Planeación 2', eval: 'Registro de evaluación', dist: 'Trabajo a distancia' };
-const MAX_MB = 12;
+const MAX_MB = 25;
+// Documentos que suelen venir en Word o Excel (PMC, programa analítico, actas…); las planeaciones y trabajos de alumnos siguen siendo foto o PDF
+const DOC_OK = /^(lectura|analitico|pmc|guia|ppie|comite|cte|cps|plan1|plan2|eval)$/;
+const T_WORD = /\.(docx?|xlsx?|pptx?)$/i;
+let ERR = {};  // clave → último error al subir (se queda a la vista hasta que se vuelva a intentar)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -191,20 +197,22 @@ async function reducir(file) {
   } catch (e) { return file; }
 }
 function elegir(clave) {
-  const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'image/*,application/pdf';
+  const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'image/*,application/pdf' + (DOC_OK.test(clave) ? ',.doc,.docx,.xls,.xlsx,.ppt,.pptx' : '');
   i.onchange = () => subir(clave, Array.from(i.files || [])); i.click();
 }
 async function subir(clave, files) {
+  delete ERR[clave];
   for (const f0 of files) {
-    if (!/^image\//i.test(f0.type) && f0.type !== 'application/pdf') { toast('«' + f0.name + '» no es foto ni PDF.'); continue; }
+    const esDoc = DOC_OK.test(clave) && T_WORD.test(f0.name), esPdf = f0.type === 'application/pdf' || /\.pdf$/i.test(f0.name);
+    if (!/^image\//i.test(f0.type) && !esPdf && !esDoc) { ERR[clave] = '«' + f0.name + '» no se subió: aquí se aceptan ' + (DOC_OK.test(clave) ? 'fotos, PDF, Word, Excel o PowerPoint.' : 'fotos o PDF.'); pintar(); continue; }
     (subiendo[clave] = subiendo[clave] || []).push(f0.name); pintar();
     try {
       const f = await reducir(f0);
-      if (f.size > MAX_MB * 1024 * 1024) throw new Error('«' + f0.name + '» pesa más de ' + MAX_MB + ' MB. Si es un PDF, súbelo como fotos o en partes.');
+      if (f.size > MAX_MB * 1024 * 1024) throw new Error('«' + f0.name + '» pesa ' + (f.size / 1048576).toFixed(1) + ' MB y el máximo es ' + MAX_MB + ' MB. Súbelo en partes o como fotos de las páginas.');
       if (DEMO) { await new Promise(ok => setTimeout(ok, 500)); (ARCH[clave] = ARCH[clave] || []).push({ id: 'demo' + Date.now(), n: f.name, kb: Math.round(f.size / 1024) }); }
-      else { const r = await api('vdSubir', { clave, nombre: f.name, tipo: f.type || 'image/jpeg', datos: await aBase64(f) }); ARCH = r.registro.arch || {}; ESTADO = r.registro.estado; }
+      else { const r = await api('vdSubir', { clave, nombre: f.name, tipo: f.type || (esPdf ? 'application/pdf' : 'application/octet-stream'), datos: await aBase64(f) }); ARCH = r.registro.arch || {}; ESTADO = r.registro.estado; }
       guardadoTxt('Archivo guardado · ' + hh());
-    } catch (e) { toast(e.red ? 'Sin señal: «' + f0.name + '» no se subió. Inténtalo de nuevo cuando tengas conexión.' : e.message, 7000); }
+    } catch (e) { ERR[clave] = e.red ? 'Sin señal: «' + f0.name + '» no se subió. Inténtalo de nuevo cuando tengas conexión.' : (/«/.test(e.message) ? e.message : '«' + f0.name + '» no se subió: ' + e.message); toast(ERR[clave], 7000); }
     subiendo[clave].splice(subiendo[clave].indexOf(f0.name), 1); pintar();
   }
   if (DEMO) LS.set(LKEY(), { R, ARCH, pend: false });
@@ -228,9 +236,10 @@ const texto = (k, lbl, extra) => `<div><label for="f-${k}">${lbl}</label>${extra
 const ICO_UP = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#24427A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
 function archivos(k) {
   return (ARCH[k] || []).map(a => `<div class="file"><span>${esc(a.n)}</span><button class="rm" data-rm="${esc(k)}" data-id="${esc(a.id)}">Quitar</button></div>`).join('')
-    + (subiendo[k] || []).map(n => `<div class="file sub"><span>Subiendo «${esc(n)}»…</span></div>`).join('');
+    + (subiendo[k] || []).map(n => `<div class="file sub"><span>Subiendo «${esc(n)}»…</span></div>`).join('')
+    + (ERR[k] ? `<div class="file err" role="alert"><span><b>No se guardó.</b> ${esc(ERR[k])}</span></div>` : '');
 }
-const caja = (k, t, d, btn) => `<div class="drop">${ICO_UP}<div style="flex:1 1 240px"><b>${t}</b><div class="small">${d}</div></div><button class="btn sec" data-up="${k}">${btn || 'Subir archivos'}</button></div>${archivos(k)}`;
+const caja = (k, t, d, btn) => `<div class="drop" data-k="${k}">${ICO_UP}<div style="flex:1 1 240px"><b>${t}</b><div class="small">${d}</div></div><button class="btn sec" data-up="${k}">${btn || 'Subir archivos'}</button></div>${archivos(k)}`;
 const limiteTxt = () => { const d = new Date(LIMITE + 'T12:00:00'); if (isNaN(d)) return 'miércoles 16 de diciembre';
   return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()] + (d.getFullYear() !== 2026 ? ' de ' + d.getFullYear() : ''); };
 
@@ -268,7 +277,7 @@ function pasoHTML() {
       <div><div class="lbl">¿Tu lectura de la realidad incluye esos datos?</div>${chips('lecOk')}</div></section>`;
     case 4: return `<section class="card"><h2 style="font-size:24px">Programa analítico</h2>
       <p style="margin:0">Sube el programa analítico de tu grupo: lo que tú trabajas con ${multi ? 'los grados que atiendes' : 'tus alumnos'}. No es necesario el de toda la escuela.</p>
-      ${caja('analitico', 'Toma una foto o elige un archivo', 'Fotos o PDF.')}</section>`;
+      ${caja('analitico', 'Toma una foto o elige un archivo', 'Fotos, PDF o Word. También puedes arrastrar el archivo aquí.')}</section>`;
     case 5: return `<section class="card"><h2 style="font-size:24px">PMC</h2>
       <p style="margin:0">No necesitas subir tu Programa de Mejora Continua. Solo cuéntanos qué has hecho y qué sigue.</p>
       ${texto('pemc0', 'Acciones del PMC que ya has implementado', '<p class="small" style="margin:0 0 6px">Una por renglón. Si puedes, di brevemente cómo te fue.</p>').replace('<textarea', '<textarea style="min-height:130px"')}
@@ -396,13 +405,13 @@ function pasoDir() {
       ${pregunta('¿Tu lectura de la realidad incluye esos datos?', 'lecOk')}</section>`;
     case 4: return `<section class="card"><h2 style="font-size:24px">PMC</h2>
       <p style="margin:0">Sube el Programa de Mejora Continua de tu escuela y cuéntanos qué han hecho y qué sigue.</p>
-      ${caja('pmc', 'PMC de la escuela', 'Foto o PDF.')}
+      ${caja('pmc', 'PMC de la escuela', 'Foto, PDF o Word. También puedes arrastrar el archivo aquí.')}
       ${texto('pemc0', 'Acciones del PMC que ya implementaron', '<p class="small" style="margin:0 0 6px">Una por renglón. Si puedes, di brevemente cómo les fue.</p>')}
       <div class="lbl">Las próximas 3 acciones</div>
       <div class="pmc">${[1, 2, 3].map(i => campo('p' + i, 'Acción ' + i) + campo('p' + i + 'f', '¿Cuándo?', i === 1 ? 'Ej. febrero' : '')).join('')}</div></section>`;
     case 5: return `<section class="card"><h2 style="font-size:24px">Programa analítico de la escuela</h2>
       <p style="margin:0">Sube el programa analítico de tu escuela.</p>
-      ${caja('analitico', 'Toma una foto o elige un archivo', 'Fotos o PDF.')}
+      ${caja('analitico', 'Toma una foto o elige un archivo', 'Fotos, PDF o Word. También puedes arrastrar el archivo aquí.')}
       ${pregunta('¿Cuándo se actualizó?', 'anaAct')}</section>`;
     case 6: return `<section class="card"><h2 style="font-size:24px">Guía operativa firmada</h2>
       <p style="margin:0">Sube la hoja donde el personal de tu escuela firmó de enterado la Guía operativa (o el documento con sus firmas).</p>
@@ -519,6 +528,13 @@ document.addEventListener('click', e => {
   if (b.dataset.mas) { R.nAl = Math.min(12, (R.nAl || 3) + 1); cambio(); return pintar(); }
   if (b.id === 'enviar') return enviar(b);
 });
+// Arrastrar archivos a la caja (en computadora); fuera de una caja no se abre el archivo en el navegador
+['dragover', 'drop'].forEach(ev => addEventListener(ev, e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) e.preventDefault(); }));
+document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('.drop[data-k]'); document.querySelectorAll('.drop.sobre').forEach(x => x !== d && x.classList.remove('sobre')); if (d) d.classList.add('sobre'); });
+document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('.drop[data-k]'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('sobre'); });
+document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('.drop[data-k]'); document.querySelectorAll('.drop.sobre').forEach(x => x.classList.remove('sobre'));
+  if (!d) { if (e.dataTransfer && e.dataTransfer.files.length) toast('Suelta el archivo dentro del recuadro punteado del apartado.'); return; }
+  const fs = Array.from((e.dataTransfer && e.dataTransfer.files) || []); if (fs.length) subir(d.dataset.k, fs); });
 document.addEventListener('change', e => { if (e.target.id === 'mob-ir') ir(+e.target.value); });
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.f; if (!k) return; R.f[k] = e.target.value; cambio(); });
 
@@ -571,7 +587,7 @@ async function cargar(rol, preguntar) {
   PERFIL = r.perfil; LIMITE = r.limite || (r.perfil && r.perfil.limite) || LIMITE; ROLES = r.roles || [PERFIL.tipo]; ponerTipo(PERFIL.tipo);
   VIS = r.opciones || []; VID = PERFIL.id || VID;
   if (preguntar && dosEscuelas()) ELEGIR = true;
-  R = { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = {}; ESTADO = ''; STEP = 0; ENVIADO = false; VOLVIO = false; subiendo = {};
+  R = { f: {}, ch: {}, nAl: 3, last: 0 }; ARCH = {}; ESTADO = ''; STEP = 0; ENVIADO = false; VOLVIO = false; subiendo = {}; ERR = {};
   if (r.zona) $('#zona').textContent = 'Visita a distancia' + (TIPO === 'director' ? ' de la dirección' : '') + ' · Zona Escolar ' + r.zona;
   const l = LS.get(LKEY(), null);
   if (r.registro && r.registro.resp && r.registro.resp.f) { R = Object.assign({ ch: {}, nAl: 3, last: 0 }, r.registro.resp); ARCH = r.registro.arch || {}; ESTADO = r.registro.estado; VOLVIO = true; }

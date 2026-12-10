@@ -285,7 +285,8 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 128;   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
+const VERSION = 129;   // v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+  // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
   // v124: Visita a distancia: solo se puede enviar completa (todos los apartados); las enviadas incompletas vuelven a «En proceso»
@@ -7707,7 +7708,10 @@ const VD_URL = 'https://carlosog23.github.io/Carlos-Ortega/tequio/visita/';
 const VD_CLAVES = /^(lectura|analitico|plan1|plan2|eval|dist|pmc|guia|ppie|comite|cte|cps|al\d{1,2})$/;
 const VD_SECCIONES = ['lectura', 'analitico', 'pmc', 'planeaciones', 'evaluacion', 'alumnos', 'distancia', 'guia', 'ppie', 'comite', 'cte', 'cps', 'ambiente'];
 const VD_NIVELES = ['logrado', 'proceso', 'acomp'];
-const VD_MAX_MB = 12;
+const VD_MAX_MB = 25;
+// v129: documentos de Office permitidos en los apartados de documentos (no en planeaciones de fotos de alumnos)
+const VD_DOC_CLAVES = /^(lectura|analitico|pmc|guia|ppie|comite|cte|cps|plan1|plan2|eval)$/;
+const VD_TIPOS_OFFICE = { doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 /* Plazas con grupo: docente frente a grupo, director(a) con grupo o encargado(a) de despacho que tiene grupo registrado.
    v123: todas las plazas, no solo la primera (quien tiene dos escuelas tiene una visita por cada una) */
 function vdPlazas_(t) {
@@ -7790,8 +7794,13 @@ const VD_PUBLICAS = {
     if (!VD_CLAVES.test(clave)) throw new Error('Apartado no válido.');
     const datos = String(d.datos || ''); if (!datos) throw new Error('El archivo llegó vacío.');
     const bytes = Utilities.base64Decode(datos); if (bytes.length > VD_MAX_MB * 1024 * 1024) throw new Error('El archivo pesa más de ' + VD_MAX_MB + ' MB. Si es un PDF, súbalo por partes o como fotos.');
-    const tipo = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i.test(String(d.tipo || '')) ? String(d.tipo) : 'image/jpeg';
     const nombre = (String(d.nombre || 'archivo').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) || 'archivo');
+    const ext = (nombre.match(/\.(\w+)$/) || [])[1] || '';
+    let tipo;
+    if (/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/i.test(String(d.tipo || ''))) tipo = String(d.tipo);
+    else if (/^pdf$/i.test(ext)) tipo = 'application/pdf';
+    else if (VD_TIPOS_OFFICE[ext.toLowerCase()]) { if (!VD_DOC_CLAVES.test(clave)) throw new Error('En este apartado solo se aceptan fotos o PDF.'); tipo = VD_TIPOS_OFFICE[ext.toLowerCase()]; }
+    else tipo = 'image/jpeg';
     let carpeta;
     { const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { const o = vdRegistro_(p); carpeta = vdCarpeta_(o); if (o.carpeta !== carpeta.getId()) { o.carpeta = carpeta.getId(); if (!o.actualizado) o.actualizado = ahora_(); guardar_('vdi', o); } } finally { lock.releaseLock(); } }
