@@ -236,6 +236,53 @@ var QUESTIONS = [
 "¿Quién se ganaría un premio a la mejor risa?"
 ];
 
+/* Preguntas para la posada de una escuela (maestros, directivos y personal de apoyo) */
+var QUESTIONS_ESCUELA = [
+"¿Quién llega último al CTE… pero con café en la mano?",
+"¿Quién entrega la planeación el último día a las 11:59 de la noche?",
+"¿Quién contesta el grupo de WhatsApp de la escuela a las 2 de la mañana?",
+"¿Quién dice «ahorita lo subo» y lo sube la siguiente semana?",
+"¿Quién dice «esto es rapidito» y la reunión dura tres horas?",
+"¿Quién tiene el salón más decorado de la escuela?",
+"¿Quién tiene el grupo más platicador?",
+"¿Quién tiene más paciencia con los padres de familia?",
+"¿Quién saca a todos de apuros con la impresora?",
+"¿Quién siempre tiene copias de más para prestar?",
+"¿Quién se aprende primero el nombre de todos los alumnos?",
+"¿Quién se emociona más cuando se suspenden clases?",
+"¿Quién trae dulces en el escritorio para todos?",
+"¿Quién llega a la reunión con antojitos para todos?",
+"¿Quién se toma más fotos para las evidencias?",
+"¿Quién da el mejor discurso en los honores a la bandera?",
+"¿Quién sería el mejor maestro de ceremonias en un festival?",
+"¿Quién organiza el mejor bailable del festival?",
+"¿Quién siempre dice «yo me encargo»?",
+"¿Quién se sabe de memoria el calendario escolar?",
+"¿Quién se queda más tarde en la escuela?",
+"¿Quién es el primero en llegar a la escuela?",
+"¿Quién tiene la guardia del recreo más estricta?",
+"¿Quién tiene la voz que se escucha en todo el patio?",
+"¿Quién se termina el lonche… antes del recreo?",
+"¿Quién siempre trae el cargador que todos necesitan?",
+"¿Quién tiene más pestañas abiertas en la computadora?",
+"¿Quién manda los audios de WhatsApp más largos?",
+"¿Quién pone más emojis en el grupo de WhatsApp?",
+"¿Quién pregunta «¿y eso para cuándo es?» después de que ya lo explicaron?",
+"¿Quién apaga la cámara en la videollamada para comer?",
+"¿Quién tiene una anécdota de «en mis tiempos» para todo?",
+"¿Quién sería el mejor director por un día?",
+"¿Quién podría dar una clase muestra sin preparar nada?",
+"¿Quién tiene los mejores trucos para calmar al grupo?",
+"¿Quién se ganaría todos los juegos de la kermés?",
+"¿Quién es el mejor cliente de la cooperativa?",
+"¿Quién siempre trae una pluma de más… pero nunca la presta?",
+"¿Quién guarda materiales «por si se ocupan» desde hace años?",
+"¿Quién baila mejor en la posada?",
+"¿Quién llega más elegante a la posada?",
+"¿Quién es el alma de la fiesta?",
+"¿Quién tiene la mejor risa de la escuela?",
+"¿Quién sería el primero en pedir otra posada mañana?"
+];
 /* Preguntas para la posada de trabajo (directores, subdirectores, ATP y Mesa Técnica) */
 var QUESTIONS_TRABAJO = [
 "¿Quién llega último al CTE… pero con café en la mano?",
@@ -837,7 +884,7 @@ var HOST={
   },
   start:function(){
     var S=this.S;if(S.players.length<2){toast("Se necesitan al menos 2 jugadores");return;}
-    var trabajo=S.modo==="trabajo",BASE=trabajo?QUESTIONS_TRABAJO:QUESTIONS;
+    var trabajo=S.modo==="trabajo"||S.modo==="escuela",BASE=S.modo==="trabajo"?QUESTIONS_TRABAJO:S.modo==="escuela"?QUESTIONS_ESCUELA:QUESTIONS;
     var extra=(trabajo?[]:FIJAS).concat(this.custom.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){if(!/^¿/.test(x))x="¿"+x;if(!/\?$/.test(x))x+="?";return x;}));
     this.deck=extra.concat(shuffle(BASE.filter(function(q){return extra.indexOf(q)<0;})));
     // las propias primero, revueltas dentro del total
@@ -1186,7 +1233,8 @@ var HOST={
     if(S.phase==="lobby"&&!S.modo){
       h+='<div class="card center"><p style="font-size:54px;margin:0">🎄</p><h2>¿Para quién es el juego?</h2><p class="muted">Las preguntas cambian según con quién vas a jugar.</p>'+
         '<button class="btn oro" id="mFam">👨‍👩‍👧‍👦 Familia</button>'+
-        '<button class="btn" id="mTra">🏫 Trabajo<br><span style="font-weight:500;font-size:14px">Directores, subdirectores, ATP y Mesa Técnica</span></button></div>';
+        '<button class="btn" id="mEsc">🍎 Mi escuela<br><span style="font-weight:500;font-size:14px">Maestros, directivos y personal de la escuela</span></button>'+
+        '<button class="btn" id="mTra">🏫 Zona escolar<br><span style="font-weight:500;font-size:14px">Directores, subdirectores, ATP y Mesa Técnica</span></button></div>';
     }
     else if(S.phase==="lobby"){
       h+='<div class="card center"><h2>¡Escaneen para jugar!</h2><div class="qr" id="qr"></div>'+
@@ -1197,12 +1245,12 @@ var HOST={
         (myId?'':'<label>¿Tú también juegas? Pon tu nombre</label><div class="row"><input type="text" id="myname" maxlength="18" placeholder="Tu nombre o apodo"><button class="btn" id="imin" style="flex:.6;margin:0">Entrar</button></div>')+
         '</div>';
       h+='<div class="card"><h2>Ajustes</h2><label>Número de preguntas</label><select id="tot">'+[8,10,12,15,20,25].map(function(n){return '<option'+(n===S.total?' selected':'')+'>'+n+'</option>';}).join("")+'</select>'+
-        '<label>Juego para</label><div class="row"><span class="badge'+(S.modo==="trabajo"?' verde':'')+'" style="flex:none;font-size:15px">'+(S.modo==="trabajo"?'🏫 Trabajo':'👨‍👩‍👧‍👦 Familia')+'</span><button class="btn gris" id="mCambia" style="margin:0;padding:8px;font-size:14px">Cambiar</button></div>'+
+        '<label>Juego para</label><div class="row"><span class="badge'+(S.modo!=="familia"?' verde':'')+'" style="flex:none;font-size:15px">'+(S.modo==="trabajo"?'🏫 Zona escolar':S.modo==="escuela"?'🍎 Mi escuela':'👨‍👩‍👧‍👦 Familia')+'</span><button class="btn gris" id="mCambia" style="margin:0;padding:8px;font-size:14px">Cambiar</button></div>'+
         '<label style="font-weight:700"><input type="checkbox" id="regOn" '+(regOn(S)?'checked':'')+'> 🎁 Intercambio de regalos (se escogen y se roban jugando)</label>'+
         (regOn(S)?'<label>¿De dónde salen los regalos?</label><select id="regOrig"><option value="traen"'+(regMesa(S)?'':' selected')+'>Cada quien trae un regalo</option><option value="mesa"'+(regMesa(S)?' selected':'')+'>Hay regalos para todos</option></select>'+
           (regMesa(S)?'<label>Lista de regalos de la mesa (uno por renglón, opcional)</label><textarea id="regLista" placeholder="Cobija&#10;Taza&#10;Bocina">'+esc(S.reg.lista||"")+'</textarea><button class="btn gris" id="regGuarda" style="margin-top:6px">Guardar lista</button><p class="muted small" style="margin:4px 0 0">Si no la llenas, salen como «Regalo sorpresa» #1, #2… (uno por jugador).</p>':''):'')+
         (regOn(S)?'<label>Un regalo se congela 🔒 al robarlo</label><select id="regMax">'+[3,4,5,6].map(function(n){return '<option value="'+n+'"'+(n===S.reg.max?' selected':'')+'>'+n+' veces</option>';}).join("")+'</select>':'')+
-        '<label>Agrega tus propias preguntas (una por renglón, opcional)</label><textarea id="custom" placeholder="'+(S.modo==="trabajo"?'¿Quién trae el mejor tupper a la reunión?':'¿Quién se va a comer más pozole?')+'">'+esc(this.custom)+'</textarea>'+
+        '<label>Agrega tus propias preguntas (una por renglón, opcional)</label><textarea id="custom" placeholder="'+(S.modo==="escuela"?'¿Quién se va a llevar más tamales de la posada?':S.modo==="trabajo"?'¿Quién trae el mejor tupper a la reunión?':'¿Quién se va a comer más pozole?')+'">'+esc(this.custom)+'</textarea>'+
         '<p class="muted small">Puntos: +100 si votas por quien termina ganando, +25 a los 3 más rápidos que le atinan, +50 por racha de 3 aciertos. Algunas rondas son 🎁 dobles.</p></div>';
       h+='<button class="btn oro" id="go" '+(S.players.length<2?'disabled':'')+'>🎉 ¡Empezar el juego!</button>';
       h+='<button class="btn gris" id="reset">🔄 Nueva sala (borra jugadores)</button>';
@@ -1269,6 +1317,7 @@ var HOST={
     on("#imin",function(){var n=$("#myname").value.trim();if(!n){toast("Escribe tu nombre");return;}self.me="h"+rid(8);self.onMsg("join",{id:self.me,name:n,emoji:"🎅"});});
     on("#mFam",function(){S.modo="familia";self.publish();});
     on("#mTra",function(){S.modo="trabajo";self.publish();});
+    on("#mEsc",function(){S.modo="escuela";self.publish();});
     on("#mCambia",function(){S.modo=null;self.publish();});
     on("#go",function(){self.custom=$("#custom").value;S.total=parseInt($("#tot").value,10);self.start();});
     on("#reset",function(){if(confirm("¿Crear una sala nueva? Se borran los jugadores y todos tendrán que volver a escanear.")){pub("state",{phase:"closed"},true);lsDel(self.key);location.reload();}});
