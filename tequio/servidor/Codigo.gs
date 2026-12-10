@@ -7990,17 +7990,18 @@ function obsRegalos_(mios) { const h = hoy_();
 function obsEstado_(p) { const todos = obsVivos_(), mios = todos.filter(b => b.persona === p.id), h = hoy_();
   return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA,
     ocupados: todos.map(b => +b.num), mios: mios.map(obsPublico_).sort((a, b) => String(a.creado).localeCompare(String(b.creado))),
-    abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), premios: (() => { const P = obsPremiosDe_(); return Object.keys(P).filter(k => P[k] && P[k].id === p.id); })(), bonos: (() => { const B = obsProp_('obsBonos', {}); return Object.keys(B).filter(k => B[k] && (B[k].personas || []).indexOf(p.id) >= 0).map(k => ({ tipo: k, escuela: B[k].escuela, cuando: B[k].cuando })); })(), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
+    abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), premios: (() => { const P = obsPremiosDe_(); return Object.keys(P).filter(k => P[k] && P[k].id === p.id); })(), bonos: (() => { const B = obsProp_('obsBonos', {}); return Object.keys(B).filter(k => k !== 'completos' && B[k] && (B[k].personas || []).indexOf(p.id) >= 0).map(k => ({ tipo: k, escuela: B[k].escuela, cuando: B[k].cuando })).concat((B.completos || []).filter(c => c.id === p.id).map(c => ({ tipo: 'completos', lugar: c.lugar }))); })(), extras: h <= OBS_CIERRE ? obsExtrasDe_(p.id, mios) : 0 }; }
 /* ===== Bonos por escuela (sorpresa, no se anuncian antes): un boleto adicional para cada persona de la escuela ganadora.
    grande: la primera escuela de organización completa en la que TODO su personal participante saca su boleto de un mismo día.
    multi:  la primera escuela multigrado en la que todo su personal saca sus boletos de 4 días de juego consecutivos.
    Cuenta el personal de cada plaza (quien tiene doble plaza cuenta en sus dos escuelas). La Supervisión no entra. */
+const OBS_COMPLETOS_N = 10;
 const OBS_BONOS = { grande: 'la primera escuela de organización completa en la que todo su personal sacó su boleto del mismo día', multi: 'la primera escuela multigrado en la que todo su personal sacó sus boletos 4 días seguidos' };
 function obsEscuelasJuego_() { const dir = leer_('dir').filter(c => c.tipo === 'director' && c.activo !== false), E = {};
   obsParticipantes_().forEach(p => (p.plazas && p.plazas.length ? p.plazas : [{ cct: p.cct, escuela: p.escuela }]).forEach(z => { if (/^02FIZ/i.test(z.cct)) return;
     const c = dir.find(r => r.cct === z.cct) || {}; (E[z.cct] = E[z.cct] || { cct: z.cct, escuela: z.escuela, multi: c.multigrado === true || String(c.multigrado).toUpperCase() === 'TRUE', personas: [] }).personas.push(p); }));
   return Object.keys(E).map(k => E[k]).filter(e => e.personas.length); }
-function obsBonosRevisar_() { const B = obsProp_('obsBonos', {}); if (B.grande && B.multi) return B;
+function obsBonosRevisar_() { const B = obsProp_('obsBonos', {}); if (B.grande && B.multi && (B.completos || []).length >= OBS_COMPLETOS_N) return B;
   const vivos = obsVivos_(), tiene = {}; vivos.forEach(b => { tiene[b.persona + '|' + b.dia] = 1; });
   const completo = (e, d) => e.personas.every(p => tiene[p.id + '|' + d]); let cambio = false;
   obsEscuelasJuego_().forEach(e => {
@@ -8011,6 +8012,15 @@ function obsBonosRevisar_() { const B = obsProp_('obsBonos', {}); if (B.grande &
     const ex = obsExtras_(); e.personas.forEach(p => { ex[p.id] = (parseInt(ex[p.id], 10) || 0) + 1; }); obsPropPon_('obsExtras', ex);
     B[k] = { cct: e.cct, escuela: e.escuela, cuando: gana, personas: e.personas.map(p => p.id), nombres: e.personas.map(p => p.nombre), f: ahora_() }; cambio = true;
     bitacora_('obsequio', '', [], 'Obsequio navideño', e.escuela + ' fue ' + OBS_BONOS[k] + ' (' + gana + '): un boleto adicional para cada una de sus ' + e.personas.length + ' persona(s)'); });
+  /* Las primeras 10 personas que juntan los 6 boletos (uno de cada día de juego): un boleto adicional cada una */
+  const C = B.completos = B.completos || [];
+  if (C.length < OBS_COMPLETOS_N) { const ya = {}; C.forEach(c => { ya[c.id] = 1; });
+    const listos = obsParticipantes_().filter(p => !ya[p.id] && OBS_DIAS.every(x => tiene[p.id + '|' + x.d]))
+      .map(p => ({ p: p, f: vivos.filter(b => b.persona === p.id && OBS_DIAS.some(x => x.d === b.dia)).map(b => String(b.creado)).sort().pop() || '' }))
+      .sort((a, b) => a.f.localeCompare(b.f));
+    listos.slice(0, OBS_COMPLETOS_N - C.length).forEach(x => { const e = obsExtras_(); e[x.p.id] = (parseInt(e[x.p.id], 10) || 0) + 1; obsPropPon_('obsExtras', e);
+      C.push({ id: x.p.id, nombre: x.p.nombre, escuela: x.p.escuela, lugar: C.length + 1, f: ahora_() }); cambio = true;
+      bitacora_('obsequio', x.p.id, [], 'Obsequio navideño', x.p.nombre + ' fue la persona ' + C.length + ' de ' + OBS_COMPLETOS_N + ' en juntar los 6 boletos: un boleto adicional'); }); }
   if (cambio) obsPropPon_('obsBonos', B); return B; }
 /* Aparta el número: valida el día, que esté libre y que la persona no tenga ya el de ese día */
 function obsCrear_(p, dia, num, tipo, por) {
