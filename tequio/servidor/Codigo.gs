@@ -580,7 +580,7 @@ function doPost(e) {
     if (q.accion === 'reenviarPersona') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
       if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
-      try { return json_(Object.assign({ ok: true }, reenviarPersona_(q.h))); } finally { lock.releaseLock(); } }
+      try { return json_(Object.assign({ ok: true }, reenviarPersona_(q.h, q.que))); } finally { lock.releaseLock(); } }
     if (q.accion === 'obsInicioEnviar') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
       if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -7724,8 +7724,8 @@ function vdParticipantes_() {
   leer_('trb').filter(t => t.estado !== 'baja').forEach(t => [['docente', vdPlazas_(t)], ['director', vdPlazasDir_(t)]].forEach(([tipo, ps]) => {
     const vistos = {};
     ps.forEach((p, i) => { const k = p.cct + '|' + (p.turno || ''); if (vistos[k]) return; vistos[k] = 1;
-    // La Mesa Técnica (Supervisión y ATP) no participa
-    if (esMesaTecnica_({ cct: p.cct, nombre: tlpNombre_(t) }, usr)) return;
+    // La Mesa Técnica (Supervisión y ATP) no participa, salvo en la escuela donde dirige o es encargado(a) de despacho (p. ej., un ATP que por la tarde es ED)
+    if (/^02FIZ/i.test(String(p.cct || '')) || (esMesaTecnica_({ cct: p.cct, nombre: tlpNombre_(t) }, usr) && !/direct|encargad/i.test(String(p.funcion || '')))) return;
     const c = dir.find(r => r.cct === p.cct && (!p.turno || !r.turno || r.turno === p.turno)) || dir.find(r => r.cct === p.cct) || {};
     // La primera plaza conserva el id de siempre; las demás llevan la escuela (y el turno) en el id
     const extra = i ? '-' + String(p.cct).toLowerCase() + (p.turno ? '-' + String(p.turno).slice(0, 3).toLowerCase() : '') : '';
@@ -8174,13 +8174,13 @@ function obsEnviarInicio_(yo, soloId) { if (hoy_() < OBS_DIAS[0].d || hoy_() > O
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length, total: obsParticipantes_().length }; }
 /* Volver a mandar a UNA persona (por ejemplo, después de corregir su correo en Personal) sus correos de la Visita a distancia
    y el aviso de inicio del Obsequio. Se la busca por la huella (SHA-256) de su correo ya corregido, para no escribir el correo en el repositorio. */
-function reenviarPersona_(h) { h = String(h || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) throw new Error('Falta la huella del correo.');
+function reenviarPersona_(h, que) { que = String(que || 'todo'); h = String(h || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) throw new Error('Falta la huella del correo.');
   const t = leer_('trb').find(r => r.estado !== 'baja' && [r.correoInst, r.correoPers].some(c => c && sha_(String(c).trim().toLowerCase()) === h));
   if (!t) throw new Error('Ninguna persona del Personal tiene ese correo. Corríjalo primero en Personal.');
   const out = { persona: tlpTrato_(t) + ' ' + tlpNombre_(t), correo: String(t.correoInst || '').trim(), visita: [], obsequio: '' };
   // Visita a distancia: un correo por cada visita (escuela) que no esté marcada como «no aplica»
   const P = vdProps_(), env = vdEnviados_(), todas = vdParticipantes_(), regs = leer_('vdi'), x = tlpDe_(t.id);
-  todas.filter(p => p.persona === t.id).forEach(p => { const r = regs.find(q => q.id === p.id);
+  if (que !== 'obsequio') todas.filter(p => p.persona === t.id).forEach(p => { const r = regs.find(q => q.id === p.id);
     if (r && r.estado === 'noaplica') return out.visita.push(p.escuela + ': no aplica');
     if (r && r.estado === 'enviado') return out.visita.push(p.escuela + ': ya la envió');
     if (!x || x.anulado || !x.tok) return out.visita.push(p.escuela + ': sin enlace personal');
@@ -8189,7 +8189,8 @@ function reenviarPersona_(h) { h = String(h || '').toLowerCase(); if (!/^[0-9a-f
     env[p.id] = new Date().toISOString(); out.visita.push(p.escuela + ' (' + p.tipo + '): enviada'); });
   P.setProperty('VD_CORREOS', JSON.stringify(env));
   // Obsequio: el aviso de inicio, con su enlace personal
-  if (obsParticipantes_().some(p => p.id === t.id)) { const ya = obsProp_('obsInicio', {}); delete ya[t.id]; obsPropPon_('obsInicio', ya);
+  if (que === 'visita') out.obsequio = 'no se pidió';
+  else if (obsParticipantes_().some(p => p.id === t.id)) { const ya = obsProp_('obsInicio', {}); delete ya[t.id]; obsPropPon_('obsInicio', ya);
     const r = obsEnviarInicio_({ nombre: 'Supervisión (reenvío)' }, t.id); out.obsequio = r.enviados ? 'enviado' : 'no se pudo enviar'; }
   else out.obsequio = 'no participa';
   bitacora_('personal', t.id, [], 'Reenvío de correos', 'Se reenviaron a ' + out.persona + ' la Visita a distancia y el aviso del Obsequio');
