@@ -1,0 +1,22 @@
+# Obsequio Navideño 2026: pide al servidor de Tequio que mande el aviso «¡Hoy inicia la búsqueda de boletos!»
+# con el enlace personal a Tlamatini Aula. El servidor no repite a quien ya lo recibió.
+# Se puede volver a correr a mano (Actions → «Obsequio · aviso de inicio» → Run workflow) para mandar lo pendiente.
+name: Obsequio · aviso de inicio
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/obsequio-inicio.yml']
+  workflow_dispatch:
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar
+        env:
+          CLAVE: ${{ secrets.RELEVO_CLAVE }}
+        run: |
+          U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
+          B=$(python3 -c "import json,os;print(json.dumps({'accion':'obsInicioEnviar','clave':os.environ['CLAVE']}))")
+          R=$(curl -s -L --max-time 360 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 3000 | tr '\n' ' ')
+          echo "::notice title=Resultado del envío::$R"
+          echo "$R" | grep -q '"ok":true' || { echo "::error title=No se envió::$R"; exit 1; }
