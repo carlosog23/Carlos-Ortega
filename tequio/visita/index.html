@@ -120,7 +120,7 @@ const hh = () => { const d = new Date(); return ('0' + d.getHours()).slice(-2) +
 const DEMO = /(^|[#&])demo\b/.test(location.hash);
 let TOK = '', SRV = '', PERFIL = null, LIMITE = '2026-12-16';
 let R = { f: {}, ch: { tipo: ['Un solo grado'] }, nAl: 3, last: 0 };  // respuestas
-let ARCH = {}, ESTADO = '', STEP = 0, ENVIADO = false, VOLVIO = false;
+let ARCH = {}, ESTADO = '', DEV = null, STEP = 0, ENVIADO = false, VOLVIO = false;
 let subiendo = {};  // clave → [nombres que se están subiendo]
 const LKEY = () => 'tq-vd-' + (DEMO ? 'demo' : TOK.slice(0, 10)) + (TIPO === 'director' ? '-d' : '') + (PERFIL && PERFIL.extra ? '-' + String(PERFIL.cct).toLowerCase() + (PERFIL.turno ? '-' + String(PERFIL.turno).slice(0, 3).toLowerCase() : '') : '');
 
@@ -175,7 +175,7 @@ async function guardar() {
   if (DEMO) { pendiente = false; LS.set(LKEY(), { R, ARCH, pend: false }); guardadoTxt('Guardado en este teléfono (demostración) · ' + hh()); return; }
   if (guardando) { clearTimeout(tGuardar); tGuardar = setTimeout(guardar, 800); return; }
   guardando = true; pendiente = false; guardadoTxt('Guardando…');
-  try { const r = await api('vdGuardar', { resp: R, avance: listos(), secs: secsTxt() }); ESTADO = r.registro.estado; LS.set(LKEY(), { R, pend: pendiente, f: Date.now() }); guardadoTxt('Guardado automáticamente · ' + hh()); }
+  try { const r = await api('vdGuardar', { resp: R, avance: listos(), secs: secsTxt() }); DEV = r.registro.devuelto || null; ESTADO = r.registro.estado; LS.set(LKEY(), { R, pend: pendiente, f: Date.now() }); guardadoTxt('Guardado automáticamente · ' + hh()); }
   catch (e) { pendiente = true; guardadoTxt(e.red ? 'Sin señal: quedó guardado en este teléfono y se enviará cuando vuelva la conexión' : 'No se pudo guardar: ' + e.message); }
   finally { guardando = false; }
 }
@@ -480,6 +480,15 @@ function navHTML() {
     <p class="small" style="margin:12px 4px 0">Puedes saltar entre apartados y volver a editar cualquiera cuando quieras.</p></div>`;
 }
 function refrescarNav() { const n = $('.nav'); if (n) n.innerHTML = navHTML(); const m = $('#mob-av'); if (m) m.textContent = listos() + ' de ' + NSEC() + ' apartados completos'; }
+/* v131: la Supervisión regresó la visita a «En proceso»: qué le falta */
+function devueltoHTML() {
+  if (!DEV || ESTADO !== 'proceso') return '';
+  const q = DEV.que || [];
+  return `<section class="card" style="border-left:6px solid #C2611F;gap:6px;margin-bottom:14px"><b>La Supervisión regresó tu visita para completarla</b>
+    ${q.length ? `<div>Falta: <ul style="margin:4px 0 0;padding-left:20px">${q.map(x => `<li><b>${esc(x.t)}</b>${x.que && x.que.length ? ': ' + esc(x.que.join('; ')) : ''}</li>`).join('')}</ul></div>` : ''}
+    ${DEV.nota ? `<div style="white-space:pre-line"><b>Comentario:</b> ${esc(DEV.nota)}</div>` : ''}
+    <p class="small" style="margin:0">Todo lo que ya subiste sigue guardado. Cuando lo completes, vuelve a enviar tu visita en el último apartado.</p></section>`;
+}
 function pintar() {
   const foco = document.activeElement && document.activeElement.id, sel = foco && document.activeElement.selectionStart;
   if (ENVIADO) {
@@ -495,7 +504,7 @@ function pintar() {
   $('#app').innerHTML = `<div class="wrap"><nav class="nav" aria-label="Apartados de la visita">${navHTML()}</nav><main>
     <div class="mobnav card" style="padding:12px 14px;gap:6px"><div class="barra"><span style="width:${Math.round(listos() / NSEC() * 100)}%"></span></div><div class="small" id="mob-av">${listos()} de ${NSEC()} apartados completos</div>
       <label for="mob-ir" class="small" style="font-weight:700;margin:4px 0 0">Ir a un apartado</label><select id="mob-ir" style="min-height:44px;border:1px solid #CDBFA6;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;width:100%">${TITULOS.map((t, i) => `<option value="${i}"${i === STEP ? ' selected' : ''}>${i + 1}. ${t}${estados()[i] === 'done' ? ' ✓' : ''}</option>`).join('')}</select></div>
-    ${opcionesHTML()}
+    ${opcionesHTML()}${devueltoHTML()}
     <div class="paso">Apartado ${STEP + 1} de ${TITULOS.length} · ${TITULOS[STEP]}</div>${pasoHTML()}
     <div class="botones">${STEP > 0 ? `<button class="btn sec" data-go="${STEP - 1}">Anterior</button>` : ''}${STEP < ULT() ? `<button class="btn pri" data-go="${STEP + 1}">${STEP === 0 ? 'Comenzar' : 'Guardar y continuar'}</button>` : ''}<span class="small" style="margin-left:auto">Se guarda automáticamente. Puedes cerrar y volver cuando quieras.</span></div></main></div>`;
   if (foco && document.getElementById(foco)) { const e = document.getElementById(foco); e.focus(); try { if (sel != null) e.setSelectionRange(sel, sel); } catch (x) {} }
@@ -544,7 +553,7 @@ async function enviar(b) {
   b.disabled = true; b.textContent = 'Enviando…';
   try {
     if (DEMO) ESTADO = 'enviado';
-    else { clearTimeout(tGuardar); const r = await api('vdEnviar', { resp: R, avance: listos(), secs: secsTxt() }); ESTADO = r.registro.estado; pendiente = false; LS.set(LKEY(), { R, pend: false }); }
+    else { clearTimeout(tGuardar); const r = await api('vdEnviar', { resp: R, avance: listos(), secs: secsTxt() }); DEV = r.registro.devuelto || null; ESTADO = r.registro.estado; pendiente = false; LS.set(LKEY(), { R, pend: false }); }
     ENVIADO = true; guardadoTxt('Enviado · ' + hh()); pintar(); scrollTo(0, 0);
   } catch (e) { b.disabled = false; b.textContent = 'Enviar mi visita a distancia'; toast(e.red ? 'Sin señal: tu avance está guardado en este teléfono. Intenta enviar de nuevo cuando tengas conexión.' : e.message, 7000); }
 }
@@ -592,6 +601,7 @@ async function cargar(rol, preguntar) {
   const l = LS.get(LKEY(), null);
   if (r.registro && r.registro.resp && r.registro.resp.f) { R = Object.assign({ ch: {}, nAl: 3, last: 0 }, r.registro.resp); ARCH = r.registro.arch || {}; ESTADO = r.registro.estado; VOLVIO = true; }
   else { prellenar(PERFIL); ARCH = (r.registro && r.registro.arch) || {}; }
+  DEV = (r.registro && r.registro.devuelto) || null;
   if (l && l.pend && l.R && l.R.f) { R = l.R; VOLVIO = true; pendiente = true; setTimeout(guardar, 400); }  // lo que se quedó sin enviar en este teléfono
   R.ch = R.ch || {}; if (TIPO === 'docente' && !(R.ch.tipo || []).length) R.ch.tipo = ['Un solo grado'];
   guardadoTxt(ESTADO === 'enviado' || ESTADO === 'revisado' ? 'Visita enviada · puedes seguir corrigiendo' : 'Se guarda automáticamente');

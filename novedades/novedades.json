@@ -65,6 +65,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-10",
+      "fecha": "2026-12-10",
+      "titulo": "Visita a distancia: regresar a «En proceso»",
+      "texto": "Al revisar una visita a distancia, ahora ve qué apartados le faltan. Si está incompleta, puede regresarla a «En proceso»: a la persona le llega un correo con lo que falta, su comentario y el botón para completarla. Además, solo se puede enviar cuando todos los apartados están completos.",
+      "donde": "Seguimiento · Visitas · Visita a distancia → Revisar"
+    },
+    {
       "id": "2026-12-08b",
       "fecha": "2026-12-08",
       "titulo": "Visita a distancia: envío por correo y dos plazas",

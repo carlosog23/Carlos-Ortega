@@ -7583,6 +7583,23 @@ function vdMailForm() {
 function vdArchHTML(l) {
   return l.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.map(a => a.id ? `<a class="chip indigo" href="https://drive.google.com/file/d/${encodeURIComponent(a.id)}/view" target="_blank" rel="noopener">${ico('i-carpeta')}${esc(a.n)}</a>` : `<span class="chip">${esc(a.n)}</span>`).join('')}</div>` : '<div class="peq" style="color:var(--alerta);margin-top:4px">Sin archivos</div>';
 }
+/* v131: regresar la visita a «En proceso» y avisar por correo lo que falta */
+const VD_TIT = { docente: ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento'], director: ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'PMC', 'Programa analítico', 'Guía operativa firmada', 'PPIE firmado', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Consejo de Participación Escolar', 'Ambiente laboral', 'Atención a distancia', 'Cierre, seguridad y PPIE'] };
+function vdRegresarHTML(p) {
+  if (p.estado === 'sin' || p.estado === 'noaplica') return '';
+  const T = VD_TIT[p.tipo === 'director' ? 'director' : 'docente'], falta = p.falta || [], dv = (p.rub || {}).devuelto;
+  const marc = falta.map(x => x.i);
+  return `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid ${falta.length ? 'var(--alerta)' : 'var(--linea,#e2d8c6)'}">
+    <b>${falta.length ? 'Le falta completar ' + falta.length + ' apartado(s)' : 'Todos los apartados tienen lo mínimo'}</b>
+    ${falta.length ? `<ul style="margin:6px 0 0;padding-left:20px">${falta.map(x => `<li><b>${esc(x.t)}</b>: ${esc(x.que.join('; '))}</li>`).join('')}</ul>` : '<p class="peq mudo" style="margin:4px 0 0">Si lo que subió no sirve (por ejemplo, fotos en blanco o respuestas sin contenido), marque abajo los apartados y explíquele qué falta.</p>'}
+    ${dv && p.estado === 'proceso' ? `<p class="peq" style="margin:8px 0 0">Se le regresó a «En proceso» el ${esc(fechaHora(dv.fecha))} (${esc(dv.por || '')}) y se le avisó por correo.</p>` : ''}
+    <details style="margin-top:10px"${falta.length && p.estado !== 'proceso' ? ' open' : ''}><summary style="cursor:pointer;font-weight:700">Regresar a «En proceso» y avisarle por correo</summary>
+      <p class="peq mudo" style="margin:6px 0">Marque los apartados que debe completar o corregir. Le llega un correo con la lista, su comentario y el botón para entrar a su visita. Lo que ya subió no se borra.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px">${T.slice(1).map((t, j) => `<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" data-vdfal="${j + 1}"${marc.indexOf(j + 1) >= 0 ? ' checked' : ''}>${esc(t)}</label>`).join('')}</div>
+      <label for="vd-fnota" style="display:block;margin-top:10px"><b>Comentario para ${p.tipo === 'director' ? 'la dirección' : 'el docente'}</b> <span class="peq mudo">(opcional)</span></label>
+      <textarea id="vd-fnota" style="min-height:80px;margin-top:6px;width:100%;box-sizing:border-box" placeholder="Por ejemplo: las fotos de las planeaciones no se ven; súbalas de nuevo, por favor."></textarea>
+      <div style="margin-top:10px"><button class="boton terra" id="vd-regr">${ico('i-izq')}Regresar a «En proceso» y enviar correo</button></div></details></div>`;
+}
 function vdDetalle(p) {
   const r = p.rub || {}, sec = Object.assign({}, r.secciones || {}), ch = k => vdCh(p, k), f = k => vdF(p, k);
   const multi = ch('tipo')[0] === 'Multigrado', nAl = Math.max(3, (p.resp && p.resp.nAl) || 3);
@@ -7624,10 +7641,17 @@ function vdDetalle(p) {
       ${chips('Acompañamiento que pide', ch('acomp'))}${chips('Cómo lo prefiere', ch('forma'))}${txt('Lo más retador', f('c2'))}
       ${esDir ? chips('Situación de riesgo', ch('seg')) + chips('El personal conoce los protocolos del PPIE', ch('ppieD1')) + chips('Protocolos activados o incidencias este ciclo', ch('ppieD2')) + chips('Croquis y rutas de evacuación actualizados', ch('ppieD3')) : ''}
       ${chips('Conoce los formatos del PPIE (Anexos D y E)', ch('ppie1'))}${chips('Registró incidencias este ciclo', ch('ppie2'))}${chips('Apoyo que pide sobre el PPIE', ch('ppie3'))}${txt('Algo más', f('com'))}</div>
+    ${vdRegresarHTML(p)}
     <div class="tarjeta pad" style="margin-bottom:12px"><label for="vd-not"><b>Notas para la retroalimentación</b></label><textarea id="vd-not" style="min-height:110px;margin-top:6px;width:100%;box-sizing:border-box">${esc(r.notas || '')}</textarea>
       <label for="vd-fv" style="display:block;margin-top:10px"><b>Fecha de la visita presencial</b> <span class="peq mudo">(opcional)</span></label><input type="date" id="vd-fv" value="${esc(r.visita || '')}" style="max-width:220px;margin-top:6px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="boton sec" id="vd-gu">${ico('i-chk')}Guardar</button>${p.estado === 'revisado' ? `<button class="boton sec" id="vd-nr">Quitar «revisado»</button>` : `<button class="boton" id="vd-rv">${ico('i-chk')}Guardar y marcar como revisado</button>`}<button class="boton sec" id="vd-guion">${ico('i-lapiz')}Guion de retroalimentación</button></div></div>`;
   $('#vd-vol').onclick = () => { vista.vdId = null; vDistancia(); };
+  if ($('#vd-regr')) $('#vd-regr').onclick = async () => {
+    const secs = $$('[data-vdfal]').filter(c => c.checked).map(c => +c.dataset.vdfal), nota = $('#vd-fnota').value.trim();
+    if (!secs.length && !nota) return aviso('Marque al menos un apartado o escriba qué le falta.', 'mal');
+    if (!confirm('¿Regresar la visita de ' + p.nombre + ' a «En proceso» y enviarle un correo con lo que falta?')) return;
+    if (cfg && cfg.demo) { p.estado = 'proceso'; aviso('Regresada a «En proceso» (demostración: no se envía correo).', 'ok'); return vDistancia(); }
+    const x = await conCarga(() => api('vdRegresar', { id: p.id, secs, nota })); if (x) { VDD = x.vd; aviso(x.aviso || 'Listo.', 'ok'); vDistancia(); } };
   $$('[data-vdr]').forEach(b => b.onclick = () => { const k = b.dataset.vdr, v = b.dataset.v; sec[k] = sec[k] === v ? '' : v;
     $$(`[data-vdr="${k}"]`).forEach(x => { const on = sec[k] === x.dataset.v, c = VD_NIV.find(n => n[0] === x.dataset.v)[2]; x.className = 'chip ' + (on ? c : ''); x.setAttribute('aria-pressed', on); x.style.border = '1px solid ' + (on ? 'transparent' : 'var(--linea,#e2d8c6)'); x.style.fontWeight = on ? '700' : ''; }); });
   const guardar = async revisado => {

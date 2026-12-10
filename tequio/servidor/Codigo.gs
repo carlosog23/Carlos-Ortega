@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 130;   // v130: Estrategias (Obsequio Navideño) visible para todas las ATP de zona. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 131;   // v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -707,6 +707,7 @@ const ACCIONES = {
   vdDatos: (yo) => { soloMesa_(yo); return vdDatos_(yo); },
   vdRevisar: (yo, d) => { soloMesa_(yo); return vdRevisar_(yo, d); },
   vdNoAplica: (yo, d) => { soloMesa_(yo); return vdNoAplica_(yo, d); },
+  vdRegresar: (yo, d) => { soloMesa_(yo); return vdRegresar_(yo, d); },
   vdEnlace: (yo, d) => { soloAdmin_(yo); return vdEnlace_(String(d.id || '')); },
   vdCorreos: (yo, d) => { soloAdmin_(yo); return vdCorreos_(yo, d || {}); },
   vdCorreoVista: (yo, d) => { soloAdmin_(yo); return vdCorreoVista_(String(d.id || '')); },
@@ -7760,16 +7761,56 @@ const vdIncompleta_ = o => (+o.avance || 0) < (VD_TOT[o.tipo || 'docente'] || 10
 /* Las que se enviaron incompletas (antes de la v124) vuelven a «En proceso» */
 function vdCorregirIncompletas_() {
   leer_('vdi').forEach(o => { if (o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; guardar_('vdi', o); } }); }
+/* v130: lo que le falta a una visita, calculado en el servidor con las mismas reglas de la página del docente
+   (ya no se confía en el avance que manda el teléfono). Devuelve [{ t: apartado, que: [lo que falta] }]. */
+const VD_TIT_DOC = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento'];
+const VD_TIT_DIR = ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'PMC', 'Programa analítico', 'Guía operativa firmada', 'PPIE firmado', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Consejo de Participación Escolar', 'Ambiente laboral', 'Atención a distancia', 'Cierre, seguridad y PPIE'];
+function vdFaltan_(o) {
+  const R = o && !Array.isArray(o.resp) && o.resp ? o.resp : {}, A = o && !Array.isArray(o.arch) && o.arch ? o.arch : {};
+  const f = R.f || {}, ch = R.ch || {}, has = k => !!(f[k] && String(f[k]).trim()), chn = k => (ch[k] || []).length, c1 = k => (ch[k] || [])[0] || '', fsz = k => (A[k] || []).length;
+  const out = [], sec = (i, l) => { l = l.filter(Boolean); if (l.length) out.push({ i: i, t: (o.tipo === 'director' ? VD_TIT_DIR : VD_TIT_DOC)[i], que: l }); };
+  const ini = () => [!has('ini1') || !has('ini2') || !has('ini3') ? 'contestar las tres preguntas' : ''];
+  if (o.tipo === 'director') {
+    sec(1, [!has('nombre') || !has('escuela') || !has('cct') ? 'completar nombre, escuela y CCT' : '', !chn('cargo') ? 'indicar el cargo' : '']);
+    sec(2, ini());
+    sec(3, [!fsz('lectura') ? 'subir el documento de la lectura de la realidad' : '', c1('lecOk') !== 'Sí, los incluye' ? 'confirmar que incluye matrícula, alumnos que requieren apoyo y contexto' : '']);
+    sec(4, [!fsz('pmc') ? 'subir el PMC' : '', !has('pemc0') ? 'describir las acciones implementadas' : '', !has('p1') || !has('p2') || !has('p3') ? 'escribir las próximas 3 acciones' : '']);
+    sec(5, [!fsz('analitico') ? 'subir el programa analítico' : '', !chn('anaAct') ? 'indicar cuándo se actualizó' : '']);
+    sec(6, [!fsz('guia') ? 'subir la guía operativa firmada' : '', !chn('guiaOk') ? 'indicar si está firmada por todo el personal' : '']);
+    sec(7, [!fsz('ppie') ? 'subir el PPIE firmado' : '', !chn('ppieOk') ? 'indicar si está firmado por todo el personal' : '']);
+    sec(8, [!chn('comInt') || !chn('comSes') ? 'contestar si está integrado y cada cuándo sesiona' : '', !fsz('comite') && c1('comTq') !== 'Sí' ? 'subir la evidencia (o registrarlo en Tequio)' : '']);
+    sec(9, [!chn('cteSeg') || !chn('cteCum') ? 'contestar cómo dan seguimiento a los acuerdos y cuántos se cumplen' : '', !fsz('cte') && c1('cteTq') !== 'Sí' ? 'subir la evidencia (o las minutas en Tequio)' : '']);
+    sec(10, [!chn('cpsInt') || !chn('cpsSes') ? 'contestar si está integrado y sus sesiones' : '', !fsz('cps') && c1('cpsInt') !== 'Aún no' ? 'subir la evidencia' : '']);
+    sec(11, [!chn('amb') || !chn('ambF') || !chn('ambD') ? 'contestar las preguntas sobre el ambiente de trabajo' : '']);
+    sec(12, [!chn('dseg') || !chn('dfre') ? 'contestar cómo y cada cuándo da seguimiento' : '', !fsz('dist') ? 'subir evidencias del seguimiento' : '']);
+    sec(13, [!chn('acomp') || !chn('forma') || !chn('seg') || !chn('ppieD1') || !chn('ppieD2') ? 'contestar las preguntas de seguridad, PPIE y acompañamiento' : '']);
+  } else {
+    const multi = c1('tipo') === 'Multigrado', gs = (ch.grados || []).length; let al = 0; for (let j = 0; j < Math.max(3, +R.nAl || 3); j++) if (fsz('al' + j)) al++;
+    sec(1, [!has('nombre') || !has('escuela') || !has('grupo') ? 'completar nombre, escuela y grupo' : '', multi ? (gs > 1 ? '' : 'marcar los grados del grupo multigrado') : (has('grado') ? '' : 'indicar el grado')]);
+    sec(2, ini());
+    sec(3, [!fsz('lectura') ? 'subir el documento de la lectura de la realidad' : '', c1('lecOk') !== 'Sí, los incluye' ? 'confirmar que incluye número de alumnos y alumnos que requieren apoyo' : '']);
+    sec(4, [!fsz('analitico') ? 'subir el programa analítico' : '']);
+    sec(5, [!has('pemc0') ? 'describir las acciones implementadas' : '', !has('p1') || !has('p2') || !has('p3') ? 'escribir las próximas 3 acciones' : '']);
+    sec(6, [!fsz('plan1') ? 'subir la planeación 1' : '', !fsz('plan2') ? 'subir la planeación 2' : '']);
+    sec(7, [!fsz('eval') ? 'subir evidencia de la evaluación formativa' : '']);
+    sec(8, [al < 3 ? 'subir trabajos de al menos 3 alumnos (lleva ' + al + ')' : '']);
+    sec(9, [!chn('dmed') || !chn('dalc') ? 'contestar cómo se comunica y cuántos alumnos trabajan desde casa' : '', !fsz('dist') ? 'subir evidencias del aprendizaje en casa' : '']);
+    sec(10, [!chn('acomp') || !chn('forma') || !chn('seg') || !chn('ppie1') || !chn('ppie2') ? 'contestar las preguntas de cierre y acompañamiento' : '']);
+  }
+  return out; }
+const vdTotal_ = o => o.tipo === 'director' ? 13 : 10;
 function vdRegistro_(p) { return buscar_('vdi', p.id) || { id: p.id, tipo: p.tipo, persona: p.persona, cct: p.cct, turno: p.turno, nombre: p.nombre, escuela: p.escuela, estado: 'proceso', avance: '0', secs: '', resp: {}, arch: {}, carpeta: '', alerta: '', rub: [], revisor: '', creado: ahora_(), actualizado: '', enviado: '', revisado: '' }; }
-function vdPublico_(o) { return { tipo: o.tipo || 'docente', estado: o.estado, avance: +o.avance || 0, resp: Array.isArray(o.resp) ? {} : o.resp || {}, arch: Array.isArray(o.arch) ? {} : o.arch || {}, enviado: o.enviado || '', actualizado: o.actualizado || '' }; }
+function vdPublico_(o) { const dv = o.rub && !Array.isArray(o.rub) && o.rub.devuelto; return { devuelto: dv && o.estado === 'proceso' ? { fecha: dv.fecha, nota: dv.nota, que: dv.que } : null, tipo: o.tipo || 'docente', estado: o.estado, avance: +o.avance || 0, resp: Array.isArray(o.resp) ? {} : o.resp || {}, arch: Array.isArray(o.arch) ? {} : o.arch || {}, enviado: o.enviado || '', actualizado: o.actualizado || '' }; }
 function vdGuardarResp_(d, enviar) {
   const p = vdQuien_(d), o = vdRegistro_(p);
   if (o.estado === 'noaplica') throw new Error('La Supervisión indicó que esta visita no le corresponde. Si es un error, coméntelo con la Supervisión.');
-  o.resp = vdLimpiar_(d.resp); o.avance = String(Math.max(0, Math.min(15, parseInt(d.avance, 10) || 0))); o.secs = String(d.secs || '').replace(/[^a-z-]/gi, '').slice(0, 16);
+  o.resp = vdLimpiar_(d.resp); o.tipo = p.tipo;
+  { const fl = vdFaltan_(o); o.avance = String(vdTotal_(o) - fl.length); o.falta = fl; }  // v130: el avance lo calcula el servidor o.secs = String(d.secs || '').replace(/[^a-z-]/gi, '').slice(0, 16);
   o.nombre = p.nombre; o.cct = p.cct; o.escuela = p.escuela; o.turno = p.turno; o.tipo = p.tipo; o.persona = p.persona;
   o.alerta = [((o.resp.ch.seg || [])[0] === 'Sí') ? 'seg' : '', ((o.resp.ch.ppieD2 || [])[0] === 'Sí, y siguen en atención') ? 'ppie' : ''].filter(Boolean).join(' ');
   o.actualizado = ahora_();
-  if (enviar && vdIncompleta_(o)) throw new Error('Para enviar tu visita a distancia hay que completar todos los apartados. Revisa los que aparecen como pendientes o en proceso.');
+  if (enviar && o.falta.length) throw new Error('Para enviar tu visita a distancia hay que completar todos los apartados. Te falta: ' + o.falta.map(x => x.t + ' (' + x.que.join('; ') + ')').join(' · ') + '.');
+  delete o.falta;
   // Si una visita enviada se deja incompleta, vuelve a «En proceso» hasta que se complete y se envíe otra vez
   if (!enviar && o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; }
   if (enviar) { const antes = o.estado; o.enviado = ahora_(); if (o.estado !== 'revisado') o.estado = 'enviado';
@@ -7830,18 +7871,49 @@ function vdDatos_(yo) {
   const lista = vdParticipantes_().filter(p => !mias || mias.indexOf(p.cct) >= 0).map(p => { const o = regs.find(r => r.id === p.id) || null, x = tlpDe_(p.persona);
     return Object.assign({}, p, { correoEnv: env[p.id] || '', enCola: cola.indexOf(p.id) >= 0, enlace: !!(x && !x.anulado && x.tok), estado: o ? o.estado : 'sin', avance: o ? +o.avance || 0 : 0, secs: o ? o.secs : '',
       resp: o && !Array.isArray(o.resp) ? o.resp : {}, arch: o && !Array.isArray(o.arch) ? o.arch : {}, carpeta: o ? o.carpeta : '', alerta: o ? o.alerta : '',
-      rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
+      falta: o ? vdFaltan_(o) : [], rub: o && !Array.isArray(o.rub) ? o.rub : {}, revisor: o ? o.revisor : '', actualizado: o ? o.actualizado : '', enviado: o ? o.enviado : '', revisado: o ? o.revisado : '' }); });
   return { vd: { lista: lista, limite: VD_LIMITE, hoy: hoy_(), cuota: Envio.getRemainingDailyQuota(), mias: mias || null, escuelas: dir.filter(c => !mias || mias.indexOf(c.cct) >= 0).map(c => ({ cct: c.cct, escuela: c.escuela, turno: c.turno || '' })) } }; }
 function vdRevisar_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
   vdPuede_(yo, p);
   const o = vdRegistro_(p), sec = {}, S = (d.rub && d.rub.secciones) || {};
   VD_SECCIONES.forEach(k => { if (VD_NIVELES.indexOf(S[k]) >= 0) sec[k] = S[k]; });
+  const dev = o.rub && !Array.isArray(o.rub) ? o.rub.devuelto : null;
   o.rub = { secciones: sec, notas: String((d.rub && d.rub.notas) || '').slice(0, 4000), visita: String((d.rub && d.rub.visita) || '').replace(/[^\d-]/g, '').slice(0, 10) };
+  if (dev) o.rub.devuelto = dev;
   o.revisor = yo.nombre;
   if (d.revisado === true) { o.estado = 'revisado'; o.revisado = ahora_(); }
   else if (d.revisado === false && o.estado === 'revisado') o.estado = o.enviado ? 'enviado' : 'proceso';
   guardar_('vdi', o); return vdDatos_(yo); }
+/* v130: la Mesa Técnica regresa una visita enviada a «En proceso» y le avisa por correo lo que le falta (con su enlace personal) */
+function vdRegresar_(yo, d) {
+  const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
+  vdPuede_(yo, p);
+  const o = vdRegistro_(p), T = o.tipo === 'director' ? VD_TIT_DIR : VD_TIT_DOC, auto = vdFaltan_(o);
+  const elegidos = (Array.isArray(d.secs) ? d.secs : []).map(Number).filter(i => i >= 1 && i < T.length);
+  const que = elegidos.map(i => { const a = auto.find(x => x.i === i); return { t: T[i], que: a ? a.que : [] }; });
+  const nota = String(d.nota || '').trim().slice(0, 3000);
+  if (!que.length && !nota) throw new Error('Marque al menos un apartado o escriba qué le falta.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo || '')) throw new Error('Esta persona no tiene correo registrado en el Personal de la zona; no se le puede avisar.');
+  const x = tlpDe_(p.persona), url = x && !x.anulado && x.tok ? vdUrl_(p, x.tok) : '';
+  const dir = p.tipo === 'director', lim = fechaLargaVd_(p.limite || VD_LIMITE);
+  const cuerpo = '<p>' + esc_(p.nombre) + ':</p>' +
+    '<p>Gracias por enviar su <b>visita a distancia' + (dir ? ' de la dirección' : '') + '</b>. Al revisarla vimos que todavía le faltan algunas cosas, así que la regresamos a <b>«En proceso»</b> para que pueda completarla. Todo lo que ya subió y contestó sigue guardado.</p>' +
+    (que.length ? '<p style="margin-bottom:4px"><b>Lo que falta:</b></p><ul style="margin-top:4px">' + que.map(q => '<li style="margin:4px 0"><b>' + esc_(q.t) + '</b>' + (q.que.length ? ': ' + esc_(q.que.join('; ')) : '') + '</li>').join('') + '</ul>' : '') +
+    (nota ? '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;white-space:pre-line"><b>Comentario de ' + esc_(yo.nombre) + ':</b><br>' + esc_(nota) + '</p>' : '') +
+    '<p style="background:#E8EEF8;border-radius:8px;padding:10px 12px"><b>Escuela:</b> ' + esc_(p.escuela) + (p.turno ? ' · ' + esc_(p.turno) : '') + '<br><b>Fecha límite:</b> ' + esc_(lim) + '</p>' +
+    '<p>Cuando la complete, vuelva a presionar <b>«Enviar mi visita a distancia»</b>.</p>' +
+    (url ? '<p style="text-align:center;margin:26px 0"><a href="' + url + '" style="background:#1F3A6B;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold;display:inline-block">Completar mi visita a distancia</a></p>' +
+      '<p style="font-size:14px"><b>Este enlace es personal.</b> Por favor no lo comparta.</p>' : '<p>Entre con el enlace personal que recibió por correo.</p>') +
+    '<p style="font-size:14px">Si tiene alguna dificultad, con gusto le apoyamos.</p>';
+  Envio.sendEmail({ to: p.correo, subject: 'Visita a distancia' + (dir ? ' de la dirección' : '') + ' · le faltan algunas cosas · ' + p.escuela, htmlBody: plantilla_('Visita a distancia: para completar', cuerpo),
+    body: 'Su visita a distancia regresó a «En proceso». Le falta: ' + (que.map(q => q.t + (q.que.length ? ' (' + q.que.join('; ') + ')' : '')).join(' · ') || '-') + (nota ? '. Comentario: ' + nota : '') + (url ? '. Su enlace personal (no lo comparta): ' + url : ''),
+    name: REMITENTE, replyTo: CORREO_SUPERVISION });
+  o.estado = 'proceso'; o.enviado = ''; o.revisado = ''; o.revisor = yo.nombre;
+  o.rub = Object.assign({}, o.rub && !Array.isArray(o.rub) ? o.rub : {}, { devuelto: { fecha: ahora_(), por: yo.nombre, nota: nota, que: que } });
+  guardar_('vdi', o);
+  bitacora_('visitaDist', p.id, [p.correo], 'Visita a distancia', yo.nombre + ' regresó a «En proceso» la visita a distancia de ' + p.nombre + ' (' + p.escuela + ') y le avisó por correo lo que falta');
+  return Object.assign(vdDatos_(yo), { aviso: 'Listo: la visita quedó «En proceso» y se le envió un correo a ' + p.correo + ' con lo que le falta.' }); }
 function vdNoAplica_(yo, d) {
   const id = String(d.id || ''), p = vdParticipantes_().find(x => x.id === id); if (!p) throw new Error('No se encontró a ese docente.');
   vdPuede_(yo, p);
