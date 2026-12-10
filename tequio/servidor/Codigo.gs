@@ -576,6 +576,11 @@ function doPost(e) {
       try { return json_(Object.assign({ ok: true }, CNS_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
     }
     // Tlamatini pide los insumos de una escuela: con el enlace de Tequio (k) o con el enlace de acceso de Tlamatini (tok)
+    // Envío del aviso de inicio del Obsequio Navideño, disparado por GitHub (con la misma clave secreta de las cuentas de relevo)
+    if (q.accion === 'obsInicioEnviar') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
+      if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      try { return json_(Object.assign({ ok: true }, obsEnviarInicio_({ nombre: 'Supervisión (envío desde GitHub)' }))); } finally { lock.releaseLock(); } }
     if (q.accion === 'tlaInsumos') return json_(Object.assign({ ok: true }, tlaInsumos_(q)));
     // Tlami, el guía de Tlamatini: conversa (sin bloqueo, porque Gemini tarda) y guarda solicitudes
     if (q.accion === 'tlami') return json_(Object.assign({ ok: true }, tlami_(q)));
@@ -5729,6 +5734,7 @@ function respaldarAhora() { return respaldoSemanal_(true); }
 function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { obsPistasPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar invitaciones pendientes: ' + e.message); }
+  try { obsInicioPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar avisos de inicio pendientes: ' + e.message); }
   try { grupoCorreccion_(); } catch (e) {}
   try { solMigrar_(); } catch (e) {}
   try { correosCorreccion_(); } catch (e) {}
@@ -8091,6 +8097,49 @@ function obsEnviarPistas_(yo, d) { const ya = obsProp_('obsPistas', {}), trb = l
   obsPropPon_('obsPistas', ya);
   if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', yo.nombre + ' envió las pistas por correo a ' + env.length + ' persona(s)');
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length }; }
+/* ===== «¡Hoy inicia la búsqueda de boletos!»: a cada participante, su enlace personal a Tlamatini Aula (el mismo que ya tenía; si no tenía, uno nuevo).
+   Con el enlace personal la app sabe quién es y el boleto queda a su nombre (quien entra con el pase de director de Tequio no ve el obsequio).
+   Una sola vez por persona; lo que no alcanza la cuota se manda en la tarea de las 6:00, mientras siga abierto algún regalito de los primeros días. */
+const OBS_INICIO_HASTA = '2026-12-14';
+function obsInicioHtml_(nombre, url) { const h = hoy_(), MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], DS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const fl = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DS[f.getDay()] + ' ' + d + ' de ' + MES[m - 1]; };
+  const BASE = 'https://carlosog23.github.io/Carlos-Ortega/', hoyEs = h === OBS_DIAS[0].d;
+  const pistas = OBS_DIAS.map((x, i) => Object.assign({}, x, { num: i + 1 })).filter(x => h >= x.d && h <= x.hasta).map(x => '<div style="background:#FBEFD5;border:1px solid #E8C27A;border-radius:10px;padding:12px 14px;margin:10px 0"><b style="color:#8E1B1B">Pista del día ' + x.num + ' · ' + fl(x.d) + '</b><br>' + esc_(OBS_PISTAS[x.v] || '') +
+    '<br><span style="font-size:14px;color:#8E1B1B">' + (x.hasta !== x.d ? 'Se puede recuperar hasta el ' + fl(x.hasta) + '.' : 'Solo hoy.') + '</span></div>').join('');
+  return '<div style="background:#F7F1E5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1E2A40"><div style="max-width:600px;margin:0 auto;background:#FFFDF8;border-radius:14px;overflow:hidden;border:1px solid #E4D8C3">' +
+    '<table role="presentation" style="width:100%;background:#1F3A6B;border-bottom:5px solid #C0392B"><tr><td style="padding:16px 0 16px 20px;width:70px"><img src="' + BASE + 'formatos-ppie/img/zona050.png" width="62" height="62" alt="Zona 050" style="display:block;background:#fff;border-radius:50%;padding:3px"></td>' +
+    '<td style="padding:16px 20px;color:#FBF6EC"><div style="font-size:13px;opacity:.85">Supervisión Escolar · Zona 050</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:bold">Obsequio Navideño 2026</div></td></tr></table>' +
+    '<img src="' + BASE + 'tlamatini-aula/img/obsequio-tv.jpg" alt="Pantalla Insignia de 40 pulgadas" width="600" style="display:block;width:100%;height:auto">' +
+    '<div style="padding:22px 24px;font-size:16px;line-height:1.55">' +
+    '<p>' + esc_(nombre) + ':</p>' +
+    '<p style="font-size:21px;color:#8E1B1B;font-family:Georgia,serif;margin:6px 0 10px"><b>' + (hoyEs ? '¡Hoy inicia la búsqueda de boletos!' : '¡Ya empezó la búsqueda de boletos!') + '</b></p>' +
+    '<p>' + (hoyEs ? 'Desde hoy, <b>' + fl(h) + '</b>, ya se puede' : 'Desde el <b>' + fl(OBS_DIAS[0].d) + '</b> se puede') + ' abrir el <b>primer regalito</b> del Obsequio Navideño 2026. Quien lo encuentre en Tlamatini Aula escoge su número de la suerte para participar por una <b>' + esc_(OBS_PREMIO) + '</b>.</p>' +
+    '<p>Le enviamos su <b>enlace personal a Tlamatini Aula</b>. Ábralo desde este botón: así la app sabe quién es usted y su boleto queda a su nombre.</p>' +
+    '<p style="text-align:center;margin:26px 0"><a href="' + url + '" style="background:#C0392B;color:#fff;text-decoration:none;padding:15px 28px;border-radius:10px;font-weight:bold;font-size:17px;display:inline-block">🎁 Buscar mi boleto en Tlamatini Aula</a></p>' + pistas +
+    '<h2 style="font-family:Georgia,serif;color:#1F3A6B;font-size:20px;margin:24px 0 8px;border-bottom:1px solid #E4D8C3;padding-bottom:4px">Recuerde</h2><ul style="margin:0;padding-left:20px">' +
+    '<li style="margin:4px 0">Si al entrar <b>no ve la tarjeta del Obsequio Navideño</b> en el inicio, vuelva a abrir la app <b>desde el botón de este correo</b>.</li>' +
+    '<li style="margin:4px 0">Puede juntar <b>hasta 6 números</b>, uno por día, del jueves 10 al jueves 17. Las pistas de los 6 días están en el correo de invitación.</li>' +
+    '<li style="margin:4px 0">Sus números quedan en <b>«Mis boletos»</b>, con su folio y código QR.</li>' +
+    '<li style="margin:4px 0">Es <b>gratis</b>: no hay venta de boletos ni cooperación.</li></ul>' +
+    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;margin-top:18px;font-size:15px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17</b>, y se le registra el número que elija.</p>' +
+    '<p style="font-size:13px;color:#6A5C4C"><b>Este enlace es personal.</b> Por favor no lo comparta. Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>' +
+    '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +
+    '<div style="background:#F1E4CC;padding:12px 24px;font-size:12px;color:#5E5142">Entrega: viernes 18 de diciembre en la Supervisión, con los directores como testigos. Boleto gratuito, sin venta.</div></div></div>'; }
+function obsEnviarInicio_(yo) { if (hoy_() < OBS_DIAS[0].d || hoy_() > OBS_INICIO_HASTA) throw new Error('El aviso de inicio solo se envía del ' + fechaLarga_(OBS_DIAS[0].d) + ' al ' + fechaLarga_(OBS_INICIO_HASTA) + '.');
+  const ya = obsProp_('obsInicio', {}), trb = leer_('trb'), P = tlpProps_(), env = [], sin = [], falta = [], hoyEs = hoy_() === OBS_DIAS[0].d;
+  mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id]) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
+    if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
+    if (Envio.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
+    let x = tlpDe_(p.id); if (!x || x.anulado || !x.tok) { x = tlpNuevo_(p.id, P, 'Obsequio navideño (aviso de inicio)'); P.setProperty('tlpT-' + p.id, JSON.stringify(x)); }
+    try { Envio.sendEmail({ to: c, subject: '🎁 ' + (hoyEs ? '¡Hoy inicia' : '¡Ya empezó') + ' la búsqueda de boletos! · Obsequio Navideño 2026', htmlBody: obsInicioHtml_(p.nombre, AULA_URL_ + '#t=' + x.tok),
+      body: 'Obsequio Navideño 2026: su enlace personal a Tlamatini Aula (no lo comparta): ' + AULA_URL_ + '#t=' + x.tok, name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = ahora_(); env.push(p.nombre); }
+    catch (e) { falta.push(p.nombre); } });
+  obsPropPon_('obsInicio', ya);
+  if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', (yo && yo.nombre || 'Supervisión') + ' envió el aviso de inicio con el enlace personal a ' + env.length + ' persona(s)');
+  return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length, total: obsParticipantes_().length }; }
+/* Tarea de las 6:00: si ya se empezó a mandar el aviso de inicio y quedaron personas sin recibirlo por la cuota, se les manda. */
+function obsInicioPendientes_() { if (hoy_() > OBS_INICIO_HASTA) return; const ya = obsProp_('obsInicio', {}); if (!Object.keys(ya).length) return;
+  if (obsParticipantes_().some(p => !ya[p.id])) obsEnviarInicio_({ nombre: 'Envío automático de las 6:00' }); }
 function obsEnviarListas_(yo) { const ps = obsParticipantes_(), grupos = {}, env = [];
   ps.forEach(p => (p.plazas && p.plazas.length ? p.plazas : [{ cct: p.cct, escuela: p.escuela, funcion: p.funcion }]).forEach(z => (grupos[z.cct] = grupos[z.cct] || []).push(Object.assign({}, p, { escuela: z.escuela, funcion: z.funcion, otra: (p.plazas || []).filter(o => o.cct !== z.cct).map(o => o.escuela).join(', ') }))));
   Object.keys(grupos).sort((a, b) => (/^02FIZ/i.test(a) ? 1 : 0) - (/^02FIZ/i.test(b) ? 1 : 0)).forEach(cct => { const L = grupos[cct], esc = L[0].escuela, sup = /^02FIZ/i.test(cct), para = sup ? [CORREO_SUPERVISION] : ppieCorreosDir_(cct);
