@@ -577,6 +577,10 @@ function doPost(e) {
     }
     // Tlamatini pide los insumos de una escuela: con el enlace de Tequio (k) o con el enlace de acceso de Tlamatini (tok)
     // Envío del aviso de inicio del Obsequio Navideño, disparado por GitHub (con la misma clave secreta de las cuentas de relevo)
+    if (q.accion === 'reenviarPersona') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
+      if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      try { return json_(Object.assign({ ok: true }, reenviarPersona_(q.h))); } finally { lock.releaseLock(); } }
     if (q.accion === 'obsInicioEnviar') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
       if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -8156,9 +8160,9 @@ function obsInicioHtml_(nombre, url) { const h = hoy_(), MES = ['enero','febrero
     '<p style="font-size:13px;color:#6A5C4C"><b>Este enlace es personal.</b> Por favor no lo comparta. Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>' +
     '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +
     '<div style="background:#F1E4CC;padding:12px 24px;font-size:12px;color:#5E5142">Entrega: viernes 18 de diciembre en la Supervisión, con los directores como testigos. Boleto gratuito, sin venta.</div></div></div>'; }
-function obsEnviarInicio_(yo) { if (hoy_() < OBS_DIAS[0].d || hoy_() > OBS_INICIO_HASTA) throw new Error('El aviso de inicio solo se envía del ' + fechaLarga_(OBS_DIAS[0].d) + ' al ' + fechaLarga_(OBS_INICIO_HASTA) + '.');
+function obsEnviarInicio_(yo, soloId) { if (hoy_() < OBS_DIAS[0].d || hoy_() > OBS_INICIO_HASTA) throw new Error('El aviso de inicio solo se envía del ' + fechaLarga_(OBS_DIAS[0].d) + ' al ' + fechaLarga_(OBS_INICIO_HASTA) + '.');
   const ya = obsProp_('obsInicio', {}), trb = leer_('trb'), P = tlpProps_(), env = [], sin = [], falta = [], hoyEs = hoy_() === OBS_DIAS[0].d;
-  mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id]) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
+  mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id] || (soloId && p.id !== soloId)) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
     if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
     if (Envio.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
     let x = tlpDe_(p.id); if (!x || x.anulado || !x.tok) { x = tlpNuevo_(p.id, P, 'Obsequio navideño (aviso de inicio)'); P.setProperty('tlpT-' + p.id, JSON.stringify(x)); }
@@ -8168,6 +8172,28 @@ function obsEnviarInicio_(yo) { if (hoy_() < OBS_DIAS[0].d || hoy_() > OBS_INICI
   obsPropPon_('obsInicio', ya);
   if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', (yo && yo.nombre || 'Supervisión') + ' envió el aviso de inicio con el enlace personal a ' + env.length + ' persona(s)');
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length, total: obsParticipantes_().length }; }
+/* Volver a mandar a UNA persona (por ejemplo, después de corregir su correo en Personal) sus correos de la Visita a distancia
+   y el aviso de inicio del Obsequio. Se la busca por la huella (SHA-256) de su correo ya corregido, para no escribir el correo en el repositorio. */
+function reenviarPersona_(h) { h = String(h || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) throw new Error('Falta la huella del correo.');
+  const t = leer_('trb').find(r => r.estado !== 'baja' && [r.correoInst, r.correoPers].some(c => c && sha_(String(c).trim().toLowerCase()) === h));
+  if (!t) throw new Error('Ninguna persona del Personal tiene ese correo. Corríjalo primero en Personal.');
+  const out = { persona: tlpTrato_(t) + ' ' + tlpNombre_(t), correo: String(t.correoInst || '').trim(), visita: [], obsequio: '' };
+  // Visita a distancia: un correo por cada visita (escuela) que no esté marcada como «no aplica»
+  const P = vdProps_(), env = vdEnviados_(), todas = vdParticipantes_(), regs = leer_('vdi'), x = tlpDe_(t.id);
+  todas.filter(p => p.persona === t.id).forEach(p => { const r = regs.find(q => q.id === p.id);
+    if (r && r.estado === 'noaplica') return out.visita.push(p.escuela + ': no aplica');
+    if (r && r.estado === 'enviado') return out.visita.push(p.escuela + ': ya la envió');
+    if (!x || x.anulado || !x.tok) return out.visita.push(p.escuela + ': sin enlace personal');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo)) return out.visita.push(p.escuela + ': sin correo institucional');
+    const c = vdCorreoArmar_(p, x.tok, todas); Envio.sendEmail({ to: c.para, subject: c.asunto, htmlBody: c.html, body: c.texto, name: REMITENTE, replyTo: CORREO_SUPERVISION });
+    env[p.id] = new Date().toISOString(); out.visita.push(p.escuela + ' (' + p.tipo + '): enviada'); });
+  P.setProperty('VD_CORREOS', JSON.stringify(env));
+  // Obsequio: el aviso de inicio, con su enlace personal
+  if (obsParticipantes_().some(p => p.id === t.id)) { const ya = obsProp_('obsInicio', {}); delete ya[t.id]; obsPropPon_('obsInicio', ya);
+    const r = obsEnviarInicio_({ nombre: 'Supervisión (reenvío)' }, t.id); out.obsequio = r.enviados ? 'enviado' : 'no se pudo enviar'; }
+  else out.obsequio = 'no participa';
+  bitacora_('personal', t.id, [], 'Reenvío de correos', 'Se reenviaron a ' + out.persona + ' la Visita a distancia y el aviso del Obsequio');
+  return out; }
 /* Tarea de las 6:00: si ya se empezó a mandar el aviso de inicio y quedaron personas sin recibirlo por la cuota, se les manda. */
 function obsInicioPendientes_() { if (hoy_() > OBS_INICIO_HASTA) return; const ya = obsProp_('obsInicio', {}); if (!Object.keys(ya).length) return;
   if (obsParticipantes_().some(p => !ya[p.id])) obsEnviarInicio_({ nombre: 'Envío automático de las 6:00' }); }
