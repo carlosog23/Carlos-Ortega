@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 129;   // v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 130;   // v130: Estrategias (Obsequio Navideño) visible para todas las ATP de zona. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -712,7 +712,7 @@ const ACCIONES = {
   vdCorreoVista: (yo, d) => { soloAdmin_(yo); return vdCorreoVista_(String(d.id || '')); },
   // La dirección ve solo quién de su escuela ya envió (sin el contenido ni la revisión de la Supervisión)
   vdEscuela: (yo) => { if (yo.rol !== 'director') throw new Error('Esta consulta es para las direcciones.'); return vdEscuela_(cctDe_(yo)); },
-  /* ---- Obsequio Navideño 2026 (Supervisión y equipo de Estrategias) ---- */
+  /* ---- Obsequio Navideño 2026 (Supervisión y ATP de zona) ---- */
   obsDatos: (yo) => { soloEstrategias_(yo); return obsDatos_(); },
   obsAsignar: (yo, d) => { soloEstrategias_(yo); return obsAsignar_(yo, d); },
   obsExtras: (yo, d) => { soloEstrategias_(yo); const p = obsParticipantes_().find(x => x.id === String(d.persona || '')); if (!p) throw new Error('No se encontró a esa persona.');
@@ -6627,10 +6627,9 @@ function limpiarActividad_(d) {
 }
 
 function visible_(u, x) { return !x.confidencial || u.rol === 'admin' || x.creadoPor === u.id; }
-/* Estrategias (Obsequio Navideño, etc.): solo la Supervisión y las ATP Mtra. Isidra Analy Arce Aviña y Mtra. Paola Espinoza Araujo */
-const ESTRATEGIAS_EQUIPO = ['isidra analy arce avina', 'paola espinoza araujo'];
-function puedeEstrategias_(u) { if (!u) return false; if (u.rol === 'admin') return true; const n = nomPlano_(u.nombre); return u.rol === 'atp' && ESTRATEGIAS_EQUIPO.some(x => n.indexOf(x) >= 0 || (n && x.indexOf(n) >= 0 && n.split(' ').length >= 2)); }
-function soloEstrategias_(u) { if (!puedeEstrategias_(u)) throw new Error('Este apartado es solo para la Supervisión y el equipo de Estrategias.'); }
+/* Estrategias (Obsequio Navideño, etc.): la Supervisión y todas las ATP de zona (v130) */
+function puedeEstrategias_(u) { if (!u) return false; return u.rol === 'admin' || u.rol === 'atp'; }
+function soloEstrategias_(u) { if (!puedeEstrategias_(u)) throw new Error('Este apartado es solo para la Supervisión y las ATP de zona.'); }
 function soloAdmin_(u) { if (u.rol !== 'admin') throw new Error('Solo la Supervisión puede hacer esto.'); }
 function publico_(u) { return { id: u.id, nombre: u.nombre, rol: u.rol, contacto: u.contacto, correo: u.correo, whatsapp: u.whatsapp, activo: u.activo, conEnlace: !!u.tokenHash, estrategias: puedeEstrategias_(u) }; }
 

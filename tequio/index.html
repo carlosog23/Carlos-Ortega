@@ -1310,7 +1310,7 @@ function pestanasTodas() {
   l.push(['ppie', 'Protocolos PPIE', 'i-pend']);
   if (esAdmin()) l.push(['responder', 'Responder mensajes', 'i-wa']);
   if (esAdmin()) l.push(['enlaces', 'Enlaces', 'i-llave']);
-  if (S.yo && S.yo.estrategias) l.push(['estrategias', 'Estrategias', 'i-graf']);   // solo Supervisión, Mtra. Analy y Mtra. Paola (lo decide el servidor)
+  if (S.yo && S.yo.estrategias) l.push(['estrategias', 'Estrategias', 'i-graf']);   // Supervisión y ATP de zona (lo decide el servidor)
   return l;
 }
 /* ---------------- Menú lateral ----------------
@@ -3326,13 +3326,13 @@ function irTlamatini(sec) {
   tlmPase();
   location.href = TLM_URL + (sec ? '#ir=' + sec : '');
 }
-/* ---------------- Estrategias (solo Supervisión, Mtra. Analy y Mtra. Paola) ----------------
+/* ---------------- Estrategias (Supervisión y ATP de zona) ----------------
    Por ahora: el Obsequio Navideño 2026 (informe de participación, números, pistas y tómbola), dentro de Tequio. */
 function vEstrategias() {
-  if (!(S.yo && S.yo.estrategias)) { $('#vista').innerHTML = '<div class="tarjeta">Este apartado es solo para la Supervisión y el equipo de Estrategias.</div>'; return; }
+  if (!(S.yo && S.yo.estrategias)) { $('#vista').innerHTML = '<div class="tarjeta">Este apartado es solo para la Supervisión y las ATP de zona.</div>'; return; }
   const sub = vista.estr || 'obsequio';
   $('#vista').innerHTML = `<div class="tarjeta" style="padding:14px 16px"><h1 style="margin:0 0 4px">Estrategias</h1>
-    <p class="peq mudo" style="margin:0">Estrategias de la zona para animar el uso de las herramientas. Solo las ven la Supervisión, la Mtra. Analy y la Mtra. Paola.</p>
+    <p class="peq mudo" style="margin:0">Estrategias de la zona para animar el uso de las herramientas. Las ven la Supervisión y las ATP de zona.</p>
     <div class="botones" style="margin-top:10px"><button class="boton ${sub === 'obsequio' ? 'terra' : 'sec'}" data-estr="obsequio">🎁 Obsequio Navideño 2026</button>
     <a class="boton sec" href="obsequio.html" target="_blank" rel="noopener">${ico('i-der')}Abrir en otra pestaña</a></div></div>
     <iframe id="estr-fr" src="obsequio.html?embebido=1${cfg && cfg.demo ? '&demo' : ''}" title="Obsequio Navideño 2026" style="width:100%;border:0;border-radius:14px;margin-top:12px;min-height:80vh;background:#FBF6EC"></iframe>`;
