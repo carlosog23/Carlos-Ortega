@@ -1,0 +1,23 @@
+# Reenvía a UNA persona sus correos de la Visita a distancia y el aviso del Obsequio (después de corregir su correo en Personal de Tequio).
+# La persona se busca por la huella (SHA-256) de su correo, para no escribir el correo en este repositorio público.
+# Para usarlo: cambie HUELLA por la huella del correo nuevo y publique este archivo.
+name: Reenviar correos a una persona
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reenviar-persona.yml']
+  workflow_dispatch:
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar
+        env:
+          CLAVE: ${{ secrets.RELEVO_CLAVE }}
+          HUELLA: 7a837d92feff4bab08b4cc74f17ee6209cc9f92ee31d662ed8d0a9fff3c419f7
+        run: |
+          U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
+          B=$(python3 -c "import json,os;print(json.dumps({'accion':'reenviarPersona','clave':os.environ['CLAVE'],'h':os.environ['HUELLA']}))")
+          R=$(curl -s -L --max-time 300 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 3000 | tr '\n' ' ')
+          echo "::notice title=Resultado del reenvío::$R"
+          echo "$R" | grep -q '"ok":true' || { echo "::error title=No se envió::$R"; exit 1; }
