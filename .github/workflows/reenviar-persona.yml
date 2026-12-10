@@ -1,6 +1,6 @@
 # Reenvía a UNA persona sus correos de la Visita a distancia y el aviso del Obsequio (después de corregir su correo en Personal de Tequio).
 # La persona se busca por la huella (SHA-256) de su correo, para no escribir el correo en este repositorio público.
-# Para usarlo: cambie HUELLA por la huella del correo nuevo y publique este archivo.
+# Para usarlo: en PERSONAS ponga «huella:que» (que = todo, visita u obsequio), separadas por espacio, y publique este archivo.
 name: Reenviar correos a una persona
 on:
   push:
@@ -14,10 +14,14 @@ jobs:
       - name: Enviar
         env:
           CLAVE: ${{ secrets.RELEVO_CLAVE }}
-          HUELLA: 7a837d92feff4bab08b4cc74f17ee6209cc9f92ee31d662ed8d0a9fff3c419f7
+          PERSONAS: 4034d1c9451dec5b0095b5036ff4b8a0bdbcafaf6113fbb46020f43bf134066f:visita bb5dd3b8004d893f23ec58de3e7dbfe944dbe5be4e5353037ff449643ba72d8b:todo
         run: |
           U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
-          B=$(python3 -c "import json,os;print(json.dumps({'accion':'reenviarPersona','clave':os.environ['CLAVE'],'h':os.environ['HUELLA']}))")
-          R=$(curl -s -L --max-time 300 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 3000 | tr '\n' ' ')
-          echo "::notice title=Resultado del reenvío::$R"
-          echo "$R" | grep -q '"ok":true' || { echo "::error title=No se envió::$R"; exit 1; }
+          ok=1
+          for x in $PERSONAS; do
+            B=$(H="${x%%:*}" Q="${x##*:}" python3 -c "import json,os;print(json.dumps({'accion':'reenviarPersona','clave':os.environ['CLAVE'],'h':os.environ['H'],'que':os.environ['Q']}))")
+            R=$(curl -s -L --max-time 300 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 3000 | tr '\n' ' ')
+            echo "::notice title=Resultado del reenvío::$R"
+            echo "$R" | grep -q '"ok":true' || ok=0
+          done
+          [ "$ok" = 1 ] || { echo "::error title=Alguno no se envió::revise los resultados"; exit 1; }
