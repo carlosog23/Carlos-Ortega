@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 132;   // v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 133;   // v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -4444,6 +4444,8 @@ function gemini_(prompt, op) {
     }
     if (c === 429) {   // el límite gratuito es por modelo: se prueba otro antes de rendirse
       if (cambios < 3) { const otro = modeloGeminiProbar_(key, modelo); if (otro && otro !== modelo) { cambios++; saturado = 0; forzado = ''; intento--; continue; } }
+      registrarErrorGemini_(modelo, c, cuerpo, op);
+      if (/PerDay/i.test(cuerpo)) throw new Error('Se terminó el límite gratuito de Gemini de hoy. Se renueva solo cada día (a la medianoche, hora del Pacífico); intente mañana.');
       throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espere un minuto e intente de nuevo.');
     }
     if (esClave && (c === 400 || c === 403)) { registrarErrorGemini_(modelo, c, cuerpo, op); throw new Error('Gemini rechazó la clave. Revísela en Oficios → Configuración.' + (msg ? ' (' + msg + ')' : '')); }
@@ -8671,7 +8673,7 @@ const VD_RESP_T = { ini1: 'Lo que más disfruta de su trabajo', ini2: 'Un logro 
   cteSeg: 'Seguimiento a los acuerdos del CTE', cteCum: 'Acuerdos del CTE que se cumplen', cte1: 'Un acuerdo del CTE que se notó en las aulas', cpsInt: 'Consejo de Participación integrado', cpsSes: 'Sesiones del Consejo', cpsAct: 'En qué ha participado el Consejo', cps1: 'Participación de las familias',
   amb: 'Ambiente de trabajo', ambF: 'Lo que fortalece el ambiente', ambD: 'Lo que dificulta el ambiente', amb1: 'Cómo atienden las diferencias',
   acomp: 'Acompañamiento que pide', forma: 'Cómo prefiere el acompañamiento', c2: 'Lo más retador', ppie1: 'Conoce los formatos del PPIE', ppie3: 'Apoyo que pide sobre el PPIE', com: 'Algo más' };
-const VD_IA_MAX = 12 * 1024 * 1024;  // bytes de archivos que se mandan a Gemini en una sola petición
+const VD_IA_MAX = 4 * 1024 * 1024;   // v133: bytes de archivos por petición (la clave gratuita de Gemini limita lo que se manda por minuto)
 
 // La Mesa Técnica no ve la retroalimentación escrita de la Supervisión
 function vdRubPara_(rub, yo) {
@@ -8681,12 +8683,12 @@ function vdRubPara_(rub, yo) {
 // Una foto grande se pide al Drive en tamaño reducido (más rápido y cabe más en la petición)
 function vdImagenIA_(f) {
   const b = f.getBlob();
-  if (b.getBytes().length <= 1.5 * 1024 * 1024) return { tipo: b.getContentType() || 'image/jpeg', bytes: b.getBytes() };
+  if (b.getBytes().length <= 400 * 1024) return { tipo: b.getContentType() || 'image/jpeg', bytes: b.getBytes() };
   try {
     const hdr = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
     const m = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.getId() + '?fields=thumbnailLink&supportsAllDrives=true', { headers: hdr, muteHttpExceptions: true });
     const t = m.getResponseCode() === 200 ? JSON.parse(m.getContentText()).thumbnailLink : '';
-    if (t) { const r = UrlFetchApp.fetch(String(t).replace(/=s\d+$/, '') + '=s1600', { headers: hdr, muteHttpExceptions: true });
+    if (t) { const r = UrlFetchApp.fetch(String(t).replace(/=s\d+$/, '') + '=s1200', { headers: hdr, muteHttpExceptions: true });
       if (r.getResponseCode() === 200 && r.getBlob().getBytes().length > 20000) return { tipo: r.getBlob().getContentType() || 'image/jpeg', bytes: r.getBlob().getBytes() }; }
   } catch (e) {}
   return { tipo: b.getContentType() || 'image/jpeg', bytes: b.getBytes() }; }
@@ -8703,11 +8705,12 @@ function vdRetroIA_(yo, d) {
   const claves = ['lectura', 'analitico', 'pmc', 'plan1', 'plan2', 'eval', 'dist', 'guia', 'ppie', 'comite', 'cte', 'cps'];
   for (let j = 0; j < 12; j++) claves.push('al' + j);
   const archivos = [], textos = [], indice = [], fuera = []; let total = 0;
-  claves.forEach(k => (A[k] || []).slice(0, 4).forEach(a => {
+  claves.forEach(k => (A[k] || []).slice(0, 3).forEach(a => {
     const que = VD_ARCH_T[k] || ('Trabajo de un alumno (' + (+k.slice(2) + 1) + ')');
     try {
       const f = DriveApp.getFileById(a.id), t = f.getMimeType();
-      if (/wordprocessingml|msword|google-apps\.document/.test(t)) { textos.push('[' + que + ' · ' + a.n + ']\n' + filtrarDatos_(textoDocumento_(f)).slice(0, 15000)); indice.push(que + ': ' + a.n + ' (texto)'); return; }
+      const pdfGrande = t === 'application/pdf' && f.getSize() > 1.5 * 1024 * 1024;
+      if (pdfGrande || /wordprocessingml|msword|google-apps\.document/.test(t)) { textos.push('[' + que + ' · ' + a.n + ']\n' + filtrarDatos_(textoDocumento_(f)).slice(0, 15000)); indice.push(que + ': ' + a.n + ' (texto)'); return; }
       if (!/^(application\/pdf|image\/)/.test(t)) { fuera.push(que + ': ' + a.n + ' (formato que la IA no lee)'); return; }
       const x = /^image\//.test(t) ? vdImagenIA_(f) : { tipo: 'application/pdf', bytes: f.getBlob().getBytes() };
       if (total + x.bytes.length > VD_IA_MAX) { fuera.push(que + ': ' + a.n + ' (no cupo)'); return; }
@@ -8752,7 +8755,9 @@ function vdRetroIA_(yo, d) {
   let crudo = '', j = null;
   for (let n = 0; ; n++) {
     try { crudo = gemini_(prompt, { json: true, temperatura: 0.4, max: 8192, archivos: archivos }); break; }
-    catch (e) { if (n >= 2 || !/\(5\d\d\)/.test(String(e.message))) throw e; Utilities.sleep(1500 * (n + 1)); }
+    catch (e) { const m = String(e.message);
+      if (n < 2 && /límite gratuito de Gemini por ahora/.test(m)) { Utilities.sleep(35000); continue; }  // límite por minuto: se espera y se reintenta solo
+      if (n >= 2 || !/\(5\d\d\)/.test(m)) throw e; Utilities.sleep(1500 * (n + 1)); }
   }
   try { j = JSON.parse(String(crudo).replace(/^```(json)?/i, '').replace(/```$/, '').trim()); } catch (e) { throw new Error('La IA no devolvió una respuesta clara. Intente de nuevo.'); }
   const limpio = (t, n) => String(t || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);

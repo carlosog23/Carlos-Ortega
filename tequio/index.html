@@ -7594,7 +7594,7 @@ function vdRetroHTML(p) {
   const rt = (p.rub || {}).retro || null, nv = v => (VD_NIV.find(n => n[0] === v) || [])[1] || '';
   const quien = p.tipo === 'director' ? 'la dirección' : 'el docente';
   if (!rt || !rt.carta) return caja(`<p style="margin:6px 0 10px">Tequio lee todo lo que envió ${quien} (sus respuestas, «Lo que nos contó» y sus archivos) y le propone el nivel de cada apartado y una carta con tono de acompañamiento. Usted la revisa, la ajusta y decide cuándo enviarla. Nadie más la ve.</p>
-    <button class="boton" id="vd-ia">${ico('i-lapiz')}Redactar retroalimentación</button> <span class="peq mudo">Tarda alrededor de un minuto.</span>`);
+    <button class="boton" id="vd-ia">${ico('i-lapiz')}Redactar retroalimentación</button> <span class="peq mudo">Puede tardar de uno a tres minutos.</span>`);
   const secs = vdSecDe(p), sia = rt.secIA || {}, vi = rt.vi || {};
   return caja(`${rt.enviada ? `<p class="peq" style="margin:6px 0 0"><span class="chip ok">Enviada · ${esc(fechaHora(rt.enviada))}</span> a ${esc(rt.enviadaA || '')}</p>` : `<p class="peq mudo" style="margin:6px 0 0">Borrador${rt.generada ? ' redactado el ' + esc(fechaHora(rt.generada)) : ''}${rt.editada ? ' · última edición ' + esc(fechaHora(rt.editada)) : ''}. Aún no se le ha enviado.</p>`}
     ${(rt.notasIA || []).length ? `<div style="margin-top:10px;background:#FDF1DC;border-radius:8px;padding:10px 12px"><b>Notas para usted</b> <span class="peq mudo">(no se envían)</span><ul style="margin:6px 0 0;padding-left:20px">${rt.notasIA.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
