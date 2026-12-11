@@ -7585,6 +7585,47 @@ function vdArchHTML(l) {
 }
 /* v131: regresar la visita a «En proceso» y avisar por correo lo que falta */
 const VD_TIT = { docente: ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'Programa analítico', 'PMC', 'Planeaciones', 'Evaluación formativa', 'Trabajo de los alumnos', 'Aprendizaje en casa', 'Cierre y acompañamiento'], director: ['Bienvenida', 'Tus datos', 'Antes de empezar', 'Lectura de la realidad', 'PMC', 'Programa analítico', 'Guía operativa firmada', 'PPIE firmado', 'Comité de evaluación y seguimiento', 'Seguimiento del CTE', 'Consejo de Participación Escolar', 'Ambiente laboral', 'Atención a distancia', 'Cierre, seguridad y PPIE'] };
+/* v132: retroalimentación escrita con IA. Solo la Supervisión (rol admin) la ve, la edita y la envía. */
+const VD_RETRO_VER = 132;
+function vdRetroHTML(p) {
+  if (!esAdmin() || (p.estado !== 'enviado' && p.estado !== 'revisado')) return '';
+  const caja = c => `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid #24427A"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="flex:1;font-size:16.5px">Retroalimentación escrita</b><span class="chip indigo">Solo la ve usted</span></div>${c}</div>`;
+  if (!(cfg && cfg.demo) && (S.version || 0) < VD_RETRO_VER) return caja(`<p class="peq" style="margin:6px 0 0">Falta actualizar el servidor de Tequio (versión ${VD_RETRO_VER}) para redactar la retroalimentación con IA.</p>`);
+  const rt = (p.rub || {}).retro || null, nv = v => (VD_NIV.find(n => n[0] === v) || [])[1] || '';
+  const quien = p.tipo === 'director' ? 'la dirección' : 'el docente';
+  if (!rt || !rt.carta) return caja(`<p style="margin:6px 0 10px">Tequio lee todo lo que envió ${quien} (sus respuestas, «Lo que nos contó» y sus archivos) y le propone el nivel de cada apartado y una carta con tono de acompañamiento. Usted la revisa, la ajusta y decide cuándo enviarla. Nadie más la ve.</p>
+    <button class="boton" id="vd-ia">${ico('i-lapiz')}Redactar retroalimentación</button> <span class="peq mudo">Tarda alrededor de un minuto.</span>`);
+  const secs = vdSecDe(p), sia = rt.secIA || {}, vi = rt.vi || {};
+  return caja(`${rt.enviada ? `<p class="peq" style="margin:6px 0 0"><span class="chip ok">Enviada · ${esc(fechaHora(rt.enviada))}</span> a ${esc(rt.enviadaA || '')}</p>` : `<p class="peq mudo" style="margin:6px 0 0">Borrador${rt.generada ? ' redactado el ' + esc(fechaHora(rt.generada)) : ''}${rt.editada ? ' · última edición ' + esc(fechaHora(rt.editada)) : ''}. Aún no se le ha enviado.</p>`}
+    ${(rt.notasIA || []).length ? `<div style="margin-top:10px;background:#FDF1DC;border-radius:8px;padding:10px 12px"><b>Notas para usted</b> <span class="peq mudo">(no se envían)</span><ul style="margin:6px 0 0;padding-left:20px">${rt.notasIA.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${Object.keys(sia).length || Object.keys(vi).length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Lo que se vio en cada apartado y nivel propuesto</summary>
+      <div style="margin-top:6px">${secs.map(([k, t]) => sia[k] || vi[k] ? `<div style="padding:6px 0;border-top:1px solid var(--linea,#e2d8c6)"><b>${esc(t)}</b> ${sia[k] ? `<span class="chip ${(VD_NIV.find(n => n[0] === sia[k]) || [])[2] || ''}">${esc(nv(sia[k]))}</span>` : ''}<div class="peq">${esc(vi[k] || '')}</div></div>` : '').join('')}</div>
+      ${Object.keys(sia).length ? `<button class="boton sec chico" id="vd-ia-niv" style="margin-top:8px">Usar estos niveles en la valoración</button>` : ''}</details>` : ''}
+    ${(rt.fuera || []).length ? `<p class="peq" style="margin:8px 0 0;color:var(--alerta)">No se pudieron leer: ${esc(rt.fuera.join(' · '))}. Revíselos en la carpeta del Drive.</p>` : ''}
+    <label for="vd-carta" style="display:block;margin-top:12px"><b>Carta para ${quien}</b> <span class="peq mudo">· al enviarla por correo se agrega su firma</span></label>
+    <textarea id="vd-carta" style="min-height:340px;margin-top:6px;width:100%;box-sizing:border-box;line-height:1.5">${esc(rt.carta)}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="boton sec" id="vd-cg">${ico('i-chk')}Guardar carta</button><button class="boton sec" id="vd-cc">Copiar</button><button class="boton sec" id="vd-ia">${ico('i-lapiz')}Volver a redactar</button><button class="boton terra" id="vd-ce">${ico('i-correo')}${rt.enviada ? 'Enviar de nuevo' : 'Enviar por correo'}</button></div>`);
+}
+function vdRetroEventos(p, sec) {
+  if ($('#vd-ia')) $('#vd-ia').onclick = async () => {
+    if (cfg && cfg.demo) return aviso('En la demostración no se usa la IA.');
+    if ($('#vd-carta') && !confirm('¿Redactar de nuevo? La carta actual se reemplaza por una nueva.')) return;
+    const x = await conCarga(() => api('vdRetroIA', { id: p.id })); if (x) { VDD = x.vd; aviso('Listo: revise la carta y ajústela como guste antes de enviarla.', 'ok', 8000); vDistancia(); } };
+  if ($('#vd-ia-niv')) $('#vd-ia-niv').onclick = () => {
+    const sia = ((p.rub || {}).retro || {}).secIA || {};
+    Object.keys(sia).forEach(k => { sec[k] = sia[k];
+      $$(`[data-vdr="${k}"]`).forEach(x => { const on = sec[k] === x.dataset.v, c = VD_NIV.find(n => n[0] === x.dataset.v)[2]; x.className = 'chip ' + (on ? c : ''); x.setAttribute('aria-pressed', on); x.style.border = '1px solid ' + (on ? 'transparent' : 'var(--linea,#e2d8c6)'); x.style.fontWeight = on ? '700' : ''; }); });
+    aviso('Niveles aplicados. Presione «Guardar» abajo para conservarlos.', 'ok'); };
+  if (!$('#vd-carta')) return;
+  $('#vd-cc').onclick = () => copiar($('#vd-carta').value, 'Carta copiada');
+  const mandar = async enviar => {
+    const carta = $('#vd-carta').value;
+    if (enviar && !confirm('¿Enviar la retroalimentación por correo a ' + p.nombre + (p.correo ? ' (' + p.correo + ')' : '') + '?')) return;
+    if (cfg && cfg.demo) return aviso('En la demostración no se envían correos.');
+    const x = await conCarga(() => api(enviar ? 'vdRetroEnviar' : 'vdRetroGuardar', { id: p.id, carta })); if (x) { VDD = x.vd; aviso(x.aviso || 'Listo.', 'ok', 8000); vDistancia(); } };
+  $('#vd-cg').onclick = () => mandar(false);
+  $('#vd-ce').onclick = () => mandar(true);
+}
 function vdRegresarHTML(p) {
   if (p.estado === 'sin' || p.estado === 'noaplica') return '';
   const T = VD_TIT[p.tipo === 'director' ? 'director' : 'docente'], falta = p.falta || [], dv = (p.rub || {}).devuelto;
@@ -7642,6 +7683,7 @@ function vdDetalle(p) {
       ${esDir ? chips('Situación de riesgo', ch('seg')) + chips('El personal conoce los protocolos del PPIE', ch('ppieD1')) + chips('Protocolos activados o incidencias este ciclo', ch('ppieD2')) + chips('Croquis y rutas de evacuación actualizados', ch('ppieD3')) : ''}
       ${chips('Conoce los formatos del PPIE (Anexos D y E)', ch('ppie1'))}${chips('Registró incidencias este ciclo', ch('ppie2'))}${chips('Apoyo que pide sobre el PPIE', ch('ppie3'))}${txt('Algo más', f('com'))}</div>
     ${vdRegresarHTML(p)}
+    ${vdRetroHTML(p)}
     <div class="tarjeta pad" style="margin-bottom:12px"><label for="vd-not"><b>Notas para la retroalimentación</b></label><textarea id="vd-not" style="min-height:110px;margin-top:6px;width:100%;box-sizing:border-box">${esc(r.notas || '')}</textarea>
       <label for="vd-fv" style="display:block;margin-top:10px"><b>Fecha de la visita presencial</b> <span class="peq mudo">(opcional)</span></label><input type="date" id="vd-fv" value="${esc(r.visita || '')}" style="max-width:220px;margin-top:6px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="boton sec" id="vd-gu">${ico('i-chk')}Guardar</button>${p.estado === 'revisado' ? `<button class="boton sec" id="vd-nr">Quitar «revisado»</button>` : `<button class="boton" id="vd-rv">${ico('i-chk')}Guardar y marcar como revisado</button>`}<button class="boton sec" id="vd-guion">${ico('i-lapiz')}Guion de retroalimentación</button></div></div>`;
@@ -7660,6 +7702,7 @@ function vdDetalle(p) {
     const x = await conCarga(() => api('vdRevisar', { id: p.id, rub, revisado })); if (x) { VDD = x.vd; aviso(revisado === true ? 'Revisión guardada y marcada como revisada.' : 'Revisión guardada.', 'ok'); vDistancia(); } };
   $('#vd-gu').onclick = () => guardar(undefined);
   if ($('#vd-rv')) $('#vd-rv').onclick = () => guardar(true);
+  vdRetroEventos(p, sec);
   if ($('#vd-nr')) $('#vd-nr').onclick = () => guardar(false);
   $('#vd-guion').onclick = () => {
     const nv = v => (VD_NIV.find(n => n[0] === v) || [])[1];
