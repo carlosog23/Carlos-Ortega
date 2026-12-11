@@ -7452,12 +7452,13 @@ function vDistancia() {
   if (vista.vdId) { const p = VDD.lista.find(x => x.id === vista.vdId); if (p) return vdDetalle(p); vista.vdId = null; }
   const T = vista.vdT === 'director' ? 'director' : 'docente', TODOS = VDD.lista, L = TODOS.filter(p => (p.tipo || 'docente') === T), act = L.filter(p => p.estado !== 'noaplica'), cuenta = e => act.filter(p => p.estado === e).length;
   const alertas = TODOS.filter(p => p.estado !== 'noaplica' && (vdAl(p, 'seg') || vdAl(p, 'ppie')));
-  const F = vista.vdF || 'todos', E = vista.vdEsc || '';
-  const vis = L.filter(p => (F === 'todos' ? p.estado !== 'noaplica' : p.estado === F) && (!E || p.cct === E));
+  const completas = act.filter(vdCompleta);
+  const F = vista.vdF || (completas.length ? 'completas' : 'todos'), E = vista.vdEsc || '';
+  const vis = L.filter(p => (F === 'todos' ? p.estado !== 'noaplica' : F === 'completas' ? vdCompleta(p) : p.estado === F) && (!E || p.cct === E));
   const escs = [...new Set(L.map(p => p.cct))].map(c => ({ cct: c, n: (L.find(p => p.cct === c) || {}).escuela })).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
   const porEsc = {}; vis.forEach(p => (porEsc[p.cct] = porEsc[p.cct] || []).push(p));
   Object.values(porEsc).forEach(l => l.sort(vdPorGrupo));
-  const filtros = [['todos', 'Todos', act.length], ['sin', 'Sin iniciar', cuenta('sin')], ['proceso', 'En proceso', cuenta('proceso')], ['enviado', 'Enviados', cuenta('enviado')], ['revisado', 'Revisados', cuenta('revisado')], ['noaplica', 'No le corresponde', L.length - act.length]];
+  const filtros = [['completas', 'Completas para revisar', completas.length], ['todos', 'Todos', act.length], ['sin', 'Sin iniciar', cuenta('sin')], ['proceso', 'En proceso', cuenta('proceso')], ['enviado', 'Enviados', cuenta('enviado')], ['revisado', 'Revisados', cuenta('revisado')], ['noaplica', 'No le corresponde', L.length - act.length]];
   const tally = (k, base) => { const m = {}; base.forEach(p => vdCh(p, k).forEach(x => m[x] = (m[x] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
   const conResp = act.filter(p => p.estado === 'enviado' || p.estado === 'revisado' || p.avance > 0);
   const lista = (t, arr) => `<div class="tarjeta pad" style="flex:1 1 280px"><b>${t}</b>${arr.length ? arr.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1" class="peq">${esc(k)}</span><span style="width:90px;height:8px;border-radius:99px;background:#EFE5D3;overflow:hidden"><span style="display:block;height:8px;background:var(--indigo);width:${Math.round(n / Math.max(1, conResp.length) * 100)}%"></span></span><b class="peq" style="width:24px;text-align:right">${n}</b></div>`).join('') : '<p class="peq mudo" style="margin:6px 0 0">Todavía no hay respuestas.</p>'}</div>`;
@@ -7475,6 +7476,7 @@ function vDistancia() {
       <div class="tarjeta cifra ${alertas.length ? 'mal' : ''}"><b>${alertas.length}</b><span>avisos de seguridad y PPIE</span></div>
     </div>
     ${alertas.length ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Seguridad y PPIE: situaciones reportadas</b>${alertas.map(p => `<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.nombre)}</b> <span class="peq mudo">· ${p.tipo === 'director' ? 'Dirección · ' : ''}${esc(p.escuela)}</span>${vdAl(p, 'seg') ? `<div class="peq" style="white-space:pre-line"><b>Riesgo:</b> ${esc(vdF(p, 'segd') || 'Indicó que sí hay una situación de riesgo, sin detalle.')}</div>` : ''}${vdAl(p, 'ppie') ? `<div class="peq" style="white-space:pre-line"><b>PPIE, caso en atención:</b> ${esc(vdF(p, 'ppied') || 'Sin detalle.')}</div>` : ''}</div><button class="boton sec chico" data-vdv="${esc(p.id)}">Ver</button></div>`).join('')}</div>` : ''}
+    ${vdBandejaHTML(completas.filter(p => !E || p.cct === E), T)}
     ${vdPorEscuelaHTML(TODOS)}
     <div class="vis-sub" role="group" aria-label="Quién" style="margin-bottom:12px">${[['docente', 'Docentes frente a grupo'], ['director', 'Direcciones']].map(([k, t]) => `<button data-vdt="${k}" aria-current="${T === k}">${t} · ${TODOS.filter(p => (p.tipo || 'docente') === k && p.estado !== 'noaplica').length}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
@@ -7519,6 +7521,34 @@ function vDistancia() {
   $$('[data-vdna]').forEach(b => b.onclick = async () => { const no = !!b.dataset.no;
     if (cfg && cfg.demo) { const p = VDD.lista.find(x => x.id === b.dataset.vdna); p.estado = no ? 'noaplica' : 'sin'; return vDistancia(); }
     const r = await conCarga(() => api('vdNoAplica', { id: b.dataset.vdna, no })); if (r) { VDD = r.vd; vDistancia(); } });
+}
+/* ---- Visitas completas (v134): lo que ya enviaron terminado, para revisarlo primero ---- */
+const vdCompleta = p => p.estado === 'enviado' || p.estado === 'revisado';
+const vdEnvOrden = (a, b) => String(a.enviado || '9').localeCompare(String(b.enviado || '9'));
+// Orden para revisar: primero las que faltan por revisar (las más antiguas primero) y al final las ya revisadas
+function vdColaCompletas(p) {
+  const T = (p.tipo || 'docente');
+  const l = ((VDD && VDD.lista) || []).filter(x => (x.tipo || 'docente') === T && vdCompleta(x));
+  return l.filter(x => x.estado === 'enviado').sort(vdEnvOrden).concat(l.filter(x => x.estado === 'revisado').sort(vdEnvOrden));
+}
+function vdRetroChip(p) {
+  if (!esAdmin()) return '';
+  const rt = (p.rub || {}).retro;
+  return rt && rt.enviada ? '<span class="chip ok">Retro enviada</span>' : rt && rt.carta ? '<span class="chip aviso">Retro en borrador</span>' : '<span class="chip">Sin retro</span>';
+}
+function vdBandejaHTML(completas, T) {
+  if (!completas.length) return '';
+  const por = completas.filter(p => p.estado === 'enviado').sort(vdEnvOrden), rev = completas.filter(p => p.estado === 'revisado').sort(vdEnvOrden);
+  const nArch = p => Object.values(p.arch || {}).reduce((n, l) => n + (l || []).length, 0);
+  const fila = p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6)">
+      <div style="flex:1 1 240px;min-width:0"><b>${esc(p.nombre)}</b><div class="peq mudo">${esc(p.escuela)} · ${esc(T === 'director' ? (p.funcion || 'Dirección') : (p.grupo || 'Grupo sin registrar'))} · enviada ${esc(fechaHora(p.enviado))} · ${nArch(p)} archivo${nArch(p) === 1 ? '' : 's'}</div></div>
+      ${vdEstChip(p)} ${vdRetroChip(p)}
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="boton chico" data-vdv="${esc(p.id)}">Ver su trabajo</button>${p.carpeta ? `<a class="boton sec chico" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta</a>` : ''}</div></div>`;
+  return `<div class="tarjeta pad" style="margin-bottom:12px;border-left:6px solid var(--indigo)">
+    <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="flex:1;font-size:17px">Visitas completas · ${T === 'director' ? 'direcciones' : 'docentes'}</b><span class="peq mudo">${por.length} por revisar · ${rev.length} revisada${rev.length === 1 ? '' : 's'}</span></div>
+    <p class="peq mudo" style="margin:4px 0 0">Lo que ya enviaron terminado, en el orden en que llegó. Dentro de cada visita use «Siguiente completa ›» para pasar a la que sigue.</p>
+    ${por.length ? por.map(fila).join('') : '<p class="peq" style="margin:8px 0 0">Ya revisó todas las que han llegado.</p>'}
+    ${rev.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Ya revisadas (${rev.length})</summary>${rev.map(fila).join('')}</details>` : ''}</div>`;
 }
 /* ---- Avance por escuela (v125): cuántos docentes van enviando; el ATP ve solo sus escuelas ---- */
 function vdPorEscuelaHTML(TODOS) {
@@ -7668,7 +7698,8 @@ function vdDetalle(p) {
     ambiente: '<p class="peq mudo" style="margin:4px 0 0">Confidencial: solo lo ve la Supervisión.</p>' + chips('Cómo es el ambiente de trabajo', ch('amb')) + chips('Lo fortalece', ch('ambF')) + chips('Lo dificulta', ch('ambD')) + txt('Cómo atienden las diferencias', f('amb1')) + chips('Quiere apoyo de la Supervisión', ch('ambA')),
     distancia: chips('Cómo da seguimiento al trabajo a distancia', ch('dseg')) + chips('Con qué frecuencia', ch('dfre')) + chips('Docentes que entregan evidencias', ch('dent')) + chips('Dificultades', ch('ddif')) + txt('Cómo retroalimenta a sus docentes', f('d4')) + txt('Lo que funciona y lo que quiere mejorar', f('d5')) + chips('Plan para próximas suspensiones', ch('dplan')) + '<div class="peq mudo" style="margin-top:8px">Evidencias</div>' + vdArchHTML(vdArch(p, 'dist'))
   });
-  const vol = `<button class="boton sec chico" id="vd-vol">${ico('i-izq')}Volver a la lista</button>`;
+  const cola = vdColaCompletas(p), pos = cola.findIndex(x => x.id === p.id), sig = pos >= 0 ? cola[pos + 1] : cola[0];
+  const vol = `<button class="boton sec chico" id="vd-vol">${ico('i-izq')}Volver a la lista</button>${vdCompleta(p) || sig ? `<span class="peq mudo" style="margin:0 8px">${pos >= 0 ? 'Completa ' + (pos + 1) + ' de ' + cola.length : cola.length + ' completas'}</span>` : ''}${sig && sig.id !== p.id ? `<button class="boton sec chico" id="vd-sig" title="${esc(sig.nombre)}">Siguiente completa ›</button>` : ''}`;
   $('#vista').innerHTML = `<div style="margin-bottom:8px">${vol}</div>
     <div class="titulo-vista"><h1>${esc(p.nombre)}</h1><div class="acciones">${vdEstChip(p)}${p.carpeta ? `<a class="boton sec" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta en Drive</a>` : ''}</div></div>
     <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)} · ${esc(p.cct)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${esDir ? esc(c1('cargo') || p.funcion) + (c1('esMulti') === 'Sí' ? ' · multigrado' : '') + (f('ndoc') ? ' · ' + esc(f('ndoc')) + ' docentes' : '') : multi ? 'Multigrado: ' + esc(ch('grados').join(', ')) : 'Grupo ' + esc(f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}${f('tel') ? ' · Tel. ' + esc(f('tel')) : ''}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}${p.actualizado && p.actualizado !== p.enviado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</p>
@@ -7688,6 +7719,7 @@ function vdDetalle(p) {
       <label for="vd-fv" style="display:block;margin-top:10px"><b>Fecha de la visita presencial</b> <span class="peq mudo">(opcional)</span></label><input type="date" id="vd-fv" value="${esc(r.visita || '')}" style="max-width:220px;margin-top:6px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="boton sec" id="vd-gu">${ico('i-chk')}Guardar</button>${p.estado === 'revisado' ? `<button class="boton sec" id="vd-nr">Quitar «revisado»</button>` : `<button class="boton" id="vd-rv">${ico('i-chk')}Guardar y marcar como revisado</button>`}<button class="boton sec" id="vd-guion">${ico('i-lapiz')}Guion de retroalimentación</button></div></div>`;
   $('#vd-vol').onclick = () => { vista.vdId = null; vDistancia(); };
+  if ($('#vd-sig')) $('#vd-sig').onclick = () => { vista.vdId = sig.id; vDistancia(); window.scrollTo(0, 0); };
   if ($('#vd-regr')) $('#vd-regr').onclick = async () => {
     const secs = $$('[data-vdfal]').filter(c => c.checked).map(c => +c.dataset.vdfal), nota = $('#vd-fnota').value.trim();
     if (!secs.length && !nota) return aviso('Marque al menos un apartado o escriba qué le falta.', 'mal');
