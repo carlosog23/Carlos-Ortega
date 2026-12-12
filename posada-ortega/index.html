@@ -127,9 +127,9 @@ const mejor=(jid,a,b)=>a===undefined?b:b===undefined?a:(juego(jid).menor?Math.mi
 const SALA=(new URLSearchParams(location.search).get('sala')||'posada-ortega-2026-q8x4mz').replace(/[^\w-]/g,'');
 const NTFY='https://ntfy.sh/'+SALA;
 const KEY='posadaOrtega2026:'+SALA;
-let S={players:[]},MIOS=[],YO=null,PEND=[],VISTOS=new Set(),RESET=0;
-try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');MIOS=raw.mios||[];YO=raw.yo||null;PEND=raw.pend||[];S.players=raw.players||[];RESET=raw.reset||0}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({mios:MIOS,yo:YO,pend:PEND,players:S.players,reset:RESET}))}catch(e){}}
+let S={players:[]},MIOS=[],YO=null,PEND=[],VISTOS=new Set(),RESET=0,RONDAS={},ACTUAL=null,HOST=false,RONDA_ACTIVA=null;
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');MIOS=raw.mios||[];YO=raw.yo||null;PEND=raw.pend||[];S.players=raw.players||[];RESET=raw.reset||0;RONDAS=raw.rondas||{};ACTUAL=raw.actual||null;HOST=!!raw.host}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mios:MIOS,yo:YO,pend:PEND,players:S.players,reset:RESET,rondas:RONDAS,actual:ACTUAL,host:HOST}))}catch(e){}}
 const catDe=age=>CATS.find(c=>age>=c.min&&age<=c.max)||CATS[0];
 const catById=id=>CATS.find(c=>c.id===id);
 const P=id=>S.players.find(p=>p.id===id);
@@ -141,11 +141,14 @@ const $=s=>document.querySelector(s);
 let enLinea=false,redibujar=null;
 function aplicar(m,t){
  if(!m||!m.t)return;
- if(m.t==='reset'){if(t>=RESET){RESET=t;S.players=[];MIOS=[];YO=null}return}
+ if(m.t==='reset'){if(t>=RESET){RESET=t;S.players=[];MIOS=[];YO=null;RONDAS={};ACTUAL=null}return}
  if(t&&t<RESET)return;
  if(m.t==='reg'){let p=P(m.id);if(!p){p={id:m.id,sc:{}};S.players.push(p)}Object.assign(p,{name:m.name,age:m.age,cat:m.cat,photo:m.photo||(FOTOS[m.id]&&FOTOS[m.id].listo)||p.photo})}
  if(m.t==='sc'){const p=P(m.id);if(p)p.sc[m.g]=mejor(m.g,p.sc[m.g],m.v)}
  if(m.t==='ph'){let b=FOTOS[m.id];if(!b||b.v!==m.v)b=FOTOS[m.id]={v:m.v,n:m.n,parts:[]};b.parts[m.i]=m.d;if(b.parts.filter(Boolean).length===b.n){b.listo=b.parts.join('');const p=P(m.id);if(p)p.photo=b.listo}}
+ if(m.t==='ronda'){if(!RONDAS[m.r])RONDAS[m.r]={r:m.r,g:m.g,res:{},cerrada:false,t:t||Date.now()/1000};ACTUAL=m.r}
+ if(m.t==='rs'){const Rr=RONDAS[m.r];if(Rr&&!Rr.cerrada){Rr.res[m.id]=m.v;const p=P(m.id);if(p)p.sc[Rr.g]=mejor(Rr.g,p.sc[Rr.g],m.v)}}
+ if(m.t==='cierre'){const Rr=RONDAS[m.r];if(Rr)Rr.cerrada=true}
  if(m.t==='del'){S.players=S.players.filter(p=>p.id!==m.id)}
 }
 function publicar(m){aplicar(m,Date.now()/1000);
@@ -162,14 +165,20 @@ function conectar(){
  es.onopen=()=>{enLinea=true;pintaEstado();enviar()};
  es.onerror=()=>{enLinea=false;pintaEstado()};
  let tm=null;
- es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.event!=='message'||VISTOS.has(d.id))return;VISTOS.add(d.id);aplicar(JSON.parse(d.message),d.time);
+ es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.event!=='message'||VISTOS.has(d.id))return;VISTOS.add(d.id);const mm=JSON.parse(d.message);aplicar(mm,d.time);if(Math.abs(Date.now()/1000-d.time)<45)evento(mm);
   // lo pendiente de este celular se vuelve a aplicar encima
   clearTimeout(tm);tm=setTimeout(()=>{PEND.forEach(m=>aplicar(m,Date.now()/1000));save();if(redibujar)redibujar()},400)}catch(x){}};
 }
 function pintaEstado(){const el=$('#estado');if(!el)return;el.textContent=enLinea?(PEND.length?'Enviando…':'● Conectado con la familia'):'○ Sin conexión (se guarda y se envía después)';el.style.color=enLinea?'#b8f5c9':'#ffd2a6'}
 
+function evento(m){
+ if(ENREG)return;
+ if(m.t==='ronda'){if(HOST||!P(YO))return;const Rr=RONDAS[m.r];if(!Rr||Rr.cerrada||Rr.res[YO]!==undefined||RONDA_ACTIVA===m.r)return;go(rondaInicio,m.r)}
+ if(m.t==='cierre'){if(!RONDAS[m.r])return;if(RONDA_ACTIVA===m.r)RONDA_ACTIVA=null;go(ganadores,m.r)}
+}
 let stopGame=null;
-function go(fn,...a){if(stopGame){stopGame();stopGame=null}redibujar=null;window.scrollTo(0,0);fn(...a)}
+let ENREG=false;
+function go(fn,...a){if(stopGame){stopGame();stopGame=null}redibujar=null;ENREG=false;window.scrollTo(0,0);fn(...a)}
 function cab(title,backFn){return `<header class="top"><button class="back" aria-label="Regresar" onclick="${backFn}">‹</button><h2>${title}</h2></header>`}
 const app=$('#app');
 
@@ -179,15 +188,18 @@ function inicio(){
  app.innerHTML=`<div class="hero"><div class="sup">POSADA 2026</div><h1>Posada de<br>los Ortega</h1><p>Juegos de feria por edades · ¡que gane el mejor Ortega!</p><p id="estado" style="font-size:13px;font-weight:900;margin-top:10px"></p></div>
  <main>
  ${yo?`<div class="card center"><div class="selfie" style="width:110px;height:110px;${yo.photo?`background-image:url(${yo.photo})`:''}"></div><h2>${esc(yo.name)}</h2><span class="catpill" style="background:${catById(yo.cat).color}">${catById(yo.cat).name} · ${catById(yo.cat).rango}</span>
-  <button class="btn verde" onclick="go(menuJuegos)" style="margin-top:14px">¡A jugar!</button>
+  ${(()=>{const Rr=ACTUAL&&RONDAS[ACTUAL];if(Rr&&!Rr.cerrada&&Rr.res[yo.id]===undefined)return `<button class="btn verde" onclick="go(rondaInicio,'${Rr.r}')" style="margin-top:14px">¡Entrar ya! Se está jugando: ${juego(Rr.g).name}</button>`;
+   return `<div class="aviso" style="margin-top:14px"><b>Sala de espera.</b> Cuando el anfitrión lance la siguiente competencia, tu celular cambiará solo al juego. ¡Mantén esta página abierta!</div><button class="btn blanco" onclick="go(menuJuegos)">Practicar mientras (no cuenta)</button>`})()}
   ${MIOS.length>1?`<button class="btn blanco" onclick="go(cambiar)">Cambiar de jugador en este celular</button>`:''}</div>`
  :`<div class="card center"><p style="margin:0 0 6px"><b>¡Bienvenido a la posada!</b><br>Regístrate con tu nombre, tu edad y una selfie para entrar a los juegos.</p><button class="btn" onclick="go(registro)">Registrarme</button></div>`}
  <div class="card center"><div class="disp" style="font-size:20px">${n} ${n===1?'Ortega jugando':'Ortegas jugando'}</div>
  <div style="margin-top:8px">${CATS.map(c=>`<span class="catpill" style="background:${c.color};margin:3px">${c.name} · ${S.players.filter(p=>p.cat===c.id).length}</span>`).join('')}</div></div>
+ ${HOST?`<button class="btn verde" onclick="go(hostPanel)">Panel del anfitrión</button>`:''}
  <button class="btn blanco" onclick="go(tabla)">Tabla de posiciones</button>
+ <button class="btn blanco" onclick="go(historial)">Ganadores de cada competencia</button>
  <button class="btn rojo" onclick="go(premiacion)">Premiación chusca</button>
  ${yo?`<button class="btn blanco" onclick="go(registro)">Registrar a otra persona en este celular</button>`:''}
- <details class="card"><summary><b>Solo para el organizador</b></summary><p class="muted">Ver a todos los jugadores, o empezar de cero (borra jugadores y puntos en todos los celulares).</p><button class="btn blanco" onclick="go(jugadores)">Ver jugadores</button><button class="btn rojo" id="wipe">Empezar de cero</button></details>
+ <details class="card"><summary><b>Solo para el organizador</b></summary><p class="muted">El anfitrión lanza las competencias desde su celular. Aquí también puede ver a todos los jugadores o empezar de cero (borra jugadores y puntos en todos los celulares).</p><button class="btn verde" onclick="HOST=true;save();go(hostPanel)">Soy el anfitrión</button><button class="btn blanco" onclick="go(jugadores)">Ver jugadores</button><button class="btn rojo" id="wipe">Empezar de cero</button></details>
  </main>`;
  pintaEstado();redibujar=inicio;
  let armado=false;$('#wipe').onclick=e=>{if(!armado){armado=true;e.target.textContent='¿Seguro? Toca otra vez para borrar todo';return}publicar({t:'reset'});go(inicio)};
@@ -199,6 +211,7 @@ function cambiar(){
 // ===== Registro =====
 let tmpFoto=null;
 function registro(editId){
+ setTimeout(()=>ENREG=true,0);
  const p=editId?P(editId):null; tmpFoto=p?p.photo:null;
  app.innerHTML=cab(p?'Editar jugador':'Registro','go(inicio)')+`<main><div class="card">
  <div class="selfie" id="sf" ${tmpFoto?`style="background-image:url(${tmpFoto})"`:''}>${tmpFoto?'':'Toca abajo<br>para tu selfie'}</div>
@@ -236,18 +249,70 @@ function menuJuegos(){
  const yo=P(YO);if(!yo){go(registro);return}
  app.innerHTML=cab('Juegos de feria','go(inicio)')+`<main><div class="card" style="display:flex;align-items:center;gap:10px;padding:12px"><span class="mini" ${bg(yo)} style="width:48px;height:48px"></span><div><b>${esc(yo.name)}</b><br><span class="catpill" style="background:${catById(yo.cat).color}">${catById(yo.cat).name}</span></div></div>
  <div class="games">${JUEGOS.map(j=>`<button class="game" style="background:${j.color}" onclick="go(jugar,'${j.id}')"><span class="ico">${j.ico}</span>${j.name}<small>${j.desc}</small><small>Tu récord: ${yo.sc[j.id]??'—'}</small></button>`).join('')}</div>
- <p class="aviso" style="margin-top:14px">Compites solo contra los de tu edad, y la dificultad cambia sola según tu categoría. Puedes repetir cada juego las veces que quieras: cuenta tu mejor resultado.</p></main>`;
+ <p class="aviso" style="margin-top:14px"><b>Modo práctica:</b> aquí puedes calentar; no cuenta para la tabla. Las competencias de verdad las lanza el anfitrión y todos juegan al mismo tiempo. Si lanza una mientras practicas, tu celular cambia solo.</p></main>`;
 }
-function jugar(jid){const p=P(YO),c=catById(p.cat),j=juego(jid);
+function jugar(jid){RONDA_ACTIVA=null;const p=P(YO),c=catById(p.cat),j=juego(jid);
  app.innerHTML=cab(j.name,'go(menuJuegos)')+`<main><div class="card center"><div class="selfie" style="width:110px;height:110px;${p.photo?`background-image:url(${p.photo})`:''}"></div><h2>${esc(p.name)}</h2><span class="catpill" style="background:${c.color}">${c.name}</span><p>${instr(jid)}</p><button class="btn verde" id="start">¡Empezar!</button></div></main>`;
- $('#start').onclick=()=>({tiro:juegoTiro,pinata:juegoPinata,memo:juegoMemo,caballos:juegoCarrera,dulces:juegoDulces,chocolate:juegoChocolate,simon:juegoSimon,reloj:juegoReloj})[jid](p,c.d);
+ $('#start').onclick=()=>FN[jid](p,c.d);
 }
+const FN={get tiro(){return juegoTiro},get pinata(){return juegoPinata},get memo(){return juegoMemo},get caballos(){return juegoCarrera},get dulces(){return juegoDulces},get chocolate(){return juegoChocolate},get simon(){return juegoSimon},get reloj(){return juegoReloj}};
 function instr(j){return {caballos:'Lanza la pelota: si cae en el 1, 2 o 3, tu caballo avanza esos pasos. Llega a la meta en los menos lanzamientos posibles y gánale a los caballos de la feria.',tiro:'Toca los blancos antes de que desaparezcan. Tienes 25 segundos.',pinata:'Tienes 10 palos. Toca <b>¡Pégale!</b> justo cuando la piñata pase entre las líneas.',memo:'Voltea dos cartas y encuentra las parejas. Entre más rápido y con menos errores, más puntos.',dulces:'Mueve la canasta con el dedo y atrapa los dulces que caen. Cada dulce vale 1; el carbón te quita 2. Tienes 25 segundos.',chocolate:'Toca el botón lo más rápido que puedas para batir el chocolate. El tiempo (10 segundos) empieza con tu primer toque.',simon:'Las campanas se iluminan y suenan en orden. Repite la secuencia; cada ronda se agrega una más. ¿Hasta dónde llegas?',reloj:'Arranca el reloj y detenlo lo más cerca posible de 10.00 segundos. Entre más cerca, más puntos (máximo 1000).'}[j]}
 function resultado(jid,p,pts,extra){
- const prev=p.sc[jid];const record=prev===undefined||mejor(jid,prev,pts)!==prev;
- if(record)publicar({t:'sc',id:p.id,g:jid,v:pts});
- app.innerHTML=cab('Resultado','go(menuJuegos)')+`<main><div class="card center"><div class="selfie" style="width:110px;height:110px;${p.photo?`background-image:url(${p.photo})`:''}"></div><h2>${esc(p.name)}</h2><div class="flash" style="color:var(--rojo2);text-shadow:none;font-size:56px">${pts}</div><p><b>${extra||'puntos'}</b></p><p>${record?'¡Nuevo récord personal!':`Tu récord sigue siendo ${prev}.`}</p>
- <button class="btn verde" onclick="go(jugar,'${jid}')">Otra vez</button><button class="btn" onclick="go(menuJuegos)">Otro juego</button><button class="btn blanco" onclick="go(tabla)">Ver tabla</button></div></main>`;
+ const r=RONDA_ACTIVA;
+ if(r&&RONDAS[r]&&RONDAS[r].g===jid){RONDA_ACTIVA=null;if(!RONDAS[r].cerrada)publicar({t:'rs',r,id:p.id,v:pts});if(HOST)go(hostPanel);else go(espera,r,pts,extra);return}
+ app.innerHTML=cab('Práctica','go(menuJuegos)')+`<main><div class="card center"><div class="selfie" style="width:110px;height:110px;${p.photo?`background-image:url(${p.photo})`:''}"></div><h2>${esc(p.name)}</h2><div class="flash" style="color:var(--rojo2);text-shadow:none;font-size:56px">${pts}</div><p><b>${extra||'puntos'}</b></p><p class="muted">Fue práctica: no cuenta para la tabla.</p>
+ <button class="btn verde" onclick="go(jugar,'${jid}')">Otra vez</button><button class="btn" onclick="go(menuJuegos)">Otro juego</button><button class="btn blanco" onclick="go(inicio)">Volver a la sala de espera</button></div></main>`;
+}
+
+// ===== Competencias al mismo tiempo =====
+function ordenar(Rr){const j=juego(Rr.g);return Object.entries(Rr.res).map(([id,v])=>({p:P(id),v})).filter(x=>x.p).sort((a,b)=>j.menor?a.v-b.v:b.v-a.v)}
+function rondaInicio(r){
+ const Rr=RONDAS[r],p=P(YO);if(!Rr||!p){go(inicio);return}const j=juego(Rr.g),c=catById(p.cat);RONDA_ACTIVA=r;
+ app.innerHTML=`<main style="padding-top:24px"><div class="card center"><div class="sup" style="font-weight:900;letter-spacing:3px;color:var(--rojo2)">¡NUEVA COMPETENCIA!</div><div class="game" style="background:${j.color};margin:12px 0;min-height:0;box-shadow:none"><span class="ico">${j.ico}</span>${j.name}</div>
+ <p>${instr(Rr.g)}</p><p><span class="mini" ${bg(p)}></span><b>${esc(p.name)}</b> · <span class="catpill" style="background:${c.color}">${c.name}</span></p>
+ <div class="flash" id="cd" style="color:var(--rojo2);text-shadow:none;font-size:72px">10</div><button class="btn verde" id="ya">¡Ya estoy listo!</button></div></main>`;
+ let n=10;const arr=()=>{clearInterval(iv);if(RONDA_ACTIVA!==r)return;FN[Rr.g](p,c.d);if(!stopGame)stopGame=()=>{}};
+ const iv=setInterval(()=>{n--;const el=$('#cd');if(el)el.textContent=n;if(n<=0)arr()},1000);
+ $('#ya').onclick=()=>{if(n>3){n=3;$('#cd').textContent=3}};
+ stopGame=()=>clearInterval(iv);
+}
+function listaRonda(Rr,cat,max){const l=ordenar(Rr).filter(x=>x.p.cat===cat);return l.length?l.slice(0,max||99).map((x,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eadfca"><b style="width:22px;text-align:center">${i+1}</b><span class="mini" ${bg(x.p)}></span><span style="flex:1">${esc(x.p.name)}</span><b>${x.v}</b></div>`).join(''):'<p class="muted" style="margin:4px 0">Nadie ha terminado todavía.</p>'}
+function espera(r,pts,extra){
+ const Rr=RONDAS[r],p=P(YO);if(!Rr||!p){go(inicio);return}const j=juego(Rr.g),total=S.players.length,hechos=Object.keys(Rr.res).length;
+ app.innerHTML=`<main style="padding-top:24px"><div class="card center"><h2>${j.name}</h2><div class="flash" style="color:var(--rojo2);text-shadow:none;font-size:56px">${pts}</div><p><b>${extra||'puntos'}</b></p>
+ <p class="aviso">¡Listo! Ya terminaste. Esperando a los demás (${hechos} de ${total}). Cuando el anfitrión cierre la competencia, aquí verás a los ganadores.</p></div>
+ <div class="card"><b>Así van los ${catById(p.cat).name}</b>${listaRonda(Rr,p.cat)}</div></main>`;
+ redibujar=()=>espera(r,pts,extra);
+}
+function podioHTML(l){const t3=l.slice(0,3);return `<div class="podio">${[1,0,2].map(i=>t3[i]?`<div class="p"><div class="ph" ${bg(t3[i].p)}></div><b>${esc(t3[i].p.name)}</b><div style="font-size:13px">${t3[i].v}</div><div class="esc" style="height:${[100,72,54][i]}px;background:${['#d4a017','#9e9e9e','#a0622b'][i]}">${i+1}</div></div>`:'').join('')}</div>`}
+function ganadores(r){
+ const Rr=RONDAS[r];if(!Rr){go(inicio);return}const j=juego(Rr.g);const todo=ordenar(Rr);
+ app.innerHTML=cab('¡Ganadores!',HOST?'go(hostPanel)':'go(inicio)')+`<main><div class="hero" style="padding-top:4px"><div class="sup">GANADORES DE</div><h1 style="font-size:38px">${j.name}</h1></div>
+ ${CATS.map(c=>{const l=todo.filter(x=>x.p.cat===c.id);if(!l.length)return '';return `<div class="card center"><h2 style="color:${c.color}">${c.name} <small style="font:700 13px Nunito">${c.rango}</small></h2>${podioHTML(l)}${l.length>3?`<div style="text-align:left">${l.slice(3).map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><b style="width:22px;text-align:center">${i+4}</b><span class="mini" ${bg(x.p)}></span><span style="flex:1">${esc(x.p.name)}</span><b>${x.v}</b></div>`).join('')}</div>`:''}</div>`}).join('')||'<div class="card center muted">Nadie terminó esta competencia.</div>'}
+ <button class="btn" onclick="go(tabla)">Ver la tabla general</button><button class="btn blanco" onclick="go(${HOST?'hostPanel':'inicio'})">${HOST?'Volver al panel':'Volver a la sala de espera'}</button></main>`;
+}
+function hostPanel(){
+ HOST=true;save();const Rr=ACTUAL&&RONDAS[ACTUAL];
+ if(Rr&&!Rr.cerrada){const j=juego(Rr.g),hechos=Object.keys(Rr.res).length;
+  app.innerHTML=cab('Panel del anfitrión','go(inicio)')+`<main><div class="card center"><div class="sup" style="font-weight:900;letter-spacing:3px;color:var(--rojo2)">SE ESTÁ JUGANDO</div><h1 style="font-size:32px;color:${j.color}">${j.ico} ${j.name}</h1>
+  <p style="font-size:20px"><b>${hechos}</b> de ${S.players.length} ya terminaron</p>
+  <button class="btn rojo" id="cerrar">Cerrar y anunciar ganadores</button>
+  ${P(YO)&&Rr.res[YO]===undefined?`<button class="btn verde" onclick="go(rondaInicio,'${Rr.r}')">Jugar yo también</button>`:''}</div>
+  ${CATS.map(c=>`<div class="card"><b style="color:${c.color}">${c.name}</b> <small>${c.rango}</small>${listaRonda(Rr,c.id)}</div>`).join('')}</main>`;
+  let armado=false;$('#cerrar').onclick=e=>{if(hechos<S.players.length&&!armado){armado=true;e.target.textContent=`Faltan ${S.players.length-hechos}. Toca otra vez para cerrar`;return}publicar({t:'cierre',r:Rr.r});go(ganadores,Rr.r)};
+  redibujar=hostPanel;return}
+ const jugadas=Object.values(RONDAS).filter(x=>x.cerrada).sort((a,b)=>a.t-b.t);
+ app.innerHTML=cab('Panel del anfitrión','go(inicio)')+`<main><div class="card center"><p style="margin:0"><b>Elige la siguiente competencia.</b><br>Al lanzarla, a todos los celulares les aparece el juego al mismo tiempo (con 10 segundos para prepararse).</p><p class="muted" style="margin:6px 0 0">${S.players.length} jugadores registrados</p></div>
+ <div class="games">${JUEGOS.map(j=>{const n=jugadas.filter(x=>x.g===j.id).length;return `<button class="game" style="background:${j.color}" data-g="${j.id}"><span class="ico">${j.ico}</span>${j.name}<small>${n?`Ya se jugó ${n===1?'una vez':n+' veces'}`:'Sin jugar'}</small><small><u>Lanzar</u></small></button>`}).join('')}</div>
+ ${jugadas.length?`<div class="card" style="margin-top:14px"><b>Competencias jugadas</b>${jugadas.map((x,i)=>`<button class="btn blanco chico" style="display:block;width:100%;text-align:left" onclick="go(ganadores,'${x.r}')">${i+1}. ${juego(x.g).name} · ver ganadores</button>`).join('')}</div>`:''}
+ <button class="btn blanco" onclick="go(tabla)">Tabla general</button><button class="btn rojo" onclick="go(premiacion)">Premiación chusca</button>
+ <button class="btn blanco" onclick="HOST=false;save();go(inicio)">Salir del modo anfitrión</button></main>`;
+ document.querySelectorAll('.game[data-g]').forEach(b=>b.onclick=()=>{publicar({t:'ronda',r:Date.now().toString(36),g:b.dataset.g});go(hostPanel)});
+ redibujar=hostPanel;
+}
+function historial(){
+ const jugadas=Object.values(RONDAS).filter(x=>x.cerrada).sort((a,b)=>a.t-b.t);
+ app.innerHTML=cab('Ganadores de cada competencia','go(inicio)')+`<main><div class="card">${jugadas.length?jugadas.map((x,i)=>`<button class="btn blanco chico" style="display:block;width:100%;text-align:left" onclick="go(ganadores,'${x.r}')">${i+1}. ${juego(x.g).ico} ${juego(x.g).name}</button>`).join(''):'<p class="muted center">Todavía no se cierra ninguna competencia.</p>'}</div></main>`;
 }
 
 // ===== Tiro al blanco =====
@@ -391,14 +456,14 @@ function juegoCarrera(p,d){
 
 // ===== Puntos y tabla =====
 function ranking(cat){
- const lst=S.players.filter(p=>p.cat===cat);const med={};lst.forEach(p=>med[p.id]=0);
- JUEGOS.forEach(j=>{const con=lst.filter(p=>p.sc[j.id]!==undefined&&(j.menor||p.sc[j.id]>0)).sort((a,b)=>j.menor?a.sc[j.id]-b.sc[j.id]:b.sc[j.id]-a.sc[j.id]);[3,2,1].forEach((v,i)=>{if(con[i])med[con[i].id]+=v})});
- return lst.map(p=>({p,med:med[p.id],jug:JUEGOS.filter(j=>p.sc[j.id]!==undefined).length})).sort((a,b)=>b.med-a.med||b.jug-a.jug);
+ const lst=S.players.filter(p=>p.cat===cat);const med={},jug={};lst.forEach(p=>{med[p.id]=0;jug[p.id]=0});
+ Object.values(RONDAS).filter(x=>x.cerrada).forEach(Rr=>{const l=ordenar(Rr).filter(x=>x.p.cat===cat);l.forEach(x=>jug[x.p.id]++);[3,2,1].forEach((v,i)=>{if(l[i])med[l[i].p.id]+=v})});
+ return lst.map(p=>({p,med:med[p.id],jug:jug[p.id]})).sort((a,b)=>b.med-a.med||b.jug-a.jug);
 }
 function tabla(){
  const r=ranking(tabCat);
- app.innerHTML=cab('Tabla de posiciones','go(inicio)')+`<main>${tabsHTML('tabla()')}<div class="card">${r.length?`<div style="overflow-x:auto"><table><tr><th>#</th><th>Jugador</th>${JUEGOS.map(j=>`<th class="n" title="${j.name}">${j.ico}</th>`).join('')}<th class="n">Pts</th></tr>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td><span class="mini" ${bg(x.p)}></span>${esc(x.p.name)}</td>${JUEGOS.map(j=>`<td class="n">${x.p.sc[j.id]??'—'}</td>`).join('')}<td class="n" style="color:var(--rojo2)">${x.med}</td></tr>`).join('')}</table></div>
- <p class="muted" style="font-size:13px">${JUEGOS.map(j=>j.ico+' '+j.name).join(' · ')}<br>En cada juego: 1.º lugar 3 pts, 2.º 2 pts, 3.º 1 pt. En la carrera (♞) gana quien llegó con menos lanzamientos.</p>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
+ app.innerHTML=cab('Tabla de posiciones','go(inicio)')+`<main>${tabsHTML('tabla()')}<div class="card">${r.length?`<div style="overflow-x:auto"><table><tr><th>#</th><th>Jugador</th><th class="n">Pts</th>${JUEGOS.map(j=>`<th class="n" title="${j.name}">${j.ico}</th>`).join('')}</tr>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td><span class="mini" ${bg(x.p)}></span>${esc(x.p.name)}</td><td class="n" style="color:var(--rojo2);font-size:18px">${x.med}</td>${JUEGOS.map(j=>`<td class="n">${x.p.sc[j.id]??'—'}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="muted" style="font-size:13px">${JUEGOS.map(j=>j.ico+' '+j.name).join(' · ')}<br>Las columnas muestran el mejor resultado de cada quien. En cada competencia que lanza el anfitrión: 1.º lugar 3 pts, 2.º 2 pts, 3.º 1 pt. En la carrera (♞) gana quien llegó con menos lanzamientos.</p>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
  redibujar=tabla;
 }
 
@@ -465,7 +530,7 @@ function desfile(cat){
 }
 if(P(YO))tabCat=P(YO).cat;
 conectar();
-inicio();
+if(HOST)hostPanel();else inicio();
 </script>
 </body>
 </html>
