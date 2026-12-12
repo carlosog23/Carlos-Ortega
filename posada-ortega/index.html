@@ -96,6 +96,7 @@ td.n{text-align:center;font-weight:900}
 </head>
 <body>
 <div class="app" id="app"></div>
+<script src="qrcode.min.js"></script>
 <footer class="firma"><span>Desarrollado por</span><img src="firma-autor-blanca.svg" alt="Maestro Carlos Ortega" width="190" height="62"></footer>
 
 <script>
@@ -128,8 +129,8 @@ const SALA=(new URLSearchParams(location.search).get('sala')||'posada-ortega-202
 const NTFY='https://ntfy.sh/'+SALA;
 const KEY='posadaOrtega2026:'+SALA;
 let S={players:[]},MIOS=[],YO=null,PEND=[],VISTOS=new Set(),RESET=0,RONDAS={},ACTUAL=null,HOST=false,RONDA_ACTIVA=null;
-try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');MIOS=raw.mios||[];YO=raw.yo||null;PEND=raw.pend||[];S.players=raw.players||[];RESET=raw.reset||0;RONDAS=raw.rondas||{};ACTUAL=raw.actual||null;HOST=!!raw.host}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({mios:MIOS,yo:YO,pend:PEND,players:S.players,reset:RESET,rondas:RONDAS,actual:ACTUAL,host:HOST}))}catch(e){}}
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');MIOS=raw.mios||[];YO=raw.yo||null;PEND=raw.pend||[];S.players=raw.players||[];RESET=raw.reset||0;RONDAS=raw.rondas||{};ACTUAL=raw.actual||null;HOST=raw.hostok===true}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mios:MIOS,yo:YO,pend:PEND,players:S.players,reset:RESET,rondas:RONDAS,actual:ACTUAL,hostok:HOST}))}catch(e){}}
 const catDe=age=>CATS.find(c=>age>=c.min&&age<=c.max)||CATS[0];
 const catById=id=>CATS.find(c=>c.id===id);
 const P=id=>S.players.find(p=>p.id===id);
@@ -141,7 +142,7 @@ const $=s=>document.querySelector(s);
 let enLinea=false,redibujar=null;
 function aplicar(m,t){
  if(!m||!m.t)return;
- if(m.t==='reset'){if(t>=RESET){RESET=t;S.players=[];MIOS=[];YO=null;RONDAS={};ACTUAL=null}return}
+ if(m.t==='reset'){if(t>=RESET){RESET=t;S.players=[];MIOS=[];YO=null;RONDAS={};ACTUAL=null;save()}return}
  if(t&&t<RESET)return;
  if(m.t==='reg'){let p=P(m.id);if(!p){p={id:m.id,sc:{}};S.players.push(p)}Object.assign(p,{name:m.name,age:m.age,cat:m.cat,photo:m.photo||(FOTOS[m.id]&&FOTOS[m.id].listo)||p.photo})}
  if(m.t==='sc'){const p=P(m.id);if(p)p.sc[m.g]=mejor(m.g,p.sc[m.g],m.v)}
@@ -199,10 +200,9 @@ function inicio(){
  <button class="btn blanco" onclick="go(historial)">Ganadores de cada competencia</button>
  <button class="btn rojo" onclick="go(premiacion)">Premiación chusca</button>
  ${yo?`<button class="btn blanco" onclick="go(registro)">Registrar a otra persona en este celular</button>`:''}
- <details class="card"><summary><b>Solo para el organizador</b></summary><p class="muted">El anfitrión lanza las competencias desde su celular. Aquí también puede ver a todos los jugadores o empezar de cero (borra jugadores y puntos en todos los celulares).</p><button class="btn verde" onclick="HOST=true;save();go(hostPanel)">Soy el anfitrión</button><button class="btn blanco" onclick="go(jugadores)">Ver jugadores</button><button class="btn rojo" id="wipe">Empezar de cero</button></details>
+
  </main>`;
  pintaEstado();redibujar=inicio;
- let armado=false;$('#wipe').onclick=e=>{if(!armado){armado=true;e.target.textContent='¿Seguro? Toca otra vez para borrar todo';return}publicar({t:'reset'});go(inicio)};
 }
 function cambiar(){
  app.innerHTML=cab('¿Quién va a jugar?','go(inicio)')+`<main><div class="card"><div class="plist">${MIOS.map(P).filter(Boolean).map(p=>`<button class="pl ${p.id===YO?'sel':''}" onclick="YO='${p.id}';tabCat='${p.cat}';save();go(inicio)"><div class="ph" ${bg(p)}></div>${esc(p.name)}<small>${catById(p.cat).name}</small></button>`).join('')}</div></div><button class="btn" onclick="go(registro)">Registrar a otra persona</button></main>`;
@@ -240,7 +240,7 @@ let tabCat='duendes';
 function tabsHTML(fn){return `<div class="tabs">${CATS.map(c=>`<button class="${c.id===tabCat?'on':''}" onclick="tabCat='${c.id}';${fn}">${c.name} <small>(${c.rango})</small></button>`).join('')}</div>`}
 function jugadores(){
  const lst=S.players.filter(p=>p.cat===tabCat);
- app.innerHTML=cab('Jugadores','go(inicio)')+`<main>${tabsHTML('jugadores()')}<div class="card">${lst.length?`<div class="plist">${lst.map(p=>`<button class="pl" onclick="go(registro,'${p.id}')"><div class="ph" ${bg(p)}></div>${esc(p.name)}<small>${p.age} años · editar</small></button>`).join('')}</div>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
+ app.innerHTML=cab('Jugadores',HOST?'go(hostPanel)':'go(inicio)')+`<main>${tabsHTML('jugadores()')}<div class="card">${lst.length?`<div class="plist">${lst.map(p=>`<button class="pl" onclick="go(registro,'${p.id}')"><div class="ph" ${bg(p)}></div>${esc(p.name)}<small>${p.age} años · editar</small></button>`).join('')}</div>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
  redibujar=jugadores;
 }
 
@@ -292,7 +292,7 @@ function ganadores(r){
  <button class="btn" onclick="go(tabla)">Ver la tabla general</button><button class="btn blanco" onclick="go(${HOST?'hostPanel':'inicio'})">${HOST?'Volver al panel':'Volver a la sala de espera'}</button></main>`;
 }
 function hostPanel(){
- HOST=true;save();const Rr=ACTUAL&&RONDAS[ACTUAL];
+ if(!HOST){go(inicio);return}const Rr=ACTUAL&&RONDAS[ACTUAL];
  if(Rr&&!Rr.cerrada){const j=juego(Rr.g),hechos=Object.keys(Rr.res).length;
   app.innerHTML=cab('Panel del anfitrión','go(inicio)')+`<main><div class="card center"><div class="sup" style="font-weight:900;letter-spacing:3px;color:var(--rojo2)">SE ESTÁ JUGANDO</div><h1 style="font-size:32px;color:${j.color}">${j.ico} ${j.name}</h1>
   <p style="font-size:20px"><b>${hechos}</b> de ${S.players.length} ya terminaron</p>
@@ -306,10 +306,17 @@ function hostPanel(){
  <div class="games">${JUEGOS.map(j=>{const n=jugadas.filter(x=>x.g===j.id).length;return `<button class="game" style="background:${j.color}" data-g="${j.id}"><span class="ico">${j.ico}</span>${j.name}<small>${n?`Ya se jugó ${n===1?'una vez':n+' veces'}`:'Sin jugar'}</small><small><u>Lanzar</u></small></button>`}).join('')}</div>
  ${jugadas.length?`<div class="card" style="margin-top:14px"><b>Competencias jugadas</b>${jugadas.map((x,i)=>`<button class="btn blanco chico" style="display:block;width:100%;text-align:left" onclick="go(ganadores,'${x.r}')">${i+1}. ${juego(x.g).name} · ver ganadores</button>`).join('')}</div>`:''}
  <button class="btn blanco" onclick="go(tabla)">Tabla general</button><button class="btn rojo" onclick="go(premiacion)">Premiación chusca</button>
- <button class="btn blanco" onclick="HOST=false;save();go(inicio)">Salir del modo anfitrión</button></main>`;
+ <button class="btn blanco" onclick="go(inicio)">Ver la sala de espera</button>
+ ${invitarHTML()}
+ <details class="card"><summary><b>Herramientas del anfitrión</b></summary><button class="btn blanco" onclick="go(jugadores)">Ver y editar jugadores</button><button class="btn rojo" id="wipe">Empezar de cero</button><p class="muted" style="font-size:13px">«Empezar de cero» borra jugadores, competencias y puntos en todos los celulares. Úselo después de probar la app.</p></details></main>`;
+ pintaQR();
+ let armado=false;$('#wipe').onclick=e=>{if(!armado){armado=true;e.target.textContent='¿Seguro? Toca otra vez para borrar todo';return}publicar({t:'reset'});HOST=true;save();go(hostPanel)};
  document.querySelectorAll('.game[data-g]').forEach(b=>b.onclick=()=>{publicar({t:'ronda',r:Date.now().toString(36),g:b.dataset.g});go(hostPanel)});
  redibujar=hostPanel;
 }
+const INVITA=location.origin+location.pathname;
+function invitarHTML(){return `<div class="card center"><b>Invitar a la familia</b><p class="muted" style="margin:4px 0 8px">Que escaneen este código o abran el enlace para registrarse. Este enlace es solo para jugar; el panel del anfitrión solo se abre con su enlace especial.</p><div id="qr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div><p style="word-break:break-all;font-weight:700">${INVITA}</p><a class="btn verde" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('¡Ya empezó la Posada de los Ortega! Entra aquí, regístrate con tu nombre, tu edad y una selfie, y deja la página abierta para los juegos: '+INVITA)}">Mandar invitación por WhatsApp</a></div>`}
+function pintaQR(){try{const el=$('#qr');if(el&&window.QRCode)new QRCode(el,{text:INVITA,width:200,height:200,colorDark:'#2a1a12',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
 function historial(){
  const jugadas=Object.values(RONDAS).filter(x=>x.cerrada).sort((a,b)=>a.t-b.t);
  app.innerHTML=cab('Ganadores de cada competencia','go(inicio)')+`<main><div class="card">${jugadas.length?jugadas.map((x,i)=>`<button class="btn blanco chico" style="display:block;width:100%;text-align:left" onclick="go(ganadores,'${x.r}')">${i+1}. ${juego(x.g).ico} ${juego(x.g).name}</button>`).join(''):'<p class="muted center">Todavía no se cierra ninguna competencia.</p>'}</div></main>`;
@@ -529,8 +536,11 @@ function desfile(cat){
  const iv=setInterval(paso,4500);ov.querySelector('button').onclick=()=>{clearInterval(iv);ov.remove()};
 }
 if(P(YO))tabCat=P(YO).cat;
-conectar();
-if(HOST)hostPanel();else inicio();
+const HOST_HASH='2160489f43177cf5121cf6c2c8fc7dea01d257fcc7e219bc2d43b2998a5ea74a';
+(async()=>{const k=new URLSearchParams(location.search).get('anfitrion');
+ if(k){try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h===HOST_HASH){HOST=true;save()}}catch(e){}
+  history.replaceState(null,'',location.pathname+(SALA!=='posada-ortega-2026-q8x4mz'?'?sala='+SALA:''))}
+ conectar();if(HOST)hostPanel();else inicio()})();
 </script>
 </body>
 </html>
