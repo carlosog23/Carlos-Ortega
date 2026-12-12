@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis talones</title>
+<style>
+:root{--g:#691C32;--g2:#4E1426;--oro:#BC955C;--fondo:#F4F4F4;--borde:#D9D9D9;--txt:#222;--sec:#666;--ok:#1E6B3A;--okbg:#E6F2EA}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--txt);font-size:14px}
+header{background:var(--g);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--oro)}
+header h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.3px}
+header .quien{margin-left:auto;font-size:13px;display:flex;gap:8px;align-items:center}
+header select{background:var(--g2);color:#fff;border:1px solid #fff5;border-radius:4px;padding:4px 6px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.migas{color:var(--sec);font-size:13px;margin:0 0 12px}
+.panel{background:#fff;border:1px solid var(--borde);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 10px;color:var(--g)}
+.filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.filtros label{display:flex;flex-direction:column;font-size:12px;color:var(--sec);gap:3px}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:4px;background:#fff;min-width:130px}
+button,.btn{font:inherit;padding:7px 14px;border-radius:4px;border:1px solid var(--g);background:#fff;color:var(--g);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+button.pri,.btn.pri{background:var(--g);color:#fff}
+button:hover{filter:brightness(.95)}
+.dec{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.cifra{background:var(--okbg);border:1px solid #BFDCC9;border-radius:6px;padding:12px 14px}
+.cifra .et{font-size:12px;color:var(--ok)}
+.cifra .num{font-size:28px;font-weight:600;color:var(--ok);margin:2px 0}
+.cifra .cap{font-size:13px;color:var(--ok)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid #EEE;font-size:13px}
+th{background:#FAFAFA;color:var(--sec);font-weight:600;font-size:12px}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid-wrap{overflow-x:auto}
+.grid tbody tr:hover{background:#FBF6F7}
+.chip{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:#F1E6E9;color:var(--g)}
+.chip.ext{background:#FFF3DA;color:#7A5200}
+.vacio{text-align:center;padding:40px 16px}
+.vacio h2{color:var(--g)}
+.zona{border:2px dashed var(--borde);border-radius:8px;padding:22px;text-align:center;color:var(--sec);margin-top:10px}
+.zona.sobre{border-color:var(--g);background:#FBF6F7}
+.nota{font-size:12px;color:var(--sec);line-height:1.5}
+.prog{height:6px;background:#EEE;border-radius:3px;overflow:hidden;margin-top:8px;display:none}
+.prog div{height:100%;background:var(--g);width:0}
+dialog{border:none;border-radius:8px;padding:0;max-width:860px;width:96vw}
+dialog::backdrop{background:#0006}
+.recibo-h{background:var(--g);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.recibo{padding:14px}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-bottom:12px}
+.datos div{font-size:12px;color:var(--sec)}
+.datos b{display:block;color:var(--txt);font-size:13px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tot td{font-weight:600;border-top:2px solid var(--borde)}
+.marca{background:#FFF8E5}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px}
+@media (max-width:760px){.dec,.cols{grid-template-columns:1fr}.oc{display:none}header .quien{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis talones</h1>
+  <span style="font-size:12px;opacity:.85">Consulta de talones y declaración patrimonial</span>
+  <div class="quien" id="quien"></div>
+</header>
+<main>
+  <p class="migas">Talones de pago › <b id="migaAnio">Consulta</b></p>
+
+  <section id="inicio" class="panel vacio" hidden>
+    <h2>Agrega tus talones</h2>
+    <p>Elige los PDF de tus talones o los ZIP tal como los descargas del portal. Puedes escoger muchos a la vez o una carpeta completa.</p>
+    <div class="zona" id="zona1">Arrastra aquí tus PDF o ZIP</div>
+    <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="pri" onclick="elegir('archivos')">Elegir archivos</button>
+      <button onclick="elegir('carpeta')">Elegir carpeta</button>
+    </p>
+    <div class="prog" id="prog1"><div></div></div>
+    <p class="nota" id="estado1"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="panel">
+      <div class="filtros">
+        <label>Ciclo (año de pago)<select id="fAnio"></select></label>
+        <label>Quincena<select id="fQna"></select></label>
+        <label>Tipo de nómina<select id="fTipo"><option value="">Todas</option><option>Ordinaria</option><option>Extraordinaria</option></select></label>
+        <label>Plaza o centro de trabajo<input type="search" id="fTexto" placeholder="02DPR0670K"></label>
+        <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="elegir('archivos')">Agregar talones</button>
+        </span>
+      </div>
+      <div class="prog" id="prog2"><div></div></div>
+      <p class="nota" id="estado2" style="margin:6px 0 0"></p>
+    </section>
+
+    <section class="panel">
+      <h2 id="tDec">Declaración patrimonial</h2>
+      <div class="dec">
+        <div>
+          <div class="cifra">
+            <div class="et">I. Remuneración anual neta del declarante por su cargo público</div>
+            <div class="num" id="dNeto">—</div>
+            <div class="cap" id="dCap"></div>
+          </div>
+          <table style="margin-top:10px">
+            <tr><td>Percepciones</td><td class="r" id="dPerc"></td></tr>
+            <tr><td>Menos ISR</td><td class="r" id="dIsr"></td></tr>
+            <tr><td>Menos seguro de salud</td><td class="r" id="dSeg"></td></tr>
+            <tr><td>Menos pensiones ISSSTE</td><td class="r" id="dPen"></td></tr>
+            <tr class="tot"><td>Ingreso anual neto</td><td class="r" id="dNeto2"></td></tr>
+          </table>
+          <p class="nota" id="dNota"></p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Centro de trabajo</th><th class="r">Talones</th><th class="r">Neto</th></tr></thead>
+            <tbody id="dCct"></tbody>
+          </table>
+          <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pri" onclick="excel()">Descargar Excel del año</button>
+          </p>
+          <p class="nota">Préstamos, FOVISSSTE, cuotas sindicales, FOBEN y seguros voluntarios no se restan: son gastos tuyos, no impuestos ni seguridad social.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="tLista">Recibos</h2>
+      <div class="grid-wrap">
+        <table class="grid">
+          <thead><tr><th>Quincena</th><th>Nómina</th><th class="oc">Núm. comprobante</th><th>Plaza</th><th class="oc">Centro de trabajo</th><th class="r oc">Percepciones</th><th class="r oc">Deducciones</th><th class="r">Importe neto</th><th>Recibo</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+      <p class="nota" id="pie"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Resumen de todos los años</h2>
+      <table>
+        <thead><tr><th>Año</th><th class="r">Talones</th><th class="r oc">Percepciones</th><th class="r oc">ISR + seguridad social</th><th class="r">Para la declaración</th></tr></thead>
+        <tbody id="resumen"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+<footer>
+  <p class="nota">Tus talones se guardan solo en este navegador. No se suben a ningún servidor. Esta app no es oficial de la SEP ni del FONE: revisa las cifras contra tus talones antes de presentar tu declaración.
+  <br><button style="margin-top:8px;font-size:12px;padding:4px 10px" onclick="borrarPersona()">Borrar los talones de esta persona</button></p>
+</footer>
+
+<input type="file" id="inArch" accept=".pdf,.zip,application/pdf,application/zip" multiple hidden>
+<input type="file" id="inCarp" webkitdirectory multiple hidden>
+
+<dialog id="dlg">
+  <div class="recibo-h"><b id="rTit">Recibo</b><button style="background:transparent;color:#fff;border-color:#fff8" onclick="dlg.close()">Cerrar</button></div>
+  <div class="recibo" id="rCuerpo"></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+/* ---------- utilidades ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=s=>{if(s==null)return null;const n=parseFloat(String(s).replace(/[^0-9.\-]/g,""));return isNaN(n)?null:n};
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+const money=n=>n==null?"—":"$"+Number(n).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
+const sum=(a,f)=>r2(a.reduce((t,x)=>t+(Number(f(x))||0),0));
+const MONTO=/^-?[\d,]+\.\d{2}$/;
+const netoDe=t=>r2(t.perc-t.isr-t.seg-t.pen); // neto = percepciones − ISR − seguro de salud − pensiones ISSSTE
+
+/* ---------- almacenamiento local (IndexedDB) ---------- */
+let DB;
+function abrirDB(){return new Promise((ok,mal)=>{const q=indexedDB.open("mis-talones",1);
+  q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore("talones",{keyPath:"id"});d.createObjectStore("pdfs")};
+  q.onsuccess=()=>{DB=q.result;ok()};q.onerror=()=>mal(q.error)})}
+const tx=(st,modo)=>DB.transaction(st,modo);
+const prom=r=>new Promise((ok,mal)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error)});
+async function todos(){return prom(tx("talones").objectStore("talones").getAll())}
+async function guardar(lista){return new Promise((ok,mal)=>{const t=tx(["talones","pdfs"],"readwrite");
+  for(const it of lista){t.objectStore("talones").put(it.t);if(it.pdf)t.objectStore("pdfs").put(it.pdf,it.pdfId)}
+  t.oncomplete=ok;t.onerror=()=>mal(t.error)})}
+async function pdfDe(id){return prom(tx("pdfs").objectStore("pdfs").get(id))}
+
+/* ---------- lectura del PDF ---------- */
+async function itemsPDF(buf){const doc=await pdfjsLib.getDocument({data:buf}).promise;const pags=[];
+  for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();
+    pags.push(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.replace(/\s+/g," ").trim(),x:i.transform[4],y:i.transform[5],w:i.width})))}
+  doc.destroy();return pags}
+function filas(items){const rows=[];for(const it of items){let r=rows.find(r=>Math.abs(r.y-it.y)<3);if(!r){r={y:it.y,items:[]};rows.push(r)}r.items.push(it)}
+  rows.sort((a,b)=>b.y-a.y);rows.forEach(r=>r.items.sort((a,b)=>a.x-b.x));return rows}
+const texto=r=>r.items.map(i=>i.s).join(" ");
+/* El valor que está justo debajo de una etiqueta del encabezado */
+function bajo(items,etq){const h=items.filter(i=>i.s.toUpperCase()===etq).sort((a,b)=>b.y-a.y)[0];if(!h)return"";
+  const c=items.filter(i=>i.y<h.y-4&&i.y>h.y-22);if(!c.length)return"";const ym=Math.max(...c.map(i=>i.y));
+  const fila=c.filter(i=>Math.abs(i.y-ym)<3);const hx=h.x+h.w/2;fila.sort((a,b)=>Math.abs(a.x+a.w/2-hx)-Math.abs(b.x+b.w/2-hx));return fila[0].s}
+function conceptos(items){const hs=items.filter(i=>/^C[ÓO]DIGO$/i.test(i.s)).sort((a,b)=>a.x-b.x);if(hs.length<2)return{p:[],d:[]};
+  const yh=hs[0].y,dedX=hs[1].x-6;const fin=items.find(i=>/^FOLIO FISCAL$/i.test(i.s));const yf=fin?fin.y:-1;
+  const p=[],d=[];
+  for(const r of filas(items.filter(i=>i.y<yh-3&&i.y>yf+3))){
+    for(const [lado,dest] of [[r.items.filter(i=>i.x<dedX),p],[r.items.filter(i=>i.x>=dedX),d]]){
+      if(lado.length<2)continue;const imp=lado[lado.length-1];if(!MONTO.test(imp.s))continue;
+      dest.push({cod:lado[0].s,den:lado.slice(1,-1).map(i=>i.s).join(" "),imp:num(imp.s)})}}
+  return{p,d}}
+function quincena(fecha){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fecha||"");if(!m)return null;return(+m[2]-1)*2+(+m[1]<=15?1:2)}
+function parseBloque(items){
+  const txt=filas(items).map(texto).join("\n");let m;
+  const t={nombre:bajo(items,"NOMBRE"),nomina:"",comp:bajo(items,"NO DE COMPROBANTE"),curp:"",rfc:"",plaza:"",cct:"",folio:"",
+    fechaPago:"",inicio:"",fin:"",percTot:null,descTot:null,liquido:null,nss:bajo(items,"NÚMERO DE SEGURIDAD SOCIAL"),cuenta:bajo(items,"CUENTA BANCARIA")};
+  if(m=txt.match(/\b(EXTRAORDINARIA|ORDINARIA)\b/i))t.nomina=m[1][0]+m[1].slice(1).toLowerCase();
+  if(!/^\d+$/.test(t.comp)&&(m=txt.match(/\b(?:EXTRAORDINARIA|ORDINARIA)\s+(\d{1,10})\b/i)))t.comp=m[1];
+  if(m=txt.match(/\b([A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{5}[A-Z0-9]\d)\b/))t.curp=m[1];
+  if(m=txt.match(/\b([A-ZÑ&]{4}\d{6}[A-Z0-9]{3})\b/))t.rfc=m[1];
+  t.plaza=bajo(items,"CLAVE DE COBRO");if(!/\d/.test(t.plaza)&&(m=txt.match(/\b(\d{6}[A-Z]\d{5}\.\d{5,8})\b/)))t.plaza=m[1];
+  t.cct=bajo(items,"CENTRO DE TRABAJO");if(!/^\d{2}[A-Z]{3}\d{4}[A-Z0-9]$/.test(t.cct)){t.cct=(txt.match(/\b(\d{2}[A-Z]{3}\d{4}[A-Z0-9])\b/)||[])[1]||""}
+  if(m=txt.match(/\b([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})\b/i))t.folio=m[1].toUpperCase();
+  if(m=txt.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+(-?[\d,]+\.\d{2})\s+(-?[\d,]+\.\d{2})\s+(-?[\d,]+\.\d{2})/)){
+    t.fechaPago=m[1];t.inicio=m[2];t.fin=m[3];t.percTot=num(m[4]);t.descTot=num(m[5]);t.liquido=num(m[6])}
+  const c=conceptos(items);t.percepciones=c.p;t.deducciones=c.d;
+  const es=(l,re)=>sum(l.filter(x=>re.test(x.den)),x=>x.imp);
+  const ISR=/IMPUESTO SOBRE LA RENTA|^I\.?\s?S\.?\s?R\.?\b/i;
+  const isrPerc=es(c.p,ISR); // ISR pagado por el patrón: se quita de percepciones y de ISR; el neto no cambia
+  const perc=t.percTot!=null?t.percTot:sum(c.p,x=>x.imp);
+  t.perc=r2(perc-isrPerc);t.isr=r2(es(c.d,ISR)-isrPerc);
+  t.seg=es(c.d,/SEGURO DE SALUD/i);t.pen=es(c.d,/PENSIONES Y OTRAS PRESTACIONES/i);
+  t.neto=netoDe(t);t.qna=quincena(t.inicio);
+  t.anio=+(t.fechaPago.slice(6)||0);t.anioPeriodo=+(t.inicio.slice(6)||t.anio);
+  return t}
+async function leerPDF(buf){const pags=await itemsPDF(buf);const out=[];
+  for(const items of pags){const hs=items.filter(i=>/^ENTIDAD FEDERATIVA$/i.test(i.s)).sort((a,b)=>b.y-a.y);
+    if(hs.length<=1){out.push(parseBloque(items));continue}
+    hs.forEach((h,k)=>{const sig=hs[k+1];out.push(parseBloque(items.filter(i=>i.y<=h.y+5&&(!sig||i.y>sig.y+5))))})}
+  return out.filter(t=>t.percTot!=null||t.folio)}
+
+/* ---------- importar archivos ---------- */
+let TAL=[],PERSONA=localStorage.getItem("mt-persona")||"";
+function elegir(q){(q==="carpeta"?$("inCarp"):$("inArch")).click()}
+$("inArch").onchange=e=>{importar([...e.target.files]);e.target.value=""};
+$("inCarp").onchange=e=>{importar([...e.target.files]);e.target.value=""};
+for(const z of [$("zona1"),document.body]){z.addEventListener("dragover",e=>{e.preventDefault();$("zona1").classList.add("sobre")});
+  z.addEventListener("dragleave",()=>$("zona1").classList.remove("sobre"));
+  z.addEventListener("drop",e=>{e.preventDefault();$("zona1").classList.remove("sobre");importar([...e.dataTransfer.files])})}
+async function aPDFs(files){const out=[];
+  for(const f of files){const n=f.name.toLowerCase();
+    if(n.endsWith(".pdf"))out.push({nombre:f.name,buf:await f.arrayBuffer()});
+    else if(n.endsWith(".zip")){try{const z=await JSZip.loadAsync(await f.arrayBuffer());
+      for(const e of Object.values(z.files))if(!e.dir&&e.name.toLowerCase().endsWith(".pdf"))out.push({nombre:e.name.split("/").pop(),buf:await e.async("arraybuffer")})}catch(_){}}}
+  return out}
+async function importar(files){
+  const vis=$("app").hidden?"1":"2",pr=$("prog"+vis),est=$("estado"+vis);pr.style.display="block";est.textContent="Abriendo archivos…";
+  const pdfs=await aPDFs(files);let nuevos=0,rep=0,mal=0;const yaIds=new Set(TAL.map(t=>t.id)),lote=[];
+  for(let k=0;k<pdfs.length;k++){const f=pdfs[k];
+    try{const bytes=new Uint8Array(f.buf.slice(0));const ts=await leerPDF(f.buf);
+      if(!ts.length){mal++;continue}
+      const pdfId=ts[0].folio+"|"+ts[0].comp+"|"+ts[0].plaza;
+      ts.forEach((t,i)=>{t.id=t.folio+"|"+t.comp+"|"+t.plaza+(ts.length>1?"|"+i:"");t.pdfId=pdfId;t.archivo=f.nombre;
+        if(yaIds.has(t.id)){rep++;return}yaIds.add(t.id);nuevos++;lote.push({t,pdf:i===0?new Blob([bytes],{type:"application/pdf"}):null,pdfId})})}
+    catch(e){mal++}
+    if(lote.length>=40){await guardar(lote.splice(0))}
+    pr.firstChild.style.width=Math.round((k+1)/pdfs.length*100)+"%";est.textContent=`Leyendo ${k+1} de ${pdfs.length}…`}
+  if(lote.length)await guardar(lote);
+  pr.style.display="none";
+  est.textContent=`Listo: ${nuevos} talones nuevos`+(rep?`, ${rep} ya estaban`:"")+(mal?`, ${mal} archivos no parecen talones`:"")+".";
+  if(!pdfs.length)est.textContent="No encontré PDF ni ZIP en lo que elegiste.";
+  await cargar();
+  const ult=lote[0]?.t||TAL.find(t=>t.curp===PERSONA);if(nuevos&&ult&&!TAL.some(t=>t.curp===PERSONA))setPersona(ult.curp)}
+
+/* ---------- vistas ---------- */
+function personas(){const m={};TAL.forEach(t=>{(m[t.curp]=m[t.curp]||{curp:t.curp,nombre:t.nombre,n:0}).n++});return Object.values(m)}
+function setPersona(c){PERSONA=c;localStorage.setItem("mt-persona",c);pintar()}
+async function cargar(){TAL=await todos();pintar()}
+function deLaPersona(){return TAL.filter(t=>t.curp===PERSONA)}
+function pintar(){
+  const ps=personas();if(ps.length&&!ps.some(p=>p.curp===PERSONA))PERSONA=ps[0].curp;
+  const hay=ps.length>0;$("inicio").hidden=hay;$("app").hidden=!hay;
+  $("quien").innerHTML=!hay?"":ps.length===1?`<span>${esc(ps[0].nombre)}</span>`:
+    `<label>Persona <select onchange="setPersona(this.value)">${ps.map(p=>`<option value="${esc(p.curp)}"${p.curp===PERSONA?" selected":""}>${esc(p.nombre)}</option>`).join("")}</select></label>`;
+  if(!hay)return;
+  const mis=deLaPersona();const anios=[...new Set(mis.map(t=>t.anio))].sort((a,b)=>b-a);
+  const fa=$("fAnio"),previo=+fa.value;fa.innerHTML=anios.map(a=>`<option>${a}</option>`).join("");if(anios.includes(previo))fa.value=previo;
+  const fq=$("fQna"),pq=fq.value;fq.innerHTML=`<option value="">Todas</option>`+Array.from({length:24},(_,i)=>`<option value="${i+1}">${String(i+1).padStart(2,"0")}</option>`).join("");fq.value=pq;
+  filtrar()}
+["fAnio","fQna","fTipo"].forEach(id=>$(id).onchange=filtrar);$("fTexto").oninput=filtrar;
+function filtrar(){
+  const anio=+$("fAnio").value,qna=+$("fQna").value||0,tipo=$("fTipo").value,q=$("fTexto").value.trim().toUpperCase();
+  const delAnio=deLaPersona().filter(t=>t.anio===anio);
+  $("migaAnio").textContent="Ciclo "+anio;
+  /* declaración del año */
+  const N=sum(delAnio,t=>t.neto);
+  $("tDec").textContent=`Declaración patrimonial: ingresos de ${anio}`;
+  $("dNeto").textContent=money(N);$("dCap").innerHTML=`En la declaración se captura sin centavos: <b>${money0(N)}</b>`;
+  $("dPerc").textContent=money(sum(delAnio,t=>t.perc));$("dIsr").textContent="−"+money(sum(delAnio,t=>t.isr));
+  $("dSeg").textContent="−"+money(sum(delAnio,t=>t.seg));$("dPen").textContent="−"+money(sum(delAnio,t=>t.pen));$("dNeto2").textContent=money(N);
+  $("dNota").innerHTML=`Va en la declaración de modificación de mayo de ${anio+1} (ingresos de enero a diciembre de ${anio}). Cuenta los talones por fecha de pago. En <b>II. Otros ingresos</b> pon solo lo que no viene en estos talones.`;
+  const cct={};delAnio.forEach(t=>{(cct[t.cct]=cct[t.cct]||[]).push(t)});
+  $("dCct").innerHTML=Object.entries(cct).sort((a,b)=>sum(b[1],t=>t.neto)-sum(a[1],t=>t.neto)).map(([c,l])=>`<tr><td>${esc(c||"Sin centro de trabajo")}</td><td class="r">${l.length}</td><td class="r">${money(sum(l,t=>t.neto))}</td></tr>`).join("");
+  /* lista tipo portal */
+  let ls=delAnio.filter(t=>(!qna||t.qna===qna)&&(!tipo||t.nomina===tipo)&&(!q||t.plaza.includes(q)||t.cct.includes(q)));
+  ls.sort((a,b)=>(b.qna||0)-(a.qna||0)||a.nomina.localeCompare(b.nomina)||(+a.comp)-(+b.comp));
+  $("tLista").textContent=`Recibos de ${anio}`+(qna?` · quincena ${String(qna).padStart(2,"0")}`:"");
+  $("lista").innerHTML=ls.map(t=>`<tr>
+    <td>${t.qna?String(t.qna).padStart(2,"0")+"/"+t.anioPeriodo:"—"}</td>
+    <td><span class="chip${t.nomina==="Extraordinaria"?" ext":""}">${esc(t.nomina)}</span></td>
+    <td class="oc">${esc(t.comp)}</td><td>${esc(t.plaza)}</td><td class="oc">${esc(t.cct)}</td>
+    <td class="r oc">${money(t.percTot)}</td><td class="r oc">${money(t.descTot)}</td><td class="r">${money(t.liquido)}</td>
+    <td style="white-space:nowrap"><button style="padding:3px 9px" onclick="detalle('${esc(t.id)}')">Ver</button> <button style="padding:3px 9px" onclick="abrirPDF('${esc(t.id)}')">PDF</button></td></tr>`).join("")||`<tr><td colspan="9" class="nota">No hay recibos con esos filtros.</td></tr>`;
+  $("pie").textContent=`${ls.length} recibo${ls.length===1?"":"s"} · Importe neto = lo que te depositaron (líquido).`;
+  /* resumen por año */
+  const porAnio={};deLaPersona().forEach(t=>{(porAnio[t.anio]=porAnio[t.anio]||[]).push(t)});
+  $("resumen").innerHTML=Object.keys(porAnio).sort((a,b)=>b-a).map(a=>{const l=porAnio[a];return`<tr${+a===anio?' class="marca"':""}><td><a href="#" onclick="$('fAnio').value=${a};filtrar();return false">${a}</a></td><td class="r">${l.length}</td><td class="r oc">${money(sum(l,t=>t.perc))}</td><td class="r oc">${money(sum(l,t=>t.isr+t.seg+t.pen))}</td><td class="r"><b>${money0(sum(l,t=>t.neto))}</b></td></tr>`}).join("")}
+
+function detalle(id){const t=TAL.find(x=>x.id===id);if(!t)return;
+  const lado=(l,tot)=>`<table><thead><tr><th>Código</th><th>Denominación</th><th class="r">Importe</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.den)}</td><td class="r">${money(x.imp)}</td></tr>`).join("")}<tr class="tot"><td></td><td>Total</td><td class="r">${money(tot)}</td></tr></tbody></table>`;
+  $("rTit").textContent=`Recibo ${t.nomina} ${t.comp} · quincena ${String(t.qna||"").padStart(2,"0")}/${t.anioPeriodo}`;
+  const cta=t.cuenta?"•••• "+t.cuenta.slice(-4):"";
+  $("rCuerpo").innerHTML=`<div class="datos">
+    <div>Nombre<b>${esc(t.nombre)}</b></div><div>CURP<b>${esc(t.curp)}</b></div><div>RFC<b>${esc(t.rfc)}</b></div>
+    <div>Clave de cobro<b>${esc(t.plaza)}</b></div><div>Centro de trabajo<b>${esc(t.cct)}</b></div><div>Cuenta<b>${esc(cta)}</b></div>
+    <div>Fecha de pago<b>${esc(t.fechaPago)}</b></div><div>Periodo<b>${esc(t.inicio)} al ${esc(t.fin)}</b></div><div>Folio fiscal<b style="font-size:11px">${esc(t.folio)}</b></div>
+    <div>Percepciones<b>${money(t.percTot)}</b></div><div>Descuentos<b>${money(t.descTot)}</b></div><div>Líquido<b>${money(t.liquido)}</b></div></div>
+    <div class="cols"><div><h3 style="font-size:13px;color:var(--g);margin:0 0 4px">Percepciones</h3>${lado(t.percepciones,t.percTot)}</div>
+    <div><h3 style="font-size:13px;color:var(--g);margin:0 0 4px">Deducciones</h3>${lado(t.deducciones,t.descTot)}</div></div>
+    <p class="nota" style="margin-top:10px">Para la declaración cuenta: ${money(t.perc)} − ISR ${money(t.isr)} − seguro de salud ${money(t.seg)} − pensiones ${money(t.pen)} = <b>${money(t.neto)}</b></p>
+    <p><button class="pri" onclick="abrirPDF('${esc(t.id)}')">Ver PDF</button> <button onclick="bajarPDF('${esc(t.id)}')">Descargar PDF</button></p>`;
+  dlg.showModal()}
+async function blobDe(id){const t=TAL.find(x=>x.id===id);return t?pdfDe(t.pdfId):null}
+async function abrirPDF(id){const b=await blobDe(id);if(!b)return alert("No encontré el PDF de este recibo.");window.open(URL.createObjectURL(b),"_blank")}
+async function bajarPDF(id){const b=await blobDe(id),t=TAL.find(x=>x.id===id);if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=`Recibo ${t.anioPeriodo} Q${String(t.qna).padStart(2,"0")} ${t.nomina} ${t.comp} ${t.plaza}.pdf`;a.click()}
+async function borrarPersona(){const ps=personas().find(p=>p.curp===PERSONA);if(!ps)return;
+  if(!confirm(`¿Borrar los ${ps.n} talones de ${ps.nombre} de este navegador? Los archivos que tengas en tu computadora no se tocan.`))return;
+  const mis=deLaPersona();await new Promise(ok=>{const t=tx(["talones","pdfs"],"readwrite");mis.forEach(x=>{t.objectStore("talones").delete(x.id);t.objectStore("pdfs").delete(x.pdfId)});t.oncomplete=ok});
+  await cargar()}
+
+/* ---------- Excel ---------- */
+function cargarScript(src){return new Promise((ok,mal)=>{if(window.ExcelJS)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=mal;document.head.appendChild(s)})}
+async function excel(){
+  await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js");
+  const anio=+$("fAnio").value,l=deLaPersona().filter(t=>t.anio===anio).sort((a,b)=>a.fechaPago.split("/").reverse().join("").localeCompare(b.fechaPago.split("/").reverse().join(""))||(+a.comp)-(+b.comp));
+  const wb=new ExcelJS.Workbook(),$m='"$"#,##0.00',n=l.length,last=n+1,nombre=l[0]?.nombre||"";
+  const ws2=wb.addWorksheet("Talones");
+  ws2.columns=[{header:"Fecha de pago",width:13},{header:"Quincena",width:10},{header:"Nómina",width:14},{header:"Núm. comprobante",width:16},{header:"Clave de cobro",width:22},{header:"Centro de trabajo",width:15},{header:"Percepciones",width:14},{header:"ISR",width:12},{header:"Seguro de salud",width:14},{header:"Pensiones ISSSTE",width:15},{header:"Neto para declaración",width:18},{header:"Folio fiscal",width:38}];
+  l.forEach((t,i)=>{const r=i+2;ws2.addRow([t.fechaPago,`${String(t.qna).padStart(2,"0")}/${t.anioPeriodo}`,t.nomina,t.comp,t.plaza,t.cct,t.perc,t.isr,t.seg,t.pen,{formula:`G${r}-H${r}-I${r}-J${r}`,result:t.neto},t.folio])});
+  ws2.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};ws2.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF691C32"}};
+  ["G","H","I","J","K"].forEach(c=>ws2.getColumn(c).numFmt=$m);ws2.views=[{state:"frozen",ySplit:1}];
+  const ws=wb.addWorksheet("Declaración");ws.orderNo=0;ws2.orderNo=1;
+  ws.columns=[{width:58},{width:20},{width:16}];
+  ws.addRow([`Declaración patrimonial: ingresos de ${anio}`]).font={bold:true,size:14,color:{argb:"FF691C32"}};
+  ws.addRow([nombre]);ws.addRow([`Declaración de modificación de mayo de ${anio+1}. Talones contados por fecha de pago.`]).font={italic:true,color:{argb:"FF666666"}};ws.addRow([]);
+  const S=c=>`SUM(Talones!${c}2:${c}${last})`;
+  const fs=[["Percepciones",S("G"),sum(l,t=>t.perc)],["Menos ISR",S("H"),sum(l,t=>t.isr)],["Menos seguro de salud",S("I"),sum(l,t=>t.seg)],["Menos pensiones ISSSTE",S("J"),sum(l,t=>t.pen)]];
+  fs.forEach(([a,f,v])=>{ws.addRow([a,{formula:f,result:v}]).getCell(2).numFmt=$m});
+  const rI=ws.addRow(["I. Remuneración anual neta por su cargo público",{formula:"B5-B6-B7-B8",result:sum(l,t=>t.neto)}]);rI.font={bold:true};rI.getCell(2).numFmt=$m;
+  const rC=ws.addRow(["   Se captura sin centavos",{formula:"ROUND(B9,0)",result:Math.round(sum(l,t=>t.neto))}]);rC.getCell(2).numFmt='"$"#,##0';rC.getCell(2).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2CC"}};rC.font={bold:true};
+  const rII=ws.addRow(["II. Otros ingresos (lo que no viene en estos talones)",0]);rII.getCell(2).numFmt=$m;rII.getCell(2).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2CC"}};
+  const rT=ws.addRow(["Total de ingresos anuales netos (I + II)",{formula:"B9+B11",result:sum(l,t=>t.neto)}]);rT.font={bold:true};rT.getCell(2).numFmt=$m;
+  ws.addRow([]);ws.addRow(["Neto por centro de trabajo","Neto","Talones"]).font={bold:true};
+  [...new Set(l.map(t=>t.cct))].forEach(c=>{const r=ws.addRow([c,{formula:`SUMIF(Talones!F2:F${last},"${c}",Talones!K2:K${last})`,result:sum(l.filter(t=>t.cct===c),t=>t.neto)},{formula:`COUNTIF(Talones!F2:F${last},"${c}")`,result:l.filter(t=>t.cct===c).length}]);r.getCell(2).numFmt=$m});
+  ws.addRow([]);ws.addRow(["No se restan: préstamos, FOVISSSTE, cuotas sindicales, FOBEN ni seguros voluntarios."]).font={italic:true,color:{argb:"FF666666"}};
+  const buf=await wb.xlsx.writeBuffer();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download=`Declaracion patrimonial ${anio} - ${nombre}.xlsx`;a.click()}
+
+abrirDB().then(cargar).catch(()=>{$("inicio").hidden=false;$("estado1").textContent="Este navegador no deja guardar datos. Prueba con Chrome."});
+</script>
+</body>
+</html>
