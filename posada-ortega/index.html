@@ -49,7 +49,7 @@ input[type=text],input[type=number]{width:100%;font:700 20px Nunito,sans-serif;p
 .muted{color:#7b6a55}
 .center{text-align:center}
 table{width:100%;border-collapse:collapse}
-td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #eadfca;font-size:15px}
+td,th{padding:8px 4px;white-space:nowrap;text-align:left;border-bottom:1px solid #eadfca;font-size:15px}
 th{font-size:12px;text-transform:uppercase;color:#7b6a55}
 td.n{text-align:center;font-weight:900}
 .mini{width:36px;height:36px;border-radius:50%;background:#efe3cc center/cover;display:inline-block;vertical-align:middle;margin-right:6px;border:2px solid var(--oro)}
@@ -115,7 +115,11 @@ const JUEGOS=[
  {id:'caballos',name:'Carrera de caballos',ico:'♞',color:'#8a4b17',desc:'Llega a la meta en menos lanzamientos',menor:true},
  {id:'tiro',name:'Tiro al blanco',ico:'◎',color:'#b3261e',desc:'25 segundos para atinarle'},
  {id:'pinata',name:'Rompe la piñata',ico:'★',color:'#1d5a3a',desc:'Pégale cuando pase por en medio'},
- {id:'memo',name:'Memorama navideño',ico:'❄',color:'#2c5aa0',desc:'Encuentra los pares rapidito'}
+ {id:'memo',name:'Memorama navideño',ico:'❄',color:'#2c5aa0',desc:'Encuentra los pares rapidito'},
+ {id:'dulces',name:'Atrapa los dulces',ico:'●',color:'#c2185b',desc:'Con la canasta, sin carbón'},
+ {id:'chocolate',name:'Bate el chocolate',ico:'⌇',color:'#6d3b12',desc:'¿Cuántas batidas en 10 segundos?'},
+ {id:'simon',name:'Campanas de Simón',ico:'♫',color:'#00695c',desc:'Repite la melodía de colores'},
+ {id:'reloj',name:'Reloj exacto',ico:'◷',color:'#4a2c7a',desc:'Detén el reloj en 10 segundos'}
 ];
 const juego=id=>JUEGOS.find(j=>j.id===id);
 const mejor=(jid,a,b)=>a===undefined?b:b===undefined?a:(juego(jid).menor?Math.min(a,b):Math.max(a,b));
@@ -236,9 +240,9 @@ function menuJuegos(){
 }
 function jugar(jid){const p=P(YO),c=catById(p.cat),j=juego(jid);
  app.innerHTML=cab(j.name,'go(menuJuegos)')+`<main><div class="card center"><div class="selfie" style="width:110px;height:110px;${p.photo?`background-image:url(${p.photo})`:''}"></div><h2>${esc(p.name)}</h2><span class="catpill" style="background:${c.color}">${c.name}</span><p>${instr(jid)}</p><button class="btn verde" id="start">¡Empezar!</button></div></main>`;
- $('#start').onclick=()=>({tiro:juegoTiro,pinata:juegoPinata,memo:juegoMemo,caballos:juegoCarrera})[jid](p,c.d);
+ $('#start').onclick=()=>({tiro:juegoTiro,pinata:juegoPinata,memo:juegoMemo,caballos:juegoCarrera,dulces:juegoDulces,chocolate:juegoChocolate,simon:juegoSimon,reloj:juegoReloj})[jid](p,c.d);
 }
-function instr(j){return {caballos:'Lanza la pelota: si cae en el 1, 2 o 3, tu caballo avanza esos pasos. Llega a la meta en los menos lanzamientos posibles y gánale a los caballos de la feria.',tiro:'Toca los blancos antes de que desaparezcan. Tienes 25 segundos.',pinata:'Tienes 10 palos. Toca <b>¡Pégale!</b> justo cuando la piñata pase entre las líneas.',memo:'Voltea dos cartas y encuentra las parejas. Entre más rápido y con menos errores, más puntos.'}[j]}
+function instr(j){return {caballos:'Lanza la pelota: si cae en el 1, 2 o 3, tu caballo avanza esos pasos. Llega a la meta en los menos lanzamientos posibles y gánale a los caballos de la feria.',tiro:'Toca los blancos antes de que desaparezcan. Tienes 25 segundos.',pinata:'Tienes 10 palos. Toca <b>¡Pégale!</b> justo cuando la piñata pase entre las líneas.',memo:'Voltea dos cartas y encuentra las parejas. Entre más rápido y con menos errores, más puntos.',dulces:'Mueve la canasta con el dedo y atrapa los dulces que caen. Cada dulce vale 1; el carbón te quita 2. Tienes 25 segundos.',chocolate:'Toca el botón lo más rápido que puedas para batir el chocolate. El tiempo (10 segundos) empieza con tu primer toque.',simon:'Las campanas se iluminan y suenan en orden. Repite la secuencia; cada ronda se agrega una más. ¿Hasta dónde llegas?',reloj:'Arranca el reloj y detenlo lo más cerca posible de 10.00 segundos. Entre más cerca, más puntos (máximo 1000).'}[j]}
 function resultado(jid,p,pts,extra){
  const prev=p.sc[jid];const record=prev===undefined||mejor(jid,prev,pts)!==prev;
  if(record)publicar({t:'sc',id:p.id,g:jid,v:pts});
@@ -292,6 +296,72 @@ function juegoMemo(p,d){
    else{err++;$('#me').textContent=err+' errores';bloq=true;setTimeout(()=>{a.classList.remove('vis');c.classList.remove('vis');bloq=false},750)}}});
 }
 
+// ===== Atrapa los dulces =====
+function juegoDulces(p,d){
+ const anchoC=[130,100,80,110][d],cada=[750,560,420,640][d],vel=[170,250,330,210][d],pCarbon=[.12,.22,.28,.2][d],DUR=25;
+ app.innerHTML=cab('Atrapa los dulces','go(menuJuegos)')+`<main><div class="hud"><span id="dt">25 s</span><span id="ds">0 dulces</span></div>
+ <div class="arena" id="ar" style="height:62vh;touch-action:none;background:#1b2a4a"><div id="cs" style="position:absolute;bottom:10px;height:34px;width:${anchoC}px;border-radius:0 0 18px 18px;background:#a0622b;border:4px solid #5d3510;border-top:6px solid #e7b53c"></div></div>
+ <p class="muted center" style="color:#fff">Mueve la canasta con el dedo. ¡Cuidado con el carbón!</p></main>`;
+ const ar=$('#ar'),cs=$('#cs');let W=ar.clientWidth,H=ar.clientHeight,cx=W/2,pts=0,items=[],last=performance.now(),sig=0,t0=last,raf,vivo=true;
+ const mueve=e=>{const r=ar.getBoundingClientRect();cx=Math.max(anchoC/2,Math.min(W-anchoC/2,e.clientX-r.left))};
+ ar.addEventListener('pointerdown',mueve);ar.addEventListener('pointermove',mueve);
+ function loop(n){const dt=(n-last)/1000;last=n;if(!vivo)return;
+  if(n>sig){sig=n+cada*(.7+Math.random()*.6);const e=document.createElement('div'),carbon=Math.random()<pCarbon;
+   e.style.cssText=`position:absolute;width:30px;height:30px;border-radius:${carbon?'40%':'50%'};background:${carbon?'#222':['#e53935','#fdd835','#43a047','#ec407a','#1e88e5'][Math.floor(Math.random()*5)]};border:3px solid ${carbon?'#555':'#fff'}`;
+   const it={e,x:15+Math.random()*(W-30),y:-30,carbon};ar.appendChild(e);items.push(it)}
+  cs.style.left=(cx-anchoC/2)+'px';
+  items=items.filter(it=>{it.y+=vel*dt;it.e.style.left=(it.x-15)+'px';it.e.style.top=it.y+'px';
+   if(it.y>H-60&&it.y<H-20&&Math.abs(it.x-cx)<anchoC/2+10){pts=Math.max(0,pts+(it.carbon?-2:1));$('#ds').textContent=pts+' dulces';it.e.remove();return false}
+   if(it.y>H){it.e.remove();return false}return true});
+  const r=DUR-Math.floor((n-t0)/1000);$('#dt').textContent=Math.max(0,r)+' s';
+  if(r<=0){vivo=false;resultado('dulces',p,pts,'dulces atrapados');return}
+  raf=requestAnimationFrame(loop)}
+ raf=requestAnimationFrame(loop);stopGame=()=>{vivo=false;cancelAnimationFrame(raf)};
+}
+
+// ===== Bate el chocolate =====
+function juegoChocolate(p,d){
+ const DUR=10;
+ app.innerHTML=cab('Bate el chocolate','go(menuJuegos)')+`<main><div class="hud"><span id="ct">Toca para empezar</span><span id="cn">0</span></div>
+ <div class="card center"><svg viewBox="0 0 200 160" width="220" height="176" aria-hidden="true"><path d="M30 60 L170 60 L155 150 L45 150 Z" fill="#b5651d" stroke="#5d3510" stroke-width="5"/><ellipse cx="100" cy="60" rx="70" ry="14" fill="#5d3510"/><ellipse id="esp" cx="100" cy="58" rx="20" ry="6" fill="#d9a06b"/><g id="mol"><rect x="95" y="0" width="10" height="70" rx="4" fill="#8d5a2b"/><ellipse cx="100" cy="66" rx="16" ry="10" fill="#a8743f" stroke="#5d3510" stroke-width="3"/></g></svg>
+ <button class="btn rojo" id="bt" style="font-size:28px;padding:30px">¡Bate!</button></div></main>`;
+ let n=0,t0=null,fin=false,iv;
+ $('#bt').addEventListener('pointerdown',e=>{e.preventDefault();if(fin)return;if(!t0){t0=performance.now();iv=setInterval(()=>{const r=DUR-(performance.now()-t0)/1000;$('#ct').textContent=Math.max(0,r).toFixed(1)+' s';if(r<=0){fin=true;clearInterval(iv);setTimeout(()=>resultado('chocolate',p,n,'batidas en 10 segundos'),400)}},100)}
+  n++;$('#cn').textContent=n;$('#mol').setAttribute('transform',`rotate(${n%2?12:-12} 100 66)`);$('#esp').setAttribute('rx',Math.min(65,20+n));});
+ stopGame=()=>clearInterval(iv);
+}
+
+// ===== Campanas de Simón =====
+function juegoSimon(p,d){
+ const paso=[750,560,420,620][d],COL=[['#c62828','#ff8a80'],['#2e7d32','#b9f6ca'],['#f9a825','#fff59d'],['#1565c0','#82b1ff']];
+ app.innerHTML=cab('Campanas de Simón','go(menuJuegos)')+`<main><div class="hud"><span id="sm">Mira bien…</span><span id="sn">Nivel 1</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${COL.map((c,i)=>`<button class="cp" data-i="${i}" aria-label="Campana ${i+1}" style="aspect-ratio:1;border:0;border-radius:24px;background:${c[0]};box-shadow:0 6px 0 rgba(0,0,0,.3)"><svg viewBox="0 0 100 100" width="60%" aria-hidden="true"><path d="M50 12 C30 12 26 34 26 50 L18 72 L82 72 L74 50 C74 34 70 12 50 12 Z" fill="rgba(255,255,255,.85)"/><circle cx="50" cy="80" r="8" fill="rgba(255,255,255,.85)"/></svg></button>`).join('')}</div></main>`;
+ const bs=[...document.querySelectorAll('.cp')];let sec=[],k=0,turno=false,vivo=true,tms=[];
+ let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ const tono=i=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[523,659,784,988][i];g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)};
+ const luz=i=>{bs[i].style.background=COL[i][1];tono(i);tms.push(setTimeout(()=>bs[i].style.background=COL[i][0],paso*.6))};
+ function ronda(){if(!vivo)return;sec.push(Math.floor(Math.random()*4));k=0;turno=false;$('#sm').textContent='Mira bien…';$('#sn').textContent='Nivel '+sec.length;
+  sec.forEach((v,j)=>tms.push(setTimeout(()=>luz(v),600+j*paso)));tms.push(setTimeout(()=>{turno=true;$('#sm').textContent='¡Tu turno!'},600+sec.length*paso))}
+ bs.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!turno||!vivo)return;const i=+b.dataset.i;luz(i);
+  if(i!==sec[k]){vivo=false;turno=false;$('#sm').textContent='¡Uy! Esa no era';tms.push(setTimeout(()=>resultado('simon',p,sec.length-1,'campanas seguidas sin equivocarse'),900));return}
+  k++;if(k===sec.length){turno=false;$('#sm').textContent='¡Muy bien!';tms.push(setTimeout(ronda,700))}}));
+ ronda();stopGame=()=>{vivo=false;tms.forEach(clearTimeout)};
+}
+
+// ===== Reloj exacto =====
+function juegoReloj(p,d){
+ const oculta=[99,3,1.5,3][d];
+ app.innerHTML=cab('Reloj exacto','go(menuJuegos)')+`<main><div class="card center"><p style="margin-top:0">Detén el reloj en <b>10.00 segundos</b>.${oculta<99?` A los ${oculta} segundos el reloj se esconde: ¡cuenta en tu cabeza!`:''}</p>
+ <div class="disp" id="rl" style="font-size:72px;color:var(--rojo2);margin:10px 0">0.00</div>
+ <button class="btn verde" id="rb" style="font-size:26px;padding:24px">¡Arranca!</button></div></main>`;
+ let t0=null,raf,fin=false;
+ function loop(){const s=(performance.now()-t0)/1000;$('#rl').textContent=s<oculta?s.toFixed(2):'? ? ?';raf=requestAnimationFrame(loop)}
+ $('#rb').onclick=()=>{if(fin)return;if(!t0){t0=performance.now();$('#rb').textContent='¡Alto!';$('#rb').className='btn rojo';raf=requestAnimationFrame(loop);return}
+  fin=true;cancelAnimationFrame(raf);const s=(performance.now()-t0)/1000,dif=Math.abs(s-10),pts=Math.max(0,Math.round(1000-dif*400));$('#rl').textContent=s.toFixed(2);
+  setTimeout(()=>resultado('reloj',p,pts,`puntos · paraste en ${s.toFixed(2)} s`),1200)};
+ stopGame=()=>cancelAnimationFrame(raf);
+}
+
 // ===== Carrera de caballos (contra los caballos de la feria) =====
 function juegoCarrera(p,d){
  const META=12,w3=NIVEL.caballos.tres[d],vel=NIVEL.caballos.vel[d],rest=(1-w3)/2,w2=rest*.55,w1=rest*.45;
@@ -327,13 +397,13 @@ function ranking(cat){
 }
 function tabla(){
  const r=ranking(tabCat);
- app.innerHTML=cab('Tabla de posiciones','go(inicio)')+`<main>${tabsHTML('tabla()')}<div class="card">${r.length?`<table><tr><th>#</th><th>Jugador</th><th class="n">♞</th><th class="n">◎</th><th class="n">★</th><th class="n">❄</th><th class="n">Pts</th></tr>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td><span class="mini" ${bg(x.p)}></span>${esc(x.p.name)}</td>${JUEGOS.map(j=>`<td class="n">${x.p.sc[j.id]??'—'}</td>`).join('')}<td class="n" style="color:var(--rojo2)">${x.med}</td></tr>`).join('')}</table>
- <p class="muted" style="font-size:13px">En cada juego: 1.º lugar 3 pts, 2.º 2 pts, 3.º 1 pt. En la carrera (♞) gana quien llegó con menos lanzamientos.</p>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
+ app.innerHTML=cab('Tabla de posiciones','go(inicio)')+`<main>${tabsHTML('tabla()')}<div class="card">${r.length?`<div style="overflow-x:auto"><table><tr><th>#</th><th>Jugador</th>${JUEGOS.map(j=>`<th class="n" title="${j.name}">${j.ico}</th>`).join('')}<th class="n">Pts</th></tr>${r.map((x,i)=>`<tr><td class="n">${i+1}</td><td><span class="mini" ${bg(x.p)}></span>${esc(x.p.name)}</td>${JUEGOS.map(j=>`<td class="n">${x.p.sc[j.id]??'—'}</td>`).join('')}<td class="n" style="color:var(--rojo2)">${x.med}</td></tr>`).join('')}</table></div>
+ <p class="muted" style="font-size:13px">${JUEGOS.map(j=>j.ico+' '+j.name).join(' · ')}<br>En cada juego: 1.º lugar 3 pts, 2.º 2 pts, 3.º 1 pt. En la carrera (♞) gana quien llegó con menos lanzamientos.</p>`:'<p class="muted center">Nadie en esta categoría todavía.</p>'}</div></main>`;
  redibujar=tabla;
 }
 
 // ===== Premiación chusca =====
-const TITULOS={caballos:'Jinete Legendario',tiro:'Ojo de Halcón',pinata:'Terror de las Piñatas',memo:'Memoria de Elefante'};
+const TITULOS={caballos:'Jinete Legendario',tiro:'Ojo de Halcón',pinata:'Terror de las Piñatas',memo:'Memoria de Elefante',dulces:'Manos de Portero',chocolate:'Brazo de Molinillo',simon:'Oído de Campanero',reloj:'Reloj Suizo'};
 const RISA=['Llegó por los tamales y se quedó por la gloria','Entrenó toda la semana… comiendo buñuelos','Su caballo pidió aguinaldo','Le pegó a todo menos a la piñata','Más rápido que el ponche en la olla','Juró que el sol le dio en los ojos','Pidió revisión en el VAR de la posada','Su arma secreta: el champurrado','Campeón moral, que también cuenta','Calentó toda la tarde y jugó cinco minutos','Dice que el control estaba descompuesto','Corre más rápido cuando sirven la cena','Patrocinado por la Tía y sus buñuelos','Experto en pedir posada y en perder','Nadie sabe cómo, pero ahí va'];
 const OTROS=['Corazón de Campeón','Rey de la Colación','El Más Aguantador','Leyenda del Ponche','Promesa de la Familia','Sensación de la Posada','Estrella del Aguinaldo','Medalla de Chocolate'];
 function hashN(s,n){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%n}
