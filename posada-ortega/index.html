@@ -80,6 +80,7 @@ td.n{text-align:center;font-weight:900}
 .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mc{aspect-ratio:3/4;border-radius:12px;border:0;font:400 34px serif;background:var(--rojo2);color:transparent;box-shadow:0 4px 0 #4d0c0c;cursor:pointer;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px)}
 .mc.vis,.mc.ok{background:#fff;background-image:none}
+.mc span{visibility:hidden}.mc.vis span,.mc.ok span{visibility:visible}
 .mc.ok{opacity:.55}
 .flash{font:400 40px 'Lilita One';text-align:center;color:var(--oro);min-height:50px;text-shadow:0 3px 0 #3d0909}
 .podio{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0}
@@ -358,7 +359,7 @@ function juegoPinata(p,d){
 function juegoMemo(p,d){
  const n=NIVEL.memo.pares[d],SIM=[['★','#d4a017'],['♥','#c62828'],['♦','#1e88e5'],['♣','#2e7d32'],['♠','#333'],['☾','#7b3fa0'],['♪','#e65100'],['✿','#d81b60']];
  let cartas=[];SIM.slice(0,n).forEach((s,i)=>{cartas.push(i,i)});cartas.sort(()=>Math.random()-.5);
- app.innerHTML=cab('Memorama navideño','go(menuJuegos)')+`<main><div class="hud"><span id="mt">0 s</span><span id="me">0 errores</span></div><div class="memo" id="mm">${cartas.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Carta" style="color:${SIM[c][1]}">${SIM[c][0]}</button>`).join('')}</div></main>`;
+ app.innerHTML=cab('Memorama navideño','go(menuJuegos)')+`<main><div class="hud"><span id="mt">0 s</span><span id="me">0 errores</span></div><div class="memo" id="mm">${cartas.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Carta"><span style="color:${SIM[c][1]}">${SIM[c][0]}</span></button>`).join('')}</div></main>`;
  let abiertas=[],ok=0,err=0,bloq=false;const t0=performance.now();
  const iv=setInterval(()=>$('#mt').textContent=Math.floor((performance.now()-t0)/1000)+' s',500);stopGame=()=>clearInterval(iv);
  document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(bloq||b.classList.contains('vis')||b.classList.contains('ok'))return;b.classList.add('vis');abiertas.push(b);
