@@ -8132,9 +8132,10 @@ function obsCrear_(p, dia, num, tipo, por) {
    (lo decide el servidor, no el celular). Las tiradas se van sumando conforme junta más boletos; los adicionales no dan tiradas. Cada tirada puede dar 0, 1, 2, 3 o 5 boletos adicionales, hasta 10 en total por persona.
    Lo ganado se suma a los boletos adicionales: la persona escoge sus números en el tablero, mientras siga abierto el registro. */
 const OBS_MAQ_TIROS = 6, OBS_MAQ_MAX = 10;   // máximo de tiradas (una por día de juego) y de boletos que se pueden ganar
-// [boletos, probabilidad acumulada, símbolo]  (55 % nada · 28 % uno · 10 % dos · 5 % tres · 2 % cinco)
-const OBS_MAQ_TABLA = [[0, .55, ''], [1, .83, 'campana'], [2, .93, 'arbol'], [3, .98, 'regalo'], [5, 1, 'estrella']];
-const OBS_MAQ_SIMB = ['campana', 'arbol', 'regalo', 'estrella', 'muneco', 'baston'];
+// [boletos, probabilidad acumulada, símbolo]  (55 % nada · 28 % uno · 10 % dos · 5 % tres · 2 % cinco con tres logos de Tlamatini Aula)
+// Símbolos: los logos de Tlamatini Aula (premio mayor), Tlamatini y Tequio, más un regalo, un árbol y una campana
+const OBS_MAQ_TABLA = [[0, .55, ''], [1, .83, 'regalo'], [2, .93, 'tequio'], [3, .98, 'tlamatini'], [5, 1, 'aula']];
+const OBS_MAQ_SIMB = ['regalo', 'tequio', 'tlamatini', 'aula', 'arbol', 'campana'];
 const obsCompleto_ = (id, vivos) => OBS_DIAS.every(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d));
 const obsDiasDe_ = (id, vivos) => OBS_DIAS.filter(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d)).length;   // tiradas ganadas
 function obsMaqDe_(id) { const M = obsProp_('obsMaquina', {}), m = M[id] || { tiros: [], total: 0 }; return m; }
