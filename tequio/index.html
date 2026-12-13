@@ -6166,6 +6166,21 @@ const PER_ESTUDIOS = ['Normal básica', 'Licenciatura', 'Especialidad', 'Maestr�
 const perCentros = () => [Object.assign({ turno: 'Matutino', sup: true }, SUP_CENTRO)].concat(directores().map(c => ({ cct: c.cct, escuela: c.escuela, municipio: c.municipio, multigrado: !!c.multigrado, turno: sisTurno(c.cct) })));
 const perCentro = cct => perCentros().find(c => c.cct === cct) || { cct, escuela: cct, municipio: '', multigrado: false, turno: '' };
 const perNombre = t => [t.paterno, t.materno, t.nombre].filter(Boolean).join(' ');
+/* Fotos de perfil del personal (v136): las sube cada trabajador desde Tlamatini Aula; las ven la Supervisión y la Mesa Técnica */
+let FOTOS = null, FOTOS_CARGANDO = null;
+function fotosCargar() { if (cfg && cfg.demo && !FOTOS) FOTOS = {};
+  if (FOTOS || FOTOS_CARGANDO || !esMesa() || (S.version || 0) < 136) return Promise.resolve(FOTOS);
+  FOTOS_CARGANDO = api('fotosMini', {}).then(r => { FOTOS = r.fotos || {}; }).catch(() => { FOTOS = {}; }).then(() => { FOTOS_CARGANDO = null; if (['personal', 'distancia'].includes(vista.tab)) pintar(); return FOTOS; });
+  return FOTOS_CARGANDO; }
+const fotoAv = (id, px = 30) => { const f = FOTOS && FOTOS[id]; return f ? `<img src="${f.mini}" alt="" data-foto="${esc(id)}" title="Ver foto" style="width:${px}px;height:${px}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;cursor:zoom-in;border:2px solid #fff;box-shadow:0 1px 4px rgba(30,42,64,.25);flex:none">` : ''; };
+async function fotoVer(id, nombre) { const f = FOTOS && FOTOS[id]; if (!f) return;
+  const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(15,25,45,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:zoom-out;padding:20px';
+  v.innerHTML = `<img src="${f.mini}" alt="" style="width:min(80vw,420px);height:min(80vw,420px);border-radius:18px;object-fit:cover;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)"><div style="color:#fff;font-weight:700;text-align:center">${esc(nombre || '')}<div style="font-weight:400;font-size:13px;opacity:.8">Foto del ${esc(fechaLarga(String(f.f).slice(0, 10)))} · desde Tlamatini Aula</div></div>`;
+  v.onclick = () => v.remove(); document.body.appendChild(v);
+  if (cfg && cfg.demo) return;
+  try { const r = await api('fotoPersona', { id }); if (r.foto && r.foto.url && v.isConnected) v.querySelector('img').src = r.foto.url; } catch (e) {} }
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('img[data-foto]'); if (!im) return; e.preventDefault(); e.stopPropagation();
+  const t = (S.trb || []).find(x => x.id === im.dataset.foto); fotoVer(im.dataset.foto, t ? perNombre(t) : im.dataset.nom || ''); }, true);
 const perActivas = t => (t.plazas || []).filter(p => p.activa !== false);
 // Doble plaza: dos o más plazas activas en distinta escuela, en distinto turno o con distinta clave (p. ej., las dos plazas en la Supervisión)
 const normClave = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -6209,6 +6224,7 @@ function vPersonal() {
     if (!S.trbError) perCargar().then(() => { if (vista.tab === 'personal') vPersonal(); });
     return;
   }
+  fotosCargar();
   const f = vista.perF || (vista.perF = { modo: esDirector() ? 'escuela' : 'escuela', cct: '', mun: '', org: '', turno: '', est: 'activos', doble: false, sinClave: false, inc: false, q: '' });
   const centros = perCentros().filter(c => !esDirector() || c.cct === miCct());
   const q = f.q.trim().toLowerCase();
@@ -6224,7 +6240,7 @@ function vPersonal() {
     const pl = perActivas(t), doble = perDoble(t), aqui = c ? (t.plazas || []).filter(p => p.cct === c.cct) : pl;
     const otras = c ? pl.filter(p => p.cct !== c.cct || aqui.indexOf(p) < 0) : [];
     return `<tr class="${doble ? 'per-doble' : ''}${t.estado === 'baja' ? ' per-baja' : ''}">
-      <th class="esc-col"><button class="enlace per-nom" data-trb="${esc(t.id)}">${esc(perNombre(t))}</button>${doble ? '<span class="chip morado">Doble plaza</span>' : ''}${(() => { const o = t.estado !== 'baja' && perEdita(t) ? perObservaciones(t) : []; return o.length ? ` <button class="chip mal" data-pcor="${esc(t.id)}" title="${esc(o.join(' · '))}" style="border:0;cursor:pointer">⚠ ${o.length} · Corregir</button>` : ''; })()}</th>
+      <th class="esc-col">${fotoAv(t.id, 28)}<button class="enlace per-nom" data-trb="${esc(t.id)}">${esc(perNombre(t))}</button>${doble ? '<span class="chip morado">Doble plaza</span>' : ''}${(() => { const o = t.estado !== 'baja' && perEdita(t) ? perObservaciones(t) : []; return o.length ? ` <button class="chip mal" data-pcor="${esc(t.id)}" title="${esc(o.join(' · '))}" style="border:0;cursor:pointer">⚠ ${o.length} · Corregir</button>` : ''; })()}</th>
       <td>${c ? (aqui.length ? aqui : pl).map(p => esc(p.funcion || '—')).join('<br>') : pl.map(p => esc(p.funcion || '—') + (perConGrupo(p) && p.grupo ? ' <span class="mudo">· ' + esc(p.grupo) + '</span>' : '')).join('<br>') || '—'}</td>
       ${c ? `<td style="white-space:nowrap">${(aqui.length ? aqui : pl).map(p => !perConGrupo(p) ? '<span class="mudo" title="No atiende grupo">—</span>' : p.grupo ? '<b>' + esc(p.grupo) + '</b>' : '<span class="chip aviso">Falta</span>').join('<br>')}</td>
       <td style="text-align:center">${(aqui.length ? aqui : pl).map(p => !perConGrupo(p) ? '<span class="mudo">—</span>' : (p.alumnos !== '' && p.alumnos != null) ? '<b>' + esc(p.alumnos) + '</b>' : '<span class="chip aviso">Falta</span>').join('<br>')}</td>` : ''}
@@ -6326,6 +6342,7 @@ function perFicha(id) {
   const dato = (k, v) => v ? `<tr><td class="mudo" style="width:42%">${k}</td><td><b>${esc(v)}</b></td></tr>` : '';
   const pl = (t.plazas || []);
   modal(esc(perNombre(t)), `
+    ${esMesa() ? (FOTOS && FOTOS[t.id] ? `<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${fotoAv(t.id, 96)}<span class="peq mudo">Foto de perfil del ${esc(fechaLarga(String(FOTOS[t.id].f).slice(0, 10)))}, subida desde Tlamatini Aula. Tóquela para verla grande.</span></div>` : FOTOS ? '<div class="peq mudo" style="margin-bottom:10px">📸 Sin foto de perfil. La persona puede subirla desde Tlamatini Aula (Ajustes › Mi foto de perfil).</div>' : '') : ''}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${t.estado === 'baja' ? `<span class="chip">Baja · ${fechaCorta(t.fechaBaja)}</span>` : '<span class="chip ok">Activo</span>'}${perDoble(t) ? '<span class="chip morado">Doble plaza</span>' : ''}${perInterino(t) ? `<span class="chip ${perVencido(t) ? 'mal' : 'aviso'}">Interino${perFin(t) ? ' hasta el ' + fechaCorta(perFin(t)) : ''}${perVencido(t) ? ' · vencido' : ''}</span>` : ''}</div>
     ${(() => { const o = t.estado !== 'baja' ? perObservaciones(t) : []; return o.length ? `<div class="aviso-caja peq"><b>Inconsistencias (${o.length}):</b><ul style="margin:4px 0 0 18px;padding:0">${o.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>${perEdita(t) ? '<div style="margin-top:6px">Pulse <b>Editar</b> para corregirlas.</div>' : ''}</div>` : ''; })()}
     ${t.estado === 'baja' ? `<div class="aviso-caja peq"><b>Motivo de la baja:</b> ${esc(t.motivoBaja || '—')}</div>` : ''}
@@ -7449,6 +7466,7 @@ function vDistancia() {
   if (!(cfg && cfg.demo) && (S.version || 0) < VD_VER) { $('#vista').innerHTML = cab + `<div class="tarjeta pad"><b>Falta actualizar el servidor de Tequio</b> (versión ${VD_VER}) para la visita a distancia. Se actualiza solo desde GitHub en unos minutos; vuelva a entrar más tarde.</div>`; $('#vd-rec').onclick = () => location.reload(); return; }
   if (!VDD) { $('#vista').innerHTML = cab + '<div class="tarjeta vacio">Cargando la visita a distancia…</div>'; vdCargar(); return; }
   if (VDD.error) { $('#vista').innerHTML = cab + `<div class="tarjeta pad">${esc(VDD.error)}</div>`; $('#vd-rec').onclick = () => { VDD = null; vDistancia(); }; return; }
+  fotosCargar();
   if (vista.vdId) { const p = VDD.lista.find(x => x.id === vista.vdId); if (p) return vdDetalle(p); vista.vdId = null; }
   const T = vista.vdT === 'director' ? 'director' : 'docente', TODOS = VDD.lista, L = TODOS.filter(p => (p.tipo || 'docente') === T), act = L.filter(p => p.estado !== 'noaplica'), cuenta = e => act.filter(p => p.estado === e).length;
   const alertas = TODOS.filter(p => p.estado !== 'noaplica' && (vdAl(p, 'seg') || vdAl(p, 'ppie')));
@@ -7485,7 +7503,7 @@ function vDistancia() {
     </div>
     ${Object.keys(porEsc).length ? Object.keys(porEsc).sort((a, b) => String(porEsc[a][0].escuela).localeCompare(String(porEsc[b][0].escuela), 'es')).map(cct => `<div class="tarjeta pad" style="margin-bottom:12px"><b>${esc(porEsc[cct][0].escuela)}</b> <span class="peq mudo">· ${esc(cct)} · ${porEsc[cct].length}</span>
       ${porEsc[cct].map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea,#e2d8c6);margin-top:8px">
-        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${vdAl(p, 'seg') ? ' <span class="chip mal">Seguridad</span>' : ''}${vdAl(p, 'ppie') ? ' <span class="chip mal">PPIE</span>' : ''}<div class="peq mudo">${esc(T === 'director' ? p.funcion : (p.grupo || 'Grupo sin registrar'))}${p.limite && p.limite !== VDD.limite ? ' · <b>hasta el ' + esc(fechaLarga(p.limite)) + '</b>' : ''}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
+        ${fotoAv(p.persona, 40)}<div style="flex:1 1 220px;min-width:0"><b>${esc(p.nombre)}</b>${vdAl(p, 'seg') ? ' <span class="chip mal">Seguridad</span>' : ''}${vdAl(p, 'ppie') ? ' <span class="chip mal">PPIE</span>' : ''}<div class="peq mudo">${esc(T === 'director' ? p.funcion : (p.grupo || 'Grupo sin registrar'))}${p.limite && p.limite !== VDD.limite ? ' · <b>hasta el ' + esc(fechaLarga(p.limite)) + '</b>' : ''}${p.turno ? ' · ' + esc(p.turno) : ''}${p.actualizado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</div></div>
         ${vdEstChip(p)} ${vdMailChip(p)} ${vdBarra(p.avance || 0, vdTot(p))}
         <div style="display:flex;gap:6px;flex-wrap:wrap">${p.estado !== 'sin' && p.estado !== 'noaplica' ? `<button class="boton chico" data-vdv="${esc(p.id)}">Revisar</button>` : ''}${esAdmin() ? `<button class="boton sec chico" data-vdl="${esc(p.id)}" ${p.enlace ? '' : 'title="Aún no tiene enlace personal"'}>${ico('i-llave')}Copiar enlace</button>` : ''}${p.estado === 'noaplica' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="">Sí le corresponde</button>` : p.estado === 'sin' ? `<button class="boton sec chico" data-vdna="${esc(p.id)}" data-no="1">No le corresponde</button>` : ''}</div>
       </div>`).join('')}</div>`).join('') : '<div class="tarjeta vacio">No hay docentes con este filtro.</div>'}
@@ -7701,7 +7719,7 @@ function vdDetalle(p) {
   const cola = vdColaCompletas(p), pos = cola.findIndex(x => x.id === p.id), sig = pos >= 0 ? cola[pos + 1] : cola[0];
   const vol = `<button class="boton sec chico" id="vd-vol">${ico('i-izq')}Volver a la lista</button>${vdCompleta(p) || sig ? `<span class="peq mudo" style="margin:0 8px">${pos >= 0 ? 'Completa ' + (pos + 1) + ' de ' + cola.length : cola.length + ' completas'}</span>` : ''}${sig && sig.id !== p.id ? `<button class="boton sec chico" id="vd-sig" title="${esc(sig.nombre)}">Siguiente completa ›</button>` : ''}`;
   $('#vista').innerHTML = `<div style="margin-bottom:8px">${vol}</div>
-    <div class="titulo-vista"><h1>${esc(p.nombre)}</h1><div class="acciones">${vdEstChip(p)}${p.carpeta ? `<a class="boton sec" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta en Drive</a>` : ''}</div></div>
+    <div class="titulo-vista"><h1 style="display:flex;align-items:center">${fotoAv(p.persona, 64)}${esc(p.nombre)}</h1><div class="acciones">${vdEstChip(p)}${p.carpeta ? `<a class="boton sec" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.carpeta)}" target="_blank" rel="noopener">${ico('i-carpeta')}Carpeta en Drive</a>` : ''}</div></div>
     <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)} · ${esc(p.cct)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${esDir ? esc(c1('cargo') || p.funcion) + (c1('esMulti') === 'Sí' ? ' · multigrado' : '') + (f('ndoc') ? ' · ' + esc(f('ndoc')) + ' docentes' : '') : multi ? 'Multigrado: ' + esc(ch('grados').join(', ')) : 'Grupo ' + esc(f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo)}${f('tel') ? ' · Tel. ' + esc(f('tel')) : ''}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}${p.actualizado && p.actualizado !== p.enviado ? ' · último cambio ' + esc(fechaHora(p.actualizado)) : ''}</p>
     ${vdAl(p, 'seg') ? `<div class="tarjeta pad" style="border-left:6px solid var(--alerta);margin-bottom:12px"><b style="color:var(--alerta)">Situación de riesgo reportada</b><div style="white-space:pre-line;margin-top:4px">${esc(f('segd') || 'Sin detalle.')}</div></div>` : ''}
     <div class="tarjeta pad" style="margin-bottom:12px"><b>Lo que nos contó</b>

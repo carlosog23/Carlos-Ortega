@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 135;   // v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 136;   // v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -664,6 +664,11 @@ function doPost(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
       try { return json_(Object.assign({ ok: true }, OBS_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
     }
+    // Foto de perfil: el trabajador la sube desde Tlamatini Aula con su enlace personal (va a su expediente en Tequio)
+    if (FOTO_PUBLICAS[q.accion]) {
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      try { return json_(Object.assign({ ok: true }, FOTO_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
+    }
     // XIII Congreso Seccional (SNTE Sección 2): el ponente envía su propuesta desde el QR, sin enlace personal
     if (q.accion === 'cgpEnviar') {
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -694,7 +699,7 @@ function doPost(e) {
 const SOLO_DIRECTOR = ['vdEscuela', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -717,6 +722,9 @@ const ACCIONES = {
   vdCorreoVista: (yo, d) => { soloAdmin_(yo); return vdCorreoVista_(String(d.id || '')); },
   // La dirección ve solo quién de su escuela ya envió (sin el contenido ni la revisión de la Supervisión)
   vdEscuela: (yo) => { if (yo.rol !== 'director') throw new Error('Esta consulta es para las direcciones.'); return vdEscuela_(cctDe_(yo)); },
+  /* ---- Fotos del personal (expediente): solo la Supervisión y la Mesa Técnica ---- */
+  fotosMini: (yo) => { soloMesa_(yo); return { fotos: fotoMinis_() }; },
+  fotoPersona: (yo, d) => { soloMesa_(yo); return { foto: fotoCompleta_(String(d.id || '')) }; },
   /* ---- Obsequio Navideño 2026 (Supervisión y ATP de zona) ---- */
   obsDatos: (yo) => { soloEstrategias_(yo); return obsDatos_(); },
   obsAsignar: (yo, d) => { soloEstrategias_(yo); return obsAsignar_(yo, d); },
@@ -8003,6 +8011,49 @@ function vdCorreos_(yo, d) {
 /* Cómo le llega el correo a una persona (no envía nada) */
 function vdCorreoVista_(id) { const todas = vdParticipantes_(), p = todas.find(q => q.id === id); if (!p) throw new Error('No se encontró a esa persona.');
   const x = tlpDe_(p.persona), c = vdCorreoArmar_(p, x && !x.anulado && x.tok ? x.tok : 'EJEMPLO-SU-ENLACE', todas); return { para: c.para, asunto: c.asunto, html: c.html }; }
+
+/* ===================== Fotos del personal (v136) =====================
+   Cada trabajador sube su foto de perfil desde Tlamatini Aula (tomada en el momento o de su galería), con su enlace personal.
+   Sirve para que la Supervisión y la Mesa Técnica lo identifiquen (por ejemplo, en la Visita a distancia). Es parte de su expediente.
+   Se guarda en el Drive de la Supervisión («Documentos/Expedientes del personal/Fotos»), NUNCA en el repositorio.
+   Un índice (indice-fotos.json, en esa misma carpeta) guarda por trabajador: id del archivo, una miniatura pequeña y la fecha.
+   Quien la sube por primera vez mientras está abierto el Obsequio Navideño gana un boleto adicional (una sola vez). */
+function fotoCarpeta_() {
+  const P = PropertiesService.getScriptProperties(), id = P.getProperty('FOTO_CARPETA');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const raiz = DriveApp.getRootFolder(), docs = raiz.getFoldersByName('Documentos');
+  const f = carpetaPorNombre_(carpetaPorNombre_(docs.hasNext() ? docs.next() : raiz, 'Expedientes del personal'), 'Fotos');
+  P.setProperty('FOTO_CARPETA', f.getId()); return f; }
+function fotoIdx_() { const c = fotoCarpeta_(), it = c.getFilesByName('indice-fotos.json');
+  if (!it.hasNext()) return { c: c, f: null, x: {} }; const f = it.next();
+  try { return { c: c, f: f, x: JSON.parse(f.getBlob().getDataAsString()) || {} }; } catch (e) { return { c: c, f: f, x: {} }; } }
+function fotoIdxGuardar_(o) { const t = JSON.stringify(o.x); if (o.f) o.f.setContent(t); else o.f = o.c.createFile('indice-fotos.json', t, 'application/json'); }
+function fotoMinis_() { const x = fotoIdx_().x, out = {}; Object.keys(x).forEach(k => { out[k] = { mini: x[k].mini, f: x[k].f }; }); return out; }
+function fotoCompleta_(id) { const r = fotoIdx_().x[id]; if (!r) return null;
+  try { const b = DriveApp.getFileById(r.full).getBlob(); return { url: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()), f: r.f }; } catch (e) { return { url: r.mini, f: r.f }; } }
+const FOTO_BONO_HASTA = () => obsAbierto_();   // el boleto adicional solo mientras está abierto el registro del Obsequio
+function fotoQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('Para subir su foto abra Tlamatini Aula con su enlace personal de la zona.');
+  const t = leer_('trb').find(r => r.id === v.id && r.estado !== 'baja'); if (!t) throw new Error('No se encontraron sus datos en el Personal de la zona.'); return t; }
+const FOTO_PUBLICAS = {
+  perFotoMia: (d) => { const t = fotoQuien_(d), r = fotoIdx_().x[t.id], B = obsProp_('obsFotoBono', {}), part = obsParticipantes_().some(p => p.id === t.id);
+    return { foto: r ? { mini: r.mini, f: r.f } : null, bono: { gana: part && !B[t.id] && FOTO_BONO_HASTA(), ya: !!B[t.id], cierre: OBS_CIERRE_TXT } }; },
+  perFotoSubir: (d) => { const t = fotoQuien_(d), nombre = tlpTrato_(t) + ' ' + tlpNombre_(t);
+    const m = String(d.datos || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/), mm = String(d.mini || '');
+    if (!m) throw new Error('La foto no llegó bien. Intente de nuevo.');
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(mm) || mm.length > 40000) throw new Error('La miniatura de la foto no llegó bien. Intente de nuevo.');
+    const bytes = Utilities.base64Decode(m[2]); if (bytes.length > 3 * 1024 * 1024) throw new Error('La foto pesa demasiado. Intente con otra.');
+    const o = fotoIdx_(), prev = o.x[t.id];
+    const f = o.c.createFile(Utilities.newBlob(bytes, m[1], tlpNombre_(t) + ' · ' + t.id + ' · ' + hoy_() + '.jpg'));
+    if (prev && prev.full) { try { DriveApp.getFileById(prev.full).setTrashed(true); } catch (e) {} }
+    o.x[t.id] = { full: f.getId(), mini: mm, f: ahora_(), nombre: nombre }; fotoIdxGuardar_(o);
+    bitacora_('personal', t.id, [], 'Foto de perfil', nombre + (prev ? ' cambió' : ' subió') + ' su foto de perfil desde Tlamatini Aula');
+    // Obsequio Navideño: un boleto adicional la primera vez (solo participantes y mientras esté abierto el registro)
+    let boleto = false; const B = obsProp_('obsFotoBono', {});
+    if (!B[t.id] && FOTO_BONO_HASTA() && obsParticipantes_().some(p => p.id === t.id)) {
+      B[t.id] = ahora_(); obsPropPon_('obsFotoBono', B); const ex = obsExtras_(); ex[t.id] = (parseInt(ex[t.id], 10) || 0) + 1; obsPropPon_('obsExtras', ex); boleto = true;
+      bitacora_('obsequio', t.id, [], 'Obsequio navideño', nombre + ' subió su foto de perfil y ganó un boleto adicional'); }
+    return { foto: { mini: mm, f: o.x[t.id].f }, boleto: boleto, cambio: !!prev }; }
+};
 
 /* ===================== Obsequio Navideño 2026 · Zona 050 (v118) =====================
    Todo el personal de la zona (menos el Supervisor) junta números gratis en Tlamatini Aula: cada día de juego el «regalito»

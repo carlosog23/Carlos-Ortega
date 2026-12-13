@@ -65,6 +65,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-13c",
+      "fecha": "2026-12-13",
+      "titulo": "Fotos de perfil del personal",
+      "texto": "Cada trabajador puede subir su foto de perfil desde Tlamatini Aula (tomarla en el momento o escogerla de su galería). La foto llega a su expediente y se ve en Personal y en la Visita a distancia, para identificar a cada quien. Tóquela para verla grande. Mientras esté abierto el Obsequio Navideño, la primera foto da un boleto adicional.",
+      "donde": "Personal · ficha del trabajador, y Seguimiento · Visita a distancia"
+    },
+    {
       "id": "2026-12-13b",
       "fecha": "2026-12-13",
       "titulo": "Obsequio Navideño: la maquinita de la suerte",
