@@ -34,7 +34,15 @@ async function obsPost(accion, d) {
     const b = { folio: "ZE050-R-" + ("0000" + (E.ocupados.length + 1)).slice(-4), num: obsN(n), nombre: E.perfil.nombre, escuela: E.perfil.escuela, cct: E.perfil.cct, dia: d.extra ? "extra" : d.dia, creado: new Date().toISOString() };
     const premio = !d.extra && b.dia === OBS_DIAS[0] && !E.primero; if (premio) { E.primero = 1; E.extras = (E.extras || 0) + 1; }
     E.ocupados.push(n); E.mios.push(b); if (d.extra) E.extras--; if (premio) { E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b, premio: true }); } E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b }); }
-  E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return E; }
+  if (accion === "obsGirar") { const m = E.maquina = E.maquina || obsMaqDemo0(); if (m.restan <= 0) throw new Error("Ya usó sus tiradas. Junte otro boleto del día y gana otra.");
+    const r = Math.random(), T = [[0, .55, ""], [1, .83, "campana"], [2, .93, "arbol"], [3, .98, "regalo"], [5, 1, "estrella"]], f = T.find(t => r < t[1]);
+    let gana = Math.min(f[0], m.max - m.total), sim; if (f[0] && gana === f[0]) sim = [f[2], f[2], f[2]];
+    else { gana = 0; const az = () => OBS_MAQ_K[Math.floor(Math.random() * OBS_MAQ_K.length)]; do { sim = [az(), az(), az()]; } while (sim[0] === sim[1] && sim[1] === sim[2]); }
+    m.tiros++; m.restan--; m.total += gana; m.historial.push({ n: gana, s: sim, f: new Date().toISOString() }); E.extras = (E.extras || 0) + gana;
+    E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { giro: { gana, simbolos: sim, tiro: m.tiros } }); }
+  E.maquina = E.maquina || obsMaqDemo0(); E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return E; }
+/* En la demostración la maquinita siempre está activa (con 4 boletos del día), para poder enseñarla */
+const obsMaqDemo0 = () => ({ activa: true, ganadas: 4, completo: false, tiros: 0, restan: 4, total: 0, max: 10, maxTiros: 6, historial: [] });
 const OBS_VDEMO = ["dinamicas", "libros", "mjCalendario", "estudio", "herramientasT", "ajustes"], OBS_HASTA_D = ["2026-12-14", "2026-12-14", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
 const OBS_INI_D = ["2026-12-10T00:00:00", "2026-12-11T00:00:00", "2026-12-14T00:00:00", "2026-12-15T00:00:00", "2026-12-16T00:00:00", "2026-12-16T10:30:00"];
 const OBS_FIN_D = ["2026-12-15T00:00:00", "2026-12-15T00:00:00", "2026-12-15T00:00:00", "2026-12-16T00:00:00", "2026-12-17T00:00:00", "2026-12-17T10:30:00"];
@@ -85,6 +93,22 @@ const obsEscondite = v => obsAplica() && OBS && ((OBS.regalos || []).find(a => a
 .obs-qr{width:92px;height:92px;flex:none;background:#fff;padding:4px;border-radius:8px}.obs-qr img,.obs-qr canvas{width:100%!important;height:100%!important}
 .obs-ta .fo{font:700 15px/1.3 ui-monospace,Menlo,monospace;color:#1E2A40}.obs-ta .gr{font-size:12.5px;color:#5E5142;margin-top:4px}
 .obs-bt{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.maq{max-width:430px;margin:6px auto 0;background:linear-gradient(180deg,#8E1B1B,#C0392B 60%,#8E1B1B);border-radius:28px 28px 18px 18px;padding:16px 16px 20px;box-shadow:0 18px 34px -16px rgba(30,42,64,.7),inset 0 2px 0 rgba(255,255,255,.25);position:relative}
+.maq-tit{text-align:center;font:600 22px/1.1 Fraunces,Georgia,serif;color:#FFF3D6;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.maq-luces{display:flex;justify-content:space-between;margin:8px 6px 10px}.maq-luces i{width:10px;height:10px;border-radius:50%;background:#FFE08A;box-shadow:0 0 8px #FFD34D;animation:maqLuz 1.2s infinite}
+.maq-luces i:nth-child(even){animation-delay:.6s}
+@keyframes maqLuz{0%,100%{opacity:1}50%{opacity:.25}}
+.maq-ven{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#1F3A6B;border-radius:16px;padding:10px;border:4px solid #E8A33D}
+.maq-rod{height:108px;background:linear-gradient(180deg,#d9d2c4,#fff 25%,#fff 75%,#d9d2c4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;overflow:hidden}
+.maq-rod.gira span{animation:maqGira .09s linear infinite;filter:blur(1.5px)}
+@keyframes maqGira{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.maq-rod.gano{box-shadow:inset 0 0 0 4px #E8A33D;animation:maqGano .5s 3}
+@keyframes maqGano{50%{transform:scale(1.06)}}
+.maq-msg{min-height:52px;margin:12px 4px 0;text-align:center;color:#FFF3D6;font-weight:700;font-size:18px;line-height:1.25}
+.maq-btn{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:15px;font:800 20px/1 'Source Sans 3',system-ui,sans-serif;color:#5A2A00;background:linear-gradient(180deg,#FFE08A,#E8A33D);box-shadow:0 5px 0 #A86A12;cursor:pointer;letter-spacing:.5px}
+.maq-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #A86A12}.maq-btn[disabled]{filter:grayscale(.7);opacity:.7;cursor:default}
+.maq-fichas{display:flex;justify-content:center;gap:8px;margin-top:10px}.maq-fichas i{width:22px;height:22px;border-radius:50%;background:#FFE08A;border:3px dashed #A86A12}.maq-fichas i.bloq{background:transparent;border:3px dashed rgba(255,233,184,.45)}.maq-fichas i.usada{background:#6b2020;border-color:#4a1414;opacity:.6}
+.maq-tab{width:100%;border-collapse:collapse;font-size:15px}.maq-tab td{padding:5px 6px;border-bottom:1px solid var(--hilo2,#EADFC8)}.maq-tab td:first-child{font-size:24px;letter-spacing:2px;white-space:nowrap}
 `; document.head.appendChild(st); })();
 
 /* ---------- regalo de bienvenida: se abre desde ya y da un boleto SIN número (no participa en la tómbola) ---------- */
@@ -108,7 +132,9 @@ const OBS_BTXT = { grande: "fue la primera escuela de la zona en la que <b>todo 
 function obsAnunciarBono() { const t = (OBS.bonos || []).find(b => !localStorage.getItem("obs-bono-" + b.tipo)); if (!t) return false; localStorage.setItem("obs-bono-" + t.tipo, "1");
   if (t.tipo === "completos") { dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏅</div><h3>¡Bonus por juntar los 6 boletos!</h3><p>Fue de las <b>primeras 10 personas de la zona</b> en juntar sus boletos de los 6 días (lugar ${esc(String(t.lugar || ""))}). Como premio, tiene un boleto adicional para escoger otro número de la suerte. <b>Escójalo hoy</b>: es el último día del registro.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto adicional</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }); return true; }
   dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏫🎉</div><h3>¡Bonus para su escuela!</h3><p><b>${esc(t.escuela)}</b> ${OBS_BTXT[t.tipo] || ""}. Como premio, <b>cada persona de la escuela</b> tiene un boleto adicional para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto adicional</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }); return true; }
-function obsAnunciar() { if (!OBS || $("#velo")) return; if (obsAnunciarBono()) return; if (!(OBS.premios || []).length) return; const t = OBS.premios.find(k => !localStorage.getItem("obs-premio-" + k)); if (!t) return;
+function obsAnunciarMaq() { const m = OBS.maquina; if (DEMO || !m || !m.activa || !m.restan || localStorage.getItem("obs-maq-aviso")) return false; localStorage.setItem("obs-maq-aviso", "1");
+  dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🎰</div><h3>¡Se activó la maquinita de la suerte!</h3><p><b>Cada boleto del día que junta le da una tirada.</b> Ya tiene <b>${m.restan === 1 ? "1 tirada" : m.restan + " tiradas"}</b>. Con cada tirada puede ganar boletos adicionales, <b>hasta ${m.max}</b>. Es completamente al azar.</p><p class="small">Mientras más boletos junte (hasta 6), más veces puede jugar.</p><p class="small muted">Juegue y escoja sus números antes del ${esc(obsCierreTxt())}.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">¡A jugar!</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsMaquina"); }; }); return true; }
+function obsAnunciar() { if (!OBS || $("#velo")) return; if (obsAnunciarMaq()) return; if (obsAnunciarBono()) return; if (!(OBS.premios || []).length) return; const t = OBS.premios.find(k => !localStorage.getItem("obs-premio-" + k)); if (!t) return;
   localStorage.setItem("obs-premio-" + t, "1");
   dlg(`<div class="obs-hallado"><div style="font-size:58px;line-height:1">🏆</div><h3>¡Te ganaste un boleto extra!</h3><p>Fue la <b>primera persona de toda la zona</b> en ${esc(OBS_PTXT[t] || "")}. Como premio, tiene un boleto más para escoger otro número de la suerte.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsLuego">Después</button><button class="btn p" id="obsYa">Escoger mi boleto extra</button></div></div>`, w => { w.querySelector("#obsLuego").onclick = cerrarDlg; w.querySelector("#obsYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }); }
 
@@ -124,11 +150,12 @@ function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; cons
     <div class="obs-pr" style="clear:both" aria-label="Lleva ${n} de 6">${OBS_DIAS.map((d, i) => `<i class="${(OBS.mios || []).some(b => b.dia === d) ? "ok" : ""}" title="Día ${i + 1}"></i>`).join("")}</div>
     <p class="small" style="margin:0 0 8px"><b>Lleva ${n} de 6</b>${mios > n ? ` · más ${mios - n} adicional${mios - n > 1 ? "es" : ""}` : ""}</p>
     ${!localStorage.getItem(OBS_BIEN) && !fin ? `<button class="btn p mb" id="obsBien" style="width:100%;justify-content:center">🎁 Abrir mi regalo de bienvenida</button>` : ""}
+    ${OBS.maquina && OBS.maquina.activa && OBS.maquina.restan > 0 ? `<button class="btn p mb" id="obsMaq" style="width:100%;justify-content:center;background:#8E1B1B;border-color:#8E1B1B">🎰 Jugar la maquinita (${OBS.maquina.restan === 1 ? "1 tirada" : OBS.maquina.restan + " tiradas"})</button>` : ""}
     <div class="fila">${mios || localStorage.getItem(OBS_BIEN) ? `<button class="btn s" id="obsMis">🎟️ Mis boletos</button>` : ""}${ex && !fin ? `<button class="btn s p" id="obsExtra">Escoger ${ex > 1 ? ex + " boletos adicionales" : "mi boleto adicional"}</button>` : ""}</div></section>`; }
 function obsEnlazarInicio() { if (!obsAplica()) return; obsCargar(); const main = $("#app main.wrap"); if (!main || $("#obsCard")) return; const h = obsTarjeta(); if (!h) return;
   const ancla = main.querySelector(".mj-hoy") || main.querySelector(".portada"); if (!ancla) return; ancla.insertAdjacentHTML("afterend", h);
   setTimeout(obsAnunciar, 600);
-  $("#obsMis") && ($("#obsMis").onclick = () => ir("obsBoletos")); $("#obsBien") && ($("#obsBien").onclick = obsAbrirBienvenida); $("#obsExtra") && ($("#obsExtra").onclick = () => ir("obsTablero", { extra: true })); }
+  $("#obsMis") && ($("#obsMis").onclick = () => ir("obsBoletos")); $("#obsMaq") && ($("#obsMaq").onclick = () => ir("obsMaquina")); $("#obsBien") && ($("#obsBien").onclick = obsAbrirBienvenida); $("#obsExtra") && ($("#obsExtra").onclick = () => ir("obsTablero", { extra: true })); }
 
 /* ---------- el regalito escondido ---------- */
 const OBS_REGALO = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="2" fill="#C0392B"/><rect x="3" y="9" width="26" height="6" rx="2" fill="#E04A3A"/><rect x="14" y="9" width="4" height="19" fill="#E8A33D"/><path d="M16 9c-3-6-9-5-8-1 1 2 5 2 8 1zm0 0c3-6 9-5 8-1-1 2-5 2-8 1z" fill="#E8A33D"/></svg>`;
@@ -225,6 +252,39 @@ async function obsImagen(b, modo) { if (!b) return; toast("Preparando su boleto�
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text: t }); if (navigator.share) return await navigator.share({ text: t }); } catch (e) { if (e && e.name === "AbortError") return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Su boleto quedó guardado en Descargas."); }
+
+/* ---------- la maquinita de la suerte (quien juntó sus 6 boletos): el servidor decide cada tirada ---------- */
+const OBS_MAQ = { campana: "🔔", arbol: "🎄", regalo: "🎁", estrella: "⭐", muneco: "⛄", baston: "🍬" }, OBS_MAQ_K = Object.keys(OBS_MAQ);
+const obsBol = n => n === 1 ? "1 boleto" : n + " boletos";
+let OBS_GIRANDO = false;
+VISTAS.obsMaquina = () => { const m = (OBS && OBS.maquina) || {}, ult = (m.historial || []).slice(-1)[0], sim = ult ? ult.s : ["estrella", "regalo", "arbol"], pend = (OBS && OBS.extras) || 0;
+  const tir = n => n === 1 ? "1 tirada" : n + " tiradas", faltan = (m.maxTiros || 6) - (m.ganadas || 0);
+  const msg = !m.ganadas ? "Se activa con su primer boleto del día: cada boleto le da una tirada." : !m.activa ? "El registro ya cerró. ¡Gracias por jugar!" : m.restan ? (m.tiros ? `Lleva ${obsBol(m.total)} ganado${m.total === 1 ? "" : "s"}. ¡${m.restan === 1 ? "Le queda" : "Le quedan"} ${tir(m.restan)}!` : `¡Tiene ${tir(m.restan)}! Jale la palanca.`) : faltan ? `Ya usó sus tiradas. Junte otro boleto del día y gana otra.` : `Terminó: ganó ${obsBol(m.total)} adicional${m.total === 1 ? "" : "es"}.`;
+  return barra("Obsequio Navideño 2026", "La maquinita de la suerte") + `<main class="wrap">
+   <div class="maq"><div class="maq-tit">🎄 La maquinita navideña 🎄</div><div class="maq-luces">${"<i></i>".repeat(12)}</div>
+    <div class="maq-ven">${sim.map((k, i) => `<div class="maq-rod" id="maqR${i}"><span>${OBS_MAQ[k] || "🎁"}</span></div>`).join("")}</div>
+    <div class="maq-msg" id="maqMsg">${msg}</div>
+    <div class="maq-fichas" aria-label="Tiradas">${Array.from({ length: m.maxTiros || 6 }, (_, i) => `<i class="${i < (m.tiros || 0) ? "usada" : i >= (m.ganadas || 0) ? "bloq" : ""}" title="${i < (m.ganadas || 0) ? "Tirada " + (i + 1) : "Se gana con el boleto del día " + (i + 1)}"></i>`).join("")}</div>
+    <p style="text-align:center;color:#FFE9B8;font-size:13px;margin:6px 0 0">Una tirada por cada boleto del día · ${m.ganadas || 0} de ${m.maxTiros || 6}</p>
+    <button class="maq-btn" id="maqGo" ${m.activa && m.restan > 0 ? "" : "disabled"}>${m.restan > 0 ? "¡JALAR LA PALANCA!" : "SIN TIRADAS"}</button></div>
+   <section class="card mt" id="maqPend" ${pend ? "" : "hidden"}><p style="margin:0">Tiene <b id="maqPendN">${obsBol(pend)} adicional${pend === 1 ? "" : "es"}</b> por escoger. Escoja sus números en el tablero antes del ${esc(obsCierreTxt().replace(/\.$/, ""))}.</p><div class="fila mt"><button class="btn p" id="maqTab">Escoger mis números</button></div></section>
+   <section class="card mt"><h3 style="margin-top:0">Premios por tirada</h3><table class="maq-tab"><tbody>
+    <tr><td>⭐⭐⭐</td><td><b>5 boletos</b></td></tr><tr><td>🎁🎁🎁</td><td><b>3 boletos</b></td></tr><tr><td>🎄🎄🎄</td><td><b>2 boletos</b></td></tr><tr><td>🔔🔔🔔</td><td><b>1 boleto</b></td></tr><tr><td style="font-size:15px;letter-spacing:0">Otra combinación</td><td>Esta vez no</td></tr></tbody></table>
+    <p class="small muted" style="margin-bottom:0">Es completamente al azar: lo decide el servidor de la zona, no su celular. Cada boleto del día que junta le da una tirada (hasta ${m.maxTiros || 6}); los boletos adicionales no dan tiradas. Se pueden ganar hasta ${m.max || 10} boletos adicionales en total. Cada boleto ganado es un número más para la tómbola. Gratis, sin venta.</p></section>${pie()}</main>`; };
+ENLAZAR.obsMaquina = () => { const go = $("#maqGo"); $("#maqTab") && ($("#maqTab").onclick = () => ir("obsTablero", { extra: true }));
+  if (!go) return; go.onclick = async () => { if (OBS_GIRANDO) return; OBS_GIRANDO = true; go.disabled = true; $("#maqMsg").textContent = "Girando…";
+    const R = [0, 1, 2].map(i => $("#maqR" + i)), giro = R.map(r => { r.classList.remove("gano"); r.classList.add("gira"); return setInterval(() => { r.firstChild.textContent = OBS_MAQ[OBS_MAQ_K[Math.floor(Math.random() * OBS_MAQ_K.length)]]; }, 80); });
+    const alto = () => giro.forEach((t, i) => { clearInterval(t); R[i].classList.remove("gira"); });
+    try { const [r] = await Promise.all([obsPost("obsGirar", {}), new Promise(ok => setTimeout(ok, 1400))]);
+      for (let i = 0; i < 3; i++) { await new Promise(ok => setTimeout(ok, 450)); clearInterval(giro[i]); R[i].classList.remove("gira"); R[i].firstChild.textContent = OBS_MAQ[r.giro.simbolos[i]] || "🎁"; }
+      const G = r.giro; OBS = Object.assign({}, r, { f: Date.now() }); delete OBS.giro; localStorage.setItem(OBS_CLAVE, JSON.stringify(OBS)); const m = OBS.maquina, g = G.gana, casi = G.simbolos[0] === G.simbolos[1] || G.simbolos[1] === G.simbolos[2];
+      if (g) R.forEach(x => x.classList.add("gano"));
+      $("#maqMsg").innerHTML = g ? `🎉 ¡Ganó ${obsBol(g)}! ${m.restan ? `<br><small>${m.restan === 1 ? "Le queda 1 tirada" : "Le quedan " + m.restan + " tiradas"}.</small>` : `<br><small>Total: ${obsBol(m.total)}.${m.ganadas < m.maxTiros ? " Junte otro boleto del día y gana otra tirada." : ""}</small>`}` : `${casi ? "¡Casi!" : "Esta vez no."} ${m.restan ? `${m.restan === 1 ? "Le queda 1 tirada" : "Le quedan " + m.restan + " tiradas"}.` : m.ganadas < m.maxTiros ? `Junte otro boleto del día y gana otra tirada.` : `Terminó: ganó ${obsBol(m.total)} en total.`}`;
+      $$(".maq-fichas i").forEach((x, i) => { x.classList.toggle("usada", i < m.tiros); x.classList.toggle("bloq", i >= m.ganadas); });
+      const pend = OBS.extras || 0; if (pend) { $("#maqPend").hidden = false; $("#maqPendN").textContent = obsBol(pend) + " adicional" + (pend === 1 ? "" : "es"); }
+      go.textContent = m.restan ? "¡JALAR LA PALANCA!" : "SIN TIRADAS"; go.disabled = !m.restan; }
+    catch (e) { alto(); $("#maqMsg").textContent = String(e.message || e); toast(esc(e.message || e), 4200); const m = (OBS && OBS.maquina) || {}; go.disabled = !(m.activa && m.restan > 0); }
+    OBS_GIRANDO = false; }; };
 
 /* ---------- enganches: después de pintar cada pantalla (el inicio y los apartados donde se esconde el regalito).
    Se engancha a pintar() y no a ENLAZAR porque algunos apartados (Mi actualización profesional) se cargan después. ---------- */

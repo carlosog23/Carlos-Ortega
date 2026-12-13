@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 134;   // v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 135;   // v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -8085,7 +8085,7 @@ function obsRegalos_(mios) { const a = ahora_();
   return OBS_DIAS.map(x => { const b = mios.find(m => m.dia === x.d);
     return { dia: x.d, v: x.v, hasta: x.hasta, ini: x.ini, fin: x.fin, txt: x.txt, estado: b ? 'tomado' : a < x.ini ? 'pronto' : a < x.fin ? 'abierto' : 'cerrado', num: b ? b.num : '' }; }); }
 function obsEstado_(p) { const todos = obsVivos_(), mios = todos.filter(b => b.persona === p.id), h = hoy_();
-  return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, ahora: ahora_(), tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA, entregaTxt: OBS_ENTREGA_TXT, cierreTxt: OBS_CIERRE_TXT, cerrado: !obsAbierto_(),
+  return { perfil: { nombre: p.nombre, escuela: p.escuela, cct: p.cct }, hoy: h, ahora: ahora_(), tope: obsTope_(), dias: OBS_DIAS.map(x => x.d), entrega: OBS_ENTREGA, entregaTxt: OBS_ENTREGA_TXT, cierreTxt: OBS_CIERRE_TXT, cerrado: !obsAbierto_(), maquina: obsMaqEstado_(p, todos),
     ocupados: todos.map(b => +b.num), mios: mios.map(obsPublico_).sort((a, b) => String(a.creado).localeCompare(String(b.creado))),
     abiertos: obsAbiertos_(p, mios), regalos: obsRegalos_(mios), premios: (() => { const P = obsPremiosDe_(); return Object.keys(P).filter(k => P[k] && P[k].id === p.id); })(), bonos: (() => { const B = obsProp_('obsBonos', {}); return Object.keys(B).filter(k => k !== 'completos' && B[k] && (B[k].personas || []).indexOf(p.id) >= 0).map(k => ({ tipo: k, escuela: B[k].escuela, cuando: B[k].cuando })).concat((B.completos || []).filter(c => c.id === p.id).map(c => ({ tipo: 'completos', lugar: c.lugar }))); })(), extras: obsAbierto_() ? obsExtrasDe_(p.id, mios) : 0 }; }
 /* ===== Bonos por escuela (sorpresa, no se anuncian antes): un boleto adicional para cada persona de la escuela ganadora.
@@ -8128,6 +8128,33 @@ function obsCrear_(p, dia, num, tipo, por) {
   if (dia !== 'extra' && vivos.some(b => b.persona === p.id && b.dia === dia)) throw new Error('Ya tiene su número de ese día.');
   const b = { id: 'ZE050-R-' + ('0000' + (todos.length + 1)).slice(-4), num: obsNum_(num), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: dia, tipo: tipo, estado: '', creado: ahora_(), por: por || '' };
   guardar_('obn', b); try { obsBonosRevisar_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al revisar los bonos por escuela: ' + e.message); } return b; }
+/* ===== La maquinita de la suerte: cada boleto del día que junta la persona le da una tirada (de 1 a 6), totalmente al azar
+   (lo decide el servidor, no el celular). Las tiradas se van sumando conforme junta más boletos; los adicionales no dan tiradas. Cada tirada puede dar 0, 1, 2, 3 o 5 boletos adicionales, hasta 10 en total por persona.
+   Lo ganado se suma a los boletos adicionales: la persona escoge sus números en el tablero, mientras siga abierto el registro. */
+const OBS_MAQ_TIROS = 6, OBS_MAQ_MAX = 10;   // máximo de tiradas (una por día de juego) y de boletos que se pueden ganar
+// [boletos, probabilidad acumulada, símbolo]  (55 % nada · 28 % uno · 10 % dos · 5 % tres · 2 % cinco)
+const OBS_MAQ_TABLA = [[0, .55, ''], [1, .83, 'campana'], [2, .93, 'arbol'], [3, .98, 'regalo'], [5, 1, 'estrella']];
+const OBS_MAQ_SIMB = ['campana', 'arbol', 'regalo', 'estrella', 'muneco', 'baston'];
+const obsCompleto_ = (id, vivos) => OBS_DIAS.every(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d));
+const obsDiasDe_ = (id, vivos) => OBS_DIAS.filter(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d)).length;   // tiradas ganadas
+function obsMaqDe_(id) { const M = obsProp_('obsMaquina', {}), m = M[id] || { tiros: [], total: 0 }; return m; }
+function obsMaqEstado_(p, vivos) { const m = obsMaqDe_(p.id), ganadas = obsDiasDe_(p.id, vivos);
+  return { activa: ganadas > 0 && obsAbierto_(), ganadas: ganadas, completo: ganadas >= OBS_DIAS.length, tiros: m.tiros.length, restan: Math.max(0, ganadas - m.tiros.length), total: m.total, max: OBS_MAQ_MAX, maxTiros: OBS_MAQ_TIROS, historial: m.tiros }; }
+function obsGirar_(p) {
+  if (!obsAbierto_()) throw new Error('La maquinita se podía jugar hasta el ' + OBS_CIERRE_TXT + '.');
+  const ganadas = obsDiasDe_(p.id); if (!ganadas) throw new Error('La maquinita se activa con su primer boleto: cada boleto del día le da una tirada.');
+  const M = obsProp_('obsMaquina', {}), m = M[p.id] || { nombre: p.nombre, escuela: p.escuela, tiros: [], total: 0 };
+  if (m.tiros.length >= ganadas) throw new Error(ganadas < OBS_DIAS.length ? 'Ya usó sus tiradas. Junte otro boleto del día y gana otra.' : 'Ya usó sus ' + OBS_MAQ_TIROS + ' tiradas.');
+  const r = Math.random(), fila = OBS_MAQ_TABLA.find(f => r < f[1]) || OBS_MAQ_TABLA[0];
+  let gana = Math.min(fila[0], OBS_MAQ_MAX - m.total), sim;
+  if (fila[0] && gana === fila[0]) sim = [fila[2], fila[2], fila[2]];
+  else { gana = 0;   // sin premio (o ya llegó al tope): tres símbolos que no coinciden; a veces dos iguales, para el «¡casi!»
+    const az = () => OBS_MAQ_SIMB[Math.floor(Math.random() * OBS_MAQ_SIMB.length)];
+    do { sim = [az(), az(), az()]; } while (sim[0] === sim[1] && sim[1] === sim[2]); }
+  m.tiros.push({ n: gana, s: sim, f: ahora_() }); m.total += gana; M[p.id] = m; obsPropPon_('obsMaquina', M);
+  if (gana) { const ex = obsExtras_(); ex[p.id] = (parseInt(ex[p.id], 10) || 0) + gana; obsPropPon_('obsExtras', ex); }
+  bitacora_('obsequio', p.id, [], 'Obsequio navideño', p.nombre + ' jugó la maquinita (tirada ' + m.tiros.length + ' de ' + ganadas + ') y ' + (gana ? 'ganó ' + gana + ' boleto(s) adicional(es)' : 'no ganó esta vez'));
+  return { gana: gana, simbolos: sim, tiro: m.tiros.length }; }
 const OBS_PUBLICAS = {
   obsMio: (d) => obsEstado_(obsQuien_(d)),
   // Regalo de bienvenida: solo se anota quién lo abrió y cuándo (no da número ni entra a la tómbola)
@@ -8143,13 +8170,14 @@ const OBS_PUBLICAS = {
     const premio = dia === OBS_DIAS[0].d ? obsLogro_(p.id, 'dia1') : null;   // la primera persona (que no haya ganado antes) en abrir el del día 1
     return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b), premio: !!premio }); },
   // Tlamatini Aula avisa cuando se hace una planeación (para el premio de «la primera persona que…»)
+  obsGirar: (d) => { const p = obsQuien_(d), g = obsGirar_(p); return Object.assign(obsEstado_(p), { giro: g }); },
   obsLogro: (d) => { const p = obsQuien_(d), t = String(d.tipo || ''); if (t !== 'planeacion') return { premio: null }; return { premio: obsLogro_(p.id, t) }; }
 };
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
   try { leer_('uso').forEach(u => { uso[String(u.nombre || '').toLowerCase()] = { docs: +u.docs || 0, dias: +u.dias || 0 }; }); } catch (e) {}
   const pis = obsProp_('obsPistas', {}), exc = obsExcluidos_(), bien = obsProp_('obsBien', {});
-  return { premios: obsPremiosDe_(), bonos: obsProp_('obsBonos', {}), bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), ahora: ahora_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, cierreH: OBS_CIERRE_H, cierreTxt: OBS_CIERRE_TXT, entrega: OBS_ENTREGA, entregaHora: OBS_ENTREGA_HORA, entregaTxt: OBS_ENTREGA_TXT, cerrado: !obsAbierto_(), premio: OBS_PREMIO,
+  return { maquina: obsProp_('obsMaquina', {}), premios: obsPremiosDe_(), bonos: obsProp_('obsBonos', {}), bienvenida: bien, pistasA: pis, excluidos: obsTodos_().filter(p => exc[p.id]).map(p => ({ id: p.id, nombre: p.nombre, escuela: p.escuela })), pistas: Object.keys(pis).length, hoy: hoy_(), ahora: ahora_(), tope: obsTope_(), dias: OBS_DIAS, cierre: OBS_CIERRE, cierreH: OBS_CIERRE_H, cierreTxt: OBS_CIERRE_TXT, entrega: OBS_ENTREGA, entregaHora: OBS_ENTREGA_HORA, entregaTxt: OBS_ENTREGA_TXT, cerrado: !obsAbierto_(), premio: OBS_PREMIO,
     personas: ps.map(p => { const u = uso[p.nombre.replace(/^(Mtr[oa]\.|C\.)\s*/, '').toLowerCase()] || {};
       return Object.assign({}, p, { extras: parseInt(ex[p.id], 10) || 0, docs: u.docs || 0, diasUso: u.dias || 0 }); }),
     boletos: bs.map(b => ({ folio: b.id, num: b.num, persona: b.persona, nombre: b.nombre, escuela: b.escuela, cct: b.cct, dia: b.dia, tipo: b.tipo, estado: b.estado, creado: b.creado, por: b.por })) }; }
