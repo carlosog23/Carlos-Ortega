@@ -109,6 +109,10 @@ const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','
 const fC = k => { if (k === 'auto') return 'Automático'; if (!k || k === 'extra') return 'Adicional'; const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DSEM[f.getDay()].slice(0, 3) + ' ' + d + ' ' + MES[m - 1]; };
 const fL = k => { const [a, m, d] = k.split('-').map(Number), f = new Date(a, m - 1, d); return DSEM[f.getDay()] + ' ' + d + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m - 1]; };
 const n3 = n => ('000' + n).slice(-3);
+const cierreTxt = () => (D && D.cierreTxt) || 'jueves 17 de diciembre a las 10:30 a. m.';
+const entregaTxt = () => (D && D.entregaTxt) || 'jueves 17 de diciembre a las 12:15 p. m.';
+const hh = t => { const [h, m] = String(t || '').slice(11, 16).split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.'); };
+const finTxt = x => x.fin && x.fin.slice(11, 16) !== '00:00' ? fL(x.fin.slice(0, 10)) + ' a las ' + hh(x.fin) : fL(x.hasta);
 const toast = (h, ms = 2800) => { const t = $('#toast'); t.innerHTML = h; t.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('ver'), ms); };
 const dlg = (html, fn) => { cerrar(); const v = document.createElement('div'); v.className = 'velo'; v.id = 'velo'; v.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">${html}</div>`; v.onclick = e => { if (e.target === v) cerrar(); }; document.body.appendChild(v); fn && fn(v); };
 const cerrar = () => { const v = $('#velo'); v && v.remove(); };
@@ -129,8 +133,9 @@ async function api(accion, datos) {
 let DM = null;
 function demo(accion, d) { if (!DM) { const esc0 = ['Belisario Domínguez', 'Niños Héroes', 'José Vasconcelos', 'Supervisión Escolar Zona 050'], cct0 = ['02DPR0210Z', '02DPR0862Z', '02DPR0014Y', '02FIZ0094X'];
     const nom = ['Ana Ruiz', 'Luis Pérez', 'María López', 'José Díaz', 'Rosa Vega', 'Juan Soto', 'Elena Cruz', 'Pedro Gil', 'Laura Mora', 'Raúl Ríos', 'Sofía León', 'Iván Paz'];
-    DM = { hoy: '2026-12-14', tope: 650, cierre: '2026-12-17', entrega: '2026-12-18', premio: 'Pantalla Insignia de 40" Full HD Smart Fire TV',
-      dias: [['2026-12-10','2026-12-14','dinamicas','Dinámicas y juegos'],['2026-12-11','2026-12-14','libros','Libros de texto'],['2026-12-14','2026-12-14','mjCalendario','Calendario escolar'],['2026-12-15','2026-12-15','estudio','Mi actualización profesional'],['2026-12-16','2026-12-16','herramientasT','Herramientas de Tlami'],['2026-12-17','2026-12-17','ajustes','Ajustes y respaldo']].map(([d, hasta, v, n]) => ({ d, hasta, v, n })),
+    DM = { hoy: '2026-12-14', ahora: '2026-12-14T09:00:00', tope: 650, cierre: '2026-12-17', cierreH: '2026-12-17T10:30:00', cierreTxt: 'jueves 17 de diciembre a las 10:30 a. m.', entrega: '2026-12-17', entregaHora: '12:15', entregaTxt: 'jueves 17 de diciembre a las 12:15 p. m.', premio: 'Pantalla Insignia de 40" Full HD Smart Fire TV',
+      dias: [['2026-12-10','2026-12-14','dinamicas','Dinámicas y juegos'],['2026-12-11','2026-12-14','libros','Libros de texto'],['2026-12-14','2026-12-14','mjCalendario','Calendario escolar'],['2026-12-15','2026-12-15','estudio','Mi actualización profesional'],['2026-12-16','2026-12-16','herramientasT','Herramientas de Tlami'],['2026-12-17','2026-12-17','ajustes','Ajustes y respaldo']].map(([d, hasta, v, n], i) => ({ d, hasta, v, n, ini: i === 5 ? '2026-12-16T10:30:00' : d + 'T00:00:00', fin: i === 5 ? '2026-12-17T10:30:00' : (i < 3 ? '2026-12-15' : ['2026-12-16', '2026-12-17'][i - 3]) + 'T00:00:00',
+        txt: i < 2 ? 'Se puede recuperar hasta el lunes 14 de diciembre.' : i === 5 ? 'Se busca desde el miércoles 16 a las 10:30 a. m. hasta el jueves 17 a las 10:30 a. m.' : 'Solo ese día.' })),
       personas: nom.map((n, i) => ({ id: 'p' + i, nombre: (i % 5 === 4 ? 'C. ' : i % 2 ? 'Mtro. ' : 'Mtra. ') + n, cct: cct0[i % 4], escuela: esc0[i % 4], funcion: i % 5 === 4 ? 'Intendente' : 'Docente', apoyo: i % 5 === 4, extras: i === 2 ? 1 : 0, docs: (i * 37) % 120, diasUso: (i * 7) % 30 })), boletos: [] };
     DM.bienvenida = {}; DM.personas.forEach((p, i) => { if (i % 3) DM.bienvenida[p.id] = '2026-12-0' + (7 + i % 2) + 'T1' + (i % 9) + ':2' + (i % 6) + ':00'; });
     let f = 1; DM.personas.forEach((p, i) => ['2026-12-10', '2026-12-11', '2026-12-14'].slice(0, i % 4).forEach(dd => DM.boletos.push({ folio: 'ZE050-R-' + ('000' + f).slice(-4), num: n3((f++ * 97) % 650 + 1), persona: p.id, nombre: p.nombre, escuela: p.escuela, cct: p.cct, dia: dd, tipo: 'app', estado: '', creado: dd + 'T08:00:00', por: '' }))); }
@@ -194,7 +199,7 @@ function resumen() { const ps = D.personas, vb = vivos(), con = ps.filter(p => d
   return `<div class="kpis"><div class="kpi"><b>${ps.length}</b><span>personas participan (sin el Supervisor)</span></div><div class="kpi"><b>${con}</b><span>ya tienen al menos un número</span></div>
     <div class="kpi"><b>${vb.length}</b><span>números generados de ${D.tope}</span></div><div class="kpi"><b>${ex}</b><span>boletos adicionales escogidos</span></div></div>
    <div class="card"><h3>Por día</h3><div class="barras mt">${porDia.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(2, v / mx * 60)}%"></i><b>${v}</b></div>`).join('')}</div>
-    <p class="small muted">Días de juego: jue 10, vie 11, lun 14, mar 15, mié 16 y jue 17 de diciembre. El de jueves y viernes se puede recuperar hasta el lunes; de lunes a jueves, solo ese día. La Supervisión registra hasta el ${fL(D.cierre)} a quien tenga problemas para entrar.</p></div>
+    <p class="small muted">Días de juego: jue 10, vie 11, lun 14, mar 15, mié 16 y jue 17 de diciembre. El de jueves y viernes se puede recuperar hasta el lunes; lunes, martes y miércoles, solo ese día; el del día 6 se busca del miércoles 16 a las 10:30 a. m. al jueves 17 a las 10:30 a. m. La Supervisión registra hasta el ${esc(cierreTxt())} a quien tenga problemas para entrar. Entrega: ${esc(entregaTxt())}.</p></div>
    <div class="card"><h3>Por escuela</h3><table class="mt"><thead><tr><th>Escuela</th><th class="n">Personal</th><th class="n">Con número</th><th class="n">Números</th></tr></thead><tbody>
     ${Object.entries(porEsc).map(([e, x]) => `<tr><td>${esc(e)}</td><td class="n">${x.n}</td><td class="n">${x.con}</td><td class="n">${x.b}</td></tr>`).join('')}</tbody></table></div>
    <div class="card"><h3>Ajustes</h3><div class="fila mt"><span>Tablero:</span><select id="tope"><option value="650" ${D.tope === 650 ? 'selected' : ''}>001 a 650</option><option value="700" ${D.tope === 700 ? 'selected' : ''}>001 a 700 (con adicionales)</option><option value="800" ${D.tope === 800 ? 'selected' : ''}>001 a 800</option></select></div>
@@ -229,8 +234,8 @@ ENL.personal = () => { const b = $('#bus'); b.oninput = () => { Q = b.value; con
      <label>¿Cuántos boletos adicionales le da?<input id="nx" type="number" min="0" max="10" value="${p.extras || 0}"></label><div class="fila" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="no">Cancelar</button><button class="btn p" id="si">Guardar</button></div>`, v => {
       v.querySelector('#no').onclick = cerrar; v.querySelector('#si').onclick = async () => { try { D = await api('obsExtras', { persona: p.id, n: +v.querySelector('#nx').value }); cerrar(); toast('Guardado.'); pintar(); } catch (e) { toast(esc(e.message), 4500); } }; }); }); };
 function registrar(p) { const ya = deP(p.id).map(b => b.dia), hoy = D.hoy, ex = (p.extras || 0) - deP(p.id).filter(b => b.dia === 'extra').length;
-  const ops = D.dias.filter(x => x.d <= hoy && !ya.includes(x.d)).map(x => `<option value="${x.d}">Día ${D.dias.indexOf(x) + 1} · ${fC(x.d)}</option>`).join('') + (ex > 0 ? '<option value="extra">Boleto adicional</option>' : '');
-  if (!ops) return toast('Esta persona ya tiene los números de los días que van' + (hoy > D.cierre ? ' (el registro ya cerró)' : '') + '.', 4000);
+  const ops = D.dias.filter(x => (x.ini ? x.ini <= (D.ahora || hoy + 'T23:59:59') : x.d <= hoy) && !ya.includes(x.d)).map(x => `<option value="${x.d}">Día ${D.dias.indexOf(x) + 1} · ${fC(x.d)}</option>`).join('') + (ex > 0 ? '<option value="extra">Boleto adicional</option>' : '');
+  if (!ops) return toast('Esta persona ya tiene los números de los días que van' + (D.cerrado ? ' (el registro ya cerró)' : '') + '.', 4000);
   const oc = new Set(vivos().map(b => +b.num)); let sug = 1; while (oc.has(sug) && sug < D.tope) sug++;
   dlg(`<h3>Registrar número</h3><p>${esc(p.nombre)} · ${esc(p.escuela)}</p><p class="small muted">Para quien no usa la app o tuvo problemas para entrar. Pregúntele qué número quiere.</p>
    <label>Día<select id="rd">${ops}</select></label><label>Número (001 a ${n3(D.tope)})<input id="rn" type="number" min="1" max="${D.tope}" value="${sug}"></label><p class="small" id="rl"></p>
@@ -256,16 +261,16 @@ const PISTAS = {
   mjCalendario: 'Hoy el regalito está marcando fechas 📅. Búsquelo donde se ven los días sin clases y el Consejo Técnico.',
   estudio: 'Hoy el regalito se puso a estudiar ✏️. Búsquelo donde se prepara para USICAMM.',
   herramientasT: 'Hoy el regalito anda con Tlami ✨. Búsquelo entre las herramientas de lecturas, retos y portafolio.',
-  ajustes: '¡Último día! El regalito se fue a cuidar sus datos 🔒. Búsquelo donde se hace la copia de seguridad.' };
-function pistaTxt(x, i) { const rec = x.hasta !== x.d ? `\nSi hoy no puede, este regalito se puede recuperar hasta el ${fL(x.hasta)}.` : '\nEste regalito solo está disponible hoy.';
-  return `🎁 *Obsequio Navideño 2026 · Día ${i + 1} de 6*\n\n${PISTAS[x.v] || ''}\n\nSi usa Tlamatini Aula, encuentre el regalito y escoja su número de la suerte en el tablero.${rec}\n\nQuien no use la app o tenga problemas para entrar puede avisar a su dirección o a la Supervisión, y se le registra su número (hasta el jueves 17).\n\nBoleto gratuito, sin venta. Entrega: viernes 18 de diciembre en la Supervisión.`; }
+  ajustes: '¡Último regalito! Se fue a cuidar sus datos 🔒. Búsquelo donde se hace la copia de seguridad.' };
+function pistaTxt(x, i) { const rec = x.ini && x.ini.slice(11, 16) !== '00:00' ? `\nEste regalito se puede buscar desde el ${fL(x.ini.slice(0, 10))} a las ${hh(x.ini)} hasta el ${finTxt(x).replace(/\.$/, '')}.` : x.hasta !== x.d ? `\nSi hoy no puede, este regalito se puede recuperar hasta el ${fL(x.hasta)}.` : '\nEste regalito solo está disponible hoy.';
+  return `🎁 *Obsequio Navideño 2026 · Día ${i + 1} de 6*\n\n${PISTAS[x.v] || ''}\n\nSi usa Tlamatini Aula, encuentre el regalito y escoja su número de la suerte en el tablero.${rec}\n\nQuien no use la app o tenga problemas para entrar puede avisar a su dirección o a la Supervisión, y se le registra su número (hasta el ${cierreTxt()}).\n\nBoleto gratuito, sin venta. Entrega: ${entregaTxt()} en la Supervisión.`; }
 function pistas() { const tot = D.personas.length, ya = D.pistas || 0;
   return `<div class="card"><h3>Invitación y pistas por correo</h3><p>Cada persona recibe <b>un solo correo con la invitación y las pistas de los 6 días</b>, para que ya esté esperando su día. Mándelo antes del jueves 10.</p>
    <p><b>${ya}</b> de ${tot} personas ya lo recibieron.</p>
    <div class="fila"><button class="btn p" id="envPis">${ya ? 'Enviar a quienes aún no lo reciben' : 'Enviar la invitación con las pistas a todo el personal'}</button></div>
    <p class="small muted">Si la cuota de correos del día no alcanza, se manda a una parte; vuelva a pulsar el botón al día siguiente para los que faltan.</p></div>
   <div class="card"><h3>Respaldo para WhatsApp</h3><p class="small muted" style="margin-top:0">Por si alguien no recibió el correo. <b>Solo la Supervisión ve dónde está escondido cada día.</b></p>
-  ${D.dias.map((x, i) => `<div class="mt"><div class="fila"><b>Día ${i + 1} · ${esc(fL(x.d))}</b><span class="tag">${esc(x.n)}</span>${x.d === D.hoy ? '<span class="tag ok">hoy</span>' : ''}<button class="btn s" data-cp="${i}">Copiar</button></div><div class="pista">${esc(pistaTxt(x, i))}</div></div>`).join('')}</div>`; }
+  ${D.dias.map((x, i) => `<div class="mt"><div class="fila"><b>Día ${i + 1} · ${esc(x.ini && x.ini.slice(11, 16) !== '00:00' ? 'mandar el ' + fL(x.ini.slice(0, 10)) + ' a las ' + hh(x.ini) : fL(x.d))}</b><span class="tag">${esc(x.n)}</span>${x.d === D.hoy ? '<span class="tag ok">hoy</span>' : ''}<button class="btn s" data-cp="${i}">Copiar</button></div><div class="pista">${esc(pistaTxt(x, i))}</div></div>`).join('')}</div>`; }
 ENL.pistas = () => { $('#envPis').onclick = () => dlg(`<h3>¿Enviar la invitación?</h3><p>Se manda un correo con la invitación y las 6 pistas a cada persona que aún no lo recibe, a su correo registrado en Tequio.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">Cancelar</button><button class="btn p" id="si">Enviar</button></div>`, v => {
     v.querySelector('#no').onclick = cerrar; v.querySelector('#si').onclick = async () => { v.querySelector('#si').disabled = true; v.querySelector('#si').textContent = 'Enviando… (puede tardar un par de minutos)';
       try { const r = await api('obsEnviarPistas'); D = await api('obsDatos');
@@ -274,19 +279,51 @@ ENL.pistas = () => { $('#envPis').onclick = () => dlg(`<h3>¿Enviar la invitaci�
   $$('[data-cp]').forEach(b => b.onclick = async () => { const t = pistaTxt(D.dias[+b.dataset.cp], +b.dataset.cp);
   try { await navigator.clipboard.writeText(t); toast('Pista copiada. Péguela en WhatsApp.'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); } }); };
 
-function imprimir() { const n = vivos().length;
-  return `<div class="card"><h3>Hoja de números para la tómbola</h3><p>Se imprimen <b>solo los ${n} números generados</b>, 20 por hoja carta (${Math.ceil(n / 20)} ${Math.ceil(n / 20) === 1 ? 'hoja' : 'hojas'}). Cada ficha lleva el número, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
-   <div class="fila"><button class="btn p" id="impT" ${n ? '' : 'disabled'}>Imprimir fichas de la tómbola</button><button class="btn" id="impL">Imprimir listado por escuela</button></div>
-   <p class="small muted">Imprima el viernes 18 por la mañana, ya cerrado el registro (jueves 17), para que salgan todos los números. El listado por escuela sirve para que los directores, como testigos, revisen los números de su personal.</p></div>`; }
+/* ---------- Tómbola: se imprime por grupos (cada día de juego, adicionales) conforme van cerrando.
+   Lo ya impreso se anota en este equipo (y en el informe se ve cuándo), para que el jueves solo falten los del último día. ---------- */
+const IMP_K = 'obs-impresos';
+const impresos = () => { try { return JSON.parse(localStorage.getItem(IMP_K) || '{}'); } catch (e) { return {}; } };
+const ahoraD = () => D.ahora || (D.hoy + 'T00:00:00');
+function grupos() { const vb = vivos(), a = ahoraD(), G = D.dias.map((x, i) => ({ k: x.d, t: `Día ${i + 1} · ${fC(x.d)}`, n: x.n, cierra: x.fin || (x.hasta + 'T23:59:59'), cierraTxt: x.fin ? finTxt(x) : fL(x.hasta), L: vb.filter(b => b.dia === x.d) }));
+  G.push({ k: 'extra', t: 'Boletos adicionales', n: 'Premios y bonos', cierra: D.cierreH || '2026-12-17T10:30:00', cierraTxt: cierreTxt(), L: vb.filter(b => b.dia === 'extra') });
+  const au = vb.filter(b => b.dia === 'auto'); if (au.length) G.push({ k: 'auto', t: 'Asignados automáticamente', n: '', cierra: D.cierreH, cierraTxt: cierreTxt(), L: au });
+  G.forEach(g => { g.listo = a >= g.cierra; const I = impresos(); g.imp = g.L.filter(b => I[b.folio]).length; g.falta = g.L.length - g.imp; }); return G; }
+const diaLbl = b => b.dia === 'extra' ? 'Adicional' : b.dia === 'auto' ? 'Automático' : 'Día ' + (D.dias.findIndex(x => x.d === b.dia) + 1);
+function imprimir() { const vb = vivos(), G = grupos(), I = impresos(), faltan = vb.filter(b => !I[b.folio]).length, anuladosImp = D.boletos.filter(b => b.estado === 'anulado' && I[b.folio]);
+  return `<div class="card"><h3>Fichas para la tómbola</h3>
+   <p>Cada ficha lleva el número, el día, un QR que muestra el nombre del participante al escanearlo con cualquier celular, y el folio. 20 por hoja carta. Recórtelas por la línea punteada, dóblelas y échelas a la tómbola.</p>
+   <p><b>Se pueden ir imprimiendo por día</b>, conforme cada uno cierra, para que el jueves solo falten los del último día y los adicionales. El registro cierra el <b>${esc(cierreTxt())}</b> y la entrega es el <b>${esc(entregaTxt())}</b>.</p>
+   ${anuladosImp.length ? `<div class="aviso" style="background:#FBE7E5;border-color:#E0A39C"><b>Ojo:</b> ya había impreso ${anuladosImp.length === 1 ? 'esta ficha, que después se anuló' : 'estas fichas, que después se anularon'}. Sáquela${anuladosImp.length === 1 ? '' : 's'} de la tómbola: ${anuladosImp.map(b => `<b>${esc(b.num)}</b> (${esc(b.folio)})`).join(', ')}.</div>` : ''}
+   <table class="mt"><thead><tr><th></th><th>Grupo</th><th class="n">Números</th><th class="n">Ya impresos</th><th>Estado</th></tr></thead><tbody>
+   ${G.map(g => `<tr><td><input type="checkbox" data-g="${g.k}" ${g.L.length && g.falta && g.listo ? 'checked' : ''} ${g.L.length ? '' : 'disabled'}></td><td><b>${esc(g.t)}</b>${g.n ? `<br><small class="muted">${esc(g.n)}</small>` : ''}</td><td class="n">${g.L.length}</td>
+     <td class="n">${g.L.length ? (g.falta ? `${g.imp} <small class="muted">(faltan ${g.falta})</small>` : '<span class="tag ok">todos ✓</span>') : '—'}</td>
+     <td class="small">${g.listo ? '<span class="tag ok">cerrado</span> ya no cambia' : `<span class="tag am">abierto</span> hasta el ${esc(g.cierraTxt)}`}</td></tr>`).join('')}</tbody></table>
+   <div class="fila mt"><label class="small"><input type="checkbox" id="impSoloF" checked> Solo los que aún no imprimo</label></div>
+   <div class="fila mt"><button class="btn p" id="impSel">Imprimir los grupos marcados</button><button class="btn" id="impFal" ${faltan ? '' : 'disabled'}>Imprimir todo lo que falta (${faltan})</button><button class="btn" id="impTodo" ${vb.length ? '' : 'disabled'}>Imprimir todos (${vb.length})</button></div>
+   <p class="small muted mt">Si un grupo sigue <b>abierto</b>, todavía pueden llegar números: imprímalo cuando cierre (o imprima lo que hay y después «solo los que aún no imprimo»). Lo impreso se anota en este equipo; imprima siempre desde la misma computadora.</p>
+   <div class="fila mt"><button class="btn s" id="impL">Imprimir listado por escuela</button>${Object.keys(I).length ? `<button class="btn s" id="impReset">Olvidar lo marcado como impreso</button>` : ''}</div>
+   <p class="small muted">El listado por escuela sirve para que los directores, como testigos, revisen los números de su personal. Imprímalo al cerrar el registro.</p></div>`; }
 const qrImg = t => { const d = document.createElement('div'); new QRCode(d, { text: t, width: 220, height: 220, colorDark: '#13244A', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); const c = d.querySelector('canvas'); return c ? c.toDataURL('image/png') : ''; };
-ENL.imprimir = () => {
-  $('#impT').onclick = async () => { const L = vivos().slice().sort((a, b) => a.num.localeCompare(b.num)), H = [];
-    for (let i = 0; i < L.length; i += 20) H.push(`<div class="hoja">${L.slice(i, i + 20).map(b => `<div class="ficha"><div class="t">Obsequio Navideño 2026 · Zona 050</div><div class="nu">${esc(b.num)}</div><img src="${qrImg(qrTxt(b))}" alt=""><div class="fo">${esc(b.folio)}</div></div>`).join('')}</div>`);
-    $('#imprimir').innerHTML = H.join(''); pintar(); setTimeout(() => window.print(), 300); };
+function fichas(L, titulo) { if (!L.length) return toast('No hay números por imprimir en lo que eligió.', 3500);
+  L = L.slice().sort((a, b) => a.dia.localeCompare(b.dia) || a.num.localeCompare(b.num)); const H = [];
+  for (let i = 0; i < L.length; i += 20) H.push(`<div class="hoja">${L.slice(i, i + 20).map(b => `<div class="ficha"><div class="t">Obsequio Navideño 2026 · Zona 050</div><div class="nu">${esc(b.num)}</div><img src="${qrImg(qrTxt(b))}" alt=""><div class="fo">${esc(b.folio)} · ${esc(diaLbl(b))}</div></div>`).join('')}</div>`);
+  $('#imprimir').innerHTML = H.join('');
+  setTimeout(() => { window.print();
+    dlg(`<h3>¿Salieron bien las fichas?</h3><p>${L.length} ficha${L.length === 1 ? '' : 's'} (${esc(titulo)}). Si ya las tiene impresas, márquelas para que no se repitan la próxima vez.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">No, no se imprimieron</button><button class="btn p" id="si">Sí, marcarlas como impresas</button></div>`, v => {
+      v.querySelector('#no').onclick = cerrar;
+      v.querySelector('#si').onclick = () => { const I = impresos(), f = new Date().toISOString(); L.forEach(b => { I[b.folio] = f; }); localStorage.setItem(IMP_K, JSON.stringify(I)); cerrar(); pintar(); toast('Marcadas como impresas.'); }; }); }, 300); }
+ENL.imprimir = () => { const G = grupos(), solo = () => $('#impSoloF').checked, I = () => impresos();
+  $('#impSel').onclick = () => { const ks = $$('[data-g]:checked').map(c => c.dataset.g); if (!ks.length) return toast('Marque al menos un grupo.');
+    const L = G.filter(g => ks.includes(g.k)).flatMap(g => g.L).filter(b => !solo() || !I()[b.folio]);
+    fichas(L, G.filter(g => ks.includes(g.k)).map(g => g.t).join(', ')); };
+  $('#impFal').onclick = () => fichas(vivos().filter(b => !I()[b.folio]), 'lo que faltaba');
+  $('#impTodo').onclick = () => fichas(vivos(), 'todos los números');
+  $('#impReset') && ($('#impReset').onclick = () => dlg(`<h3>¿Olvidar lo impreso?</h3><p>Se borra en este equipo la marca de las fichas ya impresas. Las hojas que ya imprimió no cambian.</p><div class="fila" style="justify-content:flex-end"><button class="btn" id="no">Cancelar</button><button class="btn r" id="si">Olvidar</button></div>`, v => {
+    v.querySelector('#no').onclick = cerrar; v.querySelector('#si').onclick = () => { localStorage.removeItem(IMP_K); cerrar(); pintar(); }; }));
   $('#impL').onclick = () => { const G = {}; D.personas.forEach(p => (G[p.escuela] = G[p.escuela] || []).push(p));
     $('#imprimir').innerHTML = Object.entries(G).map(([e, L]) => `<div class="lista-esc"><div class="enc-imp"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Supervisión Escolar Zona 050</b><br>Obsequio Navideño 2026 · ${esc(D.premio)}</div></div><h2>${esc(e)}</h2>
       <table><thead><tr><th>#</th><th>Nombre</th><th>Números</th><th>Folios</th></tr></thead><tbody>${L.map((p, i) => { const bs = deP(p.id); return `<tr><td>${i + 1}</td><td>${esc(p.nombre)}</td><td>${bs.map(b => esc(b.num)).join(', ') || '—'}</td><td style="font-size:9pt">${bs.map(b => esc(b.folio)).join(', ')}</td></tr>`; }).join('')}</tbody></table>
-      <p style="margin-top:8mm">Entrega: ${esc(fL(D.entrega))}, en la Supervisión Escolar, con los directores como testigos.</p></div>`).join(''); setTimeout(() => window.print(), 300); }; };
+      <p style="margin-top:8mm">Entrega: ${esc(entregaTxt())}, en la Supervisión Escolar, con los directores como testigos.</p></div>`).join(''); setTimeout(() => window.print(), 300); }; };
 
 /* Comunicado a directores + anexo con el personal de cada escuela para validar (sale de Tequio, siempre al día) */
 function comunicado() { const G = {};
@@ -295,13 +332,13 @@ function comunicado() { const G = {};
   const sinT = n => n.replace(/^(Mtr[oa]|C)\.\s*/, ''); Object.values(G).forEach(g => g.L.sort((a, b) => sinT(a.nombre).localeCompare(sinT(b.nombre), 'es')));
   const orden = Object.values(G).sort((a, b) => (/Supervisi/.test(a.e) ? 1 : 0) - (/Supervisi/.test(b.e) ? 1 : 0) || a.e.localeCompare(b.e, 'es'));
   const hoy = new Date(), MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const dias = [['Día 1','Jueves 10 de diciembre','Lunes 14 de diciembre'],['Día 2','Viernes 11 de diciembre','Lunes 14 de diciembre'],['Día 3','Lunes 14 de diciembre','Ese mismo día'],['Día 4','Martes 15 de diciembre','Ese mismo día'],['Día 5','Miércoles 16 de diciembre','Ese mismo día'],['Día 6','Jueves 17 de diciembre','Ese mismo día']];
+  const dias = [['Día 1','Jueves 10 de diciembre','Lunes 14 de diciembre'],['Día 2','Viernes 11 de diciembre','Lunes 14 de diciembre'],['Día 3','Lunes 14 de diciembre','Ese mismo día'],['Día 4','Martes 15 de diciembre','Ese mismo día'],['Día 5','Miércoles 16 de diciembre','Ese mismo día'],['Día 6','Del miércoles 16 (10:30 a. m.)','Jueves 17, 10:30 a. m.']];
   $('#imprimir').innerHTML = `<div class="com">
   <div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Supervisión Escolar Zona 050</b><small>Primaria Federalizada · CCT 02FIZ0094X · Camalú, San Quintín, B.C. · «Responsabilidad y superación»</small></div></div>
   <p class="fe">Camalú, San Quintín, B.C., a ${hoy.getDate()} de ${MESL[hoy.getMonth()]} de ${hoy.getFullYear()}</p>
   <p><b>Para:</b> directores y encargados de despacho de las 14 escuelas de la Zona Escolar 050</p><p><b>Asunto:</b> Obsequio Navideño 2026 para el personal de la zona</p>
   <h1>Obsequio Navideño 2026</h1>
-  <p>La Supervisión Escolar de la Zona 050 obsequiará una pantalla de 40 pulgadas a una persona del personal de la zona. La entrega será el <b>viernes 18 de diciembre de 2026</b> en la Supervisión. Recibirá el obsequio quien tenga el número afortunado, que se sacará de una tómbola con los directores como testigos.</p>
+  <p>La Supervisión Escolar de la Zona 050 obsequiará una pantalla de 40 pulgadas a una persona del personal de la zona. La entrega será el <b>jueves 17 de diciembre de 2026 a las 12:15 p. m.</b> en la Supervisión. Recibirá el obsequio quien tenga el número afortunado, que se sacará de una tómbola con los directores como testigos.</p>
   <h2>El obsequio</h2>
   <div class="pr"><img src="../tlamatini-aula/img/obsequio-arbol.jpg" alt=""><div><p>El obsequio es una <b>pantalla Insignia de 40" Full HD Smart Fire TV</b> (modelo NS-40F401NA26), nueva y en su caja. Es un reconocimiento de la Supervisión al trabajo de todo el personal durante este año.</p><p>Participar es <b>gratuito</b>: no hay venta de boletos ni cooperación de ningún tipo.</p></div></div>
   <h2>Quiénes participan y cómo se obtienen los números</h2>
@@ -311,17 +348,17 @@ function comunicado() { const G = {};
   <ol><li>Cada día de juego se esconde un regalito en un apartado distinto de la app. Las pistas de los 6 días llegan juntas por correo, antes del jueves 10.</li>
    <li>Quien lo encuentra escoge su número de la suerte en un tablero del 001 al ${n3(D.tope)}. En el tablero solo se ve qué números están ocupados, no de quién son.</li>
    <li>El número queda en «Mis boletos», con su folio y un código QR. Se puede guardar como imagen o compartir.</li></ol>
-  <p class="nota">Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17 de diciembre</b>. La Supervisión le registra el número que elija.</p>
+  <p class="nota">Quien no use la app o tenga problemas para entrar puede informarlo a su dirección o a la Supervisión, <b>hasta el jueves 17 de diciembre a las 10:30 a. m.</b> La Supervisión le registra el número que elija.</p>
   <p>La Supervisión también podrá dar boletos adicionales a quienes más aprovechen Tlamatini Aula. La cantidad y el criterio se informarán más adelante.</p>
-  <h2>Entrega: viernes 18 de diciembre</h2>
-  <p>La entrega será el <b>viernes 18 de diciembre de 2026 en la Supervisión Escolar</b>, en Camalú, con los directores como testigos. La hora se confirmará por WhatsApp.</p>
-  <ol><li>Ese día por la mañana, ya cerrado el registro, se imprimen solo los números que se obtuvieron.</li><li>Cada número va en una ficha con su folio y un código QR. Al escanearlo con cualquier celular aparece el nombre de quien lo tiene.</li>
+  <h2>Entrega: jueves 17 de diciembre, 12:15 p. m.</h2>
+  <p>La entrega será el <b>jueves 17 de diciembre de 2026 a las 12:15 p. m. en la Supervisión Escolar</b>, en Camalú, con los directores como testigos. El registro de números cierra ese día a las 10:30 a. m.</p>
+  <ol><li>Se imprimen solo los números que se obtuvieron: los de los días anteriores se van imprimiendo conforme cierra cada día, y los del último día al cerrar el registro.</li><li>Cada número va en una ficha con su folio y un código QR. Al escanearlo con cualquier celular aparece el nombre de quien lo tiene.</li>
    <li>Las fichas se doblan y se depositan en una tómbola frente a los directores.</li><li>Se saca una ficha y se escanea su QR frente a todos. Se confirma con el listado de números por escuela, que los directores reciben impreso.</li></ol>
   <h2>Lo que se pide a cada dirección</h2>
   <ol><li><b>Validar a su personal.</b> Revise en el anexo la lista de su escuela y avise a la Supervisión, <b>antes del jueves 10 de diciembre</b>, si falta alguien, si alguien ya no labora ahí o si un nombre está mal escrito.</li>
    <li><b>Recordar a su personal</b> que las pistas llegan por correo, y avisar a la Supervisión si alguien no lo recibió.</li>
-   <li><b>Apoyar a quien no use la app.</b> Informe a la Supervisión su nombre y el número que elija, a más tardar el jueves 17.</li>
-   <li><b>Asistir como testigo</b> a la entrega del viernes 18 en la Supervisión.</li></ol>
+   <li><b>Apoyar a quien no use la app.</b> Informe a la Supervisión su nombre y el número que elija, a más tardar el jueves 17 a las 10:30 a. m.</li>
+   <li><b>Asistir como testigo</b> a la entrega del jueves 17 a las 12:15 p. m. en la Supervisión.</li></ol>
   <p>Solo se registra el nombre, la escuela y el número de cada participante.</p>
   <div class="fi"><p>Atentamente</p><p><i>«Responsabilidad y superación»</i></p><div class="l"></div><p><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>
   <div class="anexo"><div class="enc"><img src="../formatos-ppie/img/zona050.png" alt=""><div><b>Anexo · Personal participante por escuela (${D.personas.length} personas)</b><small>Obsequio Navideño 2026 · Para validar por cada dirección: marque ✓ si es correcto, o anote la corrección. Quien tiene doble plaza aparece en sus dos centros de trabajo, pero participa una sola vez.</small></div></div>

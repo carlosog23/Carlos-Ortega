@@ -1,8 +1,9 @@
 /* Tlamatini Aula · Obsequio Navideño 2026 (Zona 050)
-   Del jueves 10 al jueves 17 de diciembre, cada día de juego se esconde un regalito en un apartado distinto de la app (la pista
+   Del jueves 10 al jueves 17 de diciembre (10:30 a. m.), cada día de juego se esconde un regalito en un apartado distinto de la app (la pista
    llega por WhatsApp). Quien lo encuentra escoge su número en el tablero (001 a 650); en el tablero solo se ve «ocupado».
    «Mis boletos» muestra cada número con su talón, QR y folio. El servidor de la zona (Tequio) lleva el registro: solo nombre,
-   escuela y número. La pantalla se entrega el viernes 18 a quien tenga el número afortunado. Boleto gratuito, sin venta.
+   escuela y número. La pantalla se entrega el jueves 17 a las 12:15 a quien tenga el número afortunado.
+   El regalito del día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30 (el jueves es la posada con los niños). Boleto gratuito, sin venta.
    Solo con el enlace personal de la zona. */
 const OBS_DESDE = "2026-12-07", OBS_HASTA = "2026-12-19", OBS_DIAS = ["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
 const OBS_PREMIO = "Pantalla Insignia de 40\" Full HD Smart Fire TV";
@@ -12,6 +13,13 @@ let OBS = LS(OBS_CLAVE), OBS_CARGA = 0, OBS_ERR = "";
 const obsAplica = () => !APP_PRE && !APP_ESP && ACCESO_OK && (DEMO || !!LS("tlp-token")) && hoy() >= OBS_DESDE && hoy() <= OBS_HASTA;
 const obsN = n => ("000" + n).slice(-3);
 const obsDiaN = d => OBS_DIAS.indexOf(d) + 1;
+/* Horarios: el servidor manda ini/fin (AAAA-MM-DDTHH:MM:SS). Si la hora no es medianoche, se dice la hora. */
+const obsHH = t => { const [h, m] = String(t || "").slice(11, 16).split(":").map(Number); return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " a. m." : " p. m."); };
+const obsConHora = t => t && t.slice(11, 16) !== "00:00";
+const obsAbreTxt = r => r.ini && obsConHora(r.ini) ? `${fLarga(r.ini.slice(0, 10))} a las ${obsHH(r.ini)}` : fLarga(r.dia);
+const obsCierraTxt = r => r.fin && obsConHora(r.fin) ? `${fLarga(r.fin.slice(0, 10))} a las ${obsHH(r.fin)}` : fLarga(r.hasta);
+const obsEntregaTxt = () => (OBS && OBS.entregaTxt) || "jueves 17 de diciembre a las 12:15 p. m.";
+const obsCierreTxt = () => (OBS && OBS.cierreTxt) || "jueves 17 de diciembre a las 10:30 a. m.";
 const obsLlevo = () => ((OBS && OBS.mios) || []).filter(b => OBS_DIAS.includes(b.dia)).length;
 
 /* ---------- servidor (en la demostración todo se queda en el equipo) ---------- */
@@ -28,8 +36,11 @@ async function obsPost(accion, d) {
     E.ocupados.push(n); E.mios.push(b); if (d.extra) E.extras--; if (premio) { E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b, premio: true }); } E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return Object.assign({}, E, { nuevo: b }); }
   E.abiertos = abiertos(); E.regalos = obsRegalosDemo(E); return E; }
 const OBS_VDEMO = ["dinamicas", "libros", "mjCalendario", "estudio", "herramientasT", "ajustes"], OBS_HASTA_D = ["2026-12-14", "2026-12-14", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
-function obsRegalosDemo(E) { const k = hoy(); return OBS_DIAS.map((d, i) => { const b = E.mios.find(m => m.dia === d), h = OBS_HASTA_D[i];
-  return { dia: d, v: OBS_VDEMO[i], hasta: h, estado: b ? "tomado" : k < d ? "pronto" : k <= h ? "abierto" : "cerrado", num: b ? b.num : "" }; }); }
+const OBS_INI_D = ["2026-12-10T00:00:00", "2026-12-11T00:00:00", "2026-12-14T00:00:00", "2026-12-15T00:00:00", "2026-12-16T00:00:00", "2026-12-16T10:30:00"];
+const OBS_FIN_D = ["2026-12-15T00:00:00", "2026-12-15T00:00:00", "2026-12-15T00:00:00", "2026-12-16T00:00:00", "2026-12-17T00:00:00", "2026-12-17T10:30:00"];
+const obsAhoraLocal = () => { const f = new Date(), z = n => String(n).padStart(2, "0"); return f.getFullYear() + "-" + z(f.getMonth() + 1) + "-" + z(f.getDate()) + "T" + z(f.getHours()) + ":" + z(f.getMinutes()) + ":" + z(f.getSeconds()); };
+function obsRegalosDemo(E) { const k = obsAhoraLocal(); return OBS_DIAS.map((d, i) => { const b = E.mios.find(m => m.dia === d), h = OBS_HASTA_D[i], ini = OBS_INI_D[i], fin = OBS_FIN_D[i];
+  return { dia: d, v: OBS_VDEMO[i], hasta: h, ini, fin, estado: b ? "tomado" : k < ini ? "pronto" : k < fin ? "abierto" : "cerrado", num: b ? b.num : "" }; }); }
 async function obsCargar(forzar) {
   if (!obsAplica() || (!forzar && Date.now() - OBS_CARGA < 90000)) return; OBS_CARGA = Date.now();
   try { const antes = JSON.stringify(OBS || {}); OBS = await obsPost("obsMio", {}); OBS_ERR = ""; OBS.f = Date.now(); localStorage.setItem(OBS_CLAVE, JSON.stringify(OBS));
@@ -103,11 +114,11 @@ function obsAnunciar() { if (!OBS || $("#velo")) return; if (obsAnunciarBono()) 
 
 /* ---------- tarjeta en el inicio ---------- */
 function obsTarjeta() { if (!obsAplica() || !OBS || !OBS.perfil) return ""; const k = hoy(), n = obsLlevo(), ab = (OBS.abiertos || []).length, ex = OBS.extras || 0, mios = (OBS.mios || []).length;
-  const fin = k > OBS_DIAS[OBS_DIAS.length - 1]; const sig = OBS_DIAS.find(d => d > k);
+  const fin = OBS.cerrado === true || k > OBS_DIAS[OBS_DIAS.length - 1]; const sigR = (OBS.regalos || []).find(r => r.estado === "pronto"), sig = sigR ? sigR.dia : OBS_DIAS.find(d => d > k);
   const txt = k < OBS_DIAS[0] ? `Los <b>6 regalitos ya están sembrados</b> en distintos apartados de Tlamatini Aula, y cada uno se abre en su fecha, del <b>jueves 10 al jueves 17 de diciembre</b>. Las pistas le llegan por correo: búsquelos desde ya.`
-    : fin ? `Ya se cerró el registro de números. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
-    : ab ? `<b>¡Hoy hay un regalito escondido${ab > 1 ? " (y le quedan días por recuperar)" : ""}!</b> Búsquelo en la app con la pista del día (está en el correo de las pistas) y escoja su número.`
-    : sig ? `Ya tiene su número de hoy. El <b>${fLarga(sig)}</b> habrá otro regalito escondido: la pista está en su correo.` : `Ya juntó sus números de esta semana. La entrega es el <b>viernes 18 de diciembre</b>.`;
+    : fin ? `Ya se cerró el registro de números. La entrega es el <b>${esc(obsEntregaTxt())}</b> en la Supervisión, con los directores como testigos. ¡Mucha suerte!`
+    : ab ? `<b>${ab > 1 ? `¡Ahora hay ${ab} regalitos abiertos!` : "¡Hoy hay un regalito escondido!"}</b> Búsquelo en la app con la pista del día (está en el correo de las pistas) y escoja su número.`
+    : sig ? `Ya tiene su número de hoy. ${sigR && obsConHora(sigR.ini) ? `A partir del <b>${obsAbreTxt(sigR)}</b>` : `El <b>${fLarga(sig)}</b>`} habrá otro regalito escondido: la pista está en su correo.` : `Ya juntó sus números de esta semana. La entrega es el <b>${esc(obsEntregaTxt())}</b>.`;
   return `<section class="card mt obs-card" id="obsCard"><img class="obs-tv" src="${OBS_TV}" alt="">
     <h3>Obsequio Navideño 2026</h3><p class="small muted" style="margin:2px 0 6px">${esc(OBS_PREMIO)}</p><p class="small" style="margin:0">${txt}</p>
     <div class="obs-pr" style="clear:both" aria-label="Lleva ${n} de 6">${OBS_DIAS.map((d, i) => `<i class="${(OBS.mios || []).some(b => b.dia === d) ? "ok" : ""}" title="Día ${i + 1}"></i>`).join("")}</div>
@@ -127,11 +138,11 @@ function obsEsconder() { const a = obsEscondite(S.v); if (!a || $("#obsEsc")) re
   /* Sembrado desde antes: «pronto» lleva candado, «tomado» una palomita, «cerrado» se ve apagado */
   const sello = est === "pronto" ? `<span class="obs-sello">🔒</span>` : est === "tomado" ? `<span class="obs-sello ok">✓</span>` : "";
   d.className = "obs-esc-f"; d.innerHTML = `<button class="obs-esc ${est}" id="obsEsc" aria-label="Regalito del día ${obsDiaN(a.dia)}">${OBS_REGALO}${sello}</button>`; hijos[i].after(d);
-  const dn = obsDiaN(a.dia), cuando = fLarga(a.dia);
+  const dn = obsDiaN(a.dia), cuando = obsAbreTxt(a);
   $("#obsEsc").onclick = () => {
-    if (est === "pronto") return dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🔒</div><h3>¡Aquí está el regalito del día ${dn}!</h3><p>Todavía está cerrado. Se abre el <b>${cuando}</b>${a.hasta !== a.dia ? ` y se puede abrir hasta el ${fLarga(a.hasta)}` : " (solo ese día)"}.</p><p class="small muted">Vuelva ese día a este mismo apartado para escoger su número.</p><div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsOk">Entendido</button></div></div>`, v => v.querySelector("#obsOk").onclick = cerrarDlg);
+    if (est === "pronto") return dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🔒</div><h3>¡Aquí está el regalito del día ${dn}!</h3><p>Todavía está cerrado. Se abre el <b>${cuando}</b>${obsConHora(a.ini) || a.hasta !== a.dia ? ` y se puede abrir hasta el ${obsCierraTxt(a)}` : " (solo ese día)"}.</p><p class="small muted">Vuelva ese día a este mismo apartado para escoger su número.</p><div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsOk">Entendido</button></div></div>`, v => v.querySelector("#obsOk").onclick = cerrarDlg);
     if (est === "tomado") return dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🎟️</div><h3>Ya tiene este regalito</h3><p>Su número del <b>día ${dn}</b> es el <b>${esc(a.num || "")}</b>.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="obsOk">Cerrar</button><button class="btn p" id="obsMis2">Mis boletos</button></div></div>`, v => { v.querySelector("#obsOk").onclick = cerrarDlg; v.querySelector("#obsMis2").onclick = () => { cerrarDlg(); ir("obsBoletos"); }; });
-    if (est === "cerrado") return dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🎁</div><h3>Este regalito ya cerró</h3><p>El del día ${dn} se podía abrir hasta el ${fLarga(a.hasta)}.</p><p class="small muted">Si tuvo problemas para entrar, avise a su dirección o a la Supervisión (hasta el jueves 17).</p><div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsOk">Entendido</button></div></div>`, v => v.querySelector("#obsOk").onclick = cerrarDlg);
+    if (est === "cerrado") return dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🎁</div><h3>Este regalito ya cerró</h3><p>El del día ${dn} se podía abrir hasta el ${obsCierraTxt(a)}.</p><p class="small muted">Si tuvo problemas para entrar, avise a su dirección o a la Supervisión (hasta el ${esc(obsCierreTxt())}).</p><div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsOk">Entendido</button></div></div>`, v => v.querySelector("#obsOk").onclick = cerrarDlg);
     dlg(`<div class="obs-hallado"><div style="font-size:54px;line-height:1">🎁</div><h3>¡Lo encontraste!</h3>
     <p>Este es el regalito del <b>día ${dn} de 6</b> del Obsequio Navideño 2026.</p><p class="small muted">Ahora escoja su número de la suerte en el tablero.</p>
     <div class="fila fin mt" style="justify-content:center"><button class="btn p" id="obsIr">Escoger mi número</button></div></div>`, v => v.querySelector("#obsIr").onclick = () => { cerrarDlg(); ir("obsTablero", { dia: a.dia, ev: a.v }); }); }; }
@@ -174,7 +185,7 @@ function obsBoletoHTML(b, nuevo) { if (b.bien) return `<article class="obs-bol${
 VISTAS.obsBoletos = () => { const B = obsBien(), L = ((OBS && OBS.mios) || []).slice().reverse().concat(B ? [B] : []), n = obsLlevo(), nuevo = L.find(b => b.folio === S.nuevo && !b.bien);
   return barra("Obsequio Navideño 2026", "Mis boletos") + `<main class="wrap">
    ${nuevo ? `<section class="card" style="text-align:center;background:#FBEFD5;border-color:#E8C27A"><div style="font-size:40px;line-height:1">🎉</div><h3 style="margin:4px 0;font-family:Fraunces,Georgia,serif;color:#8E1B1B">¡Lo encontraste!</h3><p class="small" style="margin:0">Su número <b>${esc(nuevo.num)}</b> quedó registrado. Guárdelo o compártalo.</p></section>` : ""}
-   <section class="card"><p style="margin:0"><b>Lleva ${n} de 6</b>${L.filter(b => !b.bien).length > n ? ` y ${L.filter(b => !b.bien).length - n} adicional${L.filter(b => !b.bien).length - n > 1 ? "es" : ""}` : ""}. La entrega es el <b>viernes 18 de diciembre</b> en la Supervisión, con los directores como testigos: se imprimen todos los números y se sacan de una tómbola.</p></section>
+   <section class="card"><p style="margin:0"><b>Lleva ${n} de 6</b>${L.filter(b => !b.bien).length > n ? ` y ${L.filter(b => !b.bien).length - n} adicional${L.filter(b => !b.bien).length - n > 1 ? "es" : ""}` : ""}. La entrega es el <b>${esc(obsEntregaTxt())}</b> en la Supervisión, con los directores como testigos: se imprimen todos los números y se sacan de una tómbola.</p></section>
    ${L.length ? L.map(b => obsBoletoHTML(b, b.folio === S.nuevo)).join("") + (L.every(b => b.bien) ? `<p class="mt muted" style="text-align:center">Todavía no tiene números de la suerte: los 6 regalitos se abren del jueves 10 al jueves 17.</p>` : "") : `<p class="mt muted">Todavía no tiene números. Busque el regalito escondido con la pista del día, que le llegó por correo.</p>`}${pie()}</main>`; };
 ENLAZAR.obsBoletos = () => { const B = obsBien(), L = ((OBS && OBS.mios) || []).concat(B ? [B] : []);
   cargarJS("qrcode.min.js").then(() => $$("[data-qr]").forEach(el => { const b = L.find(x => x.folio === el.dataset.qr); if (!b) return; el.innerHTML = "";
