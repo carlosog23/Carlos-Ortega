@@ -293,3 +293,6 @@ const _obsPintar = pintar;
 pintar = function () { _obsPintar.apply(this, arguments);
   try { if (S.v === "inicio") obsEnlazarInicio(); else if (OBS_VISTAS.includes(S.v)) { obsCargar(); obsEsconder(); } } catch (e) { console.error("Obsequio navideño", e); } };
 setTimeout(() => { obsCargar(true); if (obsAplica()) obsBienAvisar(); }, 1500);
+/* Enlace directo a la maquinita en la demostración: …/tlamatini-aula/#demo&maquinita */
+(function () { let u = location.href; try { u = (performance.getEntriesByType("navigation")[0] || {}).name || u; } catch (e) {}
+  if (DEMO && /[#&]maquinita\b/.test(u)) setTimeout(() => { if (obsAplica()) { OBS_CARGA = 0; obsCargar(true).then(() => ir("obsMaquina", {}, true)); } }, 1200); })();
