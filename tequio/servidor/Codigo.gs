@@ -285,7 +285,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 136;   // v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 137;   // v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -586,6 +586,11 @@ function doPost(e) {
       if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
       try { return json_(Object.assign({ ok: true }, obsEnviarInicio_({ nombre: 'Supervisión (envío desde GitHub)' }))); } finally { lock.releaseLock(); } }
+    // Aviso de cambios del Obsequio (horarios, maquinita y foto de perfil), disparado por GitHub con la clave de los relevos
+    if (q.accion === 'obsCambiosEnviar') { const cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
+      if (!cfg.clave || String(q.clave || '') !== String(cfg.clave)) return json_({ ok: false, error: 'No autorizado.' });
+      const lock = LockService.getScriptLock(); lock.waitLock(30000);
+      try { return json_(Object.assign({ ok: true }, obsEnviarCambios_({ nombre: 'Supervisión (envío desde GitHub)' }))); } finally { lock.releaseLock(); } }
     if (q.accion === 'tlaInsumos') return json_(Object.assign({ ok: true }, tlaInsumos_(q)));
     // Tlami, el guía de Tlamatini: conversa (sin bloqueo, porque Gemini tarda) y guarda solicitudes
     if (q.accion === 'tlami') return json_(Object.assign({ ok: true }, tlami_(q)));
@@ -5754,6 +5759,7 @@ function respaldarAhora() { return respaldoSemanal_(true); }
 function tareaDiaria() {
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { obsPistasPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar invitaciones pendientes: ' + e.message); }
+  try { obsCambiosPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar avisos de cambios pendientes: ' + e.message); }
   try { obsInicioPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar avisos de inicio pendientes: ' + e.message); }
   try { grupoCorreccion_(); } catch (e) {}
   try { solMigrar_(); } catch (e) {}
@@ -8346,6 +8352,55 @@ function obsEnviarInicio_(yo, soloId) { if (hoy_() < OBS_DIAS[0].d || hoy_() > O
   obsPropPon_('obsInicio', ya);
   if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', (yo && yo.nombre || 'Supervisión') + ' envió el aviso de inicio con el enlace personal a ' + env.length + ' persona(s)');
   return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length, total: obsParticipantes_().length }; }
+/* ===== Aviso de cambios (13 dic 2026): nuevos horarios, la maquinita de la suerte y la foto de perfil. Un correo por persona, con su
+   enlace personal a Tlamatini Aula; Mesa Técnica al final; lo que no alcanza la cuota sale en la tarea de las 6:00 (mientras siga abierto). */
+function obsCambiosHtml_(nombre, url) { const BASE = 'https://carlosog23.github.io/Carlos-Ortega/';
+  const h2 = t => '<h2 style="font-family:Georgia,serif;color:#1F3A6B;font-size:21px;margin:24px 0 8px;border-bottom:1px solid #E4D8C3;padding-bottom:4px">' + t + '</h2>';
+  const td = 'border:1px solid #E4D8C3;padding:9px;vertical-align:top', th = td + ';background:#FBEFD5;width:38%';
+  const logo = (src, r) => '<img src="' + BASE + src + '" width="30" height="30" alt="" style="vertical-align:middle;border-radius:' + r + 'px">';
+  const fila = (src, r, txt) => '<tr><td style="padding:5px 12px 5px 0;white-space:nowrap">' + (src ? [1, 2, 3].map(() => logo(src, r)).join(' ') : '<span style="font-size:24px">🎁🎁🎁</span>') + '</td><td>' + txt + '</td></tr>';
+  return '<div style="background:#F7F1E5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1E2A40"><div style="max-width:600px;margin:0 auto;background:#FFFDF8;border-radius:14px;overflow:hidden;border:1px solid #E4D8C3">' +
+    '<table role="presentation" style="width:100%;background:#1F3A6B;border-bottom:5px solid #C0392B"><tr><td style="padding:16px 0 16px 20px;width:70px"><img src="' + BASE + 'formatos-ppie/img/zona050.png" width="62" height="62" alt="Zona 050" style="display:block;background:#fff;border-radius:50%;padding:3px"></td>' +
+    '<td style="padding:16px 20px;color:#FBF6EC"><div style="font-size:13px;opacity:.85">Supervisión Escolar · Zona 050</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:bold">Obsequio Navideño 2026</div></td></tr></table>' +
+    '<div style="padding:22px 24px;font-size:16px;line-height:1.55"><p>' + esc_(nombre) + ':</p>' +
+    '<p style="font-size:20px;color:#8E1B1B;font-family:Georgia,serif;margin:6px 0 10px"><b>Cambios de horario y dos sorpresas</b></p>' +
+    '<p>Para organizarnos mejor, le compartimos algunos ajustes al Obsequio Navideño 2026.</p>' +
+    h2('1. Nuevas fechas y horarios') + '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">' +
+    '<tr><td style="' + th + '"><b style="color:#8E1B1B">Entrega de la pantalla</b></td><td style="' + td + '"><b>Jueves 17 de diciembre, 12:15 p. m.</b>, en la Supervisión Escolar, con los directores como testigos.<br><span style="font-size:13px;color:#6A5C4C">Antes era el viernes 18.</span></td></tr>' +
+    '<tr><td style="' + th + '"><b style="color:#8E1B1B">Cierre del registro</b></td><td style="' + td + '"><b>Jueves 17 de diciembre, 10:30 a. m.</b> Después de esa hora ya no se pueden obtener ni escoger números.</td></tr>' +
+    '<tr><td style="' + th + '"><b style="color:#8E1B1B">Último regalito (día 6)</b></td><td style="' + td + '">Se adelanta: se puede buscar <b>desde el miércoles 16 a las 10:30 a. m. hasta el jueves 17 a las 10:30 a. m.</b> Así no tiene que buscarlo el jueves, día de la posada con sus alumnos. La pista es la misma: <i>búsquelo donde se hace la copia de seguridad</i>.</td></tr></table>' +
+    '<p style="font-size:15px;margin-top:12px">Los demás días no cambian. Los regalitos del <b>jueves 10</b> y del <b>viernes 11</b> todavía se pueden recuperar hasta el <b>lunes 14</b>; los del lunes 14, martes 15 y miércoles 16, solo ese día.</p>' +
+    h2('2. Nueva sorpresa: la maquinita de la suerte 🎰') +
+    '<p style="margin-top:0"><b>Por cada boleto del día que tenga, gana una tirada</b> en la maquinita (hasta 6). En cada tirada puede ganar boletos adicionales, completamente al azar:</p>' +
+    '<table role="presentation" style="border-collapse:collapse;font-size:15px;margin:4px 0 8px">' + fila('tlamatini-aula/img/aula-icono-192.png', 7, '3 logos de Tlamatini Aula: <b>5 boletos</b>') + fila('formatos-ppie/img/tlamatini-icono-192.png', 7, '3 logos de Tlamatini: <b>3 boletos</b>') +
+      fila('tequio/img/tequio-logo-192.png', 15, '3 logos de Tequio: <b>2 boletos</b>') + fila('', 0, '3 regalos: <b>1 boleto</b>') + '</table>' +
+    '<ul style="margin:6px 0;padding-left:20px;font-size:15px"><li style="margin:4px 0">Se pueden ganar <b>hasta 10 boletos adicionales</b>.</li><li style="margin:4px 0">Mientras más boletos del día junte, más veces puede jugar. Los boletos adicionales no dan tiradas.</li>' +
+    '<li style="margin:4px 0">La encuentra en el inicio de Tlamatini Aula, en la tarjeta del Obsequio: botón <b>«🎰 Jugar la maquinita»</b>.</li><li style="margin:4px 0">Los boletos que gane se escogen en el tablero, <b>antes del jueves 17 a las 10:30 a. m.</b></li></ul>' +
+    h2('3. Suba su foto de perfil y gane un boleto 📸') +
+    '<p style="margin-top:0">Ahora puede subir su <b>foto de perfil</b> desde Tlamatini Aula: se la toma en el momento o la escoge de su galería. La foto va a su <b>expediente en la Supervisión Escolar</b>, para que la Supervisión y la Mesa Técnica le identifiquen (por ejemplo, al revisar la Visita a distancia). Solo ellos la ven; no se publica.</p>' +
+    '<p style="background:#FBEFD5;border-radius:8px;padding:10px 12px;font-size:15px">🎁 Si la sube por primera vez <b>antes del jueves 17 a las 10:30 a. m.</b>, gana <b>un boleto adicional</b> para el Obsequio.</p>' +
+    '<p style="font-size:15px">La encuentra en el inicio de Tlamatini Aula (<b>«📸 Subir mi foto»</b>) o en <b>Ajustes › Mi foto de perfil</b>. Es voluntario. Use una foto de frente, con buena luz, como para una credencial.</p>' +
+    '<p style="text-align:center;margin:26px 0"><a href="' + url + '" style="background:#C0392B;color:#fff;text-decoration:none;padding:15px 28px;border-radius:10px;font-weight:bold;font-size:17px;display:inline-block">🎁 Abrir mi Tlamatini Aula</a></p>' +
+    '<p style="background:#FDF1DC;border-radius:8px;padding:10px 12px;font-size:15px">Si no usa Tlamatini Aula o tiene problemas para entrar, puede informarlo a su dirección o a la Supervisión, <b>antes del jueves 17 a las 10:30 a. m.</b>, y se le registra el número que elija.</p>' +
+    '<p style="font-size:13px;color:#6A5C4C"><b>Este enlace es personal.</b> Por favor no lo comparta. Si el botón no funciona, copie esta dirección en su navegador:<br>' + esc_(url) + '</p>' +
+    '<p style="margin-top:22px">Atentamente,<br><i>«Responsabilidad y superación»</i><br><b>Mtro. Carlos Gabriel Ortega Gutiérrez</b><br>Supervisor Escolar · Zona Escolar 050</p></div>' +
+    '<div style="background:#F1E4CC;padding:12px 24px;font-size:12px;color:#5E5142">Boleto gratuito, sin venta.</div></div></div>'; }
+function obsEnviarCambios_(yo) { if (!obsAbierto_()) throw new Error('El registro del Obsequio ya cerró.');
+  const ya = obsProp_('obsCambios', {}), trb = leer_('trb'), P = tlpProps_(), env = [], sin = [], falta = [];
+  mesaAlFinal_(obsParticipantes_()).forEach(p => { if (ya[p.id]) return; const t = trb.find(r => r.id === p.id), c = t ? obsCorreoDe_(t) : '';
+    if (!c) { sin.push(p.nombre + ' (' + p.escuela + ')'); return; }
+    if (Envio.getRemainingDailyQuota() < 2) { falta.push(p.nombre); return; }
+    let x = tlpDe_(p.id); if (!x || x.anulado || !x.tok) { x = tlpNuevo_(p.id, P, 'Obsequio navideño (aviso de cambios)'); P.setProperty('tlpT-' + p.id, JSON.stringify(x)); }
+    const url = AULA_URL_ + '#t=' + x.tok;
+    try { Envio.sendEmail({ to: c, subject: '🎁 Obsequio Navideño 2026 · Cambios de horario y dos sorpresas: la maquinita y su foto de perfil', htmlBody: obsCambiosHtml_(p.nombre, url),
+      body: 'Obsequio Navideño 2026: la entrega es el jueves 17 de diciembre a las 12:15 p. m.; el registro cierra ese día a las 10:30 a. m.; el último regalito se busca desde el miércoles 16 a las 10:30 a. m. Nueva maquinita de la suerte y foto de perfil con boleto adicional, en Tlamatini Aula: ' + url,
+      name: REMITENTE, replyTo: CORREO_SUPERVISION }); ya[p.id] = ahora_(); env.push(p.nombre); }
+    catch (e) { falta.push(p.nombre); } });
+  obsPropPon_('obsCambios', ya);
+  if (env.length) bitacora_('obsequio', '', [], 'Obsequio navideño', (yo && yo.nombre || 'Supervisión') + ' envió el aviso de cambios (horarios, maquinita y foto) a ' + env.length + ' persona(s)');
+  return { enviados: env.length, sinCorreo: sin, pendientes: falta.length, yaTenian: Object.keys(ya).length - env.length, total: obsParticipantes_().length }; }
+function obsCambiosPendientes_() { if (!obsAbierto_()) return; const ya = obsProp_('obsCambios', {}); if (!Object.keys(ya).length) return;
+  if (obsParticipantes_().some(p => !ya[p.id])) obsEnviarCambios_({ nombre: 'Envío automático de las 6:00' }); }
 /* Volver a mandar a UNA persona (por ejemplo, después de corregir su correo en Personal) sus correos de la Visita a distancia
    y el aviso de inicio del Obsequio. Se la busca por la huella (SHA-256) de su correo ya corregido, para no escribir el correo en el repositorio. */
 function reenviarPersona_(h, que) { que = String(que || 'todo'); h = String(h || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) throw new Error('Falta la huella del correo.');

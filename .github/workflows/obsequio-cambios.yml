@@ -1,0 +1,27 @@
+# Obsequio Navideño 2026: pide al servidor de Tequio que mande el aviso de cambios (nuevos horarios, la maquinita
+# de la suerte y la foto de perfil) a todo el personal participante, con su enlace personal a Tlamatini Aula.
+# El servidor no repite a quien ya lo recibió; lo que no alcance la cuota sale solo a las 6:00.
+# Se puede volver a correr a mano (Actions → «Obsequio · aviso de cambios» → Run workflow) para mandar lo pendiente.
+name: Obsequio · aviso de cambios
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/obsequio-cambios.yml']
+  workflow_dispatch:
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar (espera a que el servidor de Tequio tenga la versión 137)
+        env:
+          CLAVE: ${{ secrets.RELEVO_CLAVE }}
+        run: |
+          U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
+          B=$(python3 -c "import json,os;print(json.dumps({'accion':'obsCambiosEnviar','clave':os.environ['CLAVE']}))")
+          for i in $(seq 1 20); do
+            R=$(curl -s -L --max-time 360 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 3000 | tr '\n' ' ')
+            if echo "$R" | grep -q '"ok":true'; then echo "::notice title=Resultado del envío::$R"; exit 0; fi
+            if echo "$R" | grep -q 'No autorizado'; then echo "::error title=No autorizado::$R"; exit 1; fi
+            echo "Intento $i: el servidor aún no tiene la versión nueva ($R). Espero 30 s…"; sleep 30
+          done
+          echo "::error title=No se envió::$R"; exit 1
