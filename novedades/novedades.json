@@ -65,6 +65,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-14",
+      "fecha": "2026-12-14",
+      "titulo": "Solicite sus permisos económicos y facilidades desde Tequio",
+      "texto": "Las ATP y las direcciones ya pueden solicitar a la Supervisión un permiso económico (uno o más días) o una facilidad para salir antes, llegar más tarde o ausentarse unas horas, con el motivo y el horario. Cuando la Supervisión responda le llegará un correo. Un permiso preaprobado aún no surte efecto: queda autorizado hasta que lo entregue en físico en la Supervisión Escolar y se firme de autorizado. Ahí mismo ve cuántos lleva en el año; esa información solo la ven usted y el Supervisor, y se reinicia cada 1 de enero.",
+      "donde": "Personal · Mis permisos y facilidades"
+    },
+    {
       "id": "2026-12-13c",
       "fecha": "2026-12-13",
       "titulo": "Fotos de perfil del personal",

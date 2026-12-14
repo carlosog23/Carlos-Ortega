@@ -182,7 +182,10 @@ const HOJAS = {
         'oportunidad', 'acuerdos', 'seguimiento', 'fotos', 'estado', 'visitoPor', 'visitoNombre', 'visitoCargo', 'creado', 'actualizado', 'activo'],
   // Permisos (días) y facilidades (horas: salir temprano, asunto personal…) que autoriza el Supervisor. La cuenta es por año calendario.
   prm: ['id', 'anio', 'persona', 'nombre', 'tipoPersona', 'cct', 'clase', 'subtipo', 'inicio', 'fin', 'dias', 'horas', 'descuenta', 'motivo',
-        'activo', 'creadoPor', 'creado', 'actualizado', 'actualizadoPor', 'obs', 'expediente'],
+        'activo', 'creadoPor', 'creado', 'actualizado', 'actualizadoPor', 'obs', 'expediente',
+        // v138: solicitudes de las ATP y direcciones. estado: '' (registro directo del Supervisor = autorizado), solicitado,
+        // preaprobado (permiso: falta entregarlo en físico y que se firme de autorizado), autorizado, rechazado o cancelado.
+        'estado', 'solicitante', 'horaIni', 'horaFin', 'respondido', 'recibido'],
   // Recursos financieros · Ingresos propios. tipo: mov (movimiento del libro de bancos o caja, con su póliza), sol (solicitud de recibos),
   // req (requisición de combustible), rep (reporte del ejercicio) o cta (datos de la cuenta del ciclo). Nada se borra: eliminar lo manda a la papelera.
   fin: ['id', 'cct', 'ciclo', 'tipo', 'fecha', 'datos', 'activo', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'actualizadoPor', 'historial'],
@@ -285,7 +288,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 137;   // v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 138;   // v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -701,7 +704,7 @@ function doPost(e) {
 }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['vdEscuela', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['prmSolicitar', 'prmCancelar', 'vdEscuela', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
 const SIN_BLOQUEO = ['fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
@@ -1116,7 +1119,7 @@ const ACCIONES_CPE_ = {
     inf: leer_('inf').map(sinHtml_),
     acl: leer_('acl'),
     pen: leer_('pen').filter(p => visible_(yo, p)),
-    prm: yo.rol === 'admin' ? leer_('prm') : undefined,
+    prm: yo.rol === 'admin' ? leer_('prm') : prmMios_(yo),
     vid: vidLista_(yo),
     vidSala: vidSala_(),
     asi: asiResumen_(yo),
@@ -2446,6 +2449,9 @@ const ACCIONES_CPE_ = {
       inicio: inicio, fin: fin, expediente: expediente, dias: String(dias), horas: String(horas), descuenta: descuenta, motivo: String(d.motivo || '').trim().slice(0, 1500),
       activo: previo ? previo.activo : true, creadoPor: previo ? previo.creadoPor : yo.id, creado: previo ? previo.creado : ahora_(), actualizado: ahora_(), actualizadoPor: yo.nombre,
       obs: previo ? (previo.obs || []) : [] };
+    // v138: al corregir una solicitud se conserva su estado, quién la pidió y su horario
+    if (previo) ['estado', 'solicitante', 'horaIni', 'horaFin', 'respondido', 'recibido'].forEach(k => { o[k] = previo[k] || ''; });
+    if (previo && previo.estado && previo.estado !== 'autorizado') o.expediente = false;
     const ob = String(d.observacion || '').trim().slice(0, 1500);
     if (!previo && ob) o.obs.push({ texto: ob, f: ahora_(), por: yo.nombre });
     guardar_('prm', o);
@@ -2478,6 +2484,98 @@ const ACCIONES_CPE_ = {
     o.activo = !d.anular; o.actualizado = ahora_(); o.actualizadoPor = yo.nombre;
     guardar_('prm', o);
     return { prm: o };
+  },
+
+  /* ---- v138: solicitudes de permisos (económicos) y facilidades de las ATP y las direcciones ---- */
+  prmSolicitar: (yo, d) => {
+    const p = prmYo_(yo);
+    const fecha = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x : '';
+    const clase = d.clase === 'facilidad' ? 'facilidad' : 'permiso';
+    const inicio = fecha(d.inicio); if (!inicio) throw new Error('Escriba la fecha.');
+    if (inicio < sumarDias_(hoy_(), -30)) throw new Error('La fecha es de hace más de un mes. Si ya pasó, coméntelo directamente con la Supervisión.');
+    const fin = clase === 'permiso' ? (fecha(d.fin) || inicio) : inicio;
+    if (fin < inicio) throw new Error('La fecha final no puede ser antes de la inicial.');
+    if (fin.slice(0, 4) !== inicio.slice(0, 4)) throw new Error('Un permiso no puede pasar de un año a otro: la cuenta se reinicia el 1 de enero. Sepárelo en dos solicitudes.');
+    const motivo = String(d.motivo || '').trim().slice(0, 1500);
+    let dias = 0, horas = 0, horaIni = '', horaFin = '';
+    if (clase === 'permiso') {
+      dias = Math.max(0.5, Math.min(30, Math.round((parseFloat(d.dias) || 0) * 2) / 2));
+      if (!(parseFloat(d.dias) > 0)) throw new Error('Indique cuántos días solicita.');
+    } else {
+      horaIni = String(d.horaIni || ''); horaFin = String(d.horaFin || '');
+      const a = prmMin_(horaIni), b = prmMin_(horaFin);
+      if (a === null || b === null) throw new Error('Escriba el horario: de qué hora a qué hora.');
+      if (b <= a) throw new Error('La hora final debe ser después de la inicial.');
+      horas = Math.round((b - a) / 30) / 2;
+      if (!motivo) throw new Error('Escriba el motivo de la facilidad.');
+    }
+    const o = { id: 'prm-' + Utilities.getUuid().slice(0, 8), anio: inicio.slice(0, 4), persona: p.key, nombre: p.nombre, tipoPersona: p.tipo, cct: p.cct,
+      clase: clase, subtipo: clase === 'facilidad' ? String(d.subtipo || 'Facilidad').slice(0, 60) : '', inicio: inicio, fin: fin, expediente: false,
+      dias: String(dias), horas: String(horas), descuenta: clase === 'permiso', motivo: motivo, activo: true, creadoPor: yo.id, creado: ahora_(),
+      actualizado: ahora_(), actualizadoPor: yo.nombre, obs: [], estado: 'solicitado', solicitante: yo.id, horaIni: horaIni, horaFin: horaFin, respondido: '', recibido: '' };
+    guardar_('prm', o);
+    // Aviso a la Supervisión
+    try {
+      const asunto = 'Solicitud de ' + (clase === 'permiso' ? 'permiso económico' : 'facilidad') + ': ' + p.nombre;
+      Envio.sendEmail({ to: CORREO_SUPERVISION, subject: asunto, name: REMITENTE, htmlBody: plantilla_(asunto,
+        '<p><b>' + esc_(p.nombre) + '</b> (' + esc_(p.tipo) + ') solicita:</p><p style="font-size:16px"><b>' + esc_(prmTxt_(o)) + '</b></p>' +
+        (motivo ? '<p><b>Motivo:</b> ' + esc_(motivo) + '</p>' : '') + boton_(PAGINA, 'Responder en Tequio') +
+        '<p style="font-size:13px;color:#6A5C4C">Está en Tequio → Personal → Permisos y facilidades, en «Solicitudes por atender».</p>', true) });
+    } catch (e) {}
+    return { prm: o };
+  },
+  // Quien solicitó puede retirar su solicitud mientras la Supervisión no la responda
+  prmCancelar: (yo, d) => {
+    const o = buscar_('prm', String(d.id || ''));
+    if (!o || o.solicitante !== yo.id) throw new Error('No se encontró la solicitud.');
+    if (o.estado !== 'solicitado') throw new Error('La Supervisión ya respondió esta solicitud; ya no se puede retirar desde aquí.');
+    o.estado = 'cancelado'; o.actualizado = ahora_(); o.actualizadoPor = yo.nombre;
+    guardar_('prm', o);
+    return { prm: Object.assign({}, o, { obs: (o.obs || []).filter(x => x.pub) }) };
+  },
+  /* El Supervisor responde. decision: aprobar (permiso → preaprobado; facilidad → autorizada), recibido (permiso preaprobado
+     que ya se entregó en físico y se firmó de autorizado → autorizado), rechazar (con observación) o reabrir (vuelve a «solicitado»). */
+  prmResponder: (yo, d) => {
+    soloAdmin_(yo);
+    const o = buscar_('prm', String(d.id || ''));
+    if (!o || !o.estado) throw new Error('No se encontró la solicitud.');
+    const dec = String(d.decision || ''), ob = String(d.observacion || '').trim().slice(0, 1500), fac = o.clase === 'facilidad';
+    const nota = t => { if (t) { o.obs = o.obs || []; o.obs.push({ texto: t, f: ahora_(), por: yo.nombre, pub: true }); } };
+    let asunto = '', cuerpo = '';
+    const que = '<p style="font-size:16px"><b>' + esc_(prmTxt_(o)) + '</b></p>', obsH = ob ? '<p><b>Observaciones de la Supervisión:</b><br><span style="white-space:pre-line">' + esc_(ob) + '</span></p>' : '';
+    if (dec === 'aprobar') {
+      if (o.estado !== 'solicitado' && o.estado !== 'rechazado') throw new Error('Esta solicitud ya no está pendiente.');
+      if (!fac && d.dias !== undefined && d.dias !== '') o.dias = String(Math.max(0.5, Math.min(30, Math.round((parseFloat(d.dias) || 0) * 2) / 2)));
+      o.estado = fac ? 'autorizado' : 'preaprobado'; o.respondido = ahora_(); nota(ob);
+      if (fac) { asunto = 'Su facilidad fue autorizada'; cuerpo = '<p>La Supervisión Escolar <b>autorizó</b> su facilidad:</p>' + que + obsH; }
+      else {
+        asunto = 'Su permiso económico fue preaprobado: entréguelo en físico';
+        cuerpo = '<p>La Supervisión Escolar <b>preaprobó</b> su solicitud de permiso económico:</p>' + que + obsH +
+          '<div style="border:1px solid #E0B24C;background:#FFF6DF;border-radius:8px;padding:12px 14px;margin:12px 0"><b>Importante: el permiso aún no surte efecto.</b><br>' +
+          'Queda autorizado hasta que entregue en físico su solicitud (licencia económica con goce de sueldo) en la Supervisión Escolar y se firme de autorizado. ' +
+          'Puede llenarla en Tlamatini → Laboral → Permiso económico (licencia).</div>';
+      }
+    } else if (dec === 'recibido') {
+      if (o.estado !== 'preaprobado') throw new Error('Solo se marca como recibido un permiso preaprobado.');
+      const exp = !!d.expediente;
+      if (exp && expedientes_(o.persona, o.anio, o.id) >= PERMISOS_EXPEDIENTE) throw new Error('Ya tiene ' + PERMISOS_EXPEDIENTE + ' permisos al expediente en ' + o.anio + '. Quite la casilla «Va al expediente».');
+      o.expediente = exp; o.estado = 'autorizado'; o.recibido = ahora_(); nota(ob);
+      asunto = 'Su permiso económico quedó autorizado';
+      cuerpo = '<p>La Supervisión Escolar recibió en físico su solicitud y la <b>firmó de autorizada</b>. Su permiso ya surte efecto:</p>' + que + obsH;
+    } else if (dec === 'rechazar') {
+      if (o.estado === 'autorizado' || o.estado === 'cancelado') throw new Error('Esta solicitud ya no se puede rechazar.');
+      if (!ob) throw new Error('Escriba la observación: el motivo por el que no se autoriza.');
+      o.estado = 'rechazado'; o.respondido = ahora_(); nota(ob);
+      asunto = 'Su solicitud de ' + (fac ? 'facilidad' : 'permiso económico') + ' no fue autorizada';
+      cuerpo = '<p>La Supervisión Escolar <b>no autorizó</b> su solicitud:</p>' + que + obsH + '<p>Si tiene dudas, comuníquese con la Supervisión.</p>';
+    } else if (dec === 'reabrir') {
+      if (['preaprobado', 'rechazado', 'autorizado'].indexOf(o.estado) < 0) throw new Error('No se puede regresar.');
+      o.estado = 'solicitado'; o.respondido = ''; o.recibido = ''; o.expediente = false;
+    } else throw new Error('Respuesta no válida.');
+    o.actualizado = ahora_(); o.actualizadoPor = yo.nombre;
+    guardar_('prm', o);
+    const envio = asunto && d.avisar !== false ? prmAvisar_(o, asunto, cuerpo) : '';
+    return { prm: o, envio: envio };
   },
 
   /* ---- Visitas de atención (queja o problema, capacitación, apoyo…) ---- */
@@ -4061,7 +4159,70 @@ function instruccionesOficio_() {
 const PERMISOS_EXPEDIENTE = 3;
 // Cuántos permisos al expediente (vigentes) tiene una persona en un año, sin contar el registro «sin»
 function expedientes_(persona, anio, sin) {
-  return leer_('prm').filter(x => x.persona === persona && x.anio === anio && x.id !== sin && x.activo !== false && x.clase === 'permiso' && x.expediente).length;
+  return leer_('prm').filter(x => x.persona === persona && x.anio === anio && x.id !== sin && x.activo !== false && x.clase === 'permiso' && x.expediente && prmVale_(x)).length;
+}
+/* ---- v138: solicitudes de permisos y facilidades ----
+   Las ATP y las direcciones solicitan desde Tequio; solo ven lo suyo (nadie más que la Supervisión ve a los demás).
+   Cuenta en el saldo solo lo autorizado (o lo que el Supervisor registró directamente). */
+function prmVale_(x) { return !x.estado || x.estado === 'autorizado'; }
+function prmNorm_(n) {
+  return String(n || '').replace(/^\s*(Mtr[oa]\.?|Profr?a?\.?|Lic\.?|Dr[a]?\.?|C\.)\s+/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// La misma clave de persona que usa la página (así una ATP que también es encargada de despacho lleva un solo saldo)
+function prmYo_(yo) {
+  const dir = leer_('dir');
+  if (yo.rol === 'director') {
+    const c = dir.find(x => x.id === yo.contacto && x.tipo === 'director');
+    if (!c) throw new Error('Su usuario no está ligado a una escuela. Avise a la Supervisión.');
+    const rol = /encargad/i.test(c.cargo || '') ? 'Encargado(a) de despacho' : 'Director(a)';
+    return String(c.nombre || '').trim() ? { key: 'p:' + prmNorm_(c.nombre), nombre: String(c.nombre).trim(), tipo: rol, cct: c.cct }
+      : { key: 'c:' + c.cct, nombre: 'Dirección de la Esc. ' + c.escuela, tipo: rol, cct: c.cct };
+  }
+  if (yo.rol !== 'atp') throw new Error('Esta sección es para las ATP y las direcciones.');
+  // Si el nombre del enlace es más corto que el del Directorio (p. ej. sin segundo apellido), se usa el del Directorio
+  const n = prmNorm_(yo.nombre), t = n.split(' ');
+  const c = dir.find(x => x.tipo === 'atp' && x.activo !== false && prmNorm_(x.nombre) === n) ||
+    dir.find(x => x.tipo === 'atp' && x.activo !== false && t.length >= 2 && t.every(w => prmNorm_(x.nombre).split(' ').indexOf(w) >= 0));
+  const nombre = c ? String(c.nombre).trim() : String(yo.nombre).trim();
+  const ed = dir.filter(x => x.tipo === 'director' && x.activo !== false && prmNorm_(x.nombre) === prmNorm_(nombre)).map(x => x.cct);
+  return { key: 'p:' + prmNorm_(nombre), nombre: nombre, tipo: 'ATP' + (ed.length ? ' y Encargado(a) de despacho' : ''), cct: ed.join(',') };
+}
+// Lo que ve una ATP o una dirección: sus registros (de todos los años), sin las observaciones internas del Supervisor
+function prmMios_(yo) {
+  let p; try { p = prmYo_(yo); } catch (e) { return []; }
+  return leer_('prm').filter(x => x.persona === p.key || x.solicitante === yo.id).map(x => Object.assign({}, x, { obs: (x.obs || []).filter(o => o.pub) }));
+}
+function prmMin_(h) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '')); return m ? +m[1] * 60 + +m[2] : null; }
+function prmTxt_(o) {
+  const fac = o.clase === 'facilidad';
+  return (fac ? (o.subtipo || 'Facilidad') + ' · ' + fechaLarga_(o.inicio) + (o.horaIni ? ', de ' + o.horaIni + ' a ' + o.horaFin + ' h' : '')
+    : 'Permiso económico · ' + (o.fin && o.fin !== o.inicio ? 'del ' + fechaLarga_(o.inicio) + ' al ' + fechaLarga_(o.fin) : fechaLarga_(o.inicio)) + ' (' + o.dias + (+o.dias === 1 ? ' día' : ' días') + ')');
+}
+// Cuántos lleva la persona en el año (solo lo autorizado)
+function prmCuenta_(persona, anio) {
+  const l = leer_('prm').filter(x => x.persona === persona && x.anio === anio && x.activo !== false && prmVale_(x));
+  const per = l.filter(x => x.clase === 'permiso'), fac = l.filter(x => x.clase === 'facilidad');
+  const dias = l.reduce((s, x) => s + (x.clase === 'permiso' || x.descuenta ? (parseFloat(x.dias) || 0) : 0), 0);
+  return { per: per.length, fac: fac.length, dias: dias, horas: fac.reduce((s, x) => s + (parseFloat(x.horas) || 0), 0) };
+}
+function prmCuentaHtml_(o) {
+  const c = prmCuenta_(o.persona, o.anio), f = n => String(n).replace('.5', '½');
+  return '<div style="background:#F3EEE3;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px"><b>Su cuenta en ' + o.anio + '</b> (ya autorizados): ' +
+    c.per + (c.per === 1 ? ' permiso' : ' permisos') + ' · ' + f(c.dias) + ' de 9 días · ' + c.fac + (c.fac === 1 ? ' facilidad' : ' facilidades') + (c.fac ? ' (' + f(c.horas) + ' h)' : '') +
+    '<br><span style="color:#6A5C4C">Se reinicia cada 1 de enero.</span></div>';
+}
+// Correo a quien solicitó (con su enlace de Tequio no se manda nada: el botón lleva a la página)
+function prmAvisar_(o, asunto, cuerpo) {
+  try {
+    const u = leer_('usr').find(x => x.id === o.solicitante);
+    const para = String(u && u.correo || '').split(',').map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (!para.length) return 'sin correo';
+    Envio.sendEmail({ to: para.join(','), subject: asunto, name: REMITENTE, replyTo: CORREO_SUPERVISION,
+      htmlBody: plantilla_(asunto, cuerpo + prmCuentaHtml_(o) + '<p style="font-size:13px;color:#6A5C4C">Lo puede consultar en Tequio → Personal → Mis permisos y facilidades.</p>') });
+    bitacora_('permiso', o.id, para, asunto, 'enviado');
+    return 'enviado';
+  } catch (e) { return 'no se pudo enviar: ' + e.message; }
 }
 // La visita la modifica quien la registró o el Supervisor
 function puedeCtv_(yo, o) { if (yo.rol !== 'admin' && o.visitoPor !== yo.id) throw new Error('Solo quien registró la visita o el Supervisor puede modificarla.'); }
@@ -4597,6 +4758,7 @@ function datosDirector_(yo) {
     evi: leer_('evi').filter(e => e.cct === cct && !esCarpetaVisitas_(e.ruta)),
     // la revisión de sus evidencias (estado y observaciones de la Supervisión o su ATP)
     eve: leer_('eve').filter(e => e.cct === cct),
+    prm: prmMios_(yo),   // v138: solo sus permisos y facilidades
     eviRevisado: PropertiesService.getScriptProperties().getProperty('EVI_REVISADO') || '',
     // SisAT: su escuela completa; de las demás solo los números por grado, sin decir de qué escuela son (para el promedio de la zona)
     sis: leer_('sis').map((x, i) => x.cct === cct ? x : { id: 'z' + i, ciclo: x.ciclo, momento: x.momento, cct: '', grado: x.grado, grupo: '', lec: x.lec, tex: x.tex, cal: x.cal, tip: x.tip, comp: x.comp }),

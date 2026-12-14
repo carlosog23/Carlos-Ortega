@@ -618,6 +618,13 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .pen-banda svg{width:20px;height:20px;flex:none;color:var(--terra-d)}.pen-banda.urg svg{color:var(--alerta)}
 .pen-banda .pen-ver{margin-left:auto;font-weight:700;color:var(--indigo);white-space:nowrap}
 /* Permisos y facilidades */
+.prm-sol{border-left:4px solid var(--aviso,#E0B24C)}.prm-sol.pre{border-left-color:var(--terra)}
+.prm-que{font-size:16px;margin:6px 0}
+.prm-cuenta{background:#F3EEE3;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.5}.prm-cuenta .prm-barra{margin-top:6px}
+.txt-mal{color:var(--alerta)}
+.prm-sol-vacio{display:flex;gap:10px;align-items:flex-start;color:var(--gris);margin-bottom:14px}.prm-sol-vacio svg{width:20px;height:20px;flex:none;color:var(--ok)}
+.prm-mio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.prm-aviso-fis{display:flex;gap:10px;align-items:flex-start;background:#FFF6DF;border:1px solid #F0D7A7;border-radius:10px;padding:10px 12px;margin:8px 0}.prm-aviso-fis>svg{width:20px;height:20px;flex:none;color:var(--terra-d)}
 .prm-h2{font-size:19px;margin:18px 0 10px}
 .prm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .prm-per{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--borde)}
@@ -1153,7 +1160,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-03-1140';
+const PUBLICACION = '2026-12-14-1100';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1294,7 +1301,7 @@ function pestanas() {
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
 }
 function pestanasTodas() {
-  if (esDirector()) return [['agenda', 'Agenda', 'i-cal'], ['consultas', 'Consultas', 'i-chk'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
+  if (esDirector()) return [['agenda', 'Agenda', 'i-cal'], ['consultas', 'Consultas', 'i-chk'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['permisos', 'Mis permisos', 'i-reloj'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
   const l = [['agenda', 'Agenda', 'i-cal'], ['videollamadas', 'Videollamadas', 'i-video'], ['pendientes', 'Tablón', 'i-pend'], ['acuerdos', 'Acuerdos', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['insumos', 'Insumos para Tlamatini', 'i-tlm'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['seguimiento', 'Seguimiento', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['asistencia', 'Asistencia', 'i-chk'], ['campo', 'Revisión en campo', 'i-cam'], ['directorio', 'Directorio', 'i-dir']];
   if (esMesa()) l.push(['distancia', 'Visita a distancia', 'i-seg']);
   l.push(['personal', 'Personal', 'i-dir']);
@@ -1304,7 +1311,7 @@ function pestanasTodas() {
   l.push(['herramientas', 'Herramientas', 'i-tlm']);
   l.push(['relweb', 'Claves RELweb', 'i-candado']);
   if (esAdmin()) l.push(['correos', 'Correo de la Supervisión', 'i-correo']);
-  if (esAdmin()) l.push(['permisos', 'Permisos', 'i-reloj']);
+  l.push(['permisos', esAdmin() ? 'Permisos' : 'Mis permisos', 'i-reloj']);   // v138: las ATP solicitan y ven solo lo suyo
   if (esAdmin()) l.push(['lluvias', 'Lluvias y contingencias', 'i-pend']);
   if (esMesa()) l.push(['consultas', 'Consultas', 'i-chk']);
   l.push(['ppie', 'Protocolos PPIE', 'i-pend']);
@@ -1329,7 +1336,7 @@ const LAT_GRUPOS = [
 const LAT_ARRIBA = ['pendientes', 'enlaces'];
 let latAbiertos = new Set((() => { try { return JSON.parse(localStorage.getItem('tequio.lat') || '[]'); } catch (e) { return []; } })());
 function nombreLat(t) {
-  return ({ agenda: 'Agenda de la zona', acuerdos: esDirector() ? t[1] : 'Acuerdos y programas', seguimiento: 'Visitas de supervisión', herramientas: 'Tlamatini', permisos: 'Permisos y facilidades', relweb: 'Claves de la RELweb', asistencia: 'Asistencia en contingencias', comite: 'Comité de Planeación y Evaluación (PMC)', minutas: 'Minutas de CTE y CTZ', correos: 'Correo de la Supervisión', personal: esDirector() ? t[1] : 'Base del personal' })[t[0]] || t[1];
+  return ({ agenda: 'Agenda de la zona', acuerdos: esDirector() ? t[1] : 'Acuerdos y programas', seguimiento: 'Visitas de supervisión', herramientas: 'Tlamatini', permisos: esAdmin() ? 'Permisos y facilidades' : 'Mis permisos y facilidades', relweb: 'Claves de la RELweb', asistencia: 'Asistencia en contingencias', comite: 'Comité de Planeación y Evaluación (PMC)', minutas: 'Minutas de CTE y CTZ', correos: 'Correo de la Supervisión', personal: esDirector() ? t[1] : 'Base del personal' })[t[0]] || t[1];
 }
 /* Visitas: las visitas de supervisión, la revisión en campo y la visita a distancia viven en un solo apartado del menú,
    con pestañas arriba para pasar de una a otra */
@@ -1357,11 +1364,12 @@ function lateralHTML(tabs) {
   return gruposLat(tabs).map(g => {
     if (g.items.length === 1) {
       const t = g.items[0], nom = g.id === 'personal' || g.id === 'finanzas' || g.id === 'agenda' ? g.nom : nombreLat(t);
-      return `<div class="lat-g"><button class="lat-c" data-tab="${t[0]}" aria-current="${latActual(t[0])}">${ico(g.items.length === 1 && g.id.startsWith('g-') ? t[2] : g.ic)}${esc(nom)}</button></div>`;
+      return `<div class="lat-g"><button class="lat-c" data-tab="${t[0]}" aria-current="${latActual(t[0])}">${ico(g.items.length === 1 && g.id.startsWith('g-') ? t[2] : g.ic)}${esc(nom)}${insigniaPest(t[0])}</button></div>`;
     }
     const activo = g.items.some(t => latActual(t[0])), ab = activo || latAbiertos.has(g.id);
-    return `<div class="lat-g${ab ? ' abierto' : ''}"><button class="lat-c" data-grp="${g.id}" aria-expanded="${ab}">${ico(g.ic)}${esc(g.nom)}${ico('i-der', 'cv')}</button>
-      <div class="lat-sub">${g.items.map(t => `<button data-tab="${t[0]}" aria-current="${latActual(t[0])}">${esc(esVisTab(t[0]) ? 'Visitas' : nombreLat(t))}</button>`).join('')}</div></div>`;
+    const nIns = g.items.reduce((n, t) => n + (t[0] === 'permisos' ? prmPorAtender() : 0), 0);
+    return `<div class="lat-g${ab ? ' abierto' : ''}"><button class="lat-c" data-grp="${g.id}" aria-expanded="${ab}">${ico(g.ic)}${esc(g.nom)}${!ab && nIns ? ` <span class="pest-n">${nIns}</span>` : ''}${ico('i-der', 'cv')}</button>
+      <div class="lat-sub">${g.items.map(t => `<button data-tab="${t[0]}" aria-current="${latActual(t[0])}">${esc(esVisTab(t[0]) ? 'Visitas' : nombreLat(t))}${insigniaPest(t[0])}</button>`).join('')}</div></div>`;
   }).join('');
 }
 function barraIconos(tabs) {
@@ -1409,6 +1417,7 @@ function pintar() {
   ${ZONA.aviso && ZONA.aviso.texto ? `<div class="aviso-caja" style="max-width:1100px;margin:12px auto 0"><b>Aviso del administrador de Tequio:</b> ${esc(ZONA.aviso.texto)}</div>` : ''}
   <div id="vid-caja"></div>
   <div id="asi-caja"></div>
+  ${prmBanda()}
   <div class="marco" id="marco">
   <aside class="lateral" id="lateral" aria-label="Secciones">${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
@@ -1417,6 +1426,7 @@ function pintar() {
   </div></div>`;
   $$('[data-grp]').forEach(b => b.onclick = () => { const g = b.parentElement, ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', ab); ab ? latAbiertos.add(b.dataset.grp) : latAbiertos.delete(b.dataset.grp); try { localStorage.setItem('tequio.lat', JSON.stringify([...latAbiertos])); } catch (e) {} });
   $('#b-menu').onclick = () => $('#marco').classList.add('lat-abierta');
+  if ($('[data-prmbanda]')) $('[data-prmbanda]').onclick = () => { vista.tab = 'permisos'; vista.prmPer = null; pintar(); window.scrollTo(0, 0); };
   $$('.disenos [data-diseno]').forEach(b => b.onclick = () => { const n = b.dataset.diseno === 'anil'; try { n ? localStorage.setItem('tequio.diseno', 'anil') : localStorage.removeItem('tequio.diseno'); } catch (e) {}
     if (n) document.documentElement.dataset.diseno = 'anil'; else delete document.documentElement.dataset.diseno;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n ? '#0D2266' : '#1F3A6B'; pintar(); });
@@ -1431,7 +1441,27 @@ function pintar() {
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
 }
 // Número junto a la pestaña del tablón: pendientes sin ver (Supervisión) o urgentes abiertos (Mesa Técnica)
+// v138: en Permisos, la Supervisión ve cuántas solicitudes esperan respuesta; la ATP o dirección, cuántos preaprobados debe entregar en físico
+function prmPorAtender() {
+  if (!S || !Array.isArray(S.prm)) return 0;
+  return S.prm.filter(p => p.activo !== false && p.activo !== 'false' && (esAdmin() ? p.estado === 'solicitado' : p.estado === 'preaprobado')).length;
+}
+// Aviso arriba (fuera de la sección de permisos): solicitudes por responder, o la respuesta de la Supervisión a quien solicitó
+function prmBanda() {
+  if (!S || !Array.isArray(S.prm) || vista.tab === 'permisos' || !['admin', 'atp', 'director'].includes(S.yo.rol)) return '';
+  const vivos = S.prm.filter(p => p.activo !== false && p.activo !== 'false');
+  let t = '';
+  if (esAdmin()) { const n = vivos.filter(p => p.estado === 'solicitado').length; if (n) t = `<b>${n} ${n === 1 ? 'solicitud de permiso o facilidad espera' : 'solicitudes de permiso o facilidad esperan'} su respuesta.</b>`; }
+  else {
+    let visto = ''; try { visto = localStorage.getItem('tequio.prmVisto') || ''; } catch (e) {}
+    const nuevas = vivos.filter(p => p.solicitante && p.respondido && String(p.recibido || p.respondido) > visto).length, pre = vivos.filter(p => p.estado === 'preaprobado').length;
+    if (nuevas) t = `<b>La Supervisión respondió ${nuevas === 1 ? 'su solicitud' : nuevas + ' de sus solicitudes'} de permiso o facilidad.</b>`;
+    else if (pre) t = `<b>Tiene ${pre === 1 ? 'un permiso preaprobado' : pre + ' permisos preaprobados'}:</b> aún no surte efecto hasta que lo entregue en físico en la Supervisión Escolar y se firme de autorizado.`;
+  }
+  return t ? `<div style="max-width:1100px;margin:12px auto 0;padding:0 12px"><button class="pen-banda" data-prmbanda style="margin:0">${ico('i-reloj')}<span>${t}</span><span class="pen-ver">Ver ›</span></button></div>` : '';
+}
 function insigniaPest(tab) {
+  if (tab === 'permisos') { const n = prmPorAtender(); return n ? ` <span class="pest-n" aria-label="${n} ${esAdmin() ? 'por atender' : 'por entregar en físico'}">${n}</span>` : ''; }
   if (tab !== 'pendientes' || !Array.isArray(S.pen)) return '';
   const n = esAdmin() ? penNuevos().length : S.pen.filter(p => p.estado !== 'atendido' && p.prioridad === 'urgente').length;
   return n ? ` <span class="pest-n" aria-label="${n} ${esAdmin() ? 'sin ver' : 'urgentes'}">${n}</span>` : '';
@@ -4666,7 +4696,14 @@ const prmNum = x => { const n = parseFloat(x); return isFinite(n) ? n : 0; };
 const prmFmt = n => (Math.round(n * 2) / 2).toString().replace('.5', '½').replace(/^0½$/, '½');
 const prmDiasTxt = n => prmFmt(n) + (n === 1 ? ' día' : ' días');
 const prmHorasTxt = n => prmFmt(n) + (n === 1 ? ' hora' : ' horas');
-const prmActivos = () => (S.prm || []).filter(p => p.activo !== false && p.activo !== 'false');
+// v138: solo cuenta lo autorizado (o lo que la Supervisión registró directamente); lo solicitado, preaprobado o rechazado no
+const prmVale = p => !p.estado || p.estado === 'autorizado';
+const prmFuera = p => p.activo === false || p.activo === 'false' || p.estado === 'rechazado' || p.estado === 'cancelado';
+const prmActivos = () => (S.prm || []).filter(p => p.activo !== false && p.activo !== 'false' && prmVale(p));
+const PRM_EST = { solicitado: ['Pendiente de respuesta', 'aviso'], preaprobado: ['Preaprobado · falta entregar en físico', 'terra'], autorizado: ['Autorizado', 'ok'], rechazado: ['No autorizado', 'mal'], cancelado: ['Retirada', ''] };
+const prmEstChip = p => p.estado && PRM_EST[p.estado] ? `<span class="chip ${PRM_EST[p.estado][1]}">${PRM_EST[p.estado][0]}</span>` : '';
+const prmMin = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '')); return m ? +m[1] * 60 + +m[2] : null; };
+const prmHorario = p => p.horaIni ? `de ${p.horaIni} a ${p.horaFin} h` : '';
 function diasHabiles(a, b) {
   if (!a || !b || b < a) return 0;
   let n = 0, f = a;
@@ -4714,7 +4751,7 @@ function prmAnios() {
 const prmFechas = p => p.clase === 'facilidad' || !p.fin || p.fin === p.inicio ? fechaLarga(p.inicio) : `Del ${fechaCorta(p.inicio)} al ${fechaCorta(p.fin)}`;
 
 function vPermisos() {
-  if (!esAdmin()) { vista.tab = 'agenda'; return pintar(); }
+  if (!esAdmin()) return vMisPermisos();
   if (!Array.isArray(S.prm)) {
     $('#vista').innerHTML = `<div class="titulo-vista"><h1>Permisos y facilidades</h1></div>
       <div class="tarjeta pad"><p style="margin-top:0"><b>Falta actualizar el servidor de Tequio</b> (versión 23) para llevar los permisos. Toma unos 5 minutos y no se pierde nada.</p><a class="boton" href="instalacion.html#actualizar">Ver cómo actualizar el servidor</a></div>`;
@@ -4742,7 +4779,8 @@ function vPermisos() {
   const recientes = reg.slice().sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)) || String(b.creado).localeCompare(String(a.creado))).slice(0, 8);
   $('#vista').innerHTML = `
   <div class="titulo-vista"><h1>Permisos y facilidades</h1><div class="acciones"><button class="boton terra" id="prm-nuevo">${ico('i-mas')}Registrar permiso o facilidad</button></div></div>
-  <p class="peq pen-intro">La norma le permite autorizar hasta ${PRM_NORMA_NUM} permisos de hasta ${PRM_NORMA_DIAS} días; aquí se administran como <b>${PRM_LIMITE} días por persona en el año</b>. Los permisos que van al <b>archivo o expediente físico</b> se marcan aparte: solo puede haber ${PRM_EXP} al año por persona, sin importar cuántos días dure cada uno, y Tequio no deja registrar un cuarto. Las facilidades se anotan por horas y solo descuentan si usted lo indica. La cuenta es por año calendario: al cambiar de año empieza en cero y lo anterior queda como historial. Solo usted ve esta sección.</p>
+  <p class="peq pen-intro">La norma le permite autorizar hasta ${PRM_NORMA_NUM} permisos de hasta ${PRM_NORMA_DIAS} días; aquí se administran como <b>${PRM_LIMITE} días por persona en el año</b>. Los permisos que van al <b>archivo o expediente físico</b> se marcan aparte: solo puede haber ${PRM_EXP} al año por persona, sin importar cuántos días dure cada uno, y Tequio no deja registrar un cuarto. Las facilidades se anotan por horas y solo descuentan si usted lo indica. La cuenta es por año calendario: al cambiar de año empieza en cero y lo anterior queda como historial. Las ATP y las direcciones pueden <b>solicitar</b> desde su Tequio; cada quien ve solo lo suyo y nadie más ve a los demás.</p>
+  ${prmSolicitudesHTML()}
   <div class="filtros"><select id="prm-anio" aria-label="Año">${prmAnios().map(a => `<option value="${a}" ${a === anio ? 'selected' : ''}>Año ${a}${a === prmAnioActual() ? ' (en curso)' : ' · historial'}</option>`).join('')}</select></div>
   ${actual ? '' : `<div class="aviso-caja" style="margin-bottom:14px">Está viendo el historial de ${esc(anio)}. Los saldos de ese año ya no cuentan para el año en curso.</div>`}
   <div class="pen-cifras">${cifras.map(c => `<div class="tarjeta pen-cifra" style="cursor:default"><b class="${c[0] ? c[2] : ''}">${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
@@ -4754,17 +4792,196 @@ function vPermisos() {
   $('#prm-anio').onchange = e => { vista.prmAnio = e.target.value; vPermisos(); };
   $('#prm-nuevo').onclick = () => formPermiso();
   $$('[data-prmp]').forEach(b => b.onclick = () => { vista.prmPer = b.dataset.prmp; vPermisos(); window.scrollTo(0, 0); });
-  prmAcciones();
+  prmAcciones(); prmSolAcciones();
+}
+
+/* ---- v138: solicitudes que mandan las ATP y las direcciones ----
+   Permiso económico: la Supervisión lo PREAPRUEBA (aún no surte efecto) y, cuando se entrega en físico y se firma de autorizado,
+   lo marca como recibido → queda autorizado y cuenta. Facilidad: se autoriza directamente. Rechazar pide observación.
+   A quien solicitó le llega un correo en cada respuesta, con su cuenta del año. */
+function prmQue(p) {
+  return p.clase === 'facilidad' ? `${esc(p.subtipo || 'Facilidad')} · ${esc(fechaLarga(p.inicio))}${p.horaIni ? ' · ' + prmHorario(p) : ''} <span class="mudo">(${prmHorasTxt(prmNum(p.horas))})</span>`
+    : `Permiso económico · ${esc(prmFechas(p))} <span class="mudo">(${prmDiasTxt(prmNum(p.dias))})</span>`;
+}
+function prmSolicitudesHTML() {
+  const l = (S.prm || []).filter(p => p.activo !== false && p.activo !== 'false' && (p.estado === 'solicitado' || p.estado === 'preaprobado'))
+    .sort((a, b) => (a.estado === 'solicitado' ? 0 : 1) - (b.estado === 'solicitado' ? 0 : 1) || String(a.inicio).localeCompare(String(b.inicio)));
+  if (!l.length) return `<div class="tarjeta pad prm-sol-vacio">${ico('i-chk')} <span>No hay solicitudes por atender. Cuando una ATP o una dirección solicite un permiso económico o una facilidad, aparecerá aquí y le llegará un correo.</span></div>`;
+  const nSol = l.filter(p => p.estado === 'solicitado').length, nPre = l.length - nSol;
+  return `<h2 class="prm-h2">Solicitudes por atender <span class="mudo peq">(${nSol} por responder${nPre ? ` · ${nPre} ${nPre === 1 ? 'preaprobado espera' : 'preaprobados esperan'} la entrega en físico` : ''})</span></h2>
+    <div class="pen-lista">${l.map(prmSolCard).join('')}</div>`;
+}
+function prmSolCard(p) {
+  const fac = p.clase === 'facilidad', s = prmSaldo(p.persona, p.anio), pre = p.estado === 'preaprobado';
+  const tras = s.dias + (fac ? 0 : prmNum(p.dias));
+  return `<article class="tarjeta pen prm-sol ${pre ? 'pre' : ''}">
+    <div class="pen-cab"><div class="pen-tit"><h3>${esc(p.nombre)}</h3><div class="ayuda">${esc(p.tipoPersona || '')}${p.cct ? ' · ' + esc(String(p.cct).split(',').map(nombreEscuela).join(', ')) : ''} · solicitó el ${fechaHora(p.creado)}</div></div>
+      <div class="pen-chips">${prmEstChip(p)}</div></div>
+    <p class="prm-que">${prmQue(p)}</p>
+    ${p.motivo ? `<p class="pen-det"><b>Motivo:</b> ${esc(p.motivo)}</p>` : '<p class="pen-det mudo">Sin motivo escrito.</p>'}
+    <div class="prm-cuenta"><b>Lleva en ${esc(p.anio)}</b> (ya autorizado): ${s.per.length} ${s.per.length === 1 ? 'permiso' : 'permisos'} · <b>${prmFmt(s.dias)} de ${PRM_LIMITE} días</b> · al expediente ${s.exp.length} de ${PRM_EXP} · ${s.fac.length} ${s.fac.length === 1 ? 'facilidad' : 'facilidades'}${s.fac.length ? ' (' + prmHorasTxt(s.horas) + ')' : ''}
+      ${fac ? '' : `<br>Si se autoriza, quedaría en <b class="${tras > PRM_LIMITE ? 'txt-mal' : ''}">${prmDiasTxt(tras)} de ${PRM_LIMITE}</b>${tras > PRM_LIMITE ? ' · pasaría el límite' : ''}.`}
+      ${prmBarra(s.dias)}</div>
+    ${(p.obs || []).length ? `<div class="pen-hilo">${p.obs.map(o => `<div class="pen-msg sup"><div class="ayuda">${fechaHora(o.f)}${o.pub ? ' · enviada a la persona' : ' · interna'}</div><div style="white-space:pre-line">${esc(o.texto)}</div></div>`).join('')}</div>` : ''}
+    ${pre ? `<div class="aviso-caja">Preaprobado el ${fechaHora(p.respondido)}. <b>Aún no surte efecto:</b> cuando entregue en físico su solicitud y usted la firme de autorizado, márquelo como recibido.</div>
+      <label class="casilla prm-caja-exp"><input type="checkbox" data-prmsx="${esc(p.id)}" ${s.exp.length >= PRM_EXP ? 'disabled' : ''}><span><b>Va al archivo o expediente físico</b> (lleva ${s.exp.length} de ${PRM_EXP}${s.exp.length >= PRM_EXP ? '; ya no caben más este año' : ''})</span></label>` : ''}
+    <textarea data-prmst="${esc(p.id)}" aria-label="Observaciones" placeholder="${pre ? 'Observaciones (opcional); se le envían a la persona' : 'Observaciones para la persona (obligatorias si no se autoriza)'}"></textarea>
+    <div class="pen-acc">${!fac && !pre ? `<label class="ayuda" style="display:flex;align-items:center;gap:6px;flex:1">Días que cuenta <input type="number" data-prmsd="${esc(p.id)}" value="${prmNum(p.dias)}" min="0.5" max="30" step="0.5" style="width:80px"></label>` : '<span style="flex:1"></span>'}
+      ${pre ? `<button class="boton sec chico" data-prmsr="${esc(p.id)}|reabrir">Regresar a pendiente</button><button class="boton sec chico" data-prmsr="${esc(p.id)}|rechazar">No autorizar</button><button class="boton terra chico" data-prmsr="${esc(p.id)}|recibido">${ico('i-chk')}Recibido en físico y firmado</button>`
+        : `<button class="boton sec chico" data-prmsr="${esc(p.id)}|rechazar">No autorizar</button><button class="boton terra chico" data-prmsr="${esc(p.id)}|aprobar">${ico('i-chk')}${fac ? 'Autorizar' : 'Preaprobar'}</button>`}</div>
+  </article>`;
+}
+function prmSolAcciones() {
+  $$('[data-prmsr]').forEach(b => b.onclick = async () => {
+    const [id, dec] = b.dataset.prmsr.split('|'), p = S.prm.find(x => x.id === id); if (!p) return;
+    const ob = (($(`[data-prmst="${id}"]`) || {}).value || '').trim();
+    if (dec === 'rechazar' && !ob) { aviso('Escriba en observaciones el motivo por el que no se autoriza; se le envía a la persona.', 'mal', 6000); const t = $(`[data-prmst="${id}"]`); if (t) t.focus(); return; }
+    const msj = { aprobar: p.clase === 'facilidad' ? `¿Autorizar la facilidad de ${nombreCorto(p.nombre)}? Le llegará un correo.` : `¿Preaprobar el permiso de ${nombreCorto(p.nombre)}? Le llegará un correo avisando que aún no surte efecto hasta que lo entregue en físico y se firme de autorizado.`,
+      recibido: `¿Ya recibió en físico la solicitud de ${nombreCorto(p.nombre)} y la firmó de autorizada? El permiso quedará autorizado y contará en su saldo. Le llegará un correo.`,
+      rechazar: `¿No autorizar la solicitud de ${nombreCorto(p.nombre)}? Le llegará un correo con sus observaciones.`,
+      reabrir: '¿Regresar esta solicitud a «Pendiente de respuesta»? No se envía correo.' }[dec];
+    if (!confirm(msj)) return;
+    const dd = $(`[data-prmsd="${id}"]`), xx = $(`[data-prmsx="${id}"]`);
+    const r = await accion('prmResponder', { id, decision: dec, observacion: ob, dias: dd ? dd.value : '', expediente: !!(xx && xx.checked) });
+    if (!r) return;
+    poner(S.prm, r.prm); pintar();
+    aviso({ aprobar: p.clase === 'facilidad' ? 'Facilidad autorizada.' : 'Permiso preaprobado.', recibido: 'Permiso autorizado: ya cuenta en el saldo.', rechazar: 'Solicitud no autorizada.', reabrir: 'La solicitud volvió a pendiente.' }[dec] +
+      (r.envio === 'enviado' ? ' Se le avisó por correo.' : r.envio && dec !== 'reabrir' ? ' (No se pudo avisar por correo: ' + esc(r.envio) + '.)' : ''), 'ok', 4200);
+  });
+}
+
+/* ---- v138: «Mis permisos y facilidades» (ATP y direcciones) ----
+   Solo ven lo suyo (el servidor no les manda lo de nadie más). La cuenta es por año calendario: el 1 de enero empieza en cero. */
+function vMisPermisos() {
+  if (!Array.isArray(S.prm)) {
+    $('#vista').innerHTML = `<div class="titulo-vista"><h1>Mis permisos y facilidades</h1></div><div class="tarjeta pad">Esta sección estará lista en cuanto la Supervisión actualice Tequio. Intente más tarde.</div>`;
+    return;
+  }
+  const anios = [...new Set([prmAnioActual()].concat(S.prm.map(p => p.anio).filter(Boolean)))].sort().reverse();
+  const anio = vista.prmAnio && anios.includes(vista.prmAnio) ? vista.prmAnio : (vista.prmAnio = prmAnioActual()), actual = anio === prmAnioActual();
+  const del = S.prm.filter(p => p.anio === anio);
+  const val = del.filter(p => p.activo !== false && p.activo !== 'false' && prmVale(p));
+  const per = val.filter(p => p.clase === 'permiso'), fac = val.filter(p => p.clase === 'facilidad');
+  const dias = val.reduce((s, p) => s + (p.clase === 'permiso' || p.descuenta === true || p.descuenta === 'true' ? prmNum(p.dias) : 0), 0);
+  const horas = fac.reduce((s, p) => s + prmNum(p.horas), 0), nExp = per.filter(prmEsExp).length;
+  const tramite = del.filter(p => p.activo !== false && p.activo !== 'false' && (p.estado === 'solicitado' || p.estado === 'preaprobado'));
+  const lista = del.filter(p => !(p.activo === false || p.activo === 'false')).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)) || String(b.creado).localeCompare(String(a.creado)));
+  $('#vista').innerHTML = `
+  <div class="titulo-vista"><h1>Mis permisos y facilidades</h1><div class="acciones">
+    <button class="boton sec" id="mp-fac">${ico('i-reloj')}Solicitar facilidad</button><button class="boton terra" id="mp-per">${ico('i-mas')}Solicitar permiso económico</button></div></div>
+  <p class="peq pen-intro">Aquí solicita a la Supervisión un <b>permiso económico</b> (uno o más días) o una <b>facilidad</b> (salir antes, llegar más tarde o ausentarse unas horas). Esta información es personal: <b>solo la ven usted y el Supervisor</b>. La cuenta se reinicia cada 1 de enero.</p>
+  ${anios.length > 1 ? `<div class="filtros"><select id="mp-anio" aria-label="Año">${anios.map(a => `<option value="${a}" ${a === anio ? 'selected' : ''}>Año ${a}${a === prmAnioActual() ? ' (en curso)' : ' · historial'}</option>`).join('')}</select></div>` : ''}
+  <div class="prm-mio">
+    <div class="tarjeta pad prm-resumen">
+      <div class="ayuda" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">Permisos económicos ${esc(anio)}</div>
+      <div><b class="prm-grande ${dias ? prmNivel(dias) : ''}">${per.length}</b> <span>${per.length === 1 ? 'permiso autorizado' : 'permisos autorizados'}</span></div>
+      <div><b>${prmFmt(dias)} de ${PRM_LIMITE} días</b>${dias < PRM_LIMITE ? ` · le ${PRM_LIMITE - dias === 1 ? 'queda' : 'quedan'} ${prmDiasTxt(PRM_LIMITE - dias)}` : dias > PRM_LIMITE ? ` · ${prmDiasTxt(dias - PRM_LIMITE)} de más` : ' · completos'}</div>
+      ${prmBarra(dias)}
+      <div class="prm-exp ${nExp >= PRM_EXP ? 'lleno' : ''}">Al archivo o expediente: <b>${nExp} de ${PRM_EXP}</b></div>
+    </div>
+    <div class="tarjeta pad prm-resumen">
+      <div class="ayuda" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">Facilidades ${esc(anio)}</div>
+      <div><b class="prm-grande">${fac.length}</b> <span>${fac.length === 1 ? 'facilidad autorizada' : 'facilidades autorizadas'}</span></div>
+      <div><b>${prmHorasTxt(horas)}</b> en total</div>
+      <div class="ayuda">${tramite.length ? `<b>${tramite.length}</b> ${tramite.length === 1 ? 'solicitud en trámite' : 'solicitudes en trámite'} (aún no cuentan)` : 'Sin solicitudes en trámite'}</div>
+    </div>
+  </div>
+  ${actual ? '' : `<div class="aviso-caja" style="margin:12px 0">Está viendo el historial de ${esc(anio)}.</div>`}
+  <h2 class="prm-h2">Mis solicitudes y registros de ${esc(anio)}</h2>
+  <div class="pen-lista">${lista.length ? lista.map(prmMiFila).join('') : `<div class="tarjeta vacio">Sin permisos ni facilidades en ${esc(anio)}.</div>`}</div>`;
+  if ($('#mp-anio')) $('#mp-anio').onchange = e => { vista.prmAnio = e.target.value; vMisPermisos(); };
+  $('#mp-per').onclick = () => formSolicitud('permiso');
+  $('#mp-fac').onclick = () => formSolicitud('facilidad');
+  $$('[data-mptlm]').forEach(b => b.onclick = () => irTlamatini('licencia'));
+  $$('[data-mpcan]').forEach(b => b.onclick = async () => {
+    if (!confirm('¿Retirar esta solicitud? La Supervisión ya no la verá como pendiente.')) return;
+    const r = await accion('prmCancelar', { id: b.dataset.mpcan }); if (!r) return;
+    poner(S.prm, r.prm); vMisPermisos(); aviso('Solicitud retirada.', 'ok', 2400);
+  });
+  try { localStorage.setItem('tequio.prmVisto', ahora()); } catch (e) {}
+}
+function prmMiFila(p) {
+  const fac = p.clase === 'facilidad', est = p.estado || 'autorizado', fuera = est === 'rechazado' || est === 'cancelado';
+  return `<article class="tarjeta pen prm-reg ${fac ? 'prm-fac' : ''} ${fuera ? 'pen-hecho' : ''}">
+    <div class="pen-cab"><div class="pen-tit"><h3>${fac ? esc(p.subtipo || 'Facilidad') : 'Permiso económico'}</h3>
+      <div class="ayuda">${esc(prmFechas(p))}${fac && p.horaIni ? ' · ' + prmHorario(p) : ''}</div></div>
+      <div class="pen-chips">${fac ? `<span class="chip indigo">${prmHorasTxt(prmNum(p.horas))}</span>` : `<span class="chip">${prmDiasTxt(prmNum(p.dias))}</span>`}${prmEsExp(p) && est === 'autorizado' ? `<span class="chip ok">Al expediente</span>` : ''}${p.estado ? prmEstChip(p) : '<span class="chip ok">Autorizado</span>'}</div></div>
+    ${p.motivo ? `<p class="pen-det"><b>Motivo:</b> ${esc(p.motivo)}</p>` : ''}
+    ${est === 'preaprobado' ? `<div class="prm-aviso-fis">${ico('i-pend')}<div><b>Su permiso fue preaprobado, pero aún no surte efecto.</b> Queda autorizado hasta que entregue en físico su solicitud de licencia económica en la Supervisión Escolar y se firme de autorizado.
+      <div style="margin-top:8px"><button class="boton sec chico" data-mptlm="1">${ico('i-tlm')}Llenar la solicitud en Tlamatini</button></div></div></div>` : ''}
+    ${est === 'solicitado' ? `<div class="ayuda" style="margin:6px 0">La Supervisión aún no responde. Le llegará un correo cuando lo haga.</div>` : ''}
+    ${(p.obs || []).length ? `<div class="pen-hilo"><div class="ayuda"><b>Observaciones de la Supervisión</b></div>${p.obs.map(o => `<div class="pen-msg sup"><div class="ayuda">${fechaHora(o.f)}</div><div style="white-space:pre-line">${esc(o.texto)}</div></div>`).join('')}</div>` : ''}
+    <div class="pen-acc"><span class="ayuda" style="flex:1">${p.solicitante ? 'Solicitado el ' + fechaHora(p.creado) : 'Registrado por la Supervisión'}${p.recibido ? ' · autorizado el ' + fechaHora(p.recibido) : p.respondido ? ' · respondido el ' + fechaHora(p.respondido) : ''}</span>
+      ${est === 'solicitado' && p.solicitante ? `<button class="boton sec chico" data-mpcan="${esc(p.id)}">Retirar solicitud</button>` : ''}</div>
+  </article>`;
+}
+function formSolicitud(clase) {
+  const fac = clase === 'facilidad';
+  modal(fac ? 'Solicitar una facilidad' : 'Solicitar un permiso económico', fac ? `
+    <div class="fila dos"><div class="campo"><label for="ms-s">¿Qué necesita?</label><select id="ms-s">${PRM_SUB.map(t => `<option>${t}</option>`).join('')}</select></div>
+      <div class="campo"><label for="ms-i">Fecha</label><input type="date" id="ms-i"></div></div>
+    <div class="fila dos"><div class="campo"><label for="ms-hi">De (hora)</label><input type="time" id="ms-hi"></div><div class="campo"><label for="ms-hf">A (hora)</label><input type="time" id="ms-hf"></div></div>
+    <div class="campo"><label for="ms-m">Motivo</label><textarea id="ms-m" maxlength="1500" style="min-height:80px" placeholder="Ej. Cita médica a las 12:00; trámite en el banco; asunto familiar"></textarea></div>
+    <div id="ms-cal" class="aviso-caja"></div>` : `
+    <div class="fila dos"><div class="campo"><label for="ms-i">Del</label><input type="date" id="ms-i"></div><div class="campo"><label for="ms-f">Al</label><input type="date" id="ms-f"></div></div>
+    <div class="campo"><label for="ms-d">Días que solicita</label><input type="number" id="ms-d" min="0.5" max="30" step="0.5" style="max-width:140px"><div class="ayuda">Se calculan los días hábiles (lunes a viernes). Puede ajustarlo.</div></div>
+    <div class="campo"><label for="ms-m">Motivo (opcional)</label><textarea id="ms-m" maxlength="1500" style="min-height:70px" placeholder="Ej. Asunto familiar, trámite personal"></textarea></div>
+    <div id="ms-cal" class="aviso-caja"></div>
+    <div class="ayuda" style="margin-top:8px"><b>Importante:</b> si la Supervisión lo preaprueba, el permiso <b>aún no surte efecto</b> hasta que entregue en físico su solicitud de licencia económica en la Supervisión Escolar y se firme de autorizado. Puede llenarla en Tlamatini → Laboral → Permiso económico.</div>`,
+    `<button class="boton sec" id="ms-no">Cancelar</button><button class="boton terra" id="ms-si">Enviar solicitud</button>`);
+  let tocado = false;
+  const cuenta = an => { const v = (S.prm || []).filter(p => p.anio === an && p.activo !== false && p.activo !== 'false' && prmVale(p));
+    return { per: v.filter(p => p.clase === 'permiso').length, dias: v.reduce((s, p) => s + (p.clase === 'permiso' || p.descuenta === true || p.descuenta === 'true' ? prmNum(p.dias) : 0), 0), fac: v.filter(p => p.clase === 'facilidad').length }; };
+  const ref = () => {
+    const i = $('#ms-i').value, caja = $('#ms-cal');
+    if (fac) {
+      const a = prmMin($('#ms-hi').value), b = prmMin($('#ms-hf').value);
+      caja.innerHTML = a !== null && b !== null ? (b > a ? `Serían <b>${prmHorasTxt(Math.round((b - a) / 30) / 2)}</b>. En ${esc((i || hoy()).slice(0, 4))} lleva ${cuenta((i || hoy()).slice(0, 4)).fac} ${cuenta((i || hoy()).slice(0, 4)).fac === 1 ? 'facilidad autorizada' : 'facilidades autorizadas'}.` : '<b style="color:var(--alerta)">La hora final debe ser después de la inicial.</b>') : 'Escriba el horario de la facilidad.';
+      return;
+    }
+    if (!tocado) $('#ms-d').value = diasHabiles(i, $('#ms-f').value || i) || '';
+    const an = (i || hoy()).slice(0, 4), c = cuenta(an), d = prmNum($('#ms-d').value), tras = c.dias + d;
+    caja.innerHTML = `En ${esc(an)} lleva <b>${c.per} ${c.per === 1 ? 'permiso autorizado' : 'permisos autorizados'} (${prmDiasTxt(c.dias)} de ${PRM_LIMITE})</b>.${d ? ` Con este quedaría en ${prmDiasTxt(tras)}${tras > PRM_LIMITE ? ' <b style="color:var(--alerta)">(pasa de los ' + PRM_LIMITE + ')</b>' : ''}.` : ''}`;
+  };
+  $('#ms-i').value = hoy(); if ($('#ms-f')) $('#ms-f').value = hoy();
+  if (fac) ['#ms-hi', '#ms-hf', '#ms-i'].forEach(x => $(x).addEventListener('input', ref));
+  else {
+    $('#ms-i').onchange = () => { if (!$('#ms-f').value || $('#ms-f').value < $('#ms-i').value) $('#ms-f').value = $('#ms-i').value; tocado = false; ref(); };
+    $('#ms-f').onchange = () => { tocado = false; ref(); };
+    $('#ms-d').oninput = () => { tocado = true; ref(); };
+  }
+  ref();
+  $('#ms-no').onclick = cerrarModal;
+  $('#ms-si').onclick = async () => {
+    const i = $('#ms-i').value, m = $('#ms-m').value.trim();
+    if (!i) return aviso('Escriba la fecha.', 'mal');
+    let d;
+    if (fac) {
+      const a = prmMin($('#ms-hi').value), b = prmMin($('#ms-hf').value);
+      if (a === null || b === null) return aviso('Escriba el horario: de qué hora a qué hora.', 'mal');
+      if (b <= a) return aviso('La hora final debe ser después de la inicial.', 'mal');
+      if (!m) return aviso('Escriba el motivo.', 'mal');
+      d = { clase: 'facilidad', subtipo: $('#ms-s').value, inicio: i, horaIni: $('#ms-hi').value, horaFin: $('#ms-hf').value, motivo: m };
+    } else {
+      const f = $('#ms-f').value || i;
+      if (f < i) return aviso('La fecha final no puede ser antes de la inicial.', 'mal');
+      if (!(prmNum($('#ms-d').value) > 0)) return aviso('Indique cuántos días solicita.', 'mal');
+      d = { clase: 'permiso', inicio: i, fin: f, dias: prmNum($('#ms-d').value), motivo: m };
+    }
+    const r = await accion('prmSolicitar', d); if (!r) return;
+    poner(S.prm, r.prm); cerrarModal(); vista.prmAnio = r.prm.anio; vMisPermisos();
+    aviso('Solicitud enviada a la Supervisión. Le llegará un correo cuando la responda.', 'ok', 4500);
+  };
 }
 
 function prmFila(p, conNombre) {
   const fac = p.clase === 'facilidad', anulado = p.activo === false || p.activo === 'false', desc = p.descuenta === true || p.descuenta === 'true';
   return `<article class="tarjeta pen prm-reg ${fac ? 'prm-fac' : ''} ${anulado ? 'pen-hecho' : ''}">
     <div class="pen-cab"><div class="pen-tit"><h3>${conNombre ? esc(p.nombre) + ' · ' : ''}${fac ? esc(p.subtipo || 'Facilidad') : 'Permiso'}</h3>
-      <div class="ayuda">${esc(prmFechas(p))}</div></div>
-      <div class="pen-chips">${prmEsExp(p) ? `<span class="chip ok">${ico('i-carpeta')}Al expediente</span>` : ''}${fac ? `<span class="chip indigo">${prmHorasTxt(prmNum(p.horas))}</span>` : ''}${!fac || desc ? `<span class="chip terra">Descuenta ${prmDiasTxt(prmNum(p.dias))}</span>` : '<span class="chip">No descuenta días</span>'}${anulado ? '<span class="chip mal">Anulado</span>' : ''}</div></div>
+      <div class="ayuda">${esc(prmFechas(p))}${fac && p.horaIni ? ' · ' + prmHorario(p) : ''}</div></div>
+      <div class="pen-chips">${prmEstChip(p)}${prmEsExp(p) ? `<span class="chip ok">${ico('i-carpeta')}Al expediente</span>` : ''}${fac ? `<span class="chip indigo">${prmHorasTxt(prmNum(p.horas))}</span>` : ''}${!fac || desc ? `<span class="chip terra">Descuenta ${prmDiasTxt(prmNum(p.dias))}</span>` : '<span class="chip">No descuenta días</span>'}${anulado ? '<span class="chip mal">Anulado</span>' : ''}</div></div>
     ${p.motivo ? `<p class="pen-det"><b>Motivo:</b> ${esc(p.motivo)}</p>` : ''}
-    ${(p.obs || []).length ? `<div class="pen-hilo"><div class="ayuda"><b>Observaciones</b></div>${p.obs.map((o, i) => `<div class="pen-msg sup"><div class="ayuda" style="display:flex;gap:6px;align-items:center"><span style="flex:1">${fechaHora(o.f)}${o.editado ? ' · corregida' : ''}</span>${anulado ? '' : `<button class="enlace" data-prmoe="${esc(p.id)}|${i}" style="font-size:13px">✎ Corregir</button>`}</div><div style="white-space:pre-line">${esc(o.texto)}</div></div>`).join('')}</div>` : ''}
+    ${(p.obs || []).length ? `<div class="pen-hilo"><div class="ayuda"><b>Observaciones</b></div>${p.obs.map((o, i) => `<div class="pen-msg sup"><div class="ayuda" style="display:flex;gap:6px;align-items:center"><span style="flex:1">${fechaHora(o.f)}${o.editado ? ' · corregida' : ''}${o.pub ? ' · enviada a la persona' : ''}</span>${anulado ? '' : `<button class="enlace" data-prmoe="${esc(p.id)}|${i}" style="font-size:13px">✎ Corregir</button>`}</div><div style="white-space:pre-line">${esc(o.texto)}</div></div>`).join('')}</div>` : ''}
     ${anulado ? '' : `<textarea data-prmot="${esc(p.id)}" aria-label="Observación" placeholder="Agregar una observación a este ${fac ? 'registro de facilidad' : 'permiso'}"></textarea>`}
     <div class="pen-acc"><span class="ayuda" style="flex:1">Registrado el ${fechaHora(p.creado)}${p.actualizado && p.actualizado !== p.creado ? ' · corregido el ' + fechaHora(p.actualizado) : ''}</span>
       ${anulado ? `<button class="boton sec chico" data-prman="${esc(p.id)}|0">Volver a contarlo</button>` : `<button class="boton sec chico" data-prmob="${esc(p.id)}">Agregar observación</button><button class="boton sec chico" data-prmed="${esc(p.id)}">${ico('i-lapiz')}Corregir</button><button class="boton sec chico" data-prman="${esc(p.id)}|1">Anular</button>`}</div>
@@ -4798,7 +5015,7 @@ function vPermisoPersona(key) {
   if (!per) { vista.prmPer = null; return vPermisos(); }
   const anio = vista.prmAnio || prmAnioActual(), s = prmSaldo(key, anio);
   const todos = (S.prm || []).filter(p => p.persona === key && p.anio === anio).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
-  const verAn = !!vista.prmAnul, lista = todos.filter(p => verAn || (p.activo !== false && p.activo !== 'false')), nAn = todos.length - todos.filter(p => p.activo !== false && p.activo !== 'false').length;
+  const verAn = !!vista.prmAnul, lista = todos.filter(p => verAn || !prmFuera(p)), nAn = todos.filter(prmFuera).length;
   const hist = prmAnios().filter(a => a !== anio).map(a => ({ a, s: prmSaldo(key, a) })).filter(x => x.s.l.length);
   $('#vista').innerHTML = `
   <nav class="migas" aria-label="Nivel"><button id="prm-volver">Permisos ${esc(anio)}</button> › <span>${esc(nombreCorto(per.nombre))}</span></nav>
@@ -4810,7 +5027,7 @@ function vPermisoPersona(key) {
     <div class="prm-exp ${s.exp.length >= PRM_EXP ? 'lleno' : ''}">Permisos al archivo o expediente: <b>${s.exp.length} de ${PRM_EXP}</b>${s.exp.length >= PRM_EXP ? ' · ya no se pueden registrar más en ' + esc(anio) : ` · ${s.exp.length === PRM_EXP - 1 ? 'queda 1' : 'quedan ' + (PRM_EXP - s.exp.length)}`}</div>
     <div class="ayuda">${s.resta > 0 ? `Le ${s.resta === 1 ? 'queda' : 'quedan'} <b>${prmDiasTxt(s.resta)}</b>` : s.resta < 0 ? `<b style="color:var(--alerta)">Lleva ${prmDiasTxt(-s.resta)} más de los ${PRM_LIMITE}</b>` : '<b>Ya usó sus 9 días</b>'} · ${s.per.length} ${s.per.length === 1 ? 'permiso' : 'permisos'} · ${s.fac.length} ${s.fac.length === 1 ? 'facilidad' : 'facilidades'}${s.fac.length ? ' (' + prmHorasTxt(s.horas) + ')' : ''}</div>
   </div>
-  ${nAn ? `<label class="casilla" style="margin:12px 0"><input type="checkbox" id="prm-veran" ${verAn ? 'checked' : ''}> Ver también los anulados (${nAn})</label>` : ''}
+  ${nAn ? `<label class="casilla" style="margin:12px 0"><input type="checkbox" id="prm-veran" ${verAn ? 'checked' : ''}> Ver también los anulados o no autorizados (${nAn})</label>` : ''}
   <div class="pen-lista" style="margin-top:12px">${lista.length ? lista.map(p => prmFila(p)).join('') : `<div class="tarjeta vacio">Sin registros en ${esc(anio)}.</div>`}</div>
   ${hist.length ? `<h2 class="prm-h2">Otros años</h2><div class="tarjeta pad"><table class="prm-tabla"><thead><tr><th>Año</th><th>Días</th><th>Permisos</th><th>Facilidades</th></tr></thead><tbody>${hist.map(h => `<tr><td><button class="enlace" data-prma="${h.a}">${h.a}</button></td><td>${prmFmt(h.s.dias)} de ${PRM_LIMITE}</td><td>${h.s.per.length}</td><td>${h.s.fac.length}${h.s.fac.length ? ' (' + prmHorasTxt(h.s.horas) + ')' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
   $('#prm-volver').onclick = () => { vista.prmPer = null; vista.prmAnul = false; vPermisos(); };
@@ -13185,7 +13402,16 @@ const Demo = (() => {
       r('prm-d10', D2, { clase: 'facilidad', subtipo: 'Llegar más tarde', inicio: sumarDias(h, -9), horas: '1.5', dias: '0', descuenta: false }),
       r('prm-d11', atps[0], { expediente: true, inicio: fa('11', '03'), fin: fa('11', '05'), dias: '3' }),
       r('prm-d12', atps[0], { inicio: fa('05', '12'), dias: '1' }),
-      r('prm-d13', atps[1], { inicio: fa('10', '20'), fin: fa('10', '21'), dias: '2' })
+      r('prm-d13', atps[1], { inicio: fa('10', '20'), fin: fa('10', '21'), dias: '2' }),
+      // v138: solicitudes que mandaron desde su Tequio
+      r('prm-s1', D2, { estado: 'solicitado', solicitante: 'u-demo', inicio: sumarDias(h, 3), fin: sumarDias(h, 4), dias: '2', motivo: 'Trámite personal en Ensenada.', creado: at(sumarDias(h, -1)) }),
+      r('prm-s2', atps[2], { estado: 'solicitado', solicitante: 'u-demo', clase: 'facilidad', subtipo: 'Salir temprano', inicio: sumarDias(h, 1), horaIni: '12:00', horaFin: '14:00', horas: '2', dias: '0', descuenta: false, motivo: 'Cita médica de mi hijo.', creado: at(h) }),
+      r('prm-s3', D1, { estado: 'preaprobado', solicitante: 'u-demo', inicio: sumarDias(h, 6), dias: '1', motivo: 'Asunto familiar.', creado: at(sumarDias(h, -3)), respondido: at(sumarDias(h, -2)),
+        obs: [{ texto: 'Preaprobado. Entréguelo en físico antes del viernes, por favor.', f: at(sumarDias(h, -2)), pub: true }] }),
+      ...(() => { const c = dir.find(x => x.cct === '02DPR0684N'); if (!c) return [];
+        const q = { nombre: 'Dirección de la Esc. ' + c.escuela, tipo: 'director', cargo: 'Director(a)', cct: c.cct };
+        return [r('prm-s5', q, { persona: 'c:' + c.cct, estado: 'autorizado', solicitante: 'u-d-' + c.cct, inicio: f('10', '06'), dias: '1', motivo: 'Trámite personal.', creado: f('10', '01') + 'T08:30:00', respondido: f('10', '02') + 'T10:00:00', recibido: f('10', '03') + 'T12:00:00' }),
+          r('prm-s6', q, { persona: 'c:' + c.cct, estado: 'autorizado', solicitante: 'u-d-' + c.cct, clase: 'facilidad', subtipo: 'Salir temprano', inicio: sumarDias(h, -12), horaIni: '11:30', horaFin: '13:00', horas: '1.5', dias: '0', descuenta: false, motivo: 'Cita en el ISSSTE.', creado: at(sumarDias(h, -14)), respondido: at(sumarDias(h, -13)) })]; })()
     ];
   }
   function demoPendientes(h, usr) {
@@ -13240,7 +13466,7 @@ const Demo = (() => {
         usr: D.usr.filter(u => u.rol !== 'director'), evi: D.evi.filter(e => e.cct === cct), eve: D.eve.filter(e => e.cct === cct), ofi: undefined, ofiCfg: undefined, per: undefined,
         sis: D.sis.map((x, i) => x.cct === cct ? x : Object.assign({}, x, { id: 'z' + i, cct: '', grupo: '' })),
         sic: D.sic.filter(c => ['escuela', 'grado', 'grupo'].includes(c.nivel) && c.ref.split('|')[0] === cct),
-        eig: D.eig.map((x, i) => x.cct === cct ? x : Object.assign({}, x, { id: 'z' + i, cct: '', grupo: '', fuente: '' })), eiaAl: undefined, vis: D.vis.filter(v => v.cct === cct), inf: D.inf.filter(x => x.cct === cct), acl: D.acl.filter(x => x.cct === cct), infHtml: undefined, pen: undefined, prm: undefined,
+        eig: D.eig.map((x, i) => x.cct === cct ? x : Object.assign({}, x, { id: 'z' + i, cct: '', grupo: '', fuente: '' })), eiaAl: undefined, vis: D.vis.filter(v => v.cct === cct), inf: D.inf.filter(x => x.cct === cct), acl: D.acl.filter(x => x.cct === cct), infHtml: undefined, pen: undefined, prm: D.prm.filter(p => p.persona === 'c:' + cct || p.solicitante === yo.id),
         vidSala: undefined, vid: D.vid.filter(v => v.estado !== 'cancelada' && (!v.escuelas.length || v.escuelas.includes(cct))).map(v => Object.assign({}, v, { conectados: (v.conectados || []).filter(x => x.cct === cct) })) }));
     },
     subirArchivo: d => {
@@ -13366,6 +13592,21 @@ const Demo = (() => {
       else o.obs.push({ texto: d.texto, f: ahora(), por: D.yo.nombre });
       o.actualizado = ahora(); return { prm: copia(o) }; },
     anularPermiso: d => { const o = D.prm.find(x => x.id === d.id); o.activo = !d.anular; o.actualizado = ahora(); return { prm: copia(o) }; },
+    prmResponder: d => { const o = D.prm.find(x => x.id === d.id), fac = o.clase === 'facilidad';
+      if (d.decision === 'rechazar' && !d.observacion) throw new Error('Escriba la observación: el motivo por el que no se autoriza.');
+      if (d.decision === 'aprobar') { o.estado = fac ? 'autorizado' : 'preaprobado'; o.respondido = ahora(); if (!fac && d.dias) o.dias = String(d.dias); }
+      else if (d.decision === 'recibido') { o.estado = 'autorizado'; o.recibido = ahora(); o.expediente = !!d.expediente; }
+      else if (d.decision === 'rechazar') { o.estado = 'rechazado'; o.respondido = ahora(); }
+      else { o.estado = 'solicitado'; o.respondido = ''; o.recibido = ''; o.expediente = false; }
+      if (d.observacion) { o.obs = o.obs || []; o.obs.push({ texto: d.observacion, f: ahora(), por: D.yo.nombre, pub: true }); }
+      o.actualizado = ahora(); return { prm: copia(o), envio: d.decision === 'reabrir' ? '' : 'enviado' }; },
+    prmSolicitar: d => { const dc = cfg.dir ? D.dir.find(c => c.tipo === 'director' && c.cct === '02DPR0684N') : null;
+      const quien = dc ? { persona: 'c:' + dc.cct, nombre: 'Dirección de la Esc. ' + dc.escuela, tipoPersona: 'Director(a)', cct: dc.cct, solicitante: 'u-d-' + dc.cct } : { persona: 'p:' + normNom(D.yo.nombre), nombre: D.yo.nombre, tipoPersona: 'ATP', cct: '', solicitante: D.yo.id };
+      const o = Object.assign({ id: uid('prm'), anio: d.inicio.slice(0, 4), fin: d.inicio, dias: '0', horas: '0',
+        descuenta: d.clase === 'permiso', expediente: false, obs: [], activo: true, estado: 'solicitado', creado: ahora(), actualizado: ahora() }, quien, d, { dias: String(d.dias || 0) });
+      if (d.clase === 'facilidad') o.horas = String(Math.round((prmMin(d.horaFin) - prmMin(d.horaIni)) / 30) / 2);
+      D.prm.push(o); return { prm: copia(o) }; },
+    prmCancelar: d => { const o = D.prm.find(x => x.id === d.id); o.estado = 'cancelado'; return { prm: copia(o) }; },
     cueGuardar: d => { const p = d.id ? D.cue.find(x => x.id === d.id) : null; const o = Object.assign(p || { id: uid('cue'), activo: true, creado: ahora() }, d, { preguntas: d.preguntas.map((x, i) => Object.assign({}, x, { k: x.k || 'p' + Math.random().toString(36).slice(2, 7) })), actualizado: ahora() }); if (!p) D.cue.push(o); return { cue: copia(o) }; },
     cueQuitar: d => { D.cue = D.cue.filter(x => x.id !== d.id); return {}; },
     guardarTramite: d => { D.tra = D.tra || []; const p = d.id ? D.tra.find(x => x.id === d.id) : null; const o = Object.assign(p || { id: uid('tra'), historial: [], creadoPor: D.yo.id, creado: ahora() }, d, { actualizado: ahora() });
@@ -18854,7 +19095,7 @@ function ayuDesc() {
     asistencia: 'Asistencia en contingencias (lluvias, frío o calor extremo): la Supervisión la pide; cada dirección ve la alerta al entrar y captura por grupo los alumnos que asistieron, si el docente acudió y el resto del personal (incapacidad médica, permiso económico, sin información u otro motivo). La primera vez da de alta sus grupos. Los ATP capturan la de sus escuelas si falta la dirección.',
     relweb: 'Claves de la RELweb de las escuelas (usuario, casi siempre la CCT, y contraseña del ciclo): consultarlas, capturarlas y actualizarlas.',
     correos: 'Correo de la Supervisión: resumen y urgencia de cada mensaje y clasificación de las facturas (PIMMEE, Ingresos propios, CPE, La Escuela es Nuestra, Caja chica, Personal).',
-    permisos: 'Permisos y facilidades que autoriza el Supervisor a ATP y directores: 9 días por persona en el año, máximo 3 al expediente; historial por año.',
+    permisos: 'Permisos y facilidades: las ATP y direcciones los solicitan desde Personal → Mis permisos y facilidades (fechas, días u horario y motivo) y ven solo su propia cuenta del año; el Supervisor preaprueba, autoriza o no autoriza con observaciones. Un permiso económico preaprobado no surte efecto hasta entregarlo en físico en la Supervisión y que se firme de autorizado. 9 días por persona al año, máximo 3 al expediente; se reinicia cada 1 de enero.',
     enlaces: 'Enlaces personales de acceso a Tequio para ATP y directores: crear, reenviar o anular.'
   };
 }
