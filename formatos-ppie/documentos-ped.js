@@ -64,6 +64,7 @@ function vDocInicio() {
   $('#app').innerHTML = topBar('Tlamatini · Pedagógico', T.nombre) + `<main class="wrap">
    <div class="escena"><div>
     <section class="intro"><h1>${esc(T.h1)}</h1><p>${esc(T.p)}</p>${plQuien(false)}</section>
+    ${H.length ? `<div class="paso-t"><span class="n">↺</span><h2>Sus documentos guardados</h2></div><p style="font-size:14px;color:var(--gris);margin:-4px 4px 10px">Toque uno para abrirlo y modificarlo${E.modo === 'pa' ? ', o para completar los otros trimestres' : ''}.</p><div style="display:grid;gap:8px;margin-bottom:6px">${H.map(h => `<div class="cont" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-dab="${esc(h.id)}" style="all:unset;cursor:pointer;flex:1"><b style="font-size:15.5px">${esc(h.titulo)}</b><small style="display:block;color:var(--gris)">${h.nivel === 'grupo' ? 'Grupo ' + esc(h.grupo || '') : 'Escuela'} · ${esc(String(h.fecha).slice(0, 10))} · <span style="color:var(--anil)">Abrir y modificar</span></small></button><button class="btn sec chico" data-dbo="${esc(h.id)}" aria-label="Borrar">${ic('x', 'style="width:14px;height:14px"')}</button></div>`).join('')}</div>` : ''}
     ${T.niveles ? `<div class="paso-t"><span class="n">1</span><h2>¿De su grupo o de toda la escuela?</h2></div>
      <div class="seg" role="group" aria-label="Nivel"><button data-niv="grupo" aria-pressed="${niv === 'grupo'}">Mi grupo</button><button data-niv="escuela" aria-pressed="${niv === 'escuela'}">Toda la escuela</button></div>
      ${niv === 'grupo' ? `<div class="seg" role="group" aria-label="Grado" style="margin-top:10px">${['1', '2', '3', '4', '5', '6'].map(g => `<button data-dgr="${g}" aria-pressed="${E.dGr.has(g)}">${g}.°</button>`).join('')}</div><p style="font-size:13.5px;color:var(--gris);margin:6px 4px 0">${gr.length > 1 ? 'Grupo multigrado.' : 'Si su grupo es multigrado, toque también los otros grados.'}</p>` : ''}` : ''}
@@ -73,7 +74,6 @@ function vDocInicio() {
     <div class="paso-t"><span class="n">${T.niveles ? 3 : 2}</span><h2>${esc(T.chipsT)}</h2></div>
     <div class="chips">${T.chips.map(c => `<button type="button" class="chip" data-dch="${esc(c)}" aria-pressed="${E.dChips.has(c)}" style="cursor:pointer;${E.dChips.has(c) ? 'background:var(--anil);color:#fff;border-color:var(--anil)' : ''}">${E.dChips.has(c) ? '✓ ' : ''}${esc(c)}</button>`).join('')}</div>
     <label class="sr" for="dNota">Algo más (opcional)</label><textarea class="nota" id="dNota" style="margin-top:12px" placeholder="Opcional. Lo que usted sabe y no está en los datos: ${E.modo === 'pm' ? 'acuerdos del CTE, prioridades de la dirección…' : 'qué observa en los alumnos, cómo es la comunidad…'}">${esc(E.dNota)}</textarea>
-    ${H.length ? `<div class="paso-t"><span class="n">↺</span><h2>Mis documentos</h2></div><div style="display:grid;gap:8px">${H.map(h => `<div class="cont" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button data-dab="${esc(h.id)}" style="all:unset;cursor:pointer;flex:1"><b style="font-size:15.5px">${esc(h.titulo)}</b><small style="display:block;color:var(--gris)">${h.nivel === 'grupo' ? 'Grupo ' + esc(h.grupo || '') : 'Escuela'} · ${esc(String(h.fecha).slice(0, 10))}</small></button><button class="btn sec chico" data-dbo="${esc(h.id)}" aria-label="Borrar">${ic('x', 'style="width:14px;height:14px"')}</button></div>`).join('')}</div>` : ''}
    </div>
    <aside class="previa" aria-label="Su documento"><p class="t">Su ${esc(T.nombre.toLowerCase())}</p>
      <h3>${niv === 'grupo' ? esc(gr.map(plGr).join(' y ') + (gr.length === 1 && y.grupo && gr[0] === y.grado ? ' ' + y.grupo : '')) || 'Elija el grado' : esc(plEscCorta(y))}</h3>
@@ -88,7 +88,7 @@ function vDocInicio() {
   $('#dTq').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Buscando en Tequio…'; try { await docTraerTequio(); toast('Listo: se cargaron los datos de su escuela.'); } catch (err) { toast(esc(/sin-?servidor/.test(err.message) ? 'Para traer los datos de Tequio se necesita su enlace de acceso de Tlamatini e internet.' : err.message), 6000); } repinta(); };
   $$('[data-dab]').forEach(b => b.onclick = () => { const h = incLS.get(DOCH, []).find(x => x.id === b.dataset.dab); if (!h) return; E.dRes = h; E.vista = 'plan'; pintar(); scrollTo(0, 0); });
   $$('[data-dbo]').forEach(b => b.onclick = () => { if (!confirm('¿Borrar este documento de este dispositivo?')) return; incLS.set(DOCH, incLS.get(DOCH, []).filter(x => x.id !== b.dataset.dbo)); repinta(); });
-  $('#dArmar').onclick = () => { E.vista = 'armando'; pintar(); scrollTo(0, 0); };
+  $('#dArmar').onclick = () => { E.dBase = null; E.vista = 'armando'; pintar(); scrollTo(0, 0); };
 }
 
 /* ---------- armar con la IA ---------- */
@@ -111,7 +111,9 @@ function vDocArmando() {
         if (gr.length) programa = await miaPrograma(gr, false);
         else if (PL_PDA && PL_PDA.campos) programa = Object.entries(PL_PDA.campos).map(([campo, fs]) => ['3', '4', '5'].map(f => (fs[f] || []).map(x => `${campo} | ${x.c} | Fase ${f}`).join('\n')).join('\n')).join('\n');
         programa = programa.slice(0, 119000); }
-      const nota = [ins.map(x => x.t + ': ' + x.txt).join('\n').slice(0, 1500), E.dChips.size ? T.chipsT + ' ' + [...E.dChips].join('; ') + '.' : '', E.dNota.trim() ? 'Lo que dice el docente: ' + E.dNota.trim() : ''].filter(Boolean).join('\n').slice(0, 1990);
+      const B = E.dBase && E.dBase.tool === tool ? E.dBase : null;
+      if (B) programa = `PROGRAMA ANALÍTICO ACTUAL DEL DOCENTE (lo que ya hizo; consérvelo):\n${B.texto}\n\nINSTRUCCIÓN: ${B.trims.length ? `Conserve tal cual lo que ya está y complete los contenidos de los trimestres ${B.trims.join(' y ')}, con la misma problemática, sin repetir contenidos ya ubicados.` : 'Conserve tal cual lo que ya está y mejórelo solo donde se indica.'} Devuelva el programa analítico COMPLETO (lo anterior más lo nuevo).\n\nPROGRAMA SINTÉTICO OFICIAL:\n` + programa.slice(0, 119000 - B.texto.length - 600);
+      const nota = [ins.map(x => x.t + ': ' + x.txt).join('\n').slice(0, 1500), E.dChips.size ? T.chipsT + ' ' + [...E.dChips].join('; ') + '.' : '', E.dNota.trim() ? 'Lo que dice el docente: ' + E.dNota.trim() : '', B && B.nota ? 'Lo que pide el docente para esta actualización: ' + B.nota : ''].filter(Boolean).join('\n').slice(-1990);
       const grupoTxt = gr.length ? gr.map(plGr).join(' y ') + (gr.length === 1 && y.grupo && gr[0] === y.grado ? ' ' + y.grupo : '') : '';
       const tema = `DOCUMENTO A ELABORAR: ${T.nombre} de ${niv === 'grupo' ? 'un grupo (' + grupoTxt + ')' : 'la escuela completa'}, ciclo escolar ${docCiclo()}. No es una planeación didáctica: sigue solo el formato dado.`;
       const j = await miaPost({ modo: 'nueva', formato: DOC_FMT[tool](niv === 'grupo', niv === 'escuela'), nota, programa, datos: { docente: y.nombre, escuela: [y.escuela, y.cct, [y.loc, y.mun].filter(Boolean).join(', ')].filter(Boolean).join(' · '), grados: gr.map(plGr), grupo: grupoTxt, tema, duracion: 'Ciclo escolar ' + docCiclo() } });
@@ -119,6 +121,7 @@ function vDocArmando() {
       D.titulo = T.nombre; D.encabezado = docEncabezado(tool, niv, grupoTxt, y);
       D.firmas = tool === 'pm' ? [y.director || 'Director(a) de la escuela', 'Supervisión Escolar'] : niv === 'grupo' ? [plNombre() + ' · Docente', (y.director ? 'Vo. Bo. ' + y.director : 'Vo. Bo. Director(a)')] : [y.director || 'Director(a) de la escuela', 'Colectivo docente'];
       const res = { id: 'd' + Date.now().toString(36), tool, nivel: niv, grupo: grupoTxt, titulo: T.nombre + (niv === 'grupo' ? ' · ' + grupoTxt : ' · ' + (y.escuela || 'Escuela')), documento: D, fecha: new Date().toISOString(), resumen: j.resumen || '', observaciones: j.observaciones || [] };
+      if (B) { res.titulo += ' · actualizado'; res.resumen = (B.trims.length ? 'Se completaron los trimestres ' + B.trims.join(' y ') + '. ' : '') + res.resumen; E.dBase = null; }
       docGuardar(res); E.dRes = res; E.vista = 'plan'; pintar(); scrollTo(0, 0); toast('<b>Listo.</b> Revíselo y corrija lo que haga falta.');
     } catch (e) {
       const el = $('#armErr'); if (!el) return; $$('.pasos li').forEach(li => li.classList.remove('ok'));
@@ -150,12 +153,33 @@ function vDocVer() {
     <h1>${esc(R.titulo)}</h1>${R.resumen ? `<p class="fechas" style="max-width:70ch;margin-top:8px">${esc(R.resumen)}</p>` : ''}</section>
    <div style="margin-top:22px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn pri" data-doc="word">${ic('descarga')}Word (editable)</button><button class="btn sec" data-doc="pdf">${ic('descarga')}PDF</button><button class="btn sec" data-doc="imp">${ic('imp')}Imprimir</button>
-     ${R.tool === 'dx' ? `<a class="btn sec" style="text-decoration:none;color:inherit" href="planeacion.html#analitico" id="dSig">Seguir con el programa analítico →</a>` : R.tool === 'pa' ? `<a class="btn sec" style="text-decoration:none;color:inherit" href="planeacion.html">Planear con esto →</a>` : ''}</div>
+     ${R.tool === 'dx' ? `<a class="btn sec" style="text-decoration:none;color:inherit" href="planeacion.html#analitico" id="dSig">Seguir con el programa analítico →</a>` : R.tool === 'pa' ? `<button class="btn maiz" id="dTrim">${ic('chispa')}Completar otros trimestres</button><a class="btn sec" style="text-decoration:none;color:inherit" href="planeacion.html">Planear con esto →</a>` : ''}</div>
+    ${R.tool === 'pa' ? `<div class="card" id="dTrimPanel" hidden style="margin-bottom:14px"><b>Completar su programa analítico</b>
+      <p style="font-size:14px;color:var(--gris);margin:6px 0 10px">Tlamatini conserva lo que ya tiene (con sus correcciones) y agrega los contenidos de los trimestres que elija. Se guarda como una versión nueva; la anterior no se borra.</p>
+      <div class="seg" role="group" aria-label="Trimestres">${['1', '2', '3'].map(t => `<button data-dtr="${t}" aria-pressed="${t !== '1'}">${t}.er trimestre</button>`).join('').replace('2.er', '2.°').replace('3.er', '3.er')}</div>
+      <label class="sr" for="dTrimNota">Algo más (opcional)</label><textarea class="nota" id="dTrimNota" style="margin-top:10px" placeholder="Opcional. Por ejemplo: en el segundo trimestre quiero reforzar la lectura de comprensión."></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn sec" id="dTrimNo">Cancelar</button><button class="btn maiz" id="dTrimSi">${ic('chispa')}Completar</button></div></div>` : ''}
     <div class="mia-nota">${ic('lapiz', 'style="width:15px;height:15px;vertical-align:-2px"')} Corrija el texto aquí mismo: toque donde quiera y escriba. Se guarda en este dispositivo.${/\[completar/i.test(JSON.stringify(D)) ? ' Busque los <b>[completar: …]</b>: son datos que solo usted conoce.' : ''}</div>
     ${sug.length ? `<details class="card" style="margin-bottom:14px"><summary style="cursor:pointer"><b>Para revisar (${sug.length})</b></summary><ul style="margin:8px 0 0 18px">${sug.map(o => `<li>${o.seccion ? '<b>' + esc(o.seccion) + ':</b> ' : ''}${esc(o.texto)}</li>`).join('')}</ul></details>` : ''}
     ${hoja}</div></main>`;
   $('#atras').onclick = () => { E.vista = 'inicio'; pintar(); scrollTo(0, 0); };
   $('#dOtra').onclick = () => { E.vista = 'inicio'; pintar(); scrollTo(0, 0); };
+  const trimB = $('#dTrim'); if (trimB) {
+    const pan = $('#dTrimPanel');
+    trimB.onclick = () => { pan.hidden = !pan.hidden; if (!pan.hidden) pan.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    $$('[data-dtr]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
+    $('#dTrimNo').onclick = () => { pan.hidden = true; };
+    $('#dTrimSi').onclick = () => {
+      cap(); const trims = $$('[data-dtr]').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.dtr);
+      const nota = $('#dTrimNota').value.trim();
+      if (!trims.length && !nota) { toast('Elija al menos un trimestre o escriba qué quiere cambiar.'); return; }
+      const h = $('#miaHoja'), texto = (h ? h.innerText : docTexto(R.documento, 9000)).replace(/\n{3,}/g, '\n\n').slice(0, 12000);
+      E.dBase = { tool: 'pa', texto, trims, nota: nota.slice(0, 600) };
+      E.modo = 'pa'; E.dNivel = R.nivel;
+      const gs = (String(R.grupo || '').match(/[1-6](?=\.°)/g) || []); if (gs.length) E.dGr = new Set(gs);
+      E.vista = 'armando'; pintar(); scrollTo(0, 0);
+    };
+  }
   const sig = $('#dSig'); if (sig) sig.onclick = e => { e.preventDefault(); E.modo = 'pa'; E.dNivel = R.nivel; E.vista = 'inicio'; history.replaceState(null, '', '#analitico'); pintar(); scrollTo(0, 0); };
   const cap = () => { const h = $('#miaHoja'); if (h) { R.html = h.innerHTML; docGuardar(R); } };
   let tm; $('#miaHoja').oninput = () => { clearTimeout(tm); tm = setTimeout(cap, 700); };

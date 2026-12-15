@@ -1159,7 +1159,7 @@ let tT = null;
 function toast(h, ms = 3200) { const t = $('#toast'); t.innerHTML = h; t.classList.add('ver'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('ver'), ms); }
 </script>
 <script src="planeacion-docente.js?v=2026-11-24a"></script>
-<script src="documentos-ped.js?v=2026-11-18a"></script>
+<script src="documentos-ped.js?v=2026-12-15a"></script>
 <script>
 if (/mia/.test(location.hash)) E.modo = 'mia';
 { const m = location.hash.match(/[#&]plan=([\w-]+)/), h = m && incLS.get(PLH, []).find(x => x.id === m[1]);   // abrir una planeación desde Tlamatini Aula
