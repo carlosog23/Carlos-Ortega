@@ -4224,6 +4224,31 @@ function vVisitasDir() {
 }
 /* Visita a distancia: la dirección ve qué docentes de su escuela ya enviaron (para dar seguimiento al cumplimiento) */
 let VDE = null;
+const VD_DIR_VER = 142;
+/* v142: la dirección consulta, solo para lectura, lo que su personal ya envió (sin retroalimentación ni lo que el docente dirige a la Supervisión) */
+async function vdDirVer(id) {
+  const demo = cfg && cfg.demo;
+  const x = demo ? { visita: VDE.lista.find(p => p.id === id) } : await conCarga(() => api('vdEscVer', { id })); if (!x || !x.visita) return;
+  const p = x.visita, ch = k => vdCh(p, k), f = k => vdF(p, k);
+  const arch = l => l.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.map(a => `<button type="button" class="chip indigo" data-vdea="${esc(a.id || '')}" style="cursor:pointer;font:inherit;border:0">${ico('i-carpeta')}${esc(a.n)}</button>`).join('')}</div>` : '<div class="peq mudo" style="margin-top:4px">Sin archivos</div>';
+  const cont = vdContDocente(p, arch), txt = (t, v) => v ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div><div style="white-space:pre-line">${esc(v)}</div></div>` : '';
+  const grupo = ch('tipo')[0] === 'Multigrado' ? 'Multigrado: ' + ch('grados').join(', ') : 'Grupo ' + (f('grado') ? f('grado') + ' ' + f('grupo') : p.grupo || 'sin registrar');
+  $('#vista').innerHTML = `<div style="margin-bottom:8px"><button class="boton sec chico" id="vde-vol">${ico('i-izq')}Volver a la lista</button></div>
+    <div class="titulo-vista"><h1>${esc(p.nombre)}</h1><div class="acciones"><span class="chip">Solo lectura</span></div></div>
+    <p class="peq mudo" style="margin-top:-6px">${esc(p.escuela)}${p.turno ? ' · ' + esc(p.turno) : ''} · ${esc(grupo)}${p.enviado ? ' · enviado ' + esc(fechaHora(p.enviado)) : ''}</p>
+    ${f('ini1') || f('ini2') ? `<div class="tarjeta pad" style="margin-bottom:12px"><b>Lo que nos contó</b>${txt('Lo que más disfruta de trabajar con su grupo', f('ini1'))}${txt('Un logro de sus alumnos', f('ini2'))}</div>` : ''}
+    ${VD_SEC.map(([k, t]) => `<div class="tarjeta pad" style="margin-bottom:12px"><b style="font-size:16.5px">${t}</b>${cont[k]}</div>`).join('')}`;
+  window.scrollTo(0, 0);
+  $('#vde-vol').onclick = () => { vVisitasDir(); window.scrollTo(0, 0); };
+  $$('[data-vdea]').forEach(b => b.onclick = () => demo ? aviso('En la demostración no hay archivos reales.') : vdDirArchivo(p.id, b.dataset.vdea));
+}
+async function vdDirArchivo(id, fid) {
+  const r = await conCarga(() => api('vdEscArchivo', { id, fid })); if (!r || !r.datos) return;
+  const url = URL.createObjectURL(new Blob([b64aBytes(r.datos)], { type: r.tipo || 'application/octet-stream' })), img = /^image\/(jpeg|png|webp|gif)/i.test(r.tipo), pdf = /pdf/i.test(r.tipo);
+  modal(esc(r.nombre), img ? `<img src="${url}" alt="${esc(r.nombre)}" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px">` : `<p style="margin-top:0">El archivo está listo. Tóquelo para ${pdf ? 'abrirlo' : 'descargarlo y verlo'}.</p>`,
+    `<button class="boton sec" id="vdea-c">Cerrar</button><a class="boton" href="${url}" ${img || pdf ? 'target="_blank" rel="noopener"' : `download="${esc(r.nombre)}"`}>${img ? 'Ver en grande' : pdf ? 'Abrir' : 'Descargar'}</a>`);
+  $('#vdea-c').onclick = cerrarModal;
+}
 async function vdDirPintar() {
   const c = $('#vd-dir'); if (!c) return;
   if (!(cfg && cfg.demo) && (S.version || 0) < VD_VER) return;
@@ -4232,12 +4257,14 @@ async function vdDirPintar() {
     catch (e) { c.innerHTML = ''; return; }
     if (!$('#vd-dir')) return; }
   const L = VDE.lista || []; if (!L.length) { c.innerHTML = ''; return; }
+  const puede = (cfg && cfg.demo) || (S.version || 0) >= VD_DIR_VER;
   const env = L.filter(p => p.estado === 'enviado' || p.estado === 'revisado'), proc = L.filter(p => p.estado === 'proceso'), sin = L.filter(p => p.estado === 'sin');
   const orden = { sin: 0, proceso: 1, enviado: 2, revisado: 2 }, txt = { sin: ['Sin iniciar', 'mal'], proceso: ['En proceso', 'aviso'], enviado: ['Enviado', 'ok'], revisado: ['Enviado', 'ok'] };
   $('#vd-dir').innerHTML = `<div class="tarjeta pad" style="margin-bottom:14px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="font-size:19px;margin:0;flex:1;min-width:220px">Visita a distancia</h2><span class="peq mudo">Fecha límite: ${esc(fechaLarga(VDE.limite))}</span></div>
-    <p class="peq" style="margin:6px 0 10px">Cada docente frente a grupo comparte con la Supervisión cómo trabaja con su grupo. Aquí puede ver quién ya envió para acompañar a quienes les falta. El contenido solo lo revisa la Supervisión.</p>
+    <p class="peq" style="margin:6px 0 10px">Cada docente frente a grupo comparte con la Supervisión cómo trabaja con su grupo. Aquí puede ver quién ya envió para acompañar a quienes les falta${puede ? ' y consultar, solo para lectura, lo que ya envió su personal' : ''}. La revisión y la retroalimentación las hace la Supervisión.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip ok">${env.length} de ${L.length} enviaron</span><span class="chip aviso">${proc.length} en proceso</span><span class="chip ${sin.length ? 'mal' : ''}">${sin.length} sin iniciar</span></div>
-    ${L.slice().sort(vdPorGrupo).map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">${esc(p.grupo || '')}${p.limite && p.limite !== VDE.limite ? ' · hasta el ' + esc(fechaLarga(p.limite)) : ''}</span></div><span class="chip ${txt[p.estado][1]}">${txt[p.estado][0]}${p.enviado && (p.estado === 'enviado' || p.estado === 'revisado') ? ' · ' + esc(fechaHora(p.enviado)) : ''}</span>${p.estado === 'proceso' ? vdBarra(p.avance || 0) : ''}</div>`).join('')}</div>`;
+    ${L.slice().sort(vdPorGrupo).map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--linea,#e2d8c6)"><div style="flex:1;min-width:200px"><b>${esc(p.nombre)}</b> <span class="peq mudo">${esc(p.grupo || '')}${p.limite && p.limite !== VDE.limite ? ' · hasta el ' + esc(fechaLarga(p.limite)) : ''}</span></div><span class="chip ${txt[p.estado][1]}">${txt[p.estado][0]}${p.enviado && (p.estado === 'enviado' || p.estado === 'revisado') ? ' · ' + esc(fechaHora(p.enviado)) : ''}</span>${p.estado === 'proceso' ? vdBarra(p.avance || 0) : ''}${puede && (p.estado === 'enviado' || p.estado === 'revisado') ? `<button class="boton sec chico" data-vde="${esc(p.id)}">Ver lo que envió</button>` : ''}</div>`).join('')}</div>`;
+  $$('[data-vde]').forEach(b => b.onclick = () => vdDirVer(b.dataset.vde));
 }
 
 /* =========================================================
@@ -7701,7 +7728,7 @@ function vDistancia() {
   $('#vista').innerHTML = cab + `
     <div class="aviso-caja" style="margin-bottom:12px">Cada docente frente a grupo comparte desde su <b>enlace personal</b> (el mismo de Tlamatini) cómo trabaja con su grupo, y cada dirección cómo va su escuela (PMC, guía operativa y PPIE firmados, comité, CTE, Consejo de Participación Escolar, ambiente laboral, atención a distancia y seguridad). Quien dirige con grupo tiene las dos visitas. Lo que llena se guarda solo y lo puede corregir hasta el <b>${esc(fechaLarga(VDD.limite))}</b>${dias >= 0 ? ` (${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : 'faltan ' + dias + ' días'})` : ' (ya pasó la fecha)'}. Solo los <b>encargados de despacho</b> tienen hasta el <b>viernes 15 de enero</b>, como docente y como director. Las evidencias se guardan en el Drive de la Supervisión, en la carpeta de visitas de cada escuela.
       <br>Quien tiene <b>dos plazas</b> tiene una visita por cada escuela: al abrir su enlace elige cuál llenar y cada una se envía por separado.
-      <br><b>Correos de invitación:</b> ${vdMailResumen()}. ${esAdmin() ? 'También puede copiar el enlace de cada persona con «Copiar enlace» (para WhatsApp).' : ''} No participan Educación Física, Inglés, USAER, ATP, subdirección, personal de apoyo ni la Mesa Técnica.</div>
+      <br><b>Correos de invitación:</b> ${vdMailResumen()}. ${esAdmin() ? 'También puede copiar el enlace de cada persona con «Copiar enlace» (para WhatsApp).' : ''} No participan Educación Física, Inglés, USAER, ATP, subdirección, personal de apoyo ni la Mesa Técnica (salvo quien además tiene grupo o dirige una escuela).</div>
     <div class="resumen" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="tarjeta cifra"><b>${act.length}</b><span>${T === 'director' ? 'directores y encargados' : 'docentes frente a grupo'}</span></div>
       <div class="tarjeta cifra"><b>${cuenta('sin')}</b><span>sin iniciar</span></div>
@@ -7906,12 +7933,13 @@ function vdRegresarHTML(p) {
       <textarea id="vd-fnota" style="min-height:80px;margin-top:6px;width:100%;box-sizing:border-box" placeholder="Por ejemplo: las fotos de las planeaciones no se ven; súbalas de nuevo, por favor."></textarea>
       <div style="margin-top:10px"><button class="boton terra" id="vd-regr">${ico('i-izq')}Regresar a «En proceso» y enviar correo</button></div></details></div>`;
 }
-function vdDetalle(p) {
-  const r = p.rub || {}, sec = Object.assign({}, r.secciones || {}), ch = k => vdCh(p, k), f = k => vdF(p, k);
+/* Contenido de los apartados del docente (lo usan la Supervisión y, solo para lectura, la dirección). ver: cómo se muestran los archivos */
+function vdContDocente(p, ver) {
+  const ch = k => vdCh(p, k), f = k => vdF(p, k), vdArchHTML = ver;
   const multi = ch('tipo')[0] === 'Multigrado', nAl = Math.max(3, (p.resp && p.resp.nAl) || 3);
   const txt = (t, v) => v ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div><div style="white-space:pre-line">${esc(v)}</div></div>` : '';
   const chips = (t, l) => l.length ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div>${l.map(x => `<span class="chip" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join('')}</div>` : '';
-  const cont = {
+  return {
     lectura: vdArchHTML(vdArch(p, 'lectura')) + chips('¿Incluye número de alumnos y alumnos que requieren apoyo?', ch('lecOk')),
     analitico: vdArchHTML(vdArch(p, 'analitico')),
     pmc: txt('Acciones implementadas', f('pemc0')) + ([1, 2, 3].some(i => f('p' + i)) ? `<div style="margin-top:8px"><div class="peq mudo">Próximas 3 acciones</div>${[1, 2, 3].map(i => f('p' + i) ? `<div>${i}. ${esc(f('p' + i))}${f('p' + i + 'f') ? ` <span class="peq mudo">· ${esc(f('p' + i + 'f'))}</span>` : ''}</div>` : '').join('')}</div>` : ''),
@@ -7920,6 +7948,13 @@ function vdDetalle(p) {
     alumnos: Array.from({ length: nAl }, (_, i) => vdArch(p, 'al' + i).length || f('al' + i) ? `<div style="margin-top:8px"><b>${esc(f('al' + i) || 'Alumno ' + (i + 1))}</b> ${ch('alf' + i).map(x => `<span class="chip">${esc(x)}</span>`).join(' ')} ${multi ? ch('alg' + i).map(x => `<span class="chip indigo">${esc(x)}</span>`).join(' ') : ''}${vdArchHTML(vdArch(p, 'al' + i))}</div>` : '').join('') || '<div class="peq" style="color:var(--alerta)">Sin trabajos de alumnos</div>',
     distancia: chips('Cómo se comunica con alumnos y familias', ch('dmed')) + chips('Alumnos que trabajan desde casa', ch('dalc')) + chips('Dificultades', ch('ddif')) + txt('Seguimiento y retroalimentación', f('d4')) + txt('Lo que le funciona y lo que quiere mejorar', f('d5')) + chips('Actividades para próximas suspensiones', ch('dplan')) + `<div class="peq mudo" style="margin-top:8px">Evidencias</div>` + vdArchHTML(vdArch(p, 'dist'))
   };
+}
+function vdDetalle(p) {
+  const r = p.rub || {}, sec = Object.assign({}, r.secciones || {}), ch = k => vdCh(p, k), f = k => vdF(p, k);
+  const multi = ch('tipo')[0] === 'Multigrado', nAl = Math.max(3, (p.resp && p.resp.nAl) || 3);
+  const txt = (t, v) => v ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div><div style="white-space:pre-line">${esc(v)}</div></div>` : '';
+  const chips = (t, l) => l.length ? `<div style="margin-top:8px"><div class="peq mudo">${t}</div>${l.map(x => `<span class="chip" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join('')}</div>` : '';
+  const cont = vdContDocente(p, vdArchHTML);
   const esDir = p.tipo === 'director', c1 = k => ch(k)[0] || '';
   if (esDir) Object.assign(cont, {
     lectura: vdArchHTML(vdArch(p, 'lectura')) + chips('¿Incluye matrícula, alumnos que requieren apoyo y contexto?', ch('lecOk')),
