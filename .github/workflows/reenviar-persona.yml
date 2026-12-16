@@ -14,7 +14,7 @@ jobs:
       - name: Enviar
         env:
           CLAVE: ${{ secrets.RELEVO_CLAVE }}
-          PERSONAS: 4034d1c9451dec5b0095b5036ff4b8a0bdbcafaf6113fbb46020f43bf134066f:visita bb5dd3b8004d893f23ec58de3e7dbfe944dbe5be4e5353037ff449643ba72d8b:todo
+          PERSONAS: da9bfba446179216ada80ea56ea9f8d1985fea1698945281b22547597b50bba6:visita
         run: |
           U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
           ok=1
