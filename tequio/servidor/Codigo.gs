@@ -288,7 +288,7 @@ const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 139;   // v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 140;   // v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -663,20 +663,14 @@ function doPost(e) {
     }
     // Visita a distancia: el docente llena y sube sus evidencias con su enlace personal (los archivos se suben sin bloqueo; se bloquea solo al guardar)
     if (VD_PUBLICAS[q.accion]) {
-      if (q.accion === 'vdSubir' || q.accion === 'vdQuitar') return json_(Object.assign({ ok: true }, VD_PUBLICAS[q.accion](q.datos || {})));
-      const lock = LockService.getScriptLock(); lock.waitLock(20000);
-      try { return json_(Object.assign({ ok: true }, VD_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
+      // v140: cada acción de la visita hace fila solo al guardar (consultar no espera a nadie)
+      return json_(Object.assign({ ok: true }, VD_PUBLICAS[q.accion](q.datos || {})));
     }
     // Obsequio Navideño 2026: el personal toma su número en Tlamatini Aula con su enlace personal
-    if (OBS_PUBLICAS[q.accion]) {
-      const lock = LockService.getScriptLock(); lock.waitLock(20000);
-      try { return json_(Object.assign({ ok: true }, OBS_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
-    }
+    // v140: ver el tablero no hace fila; apartar número y girar hacen fila solo mientras se guarda (dentro de OBS_PUBLICAS)
+    if (OBS_PUBLICAS[q.accion]) return json_(Object.assign({ ok: true }, OBS_PUBLICAS[q.accion](q.datos || {})));
     // Foto de perfil: el trabajador la sube desde Tlamatini Aula con su enlace personal (va a su expediente en Tequio)
-    if (FOTO_PUBLICAS[q.accion]) {
-      const lock = LockService.getScriptLock(); lock.waitLock(30000);
-      try { return json_(Object.assign({ ok: true }, FOTO_PUBLICAS[q.accion](q.datos || {}))); } finally { lock.releaseLock(); }
-    }
+    if (FOTO_PUBLICAS[q.accion]) return json_(Object.assign({ ok: true }, FOTO_PUBLICAS[q.accion](q.datos || {})));   // v140: hace fila solo al guardar
     // XIII Congreso Seccional (SNTE Sección 2): el ponente envía su propuesta desde el QR, sin enlace personal
     if (q.accion === 'cgpEnviar') {
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -695,19 +689,29 @@ function doPost(e) {
     else {
       const lock = LockService.getScriptLock();
       lock.waitLock(20000);
-      try { r = f(yo, q.datos || {}); } finally { lock.releaseLock(); }
+      try { r = f(yo, q.datos || {}); } finally { soltarFila_(lock); }
     }
     return json_(Object.assign({ ok: true }, r));
   } catch (err) {
-    return json_({ ok: false, error: 'servidor', mensaje: String(err && err.message || err) });
+    const m = String(err && err.message || err);
+    // «Se ha superado el tiempo de espera para la solicitud de bloqueo…»: no se guardó nada; se avisa en palabras sencillas
+    // (la palabra «saturado» hace que Tlamatini Aula lo reintente sola)
+    if (/solicitud de bloqueo|lock timeout|holding the lock/i.test(m)) return json_({ ok: false, error: 'saturado', mensaje: FILA_LLENA });
+    return json_({ ok: false, error: 'servidor', mensaje: m });
   }
 }
+
+/* ===== Turnos (v140): solo una petición a la vez puede guardar. Antes de soltar el turno se termina de escribir en la hoja,
+   para que la siguiente persona ya vea lo guardado (así dos personas no pueden apartar el mismo número). */
+const FILA_LLENA = 'El servidor está saturado: muchas personas están entrando al mismo tiempo. No se guardó nada; intente de nuevo en unos segundos.';
+function soltarFila_(lock) { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+function enFila_(fn) { const lock = LockService.getScriptLock(); if (!lock.tryLock(28000)) throw new Error(FILA_LLENA); try { return fn(); } finally { soltarFila_(lock); } }
 
 // Lo único que puede hacer un enlace de dirección
 const SOLO_DIRECTOR = ['prmSolicitar', 'prmCancelar', 'vdEscuela', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['datos', 'obsDatos', 'vdEscuela', 'fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -7984,8 +7988,8 @@ function vdFaltan_(o) {
 const vdTotal_ = o => o.tipo === 'director' ? 13 : 10;
 function vdRegistro_(p) { return buscar_('vdi', p.id) || { id: p.id, tipo: p.tipo, persona: p.persona, cct: p.cct, turno: p.turno, nombre: p.nombre, escuela: p.escuela, estado: 'proceso', avance: '0', secs: '', resp: {}, arch: {}, carpeta: '', alerta: '', rub: [], revisor: '', creado: ahora_(), actualizado: '', enviado: '', revisado: '' }; }
 function vdPublico_(o) { const dv = o.rub && !Array.isArray(o.rub) && o.rub.devuelto; return { devuelto: dv && o.estado === 'proceso' ? { fecha: dv.fecha, nota: dv.nota, que: dv.que } : null, tipo: o.tipo || 'docente', estado: o.estado, avance: +o.avance || 0, resp: Array.isArray(o.resp) ? {} : o.resp || {}, arch: Array.isArray(o.arch) ? {} : o.arch || {}, enviado: o.enviado || '', actualizado: o.actualizado || '' }; }
-function vdGuardarResp_(d, enviar) {
-  const p = vdQuien_(d), o = vdRegistro_(p);
+function vdGuardarResp_(p, d, enviar) {
+  const o = vdRegistro_(p);
   if (o.estado === 'noaplica') throw new Error('La Supervisión indicó que esta visita no le corresponde. Si es un error, coméntelo con la Supervisión.');
   o.resp = vdLimpiar_(d.resp); o.tipo = p.tipo;
   { const fl = vdFaltan_(o); o.avance = String(vdTotal_(o) - fl.length); o.falta = fl; }  // v130: el avance lo calcula el servidor o.secs = String(d.secs || '').replace(/[^a-z-]/gi, '').slice(0, 16);
@@ -8005,12 +8009,13 @@ function vdCarpeta_(o) {
   let base; try { base = carpetaPorNombre_(carpetaVisitasSup_(o.cct), ciclo); } catch (e) { base = carpetaPorNombre_(carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Visita a distancia'), o.escuela || o.cct || 'Sin escuela'); }
   return carpetaPorNombre_(base, nom); }
 const VD_PUBLICAS = {
-  vdMio: (d) => { const p = vdQuien_(d); let o = buscar_('vdi', p.id);
-    if (o && o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; guardar_('vdi', o); }
-    const regs = leer_('vdi'); p.opciones.forEach(x => { const r = regs.find(q => q.id === x.id); x.estado = r ? r.estado : 'sin'; });
+  vdMio: (d) => { const p = vdQuien_(d), regs = leer_('vdi'), o = regs.find(x => x.id === p.id) || null;
+    // Enviada pero incompleta: se muestra «en proceso» (la hoja se corrige al guardar o cuando la Mesa Técnica abre su lista)
+    if (o && o.estado === 'enviado' && vdIncompleta_(o)) { o.estado = 'proceso'; o.enviado = ''; }
+    p.opciones.forEach(x => { const r = regs.find(q => q.id === x.id); x.estado = r ? r.estado : 'sin'; });
     return { perfil: p, roles: p.roles, opciones: p.opciones, registro: o ? vdPublico_(o) : null, limite: p.limite || VD_LIMITE, zona: Z().numero || '', supervisor: Z().supervisor || '' }; },
-  vdGuardar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, false)) }),
-  vdEnviar: (d) => ({ registro: vdPublico_(vdGuardarResp_(d, true)) }),
+  vdGuardar: (d) => { const p = vdQuien_(d); return { registro: vdPublico_(enFila_(() => vdGuardarResp_(p, d, false))) }; },
+  vdEnviar: (d) => { const p = vdQuien_(d); return { registro: vdPublico_(enFila_(() => vdGuardarResp_(p, d, true))) }; },
   // El archivo se sube a Drive sin bloqueo (tarda); el registro se guarda ya con el bloqueo
   vdSubir: (d) => {
     const p = vdQuien_(d), clave = String(d.clave || '');
@@ -8211,17 +8216,19 @@ const FOTO_PUBLICAS = {
     if (!m) throw new Error('La foto no llegó bien. Intente de nuevo.');
     if (!/^data:image\/(jpeg|png|webp);base64,/.test(mm) || mm.length > 40000) throw new Error('La miniatura de la foto no llegó bien. Intente de nuevo.');
     const bytes = Utilities.base64Decode(m[2]); if (bytes.length > 3 * 1024 * 1024) throw new Error('La foto pesa demasiado. Intente con otra.');
+    const part = obsParticipantes_().some(p => p.id === t.id);
+    const f = fotoCarpeta_().createFile(Utilities.newBlob(bytes, m[1], tlpNombre_(t) + ' · ' + t.id + ' · ' + hoy_() + '.jpg'));   // subir tarda: se hace sin ocupar el turno
+    return enFila_(() => {
     const o = fotoIdx_(), prev = o.x[t.id];
-    const f = o.c.createFile(Utilities.newBlob(bytes, m[1], tlpNombre_(t) + ' · ' + t.id + ' · ' + hoy_() + '.jpg'));
     if (prev && prev.full) { try { DriveApp.getFileById(prev.full).setTrashed(true); } catch (e) {} }
     o.x[t.id] = { full: f.getId(), mini: mm, f: ahora_(), nombre: nombre }; fotoIdxGuardar_(o);
     bitacora_('personal', t.id, [], 'Foto de perfil', nombre + (prev ? ' cambió' : ' subió') + ' su foto de perfil desde Tlamatini Aula');
     // Obsequio Navideño: un boleto adicional la primera vez (solo participantes y mientras esté abierto el registro)
     let boleto = false; const B = obsProp_('obsFotoBono', {});
-    if (!B[t.id] && FOTO_BONO_HASTA() && obsParticipantes_().some(p => p.id === t.id)) {
+    if (!B[t.id] && FOTO_BONO_HASTA() && part) {
       B[t.id] = ahora_(); obsPropPon_('obsFotoBono', B); const ex = obsExtras_(); ex[t.id] = (parseInt(ex[t.id], 10) || 0) + 1; obsPropPon_('obsExtras', ex); boleto = true;
       bitacora_('obsequio', t.id, [], 'Obsequio navideño', nombre + ' subió su foto de perfil y ganó un boleto adicional'); }
-    return { foto: { mini: mm, f: o.x[t.id].f }, boleto: boleto, cambio: !!prev }; }
+    return { foto: { mini: mm, f: o.x[t.id].f }, boleto: boleto, cambio: !!prev }; }); }
 };
 
 /* ===================== Obsequio Navideño 2026 · Zona 050 (v118) =====================
@@ -8279,7 +8286,9 @@ function obsLogro_(id, tipo) { if (!OBS_PREMIOS[tipo]) return null; const h = ho
 /* Personas que la Supervisión deja fuera (por ejemplo, con permiso todo el año). Se guardan en las propiedades del script, no en el repositorio. */
 const obsExcluidos_ = () => obsProp_('obsExcluir', {});
 function obsParticipantes_() { const ex = obsExcluidos_(); return obsTodos_().filter(p => !ex[p.id]); }
-function obsTodos_() {
+let OBS_TODOS_ = null;   // v140: el personal se lee una sola vez por petición (antes de pedir turno)
+function obsTodos_() { return OBS_TODOS_ || (OBS_TODOS_ = obsTodosLeer_()); }
+function obsTodosLeer_() {
   const dir = leer_('dir').filter(c => c.tipo === 'director');
   return leer_('trb').filter(t => t.estado !== 'baja' && tlpActivas_(t).length && !obsEsSup_(t)).map(t => {
     const p = tlpActivas_(t)[0], c = dir.find(r => r.cct === p.cct) || {}, apoyo = tlpTrato_(t) === 'C.';
@@ -8357,13 +8366,13 @@ const OBS_MAQ_TIROS = 6, OBS_MAQ_MAX = 10;   // máximo de tiradas (una por día
 const OBS_MAQ_TABLA = [[0, .55, ''], [1, .83, 'regalo'], [2, .93, 'tequio'], [3, .98, 'tlamatini'], [5, 1, 'aula']];
 const OBS_MAQ_SIMB = ['regalo', 'tequio', 'tlamatini', 'aula', 'arbol', 'campana'];
 const obsCompleto_ = (id, vivos) => OBS_DIAS.every(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d));
-const obsDiasDe_ = (id, vivos) => OBS_DIAS.filter(x => (vivos || obsVivos_()).some(b => b.persona === id && b.dia === x.d)).length;   // tiradas ganadas
+const obsDiasDe_ = (id, vivos) => { const l = vivos || obsVivos_(); return OBS_DIAS.filter(x => l.some(b => b.persona === id && b.dia === x.d)).length; };   // tiradas ganadas
 function obsMaqDe_(id) { const M = obsProp_('obsMaquina', {}), m = M[id] || { tiros: [], total: 0 }; return m; }
 function obsMaqEstado_(p, vivos) { const m = obsMaqDe_(p.id), ganadas = obsDiasDe_(p.id, vivos);
   return { activa: ganadas > 0 && obsAbierto_(), ganadas: ganadas, completo: ganadas >= OBS_DIAS.length, tiros: m.tiros.length, restan: Math.max(0, ganadas - m.tiros.length), total: m.total, max: OBS_MAQ_MAX, maxTiros: OBS_MAQ_TIROS, historial: m.tiros }; }
 function obsGirar_(p) {
   if (!obsAbierto_()) throw new Error('La maquinita se podía jugar hasta el ' + OBS_CIERRE_TXT + '.');
-  const ganadas = obsDiasDe_(p.id); if (!ganadas) throw new Error('La maquinita se activa con su primer boleto: cada boleto del día le da una tirada.');
+  const ganadas = obsDiasDe_(p.id, obsVivos_()); if (!ganadas) throw new Error('La maquinita se activa con su primer boleto: cada boleto del día le da una tirada.');
   const M = obsProp_('obsMaquina', {}), m = M[p.id] || { nombre: p.nombre, escuela: p.escuela, tiros: [], total: 0 };
   if (m.tiros.length >= ganadas) throw new Error(ganadas < OBS_DIAS.length ? 'Ya usó sus tiradas. Junte otro boleto del día y gana otra.' : 'Ya usó sus ' + OBS_MAQ_TIROS + ' tiradas.');
   const r = Math.random(), fila = OBS_MAQ_TABLA.find(f => r < f[1]) || OBS_MAQ_TABLA[0];
@@ -8379,8 +8388,10 @@ function obsGirar_(p) {
 const OBS_PUBLICAS = {
   obsMio: (d) => obsEstado_(obsQuien_(d)),
   // Regalo de bienvenida: solo se anota quién lo abrió y cuándo (no da número ni entra a la tómbola)
-  obsBienvenida: (d) => { const p = obsQuien_(d), B = obsProp_('obsBien', {}); if (!B[p.id]) { B[p.id] = ahora_(); obsPropPon_('obsBien', B); } return { bienvenida: B[p.id] }; },
-  obsTomar: (d) => { const p = obsQuien_(d), mios = obsVivos_().filter(b => b.persona === p.id); let dia;
+  obsBienvenida: (d) => { const p = obsQuien_(d); return enFila_(() => { const B = obsProp_('obsBien', {}); if (!B[p.id]) { B[p.id] = ahora_(); obsPropPon_('obsBien', B); } return { bienvenida: B[p.id] }; }); },
+  // v140: quién es se averigua antes; el turno se ocupa solo para revisar que el número siga libre y guardarlo; el tablero se arma después
+  obsTomar: (d) => { const p = obsQuien_(d);
+    const R = enFila_(() => { const mios = obsVivos_().filter(b => b.persona === p.id); let dia;
     if (!obsAbierto_()) throw new Error('El registro de números cerró el ' + OBS_CIERRE_TXT + '.');
     if (d.extra) {
       if (!obsExtrasDe_(p.id, mios)) throw new Error('No tiene boletos adicionales por escoger.'); dia = 'extra'; }
@@ -8389,10 +8400,11 @@ const OBS_PUBLICAS = {
       if (String(d.v || '') !== a.v) throw new Error('Este no es el escondite del día. Siga buscando.'); dia = a.dia; }
     const b = obsCrear_(p, dia, d.num, 'app', '');
     const premio = dia === OBS_DIAS[0].d ? obsLogro_(p.id, 'dia1') : null;   // la primera persona (que no haya ganado antes) en abrir el del día 1
-    return Object.assign(obsEstado_(p), { nuevo: obsPublico_(b), premio: !!premio }); },
+    return { nuevo: obsPublico_(b), premio: !!premio }; });
+    return Object.assign(obsEstado_(p), R); },
   // Tlamatini Aula avisa cuando se hace una planeación (para el premio de «la primera persona que…»)
-  obsGirar: (d) => { const p = obsQuien_(d), g = obsGirar_(p); return Object.assign(obsEstado_(p), { giro: g }); },
-  obsLogro: (d) => { const p = obsQuien_(d), t = String(d.tipo || ''); if (t !== 'planeacion') return { premio: null }; return { premio: obsLogro_(p.id, t) }; }
+  obsGirar: (d) => { const p = obsQuien_(d), g = enFila_(() => obsGirar_(p)); return Object.assign(obsEstado_(p), { giro: g }); },
+  obsLogro: (d) => { const p = obsQuien_(d), t = String(d.tipo || ''); if (t !== 'planeacion' || obsPremiosDe_()[t]) return { premio: null }; return { premio: enFila_(() => obsLogro_(p.id, t)) }; }
 };
 /* ---- Supervisión ---- */
 function obsDatos_() { const ps = obsParticipantes_(), bs = leer_('obn'), ex = obsExtras_(), uso = {};
