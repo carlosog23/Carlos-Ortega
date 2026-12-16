@@ -97,13 +97,14 @@ th{background:var(--suave);font-size:7.5pt;font-weight:700;text-transform:upperc
 (function () {
   var q = new URLSearchParams(location.hash.slice(1) || location.search);   // Tequio manda los datos después del «#» (no viajan a internet)
   var D = { folio: q.get('folio') || '', fecha: q.get('fecha') || '', hora: q.get('hora') || '', lugar: q.get('lugar') || '', tipo: q.get('tipo') || '',
-    otro: q.get('otro') || '', escuela: q.get('escuela') || '', cct: q.get('cct') || '', asunto: q.get('asunto') || '', levanta: q.get('levanta') || '' };
+    otro: q.get('otro') || '', escuela: q.get('escuela') || '', cct: q.get('cct') || '', asunto: q.get('asunto') || '', levanta: q.get('levanta') || '',
+    part: q.getAll('part').map(function (x) { var a = String(x).split('|'); return { n: a[0] || '', c: a[1] || '' }; }) };   // participantes ya conocidos: «Nombre|Cargo»
   var TIPOS = [['reunion', 'Reunión extraordinaria'], ['problema', 'Problemática o conflicto'], ['queja', 'Queja o inconformidad'], ['accidente', 'Accidente o percance'], ['otro', 'Otro']];
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fechaTxt(f) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f); return m ? (+m[3]) + ' de ' + MESES[+m[2] - 1] + ' de ' + m[1] : ''; }
   function reng(n) { var s = ''; for (var i = 0; i < n; i++) s += '<div></div>'; return '<div class="renglones">' + s + '</div>'; }
-  function filas(n, cols, cls) { var s = ''; for (var i = 1; i <= n; i++) { s += '<tr><td>' + i + '</td>'; for (var j = 1; j < cols; j++) s += '<td></td>'; s += '</tr>'; } return s; }
+  function filas(n, cols, pre) { var s = ''; for (var i = 1; i <= n; i++) { var p = pre && pre[i - 1]; s += '<tr><td>' + i + '</td>'; for (var j = 1; j < cols; j++) s += '<td' + (p && j < 3 ? ' style="vertical-align:middle;font-size:8.5pt;line-height:1.15">' + esc(j === 1 ? p.n : p.c) : '>') + '</td>'; s += '</tr>'; } return s; }
   function enc() {
     return '<div class="enc"><img src="img/isep.png" alt="ISEP"><div class="c">' +
       '<div class="i1">INSTITUTO DE SERVICIOS EDUCATIVOS Y PEDAGÓGICOS DE BAJA CALIFORNIA</div>' +
@@ -130,7 +131,7 @@ th{background:var(--suave);font-size:7.5pt;font-weight:700;text-transform:upperc
         return '<span><i class="' + (D.tipo === x[0] ? 'si' : '') + '"></i>' + x[1] + (x[0] === 'otro' ? ':' : '') + '</span>';
       }).join('') + '<span class="otro">' + esc(D.otro) + '</span></div></div>' +
       '<div class="sec"><h2>2. Asunto o motivo</h2><table><tr><td style="height:34px;font-size:10pt">' + esc(D.asunto) + '</td></tr></table></div>' +
-      '<div class="sec"><h2>3. Descripción de los hechos <small>Qué pasó, cuándo, quiénes intervinieron y qué se hizo en el momento</small></h2>' + reng(18) + '</div>' +
+      '<div class="sec"><h2>3. Descripción de los hechos <small>Qué pasó, cuándo, quiénes intervinieron y qué se hizo en el momento</small></h2>' + reng(D.asunto.length > 110 ? 16 : 18) + '</div>' +
       '<div class="sec"><h2>4. Acuerdos y compromisos</h2><table class="acu"><tr><th>N.°</th><th>Acuerdo o compromiso</th><th style="width:1.9in">Responsable</th><th style="width:1in">Fecha límite</th></tr>' + filas(6, 4) + '</table></div>' +
       '<div class="relleno"></div>' + pie(1, t) + '</section>';
   }
@@ -138,7 +139,7 @@ th{background:var(--suave);font-size:7.5pt;font-weight:700;text-transform:upperc
     return '<section class="hoja">' + enc() + tit('Continuación · observaciones, participantes y firmas') +
       '<div class="sec"><h2>5. Observaciones y seguimiento <small>Lo que queda pendiente, canalizaciones, avisos a la Jefatura u otras instancias</small></h2>' + reng(8) + '</div>' +
       '<div class="sec"><h2>6. Participantes <small>Al firmar, cada persona hace constar que estuvo presente y que lo escrito corresponde a lo tratado</small></h2>' +
-      '<table class="fir"><tr><th>N.°</th><th>Nombre completo</th><th style="width:1.9in">Cargo o función</th><th style="width:1.7in">Firma</th></tr>' + filas(12, 4) + '</table>' +
+      '<table class="fir"><tr><th>N.°</th><th>Nombre completo</th><th style="width:1.9in">Cargo o función</th><th style="width:1.7in">Firma</th></tr>' + filas(12, 4, D.part) + '</table>' +
       '<div class="aviso-conf">Si alguna persona se niega a firmar, escriba su nombre y la leyenda «Se negó a firmar», y que lo confirme con su firma un testigo.</div></div>' +
       '<div class="cierre"><div><div style="min-height:14pt;font-size:9pt">' + esc(D.levanta) + '</div><div class="l"><b>Levantó la bitácora</b><br>Nombre, cargo y firma</div></div>' +
       '<div><div style="min-height:14pt;font-size:9pt">Mtro. Carlos Gabriel Ortega Gutiérrez</div><div class="l"><b>Vo. Bo.</b><br>Supervisor Escolar de la Zona 050</div></div>' +
@@ -157,7 +158,7 @@ th{background:var(--suave);font-size:7.5pt;font-weight:700;text-transform:upperc
   }
   document.getElementById('cont').onchange = pintar;
   document.getElementById('imprimir').onclick = function () { window.print(); };
-  document.getElementById('vacio').onclick = function () { for (var k in D) D[k] = ''; history.replaceState(null, '', location.pathname); document.getElementById('vacio').style.display = 'none'; pintar(); };
+  document.getElementById('vacio').onclick = function () { for (var k in D) D[k] = k === 'part' ? [] : ''; history.replaceState(null, '', location.pathname); document.getElementById('vacio').style.display = 'none'; pintar(); };
   if (!D.folio) document.getElementById('vacio').style.display = 'none';
   pintar();
 })();
