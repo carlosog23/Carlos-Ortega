@@ -1294,7 +1294,7 @@ function portada(mensaje) {
 // Pestañas, sin los módulos que la zona apagó (agenda, directorio y enlaces siempre están)
 function pestanas() {
   const on = ZONA.modulos;
-  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'norma', 'responder', 'lluvias', 'ppie', 'estrategias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
+  return pestanasTodas().filter(t => !Array.isArray(on) || ['agenda', 'directorio', 'enlaces', 'informe', 'tramites', 'bitacora', 'norma', 'responder', 'lluvias', 'ppie', 'estrategias'].includes(t[0]) || on.includes(t[0]) || moduloNuevo(t[0])
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
       || (t[0] === 'distancia' && (on.includes('seguimiento') || on.includes('campo')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
@@ -1306,7 +1306,7 @@ function pestanasTodas() {
   if (esMesa()) l.push(['distancia', 'Visita a distancia', 'i-seg']);
   l.push(['personal', 'Personal', 'i-dir']);
   l.push(['oficios', 'Oficios', 'i-lapiz']);
-  if (esMesa()) { l.push(['informe', 'Informe del mes', 'i-graf']); l.push(['tramites', 'Trámites en seguimiento', 'i-reloj']); l.push(['norma', 'Pregúntale a la norma', 'i-tlm']); }
+  if (esMesa()) { l.push(['informe', 'Informe del mes', 'i-graf']); l.push(['tramites', 'Trámites en seguimiento', 'i-reloj']); l.push(['bitacora', 'Bitácora de incidencias', 'i-lapiz']); l.push(['norma', 'Pregúntale a la norma', 'i-tlm']); }
   l.push(['finanzas', 'Recursos financieros', 'i-pesos']);
   l.push(['herramientas', 'Herramientas', 'i-tlm']);
   l.push(['relweb', 'Claves RELweb', 'i-candado']);
@@ -1327,7 +1327,7 @@ const LAT_GRUPOS = [
   ['agenda', 'Agenda', 'i-cal', ['agenda', 'videollamadas', 'consultas', 'responder']],
   ['seguimiento', 'Seguimiento', 'i-seg', ['ppie', 'acuerdos', 'seguimiento', 'campo', 'visitas', 'comite', 'evidencias', 'cte', 'minutas', 'asistencia']],
   ['resultados', 'Resultados', 'i-graf', ['sisat', 'eia', 'insumos']],
-  ['oficios', 'Oficios y trámites', 'i-lapiz', ['oficios', 'correos', 'tramites', 'informe']],
+  ['oficios', 'Oficios y trámites', 'i-lapiz', ['oficios', 'correos', 'tramites', 'bitacora', 'informe']],
   ['personal', 'Personal', 'i-dir', ['personal', 'permisos', 'lluvias']],
   ['finanzas', 'Recursos financieros', 'i-pesos', ['finanzas']],
   ['consulta', 'Herramientas', 'i-tlm', ['directorio', 'norma', 'herramientas', 'relweb']],
@@ -1435,7 +1435,7 @@ function pintar() {
   $$('[data-tab]').forEach(b => b.onclick = () => { vista.tab = b.dataset.tab; try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; vista.acuEsc = null; vista.vis = null; vista.visD = null; vista.acl = false; vista.cteSes = null; vista.ctv = null; vista.ctvD = null; vista.ctvLista = false; vista.prmPer = null; vista.prmAnul = false; vista.cmp = null; vista.vdId = null; VDE = null; REL = null; relVistas.clear(); if (vista.tab === 'asistencia') ASI = null; if (vista.tab === 'comite') { COM = null; vista.comEsc = null; vista.comF = ''; } vista.min = null; vista.minEd = null; MIN = null; MIN_PROP = null; if (vista.tab === 'lluvias') LLD = null; if (vista.tab === 'consultas') { CNS = null; CNSD = null; vista.cnsVer = null; vista.cnsRes = null; } pintar(); window.scrollTo(0, 0); });
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = 'agenda'; try { localStorage.setItem('tequio.tab', 'agenda'); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
-  ({ estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, norma: vNorma })[vista.tab]();
+  ({ estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, bitacora: vBitacora, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi();
   if (vista.tab === 'agenda') ppieBanda();
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
@@ -18580,6 +18580,156 @@ function formTramite(t) {
     accion('guardarTramite', d, r => { S.tra = S.tra || []; poner(S.tra, r.tra); cerrarModal(); vTramites(); aviso('Trámite guardado.', 'ok'); });
   };
 }
+
+/* ================= Bitácora de incidencias (Supervisión y Mesa Técnica) =================
+   Reuniones extraordinarias y problemáticas que atiende la Supervisión. Se registra aquí (Tequio pone el folio BI-AAAA-NNN),
+   se imprime el formato (bitacora-incidencias.html, con el folio y los datos ya escritos), se llena y se firma en físico,
+   y la foto de cada hoja firmada se sube a este mismo registro: va al Drive de la Supervisión (Supervisión › Bitácora de
+   incidencias › año › folio). Las direcciones no lo ven. «Confidencial»: solo la Supervisión y quien la registró.
+   Requiere el servidor versión 143. */
+const BIN_VER = 143;
+const BIN_TIPOS = { reunion: 'Reunión extraordinaria', problema: 'Problemática o conflicto', queja: 'Queja o inconformidad', accidente: 'Accidente o percance', otro: 'Otro' };
+const BIN_EST = { pendiente: ['Falta subir la foto firmada', 'aviso'], firmada: ['Firmada y en digital', 'ok'], seguimiento: ['En seguimiento', 'indigo'], cerrada: ['Cerrada', ''] };
+const binTipo = b => b.tipo === 'otro' && b.otro ? b.otro : BIN_TIPOS[b.tipo] || b.tipo;
+function binFormatoUrl(b) {
+  const c = b && b.cct ? escuelaDe(b.cct) : null;
+  const q = new URLSearchParams();
+  if (b) [['folio', b.folio], ['fecha', b.fecha], ['hora', b.hora], ['lugar', b.lugar], ['tipo', b.tipo], ['otro', b.tipo === 'otro' ? b.otro : ''], ['escuela', c ? c.escuela : ''],
+    ['cct', b.cct], ['asunto', b.asunto], ['levanta', b.creadoNombre || '']].forEach(([k, v]) => { if (v) q.set(k, v); });
+  return 'bitacora-incidencias.html' + (b ? '#' + q.toString() : '');
+}
+function binCss() {
+  if ($('#bin-css')) return;
+  const st = document.createElement('style'); st.id = 'bin-css';
+  st.textContent = `.bin-pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.bin-pasos div{background:var(--papel);border:1px solid var(--borde);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}
+.bin-pasos b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--terra);color:#fff;font-size:13px;margin-right:6px}
+@media (max-width:760px){.bin-pasos{grid-template-columns:1fr 1fr}}
+.bin-fotos{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.bin-foto{position:relative;width:112px}.bin-foto a{display:block;width:112px;height:146px;border-radius:8px;overflow:hidden;background:var(--arena-2);border:1px solid var(--borde)}
+.bin-foto img{width:100%;height:100%;object-fit:cover}.bin-foto .peq{font-size:11.5px;line-height:1.2;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bin-foto button{position:absolute;top:3px;right:3px;background:#fff;border-radius:50%;width:26px;height:26px}
+.bin-subir{height:146px;width:112px;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}`;
+  document.head.appendChild(st);
+}
+function vBitacora() {
+  binCss();
+  const cab = `<div class="titulo-vista"><h1>Bitácora de incidencias</h1><div class="acciones"><button class="boton sec" id="b-bin-blanco">${ico('i-lapiz')}Formato para imprimir (con folio)</button><button class="boton" id="b-bin-nuevo">${ico('i-mas')}Nuevo registro</button></div></div>`;
+  if (!(cfg && cfg.demo) && (S.version || 0) < BIN_VER) {
+    $('#vista').innerHTML = cab.replace(/<div class="acciones">[\s\S]*<\/div><\/div>$/, `<div class="acciones"><a class="boton sec" href="${binFormatoUrl(null)}" target="_blank" rel="noopener">${ico('i-lapiz')}Formato en blanco</a></div></div>`) + `<div class="tarjeta pad"><h2 style="font-size:20px;margin-bottom:8px">Falta actualizar el servidor</h2>
+      <p style="margin-top:0">Para guardar la bitácora y subir las fotos, el servidor de Tequio necesita la versión ${BIN_VER}. Mientras, ya puede imprimir el formato en blanco.</p></div>`;
+    return;
+  }
+  S.bin = S.bin || [];
+  const f = vista.binF || 'todos', q = String(vista.binQ || '').toLowerCase();
+  const lista = S.bin.filter(b => f === 'todos' || (f === 'abiertos' ? b.estado !== 'cerrada' : b.estado === f))
+    .filter(b => !q || [b.folio, b.asunto, b.lugar, b.resumen, nombreEscuela(b.cct), binTipo(b), b.creadoNombre].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.folio).localeCompare(String(a.folio)));
+  const nPend = S.bin.filter(b => b.estado === 'pendiente').length;
+  $('#vista').innerHTML = cab + `
+  <div class="bin-pasos"><div><b>1</b>Registre aquí la reunión o la situación: Tequio le pone el <b style="all:unset;font-weight:700">folio</b>.</div>
+    <div><b>2</b>Imprima el formato: siempre sale con su folio (si aún no sabe el asunto, use «Formato para imprimir»).</div>
+    <div><b>3</b>Llénelo a mano en la reunión y que firmen todos los participantes.</div>
+    <div><b>4</b>Tómele foto a cada hoja firmada y súbala al registro. Queda en el Drive de la Supervisión.</div></div>
+  ${nPend ? `<div class="aviso-caja"><b>${nPend} registro${nPend === 1 ? '' : 's'} sin la foto de la bitácora firmada.</b> Ábralo y pulse «Tomar o subir foto».</div>` : ''}
+  <div class="filtros" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div class="seg-op">${[['todos', 'Todos (' + S.bin.length + ')'], ['pendiente', 'Sin foto (' + nPend + ')'], ['abiertos', 'Abiertos'], ['cerrada', 'Cerrados']].map(([k, t]) => `<button type="button" data-binf="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
+    <input id="f-bin" type="search" placeholder="Buscar por folio, escuela o asunto" value="${esc(vista.binQ || '')}" style="flex:1;min-width:200px">
+  </div>
+  ${lista.length ? `<div class="tarjeta"><div class="lista-act">${lista.map(b => { const d = deIso(b.fecha), e = BIN_EST[b.estado] || [b.estado, '']; return `<button class="act" data-bin="${b.id}">
+    <div class="fecha"><b>${d.getDate()}</b><span>${MESES[d.getMonth()].slice(0, 3)}</span></div>
+    <div class="cuerpo"><div class="t">${esc(b.asunto)}</div>
+      <div class="m"><span>${esc(b.folio)}</span><span>· ${esc(binTipo(b))}</span>${b.cct ? `<span>· ${esc(nombreEscuela(b.cct))}</span>` : ''}${b.hora ? `<span>· ${esc(b.hora)} h</span>` : ''}</div>
+      <div class="chips"><span class="chip ${e[1]}">${esc(e[0])}</span>${(b.fotos || []).length ? `<span class="chip">${b.fotos.length} hoja${b.fotos.length === 1 ? '' : 's'} en digital</span>` : ''}${b.confidencial ? '<span class="chip mal">Confidencial</span>' : ''}<span class="chip">Registró: ${esc(nombreCorto(b.creadoNombre || ''))}</span></div></div>
+  </button>`; }).join('')}</div></div>` : `<div class="tarjeta vacio">${S.bin.length ? 'No hay registros con ese filtro.' : 'Aún no hay registros. Pulse «Nuevo registro» cuando haya una reunión extraordinaria o una situación que deba quedar por escrito y firmada.'}</div>`}
+  <p class="ayuda" style="margin-top:10px">Solo la Supervisión y la Mesa Técnica ven esta bitácora; las direcciones no. Las fotos se guardan en el Drive de la Supervisión › Bitácora de incidencias.</p>`;
+  $('#b-bin-nuevo').onclick = () => formBitacora(null);
+  // Formato para llenar a mano: aparta el siguiente folio (queda como registro «Falta subir la foto») y abre el formato con ese folio
+  $('#b-bin-blanco').onclick = async () => {
+    if (!confirm('Se apartará el siguiente folio de la bitácora y se abrirá el formato para imprimir con ese folio. Después de la reunión, abra el registro, complete el asunto y suba la foto de las hojas firmadas. ¿Continuar?')) return;
+    const w = window.open('', '_blank');
+    const r = await accion('binGuardar', { tipo: 'reunion', fecha: hoy(), asunto: 'Formato impreso, por completar', estado: 'pendiente' });
+    if (!r) { if (w) w.close(); return; }
+    S.bin = S.bin || []; poner(S.bin, r.bin); vBitacora();
+    const u = binFormatoUrl(Object.assign({}, r.bin, { asunto: '', creadoNombre: '' }));
+    if (w) w.location.href = u; else location.href = u;
+    aviso('Folio apartado: <b>' + esc(r.bin.folio) + '</b>. Se abrió el formato para imprimir.', 'ok', 9000);
+  };
+  $$('[data-binf]').forEach(b => b.onclick = () => { vista.binF = b.dataset.binf; vBitacora(); });
+  $('#f-bin').oninput = e => { vista.binQ = e.target.value; const pos = e.target.selectionStart; vBitacora(); const i = $('#f-bin'); i.focus(); i.setSelectionRange(pos, pos); };
+  $$('[data-bin]').forEach(b => b.onclick = () => formBitacora(S.bin.find(x => x.id === b.dataset.bin)));
+}
+function formBitacora(b) {
+  binCss();
+  const n = !b; b = b || { tipo: 'reunion', fecha: hoy(), hora: '', lugar: '', cct: '', asunto: '', resumen: '', compromisos: '', estado: 'pendiente', confidencial: false, fotos: [] };
+  const opc = (o, v) => Object.keys(o).map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(Array.isArray(o[k]) ? o[k][0] : o[k])}</option>`).join('');
+  const foto = f => `<div class="bin-foto"><a href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener" title="${esc(f.n)}">
+      ${/^demo/.test(f.id) ? (f.u ? `<img src="${f.u}" alt="">` : `<span style="display:flex;height:100%;align-items:center;justify-content:center">${esc(f.n)}</span>`)
+      : f.tipo === 'application/pdf' ? `<span style="display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:4px">${ico('i-carpeta')}PDF</span>`
+      : `<img src="https://drive.google.com/thumbnail?id=${esc(f.id)}&sz=w300" alt="${esc(f.n)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Ver hoja',style:'display:flex;height:100%;align-items:center;justify-content:center;font-size:13px'}))">`}</a>
+      <div class="peq mudo">${esc(f.n)}</div><button type="button" class="icono-btn" data-binqf="${esc(f.id)}" aria-label="Quitar ${esc(f.n)}">${ico('i-x')}</button></div>`;
+  modal(n ? 'Nuevo registro en la bitácora' : 'Bitácora · ' + esc(b.folio), `
+    ${n ? '<div class="aviso-caja peq" style="margin-top:0">Al guardar, Tequio le asigna el folio. Después podrá imprimir el formato con ese folio y, ya firmado, subir la foto de cada hoja.</div>' : ''}
+    <div class="fila"><div class="campo"><label for="bi-ti">Tipo de registro</label><select id="bi-ti">${opc(BIN_TIPOS, b.tipo)}</select></div>
+      <div class="campo" id="bi-ot-c" ${b.tipo === 'otro' ? '' : 'hidden'}><label for="bi-ot">¿Cuál?</label><input id="bi-ot" maxlength="80" value="${esc(b.otro || '')}"></div></div>
+    <div class="campo"><label for="bi-as">Asunto o motivo</label><input id="bi-as" maxlength="200" value="${esc(b.asunto || '')}" placeholder="Ej. Reunión extraordinaria con padres de familia de 4.° A"></div>
+    <div class="fila"><div class="campo"><label for="bi-fe">Fecha</label><input type="date" id="bi-fe" value="${esc(b.fecha || hoy())}"></div>
+      <div class="campo"><label for="bi-ho">Hora de inicio</label><input type="time" id="bi-ho" value="${esc(b.hora || '')}"></div></div>
+    <div class="fila"><div class="campo"><label for="bi-cc">Escuela</label><select id="bi-cc"><option value="">— Supervisión / ninguna en particular —</option>${directores().map(c => `<option value="${c.cct}" ${c.cct === b.cct ? 'selected' : ''}>${esc(c.escuela)}</option>`).join('')}</select></div>
+      <div class="campo"><label for="bi-lu">Lugar</label><input id="bi-lu" maxlength="160" value="${esc(b.lugar || '')}" placeholder="Ej. Dirección de la escuela"></div></div>
+    <div class="campo"><label for="bi-re">Resumen <span class="ayuda" style="display:inline">(opcional: lo completo queda en la hoja firmada)</span></label><textarea id="bi-re" rows="3" maxlength="4000" placeholder="En pocas palabras, qué pasó y qué se hizo">${esc(b.resumen || '')}</textarea></div>
+    <div class="campo"><label for="bi-co">Acuerdos o pendientes <span class="ayuda" style="display:inline">(opcional)</span></label><textarea id="bi-co" rows="2" maxlength="3000" placeholder="Para darles seguimiento desde aquí">${esc(b.compromisos || '')}</textarea></div>
+    <div class="fila"><div class="campo"><label for="bi-es">Estado</label><select id="bi-es">${opc(BIN_EST, b.estado)}</select></div>
+      <div class="campo" style="justify-content:flex-end"><label class="casilla"><input type="checkbox" id="bi-cf" ${b.confidencial ? 'checked' : ''}> Confidencial (solo la Supervisión${esAdmin() ? '' : ' y usted'})</label></div></div>
+    ${n ? '' : `<div class="campo"><span class="et">Bitácora firmada (fotos de cada hoja)</span>
+      <div class="bin-fotos">${(b.fotos || []).map(foto).join('')}
+        <label class="boton sec chico bin-subir">${ico('i-cam')}Tomar o subir foto<input type="file" id="bi-foto" accept="image/*,application/pdf" multiple hidden></label></div>
+      <div class="ayuda" id="bi-prog">Una foto por hoja, de frente y con buena luz, que se lean las firmas. También acepta PDF escaneado.</div></div>
+      <div class="ayuda">Registró: ${esc(b.creadoNombre || '')}${b.actualizadoNombre ? ' · última modificación: ' + esc(b.actualizadoNombre) + ', ' + fechaCorta(String(b.actualizado).slice(0, 10)) : ''}</div>`}`,
+    `${!n && esAdmin() ? '<button class="boton sec" id="bi-borrar" style="margin-right:auto">Eliminar</button>' : ''}${n ? '' : `<a class="boton sec" href="${binFormatoUrl(b)}" target="_blank" rel="noopener">${ico('i-lapiz')}Imprimir formato con este folio</a>`}<button class="boton sec" id="bi-cancelar">Cerrar</button><button class="boton" id="bi-guardar">${n ? 'Guardar y obtener folio' : 'Guardar cambios'}</button>`);
+  $('#bi-ti').onchange = e => { $('#bi-ot-c').hidden = e.target.value !== 'otro'; };
+  $('#bi-cancelar').onclick = cerrarModal;
+  const datos = () => ({ id: b.id || '', tipo: $('#bi-ti').value, otro: $('#bi-ot').value.trim(), asunto: $('#bi-as').value.trim(), fecha: $('#bi-fe').value, hora: $('#bi-ho').value,
+    cct: $('#bi-cc').value, lugar: $('#bi-lu').value.trim(), resumen: $('#bi-re').value.trim(), compromisos: $('#bi-co').value.trim(), estado: $('#bi-es').value, confidencial: $('#bi-cf').checked });
+  $('#bi-guardar').onclick = () => {
+    const d = datos();
+    if (!d.asunto) return aviso('Escriba el asunto o motivo.', 'mal');
+    accion('binGuardar', d, r => { S.bin = S.bin || []; poner(S.bin, r.bin); vBitacora(); formBitacora(r.bin);
+      aviso(n ? 'Registro guardado con el folio <b>' + esc(r.bin.folio) + '</b>. Ya puede imprimir el formato con ese folio.' : 'Cambios guardados.', 'ok', 8000); });
+  };
+  if ($('#bi-borrar')) $('#bi-borrar').onclick = () => { if (!confirm('¿Eliminar el registro ' + b.folio + ' de la bitácora? Las fotos se quedan en el Drive.')) return;
+    accion('binEliminar', { id: b.id }, () => { S.bin = S.bin.filter(x => x.id !== b.id); cerrarModal(); vBitacora(); aviso('Registro eliminado.', 'ok'); }); };
+  $$('[data-binqf]').forEach(x => x.onclick = () => { const fo = (b.fotos || []).find(z => z.id === x.dataset.binqf); if (!confirm('¿Quitar «' + (fo ? fo.n : 'esta hoja') + '»? El archivo se manda a la papelera del Drive.')) return;
+    accion('binQuitarFoto', { id: b.id, foto: x.dataset.binqf }, r => { poner(S.bin, r.bin); vBitacora(); formBitacora(r.bin); aviso('Hoja quitada.', 'ok'); }); });
+  const inp = $('#bi-foto');
+  if (inp) inp.onchange = async () => {
+    const fs = [...inp.files]; if (!fs.length) return;
+    let ult = null, ok = 0;
+    cargando(true);
+    try {
+      for (let i = 0; i < fs.length; i++) {
+        const pr = $('#bi-prog'); if (pr) pr.innerHTML = `<b>Subiendo ${i + 1} de ${fs.length}…</b> No cierre esta ventana.`;
+        const a = await prepArchivo(fs[i]), num = (b.fotos || []).length + ok + 1, ext = a.tipo === 'application/pdf' ? '.pdf' : '.jpg';
+        try { const r = await api('binFoto', { id: b.id, nombre: b.folio + ' · hoja ' + num + ext, datos: await cmpB64(a.blob), tipo: a.tipo }); ult = r.bin; ok++; }
+        catch (e) { aviso(esc(fs[i].name + ': ' + e.message), 'mal', 9000); }
+      }
+    } finally { cargando(false); }
+    if (ult) { poner(S.bin, ult); vBitacora(); formBitacora(ult); aviso(ok + ' hoja' + (ok === 1 ? '' : 's') + ' en digital. Quedó en el Drive de la Supervisión.', 'ok', 7000); }
+  };
+}
+// Modo de prueba
+window.DEMO_EXTRA = Object.assign(window.DEMO_EXTRA || {}, (() => {
+  const B = [];
+  const cp = o => JSON.parse(JSON.stringify(o));
+  return {
+    binGuardar: d => { let o = d.id && B.find(x => x.id === d.id);
+      if (!o) { o = { id: 'bin-' + Math.random().toString(36).slice(2, 8), folio: 'BI-' + d.fecha.slice(0, 4) + '-' + ('00' + (B.length + 1)).slice(-3), anio: d.fecha.slice(0, 4), fotos: [], activo: true, creadoNombre: S.yo.nombre, creado: new Date().toISOString() }; B.push(o); }
+      Object.assign(o, d, { id: o.id, actualizado: new Date().toISOString(), actualizadoNombre: S.yo.nombre }); if (o.estado === 'pendiente' && o.fotos.length) o.estado = 'firmada'; return { bin: cp(o) }; },
+    binFoto: d => { const o = B.find(x => x.id === d.id); o.fotos.push({ id: 'demo-' + Math.random().toString(36).slice(2, 8), n: d.nombre, por: S.yo.nombre, tipo: d.tipo, u: d.tipo === 'application/pdf' ? '' : 'data:' + d.tipo + ';base64,' + d.datos }); if (o.estado === 'pendiente') o.estado = 'firmada'; return { bin: cp(o) }; },
+    binQuitarFoto: d => { const o = B.find(x => x.id === d.id); o.fotos = o.fotos.filter(f => f.id !== d.foto); if (!o.fotos.length && o.estado === 'firmada') o.estado = 'pendiente'; return { bin: cp(o) }; },
+    binEliminar: d => { const i = B.findIndex(x => x.id === d.id); if (i >= 0) B.splice(i, 1); return { ok: true }; }
+  };
+})());
 
 /* ================= Pregúntale a la norma =================
    Busca en el banco normativo de Tlamatini (Constitución, LGE, LGDNNA, acuerdos de la SEP, lineamientos de CTE, USICAMM…)

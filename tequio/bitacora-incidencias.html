@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez. Todos los derechos reservados.
+     Tequio · Bitácora de incidencias (formato para imprimir). Se llena a mano en reuniones extraordinarias o cuando surge
+     una problemática; se firma y, después, se le toma foto a cada hoja y se sube a Tequio › Bitácora de incidencias.
+     Si se abre desde Tequio, llega con el folio, la fecha y los datos ya escritos (#folio=…&fecha=…). -->
+<meta name="author" content="Mtro. Carlos Gabriel Ortega Gutiérrez">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<script>/* Huella de autoría: solo funciona en el sitio oficial. */
+(function(){var O="https://carlosog23.github.io/Carlos-Ortega/",H=["carlosog23.github.io","localhost","127.0.0.1"],h=location.hostname;
+if(H.indexOf(h)>-1)return;window.__copiaNoAutorizada=true;
+try{new Image().src="https://tlamatini.goatcounter.com/count?p="+encodeURIComponent("/copia-no-autorizada/"+(h||"archivo-local")+location.pathname)+"&t="+encodeURIComponent("Copia no autorizada: "+location.href)+"&rnd="+Math.random()}catch(e){}
+function aviso(){document.title="Copia no autorizada";document.body.innerHTML='<div style="max-width:560px;margin:12vh auto;padding:24px 16px;font:17px/1.55 system-ui,sans-serif;color:#1E2A40;text-align:center"><h1 style="font-size:24px">Copia no autorizada</h1><p>Tequio es obra del Mtro. Carlos Gabriel Ortega Gutiérrez. Su copia o publicación en otro sitio no está permitida.</p><p><a href="'+O+'">Ir al sitio oficial</a></p></div>'}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aviso);else aviso();})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora de incidencias · Supervisión Escolar Zona 050</title>
+<link rel="icon" href="img/tequio-logo-192.png">
+<style>
+@font-face{font-family:'Montserrat';src:url(fuentes/Montserrat-Regular.ttf);font-weight:400}
+@font-face{font-family:'Montserrat';src:url(fuentes/Montserrat-Bold.ttf);font-weight:700}
+@font-face{font-family:'Montserrat';src:url(fuentes/Montserrat-Italic.ttf);font-style:italic}
+:root{--ind:#1F3A6B;--terra:#C2603A;--tinta:#1E2A40;--linea:#8C96A8;--suave:#E8ECF3}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E9E4DA;color:var(--tinta);font-family:'Montserrat',Arial,sans-serif}
+/* barra de la pantalla (no se imprime) */
+.barra{position:sticky;top:0;z-index:5;background:var(--ind);color:#fff;border-bottom:4px solid var(--terra);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.barra b{font-size:16px}.barra span{font-size:13px;opacity:.85}
+.barra .esp{flex:1}
+.barra button,.barra label{font:600 14px 'Montserrat',Arial,sans-serif;border:1px solid #6F86B3;background:transparent;color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.barra button.pri{background:var(--terra);border-color:var(--terra)}
+.barra select{font:inherit;border-radius:6px;border:0;padding:3px 6px}
+.nota-pant{max-width:8.5in;margin:14px auto 0;background:#FFF8E6;border:1px solid #E8C98A;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.45}
+/* hojas tamaño carta */
+.hoja{width:8.5in;min-height:11in;margin:16px auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.15);padding:.45in .55in .4in;display:flex;flex-direction:column;font-size:9.5pt;line-height:1.3;position:relative}
+.enc{display:grid;grid-template-columns:1.05in 1fr 0.9in;align-items:center;gap:12px;border-bottom:2.5px solid var(--ind);padding-bottom:8px}
+.enc img{max-width:100%;max-height:.8in;display:block;margin:auto}
+.enc .c{text-align:center;line-height:1.25}
+.enc .c .i1{font-size:8.5pt;font-weight:700;letter-spacing:.02em}
+.enc .c .i2{font-size:8pt}
+.enc .c .i3{font-size:7.5pt;color:#4A5568}
+.tit{display:flex;justify-content:space-between;align-items:flex-end;margin:10px 0 8px;gap:12px}
+.tit h1{margin:0;font-size:16pt;letter-spacing:.06em;color:var(--ind)}
+.tit .sub{font-size:8pt;font-style:italic;color:#4A5568}
+.folio{border:1.5px solid var(--ind);border-radius:6px;padding:4px 10px;min-width:1.8in;text-align:left;font-size:8pt}
+.folio b{display:block;font-size:11pt;min-height:15pt;letter-spacing:.04em}
+.sec{margin-top:8px}
+.sec h2{margin:0 0 4px;font-size:8.5pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--ind);color:#fff;padding:3px 8px;border-radius:3px;display:flex;justify-content:space-between}
+.sec h2 small{font-weight:400;text-transform:none;letter-spacing:0;font-style:italic;opacity:.9}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid var(--linea);padding:3px 6px;vertical-align:top;text-align:left}
+th{background:var(--suave);font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.et{display:block;font-size:7pt;font-weight:700;color:#4A5568;text-transform:uppercase;letter-spacing:.03em}
+.va{display:block;min-height:14pt;font-size:10pt}
+.cas{display:flex;flex-wrap:wrap;gap:4px 16px;padding:4px 2px}
+.cas span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cas i{width:10px;height:10px;border:1.3px solid var(--tinta);display:inline-block;border-radius:2px;position:relative}
+.cas i.si::after{content:'✓';position:absolute;top:-6px;left:0;font-style:normal;font-weight:700;font-size:12px;color:var(--ind)}
+.cas .otro{flex:1;border-bottom:1px solid var(--linea);min-width:1.5in}
+.renglones{border:1px solid var(--linea);padding:0 6px}
+.renglones div{height:19px;border-bottom:1px dotted #B4BCCB}
+.renglones div:last-child{border-bottom:0}
+.acu td{height:26px}
+.acu td:first-child{width:.3in;text-align:center;color:#4A5568}
+.fir td{height:34px}
+.fir td:first-child{width:.3in;text-align:center;color:#4A5568;vertical-align:middle}
+.cierre{display:grid;grid-template-columns:1fr 1fr 1.3in;gap:18px;margin-top:auto;padding-top:14px;align-items:end;text-align:center;font-size:8pt}
+.cierre .l{border-top:1px solid var(--tinta);padding-top:3px}
+.cierre .sello{border:1px dashed var(--linea);height:1.05in;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#8C96A8;font-size:7pt}
+.pie{margin-top:10px;border-top:1px solid var(--linea);padding-top:4px;display:flex;justify-content:space-between;font-size:6.8pt;color:#4A5568;gap:10px}
+.aviso-conf{font-size:7pt;font-style:italic;color:#4A5568;margin-top:4px}
+.relleno{flex:1}
+@media print{
+  @page{size:letter;margin:0}
+  body{background:#fff}
+  .barra,.nota-pant{display:none!important}
+  .hoja{margin:0;box-shadow:none;page-break-after:always;break-after:page;min-height:11in;height:11in;overflow:hidden}
+  .hoja:last-child{page-break-after:auto;break-after:auto}
+  .sec h2,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:900px){.hoja{transform-origin:top left}}
+</style>
+</head>
+<body>
+<div class="barra">
+  <div><b>Bitácora de incidencias</b><br><span>Formato para imprimir · Supervisión Escolar Zona 050</span></div>
+  <div class="esp"></div>
+  <label>Hojas de continuación <select id="cont"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+  <button id="vacio" type="button">Formato en blanco</button>
+  <button class="pri" id="imprimir" type="button">Imprimir</button>
+</div>
+<div class="nota-pant"><b>Cómo se usa:</b> 1) Imprímalo y llénelo a mano durante la reunión extraordinaria o al atender la problemática. 2) Que firmen todas las personas que participaron. 3) Tómele foto a cada hoja (de frente, con buena luz y que se lean las firmas) y súbalas en <b>Tequio › Oficios y trámites › Bitácora de incidencias</b>, en el registro con el mismo folio. Si abrió este formato desde Tequio, ya trae el folio y los datos del registro.</div>
+<div id="hojas"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.hash.slice(1) || location.search);   // Tequio manda los datos después del «#» (no viajan a internet)
+  var D = { folio: q.get('folio') || '', fecha: q.get('fecha') || '', hora: q.get('hora') || '', lugar: q.get('lugar') || '', tipo: q.get('tipo') || '',
+    otro: q.get('otro') || '', escuela: q.get('escuela') || '', cct: q.get('cct') || '', asunto: q.get('asunto') || '', levanta: q.get('levanta') || '' };
+  var TIPOS = [['reunion', 'Reunión extraordinaria'], ['problema', 'Problemática o conflicto'], ['queja', 'Queja o inconformidad'], ['accidente', 'Accidente o percance'], ['otro', 'Otro']];
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fechaTxt(f) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f); return m ? (+m[3]) + ' de ' + MESES[+m[2] - 1] + ' de ' + m[1] : ''; }
+  function reng(n) { var s = ''; for (var i = 0; i < n; i++) s += '<div></div>'; return '<div class="renglones">' + s + '</div>'; }
+  function filas(n, cols, cls) { var s = ''; for (var i = 1; i <= n; i++) { s += '<tr><td>' + i + '</td>'; for (var j = 1; j < cols; j++) s += '<td></td>'; s += '</tr>'; } return s; }
+  function enc() {
+    return '<div class="enc"><img src="img/isep.png" alt="ISEP"><div class="c">' +
+      '<div class="i1">INSTITUTO DE SERVICIOS EDUCATIVOS Y PEDAGÓGICOS DE BAJA CALIFORNIA</div>' +
+      '<div class="i2">Educación Primaria Federalizada · Supervisión Escolar Zona 050</div>' +
+      '<div class="i3">C.C.T. 02FIZ0094X · Camalú, San Quintín, B. C. · C.P. 22910</div></div>' +
+      '<img src="img/zona050.png" alt="Zona Escolar 050"></div>';
+  }
+  function tit(sub) {
+    return '<div class="tit"><div><h1>BITÁCORA DE INCIDENCIAS</h1><div class="sub">' + sub + '</div></div>' +
+      '<div class="folio"><span class="et">Folio (lo asigna Tequio)</span><b>' + esc(D.folio) + '</b></div></div>';
+  }
+  function pie(n, t) {
+    return '<div class="pie"><span>Zona Escolar 050 · «Responsabilidad y superación»</span><span>Documento de uso interno de la Supervisión. Tras firmarse, se fotografía y se sube a Tequio.</span><span>Hoja ' + n + ' de ' + t + '</span></div>';
+  }
+  function hoja1(t) {
+    return '<section class="hoja">' + enc() + tit('Registro de reuniones extraordinarias y de situaciones atendidas por la Supervisión Escolar') +
+      '<table><tr><td style="width:34%"><span class="et">Fecha</span><span class="va">' + esc(fechaTxt(D.fecha)) + '</span></td>' +
+      '<td style="width:16%"><span class="et">Hora de inicio</span><span class="va">' + esc(D.hora) + '</span></td>' +
+      '<td style="width:16%"><span class="et">Hora de término</span><span class="va"></span></td>' +
+      '<td><span class="et">Lugar</span><span class="va">' + esc(D.lugar) + '</span></td></tr>' +
+      '<tr><td colspan="3"><span class="et">Escuela o centro de trabajo</span><span class="va">' + esc(D.escuela) + '</span></td>' +
+      '<td><span class="et">C.C.T.</span><span class="va">' + esc(D.cct) + '</span></td></tr></table>' +
+      '<div class="sec"><h2>1. Tipo de registro</h2><div class="cas">' + TIPOS.map(function (x) {
+        return '<span><i class="' + (D.tipo === x[0] ? 'si' : '') + '"></i>' + x[1] + (x[0] === 'otro' ? ':' : '') + '</span>';
+      }).join('') + '<span class="otro">' + esc(D.otro) + '</span></div></div>' +
+      '<div class="sec"><h2>2. Asunto o motivo</h2><table><tr><td style="height:34px;font-size:10pt">' + esc(D.asunto) + '</td></tr></table></div>' +
+      '<div class="sec"><h2>3. Descripción de los hechos <small>Qué pasó, cuándo, quiénes intervinieron y qué se hizo en el momento</small></h2>' + reng(18) + '</div>' +
+      '<div class="sec"><h2>4. Acuerdos y compromisos</h2><table class="acu"><tr><th>N.°</th><th>Acuerdo o compromiso</th><th style="width:1.9in">Responsable</th><th style="width:1in">Fecha límite</th></tr>' + filas(6, 4) + '</table></div>' +
+      '<div class="relleno"></div>' + pie(1, t) + '</section>';
+  }
+  function hoja2(t) {
+    return '<section class="hoja">' + enc() + tit('Continuación · observaciones, participantes y firmas') +
+      '<div class="sec"><h2>5. Observaciones y seguimiento <small>Lo que queda pendiente, canalizaciones, avisos a la Jefatura u otras instancias</small></h2>' + reng(8) + '</div>' +
+      '<div class="sec"><h2>6. Participantes <small>Al firmar, cada persona hace constar que estuvo presente y que lo escrito corresponde a lo tratado</small></h2>' +
+      '<table class="fir"><tr><th>N.°</th><th>Nombre completo</th><th style="width:1.9in">Cargo o función</th><th style="width:1.7in">Firma</th></tr>' + filas(12, 4) + '</table>' +
+      '<div class="aviso-conf">Si alguna persona se niega a firmar, escriba su nombre y la leyenda «Se negó a firmar», y que lo confirme con su firma un testigo.</div></div>' +
+      '<div class="cierre"><div><div style="min-height:14pt;font-size:9pt">' + esc(D.levanta) + '</div><div class="l"><b>Levantó la bitácora</b><br>Nombre, cargo y firma</div></div>' +
+      '<div><div style="min-height:14pt;font-size:9pt">Mtro. Carlos Gabriel Ortega Gutiérrez</div><div class="l"><b>Vo. Bo.</b><br>Supervisor Escolar de la Zona 050</div></div>' +
+      '<div class="sello">Sello de la Supervisión</div></div>' + pie(2, t) + '</section>';
+  }
+  function hojaC(n, t) {
+    return '<section class="hoja">' + enc() + tit('Hoja de continuación') +
+      '<div class="sec"><h2>Continúa el apartado N.° ____ <small>Escriba el número del apartado que continúa</small></h2>' + reng(26) + '</div>' +
+      '<div class="sec"><h2>Firmas de quienes participaron <small>Rubrican esta hoja</small></h2><table class="fir"><tr><th>N.°</th><th>Nombre</th><th style="width:1.7in">Firma</th></tr>' + filas(6, 3) + '</table></div>' +
+      '<div class="relleno"></div>' + pie(n, t) + '</section>';
+  }
+  function pintar() {
+    var c = +document.getElementById('cont').value || 0, t = 2 + c, h = hoja1(t) + hoja2(t);
+    for (var i = 0; i < c; i++) h += hojaC(3 + i, t);
+    document.getElementById('hojas').innerHTML = h;
+  }
+  document.getElementById('cont').onchange = pintar;
+  document.getElementById('imprimir').onclick = function () { window.print(); };
+  document.getElementById('vacio').onclick = function () { for (var k in D) D[k] = ''; history.replaceState(null, '', location.pathname); document.getElementById('vacio').style.display = 'none'; pintar(); };
+  if (!D.folio) document.getElementById('vacio').style.display = 'none';
+  pintar();
+})();
+</script>
+</body>
+</html>

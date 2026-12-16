@@ -282,13 +282,18 @@ const HOJAS = {
         'activo', 'origen', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'actualizadoNombre'],
   // Trámites en seguimiento ante la DAP, la Jefatura y otras instancias (licencias, interinatos, solicitudes…). historial: [{ f, por, texto }]
   tra: ['id', 'tipo', 'asunto', 'persona', 'cct', 'instancia', 'oficioId', 'folio', 'fechaInicio', 'estado', 'proxima', 'responsable', 'notas', 'historial', 'creadoPor', 'creado', 'actualizado', 'cerrado'],
+  // Bitácora de incidencias (v143): reuniones extraordinarias y problemáticas que atiende la Supervisión. Se llena a mano en el formato impreso
+  // (bitacora-incidencias.html), se firma y las fotos de cada hoja van al Drive (Supervisión › Bitácora de incidencias › año › folio).
+  // fotos: [{ id, n, por, f }]. confidencial: solo la ve la Supervisión y quien la registró. Nada se borra: eliminar la deja inactiva.
+  bin: ['id', 'folio', 'anio', 'tipo', 'otro', 'fecha', 'hora', 'lugar', 'cct', 'asunto', 'resumen', 'compromisos', 'estado', 'confidencial', 'fotos', 'activo',
+        'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'actualizadoNombre'],
   pen: ['id', 'titulo', 'detalle', 'prioridad', 'categoria', 'cct', 'limite', 'estado', 'confidencial', 'respuestas', 'creadoPor', 'creadoNombre', 'creado', 'actualizado', 'atendido', 'atendidoPor', 'visto', 'editado']
 };
-const NOMBRES = { vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
+const NOMBRES = { bin: 'Bitácora de incidencias', vdi: 'Visita a distancia', obn: 'Obsequio Navideño 2026', llc: 'Censo por lluvias', lla: 'Trabajo a distancia por lluvia', sus: 'Suspensión oficial de clases', cpe: 'Comité PMC · Integrantes', cpa: 'Comité PMC · Acciones', ppie: 'Protocolos PPIE activados', sen: 'Solicitudes de enlace', tra: 'Trámites en seguimiento', adn: 'Tlamatini Aula · Dinámicas compartidas', rcd: 'Recordatorios de Mi agenda (Tlamatini)', min: 'Minutas CTE y CTZ', act: 'Actividades', seg: 'Seguimiento', dir: 'Directorio', usr: 'Usuarios', log: 'Bitácora de envíos',
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 142;   // v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 143;   // v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -711,7 +716,7 @@ function enFila_(fn) { const lock = LockService.getScriptLock(); if (!lock.tryLo
 const SOLO_DIRECTOR = ['prmSolicitar', 'prmCancelar', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['datos', 'obsDatos', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['binFoto', 'binQuitarFoto', 'datos', 'obsDatos', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -969,6 +974,82 @@ const ACCIONES_CPE_ = {
     if (i >= 0) sh.deleteRow(i + 2);
     return { ok: true };
   },
+  // Bitácora de incidencias (v143): solo la Supervisión y la Mesa Técnica. El folio (BI-AAAA-NNN) lo pone el servidor, consecutivo por año.
+  binGuardar: (yo, d) => {
+    soloMesa_(yo);
+    const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n), f = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+    const prev = d.id ? buscar_('bin', String(d.id)) : null;
+    if (d.id && (!prev || !prev.activo)) throw new Error('No se encontró el registro de la bitácora.');
+    if (prev && !visible_(yo, prev)) throw new Error('Sin permiso para este registro.');
+    const asunto = t(d.asunto, 200);
+    if (!asunto) throw new Error('Escriba el asunto o motivo.');
+    const fecha = f(d.fecha) || hoy_(), anio = fecha.slice(0, 4);
+    const TIPOS = ['reunion', 'problema', 'queja', 'accidente', 'otro'], EST = ['pendiente', 'firmada', 'seguimiento', 'cerrada'];
+    let folio = prev ? prev.folio : '';
+    if (!prev) {
+      const n = leer_('bin').filter(x => x.anio === anio).reduce((m, x) => Math.max(m, +(String(x.folio).split('-')[2] || 0)), 0) + 1;
+      folio = 'BI-' + anio + '-' + ('00' + n).slice(-3);
+    }
+    const o = { id: prev ? prev.id : 'bin-' + Utilities.getUuid().slice(0, 8), folio: folio, anio: prev ? prev.anio : anio,
+      tipo: TIPOS.indexOf(d.tipo) >= 0 ? d.tipo : 'reunion', otro: t(d.otro, 80), fecha: fecha, hora: /^\d{1,2}:\d{2}$/.test(String(d.hora || '')) ? String(d.hora) : '',
+      lugar: t(d.lugar, 160), cct: t(d.cct, 12), asunto: asunto, resumen: t(d.resumen, 4000), compromisos: t(d.compromisos, 3000),
+      estado: EST.indexOf(d.estado) >= 0 ? d.estado : (prev ? prev.estado : 'pendiente'), confidencial: !!d.confidencial,
+      fotos: prev ? prev.fotos || [] : [], activo: true, creadoPor: prev ? prev.creadoPor : yo.id, creadoNombre: prev ? prev.creadoNombre : yo.nombre,
+      creado: prev ? prev.creado : ahora_(), actualizado: ahora_(), actualizadoNombre: yo.nombre };
+    if (o.estado === 'pendiente' && o.fotos.length) o.estado = 'firmada';
+    guardar_('bin', o);
+    return { bin: o };
+  },
+  // Foto (o PDF) de una hoja firmada: Drive › Supervisión › Bitácora de incidencias › año › folio · asunto. Se sube sin ocupar el turno; se hace fila solo al guardar.
+  binFoto: (yo, d) => {
+    soloMesa_(yo);
+    const o0 = buscar_('bin', String(d.id || ''));
+    if (!o0 || !o0.activo || !visible_(yo, o0)) throw new Error('No se encontró el registro de la bitácora. Guárdelo primero.');
+    const datos = String(d.datos || '');
+    if (!datos) throw new Error('La foto llegó vacía.');
+    if (datos.length * 0.75 > MAX_MB * 1024 * 1024) throw new Error('El archivo pesa más de ' + MAX_MB + ' MB.');
+    const limpio = x => String(x || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const carpeta = carpetaPorNombre_(carpetaPorNombre_(carpetaPorNombre_(carpetaSupervision_(), 'Bitácora de incidencias'), o0.anio || hoy_().slice(0, 4)),
+      limpio(o0.folio + ' · ' + o0.asunto).slice(0, 100));
+    const tipo = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(String(d.tipo || '')) ? d.tipo : 'image/jpeg';
+    const n0 = (o0.fotos || []).length + 1, ext = tipo === 'application/pdf' ? '.pdf' : tipo === 'image/png' ? '.png' : '.jpg';
+    const nombre = limpio(d.nombre).slice(0, 120) || (o0.folio + ' · hoja ' + n0 + ext);
+    const fl = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(datos), tipo, nombre));
+    fl.setDescription(SUBIDO_POR + yo.nombre + ' · ' + o0.folio);
+    const foto = { id: fl.getId(), n: nombre, por: yo.nombre, f: ahora_(), tipo: tipo };
+    return enFila_(() => {
+      const o = buscar_('bin', o0.id);
+      o.fotos = (o.fotos || []).concat([foto]).slice(-40);
+      if (o.estado === 'pendiente') o.estado = 'firmada';
+      o.actualizado = ahora_(); o.actualizadoNombre = yo.nombre;
+      guardar_('bin', o);
+      return { bin: o };
+    });
+  },
+  binQuitarFoto: (yo, d) => {
+    soloMesa_(yo);
+    const o0 = buscar_('bin', String(d.id || ''));
+    if (!o0 || !visible_(yo, o0)) throw new Error('No se encontró el registro de la bitácora.');
+    const fid = String(d.foto || '');
+    if (!(o0.fotos || []).some(x => x.id === fid)) throw new Error('Esa foto ya no está en el registro.');
+    try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+    return enFila_(() => {
+      const o = buscar_('bin', o0.id);
+      o.fotos = (o.fotos || []).filter(x => x.id !== fid);
+      if (!o.fotos.length && o.estado === 'firmada') o.estado = 'pendiente';
+      o.actualizado = ahora_(); o.actualizadoNombre = yo.nombre;
+      guardar_('bin', o);
+      return { bin: o };
+    });
+  },
+  binEliminar: (yo, d) => {
+    soloAdmin_(yo);
+    const o = buscar_('bin', String(d.id || ''));
+    if (!o) throw new Error('No se encontró el registro de la bitácora.');
+    o.activo = false; o.actualizado = ahora_(); o.actualizadoNombre = yo.nombre;
+    guardar_('bin', o);
+    return { ok: true };
+  },
   // Pregúntale a la norma: Gemini redacta la respuesta usando SOLO los pasajes normativos que encontró la página
   norma: (yo, d) => norma_(yo, d),
   // Solicitudes que el personal le dejó a Tlami: solo la Supervisión las ve y las atiende
@@ -1133,6 +1214,7 @@ const ACCIONES_CPE_ = {
     rev: leer_('rev').filter(r => r.ciclo === cicloVis_()).map(revPublica_),
     ate: leer_('ate').filter(a => visible_(yo, a)),
     tra: yo.rol === 'admin' || yo.rol === 'atp' ? leer_('tra') : undefined,
+    bin: yo.rol === 'admin' || yo.rol === 'atp' ? leer_('bin').filter(x => x.activo && visible_(yo, x)) : undefined,
     iaDirectorio: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'),
     version: VERSION,
     cuota: Envio.getRemainingDailyQuota()
