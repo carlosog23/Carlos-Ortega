@@ -7974,6 +7974,16 @@ const LL_PUBLICAS = {
 const VD_LIMITE = '2026-12-16';
 // v139: solo los encargados de despacho entregan hasta el 15 de enero (en la escuela donde son encargados), como docente y como director
 const VD_LIMITE_DOBLE = '2027-01-15';
+// Prórroga individual (18 dic 2026): estos docentes entregan su visita como docente hasta el 6 de enero, solo en la escuela indicada
+const VD_PRORROGA = [
+  { nombre: 'juan jose perez torres', cct: '02DPR0210Z', hasta: '2027-01-06' },
+  { nombre: 'edgar manuel sanchez ruiz', cct: '02DPR0150B', hasta: '2027-01-06' },
+  { nombre: 'francisco uzziel maytorel navarro', cct: '02DPR0210Z', hasta: '2027-01-06' },
+  { nombre: 'jose angel lozoya aguilar', cct: '02DPR0684N', hasta: '2027-01-06' },
+  { nombre: 'adrian eloy lopez salazar', cct: '02DPR0862Z', hasta: '2027-01-06' }];
+const vdPlanoNom_ = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const vdProrroga_ = p => { if (p.tipo !== 'docente') return ''; const n = vdPlanoNom_(p.nombre), c = String(p.cct || '').toUpperCase();
+  const r = VD_PRORROGA.find(x => x.cct === c && n.indexOf(x.nombre) >= 0); return r ? r.hasta : ''; };
 const VD_URL = 'https://carlosog23.github.io/Carlos-Ortega/tequio/visita/';
 const VD_CLAVES = /^(lectura|analitico|plan1|plan2|eval|dist|pmc|guia|ppie|comite|cte|cps|al\d{1,2})$/;
 const VD_SECCIONES = ['lectura', 'analitico', 'pmc', 'planeaciones', 'evaluacion', 'alumnos', 'distancia', 'guia', 'ppie', 'comite', 'cte', 'cps', 'ambiente'];
@@ -8014,7 +8024,7 @@ function vdParticipantes_() {
   // los directores, aunque tengan otra plaza como docente en otra escuela, entregan en la fecha general
   const kEsc = p => p.persona + '|' + p.cct + '|' + String(p.turno || '').toLowerCase();
   const ed = {}; l.forEach(p => { if (/encargad/i.test(p.funcion)) ed[kEsc(p)] = 1; });
-  l.forEach(p => { p.limite = ed[kEsc(p)] ? VD_LIMITE_DOBLE : VD_LIMITE; });
+  l.forEach(p => { p.limite = ed[kEsc(p)] ? VD_LIMITE_DOBLE : (vdProrroga_(p) || VD_LIMITE); });
   return l.sort((a, b) => (a.escuela + a.nombre).localeCompare(b.escuela + b.nombre, 'es')); }
 /* d.vid elige la visita exacta (escuela); d.rol elige cuál visita (si la persona tiene las dos); sin nada, primero la de la dirección */
 function vdQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('Este enlace no es válido o ya no está vigente. Pida el suyo a la Supervisión.');
