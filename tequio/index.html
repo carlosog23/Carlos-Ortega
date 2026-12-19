@@ -1189,6 +1189,7 @@ async function cargar() {
     pintar();
     // el semáforo de la carpeta CTEs (Evidencias, informes) sale del apartado CTE: se carga en segundo plano
     if (S.evi && pestanas().some(t => t[0] === 'cte') && !S.cteD) cteCargar();
+    setTimeout(tlaAuto, 25000);   // resultados nuevos (SisAT, EIA): se publican solos para Tlamatini Aula
   } catch (e) {
     // sin conexión: si el dispositivo guardó los datos de la revisión en campo, se abre ahí
     // solo si de verdad no hay internet se abre lo guardado para la revisión en campo; cualquier otro error se muestra tal cual
@@ -13051,6 +13052,8 @@ async function tlaPublicarEscuela(cct, silencio) {
   const ciclo = TLA.ciclo, base = { ciclo, m: 'auto', con1: false };
   const paq = [await tlaPaquete(Object.assign({}, base, { nivel: 'escuela', cct, grado: '', grupo: '' }))];
   for (const g of insGrupos(ciclo, cct)) paq.push(await tlaPaquete(Object.assign({}, base, { nivel: 'grupo', cct, grado: g.grado, grupo: g.grupo })));
+  // Si un grupo sí tiene resultados pero no se pudo armar su análisis (p. ej. falló la señal), no se publica: se conserva lo anterior
+  if (paq.some(p => p.datos && p.datos.sinResultados && (F => F.sis.length || F.eia.length)(insFuentes(Object.assign({}, base, { nivel: p.nivel, cct, grado: p.grado || '', grupo: p.grupo || '' }))))) throw new Error('No se pudo leer el detalle de ' + nombreEscuela(cct) + '. No se publicó nada; intente de nuevo.');
   const r = await api('tlaPublicar', { ciclo, cct, paquetes: paq });
   TLA.tla = r.tla || TLA.tla;
   if (!silencio) aviso('Se publicó en Tlamatini la lectura de la realidad de ' + esc(nombreEscuela(cct)) + ' (escuela y ' + (paq.length - 1) + ' grupos).', 'ok', 7000);
@@ -13071,6 +13074,22 @@ function tlaDesfasada(cct) {
   const ult = [].concat((S.sis || []).filter(r => r.cct === cct && r.ciclo === TLA.ciclo).map(r => r.actualizado), (S.eig || []).filter(r => r.cct === cct && r.ciclo === TLA.ciclo).map(r => r.actualizado),
     (TLA.pmc || []).filter(r => r.cct === cct).map(r => r.actualizado)).filter(Boolean).sort().pop() || '';
   return ult > pub;
+}
+// Publicación automática: cuando alguien de la Mesa Técnica abre Tequio y una escuela tiene SisAT o EIA más recientes que lo publicado,
+// se vuelve a armar su análisis en segundo plano. Así cada docente lo encuentra al día en Tlamatini Aula. Cada ATP publica sus escuelas.
+async function tlaAuto() {
+  if (tlaAuto.ya || !cfg || cfg.demo || !S || !esMesa() || !S.sis || TLA.cargando || navigator.onLine === false) return;
+  tlaAuto.ya = true;
+  try {
+    await tlaCargar(); if (TLA.error || !TLA.tla) return;
+    const mias = S.yo.rol === 'admin' ? null : escuelasDeAtp(S.yo);
+    const escs = directores().filter(c => !mias || mias.includes(c.cct)).filter(c => insGrupos(TLA.ciclo, c.cct).length && (tlaDesfasada(c.cct) || !(TLA.tla || []).some(x => x.cct === c.cct)));
+    for (const c of escs) {
+      if (!S || document.visibilityState === 'hidden') return;
+      try { await tlaPublicarEscuela(c.cct, true); } catch (e) { console.warn('Resultados para Aula', c.cct, e.message); }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  } catch (e) {}
 }
 function vInsumos() {
   if (!S.sis && !S.eig) { $('#vista').innerHTML = `<div class="titulo-vista"><h1>Insumos para Tlamatini</h1></div><div class="tarjeta pad"><p>Primero actualice el servidor de Tequio.</p></div>`; return; }
