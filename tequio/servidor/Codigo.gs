@@ -293,7 +293,7 @@ const NOMBRES = { bin: 'Bitácora de incidencias', vdi: 'Visita a distancia', ob
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 144;   // v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 145;   // v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -649,6 +649,8 @@ function doPost(e) {
     if (q.accion === 'aulaIA') return json_(Object.assign({ ok: true }, aulaIA_(q)));
     // Tlamatini Aula: resultados del SisAT y de los EIA del grupo del docente (v144; solo cantidades, sin nombres de alumnos)
     if (q.accion === 'aulaResultados') return json_(Object.assign({ ok: true }, aulaResultados_(q)));
+    // Tlamatini Aula: alumnos del grupo con su nivel (v145); solo para el docente que tiene ese grupo en el padrón
+    if (q.accion === 'aulaAlumnos') return json_(Object.assign({ ok: true }, aulaAlumnos_(q)));
     if (q.accion === 'aulaDinLista') return json_(Object.assign({ ok: true }, aulaDinLista_(q)));
     if (q.accion === 'aulaDinPublicar' || q.accion === 'aulaDinRetirar') {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -9022,11 +9024,70 @@ function aulaResultados_(q) {
     const S = del(sis), E = del(eia), T = del(tla), todas = uni(S.concat(E).map(ck));
     const cS = aulaCualGrupo_(G, uni(S.map(ck)), todas), cE = aulaCualGrupo_(G, uni(E.map(ck)), todas);
     const usar = uni([cS && cS.k, cE && cE.k].filter(x => x != null)), e = cE && E.find(r => ck(r) === cE.k);
-    return { grado: g,
+    // solo se revisa donde el grado tiene más de un grupo (es donde los archivos se pueden cruzar)
+    const nom = (t, k) => leer_(t).filter(r => r.cct === cct && r.ciclo === ciclo && String(r.grado) === g && ck(r) === k && r.alumno).map(r => r.alumno);
+    const choque = !!(todas.length > 1 && cS && cE && cS.de === 'grupo' && cE.de === 'grupo' && aulaChoque_(nom('sia', cS.k), nom('eia', cE.k)));
+    return { grado: g, choque: choque,
       sis: cS ? S.filter(r => ck(r) === cS.k).sort((a, b) => a.momento - b.momento).map(r => ({ m: +r.momento, lec: r.lec, tex: r.tex, cal: r.cal, tip: r.tip, act: r.actualizado })) : [],
       sisDe: cS ? cS.de : '', eia: e ? { n: +e.n || 0, rz: e.rz || {}, act: e.actualizado } : null, eiaDe: cE ? cE.de : '',
       analisis: T.filter(r => usar.indexOf(ck(r)) >= 0).map(r => { const x = r.datos || {};
         return { de: x.fuentes || {}, act: r.actualizado, problematicas: (x.problematicas || []).slice(0, 8), contenidos: (x.contenidos || []).slice(0, 14), lineas: (x.lineas || []).slice(0, 4), rutina: (x.rutina || []).slice(0, 6), fortalezas: (x.fortalezas || []).slice(0, 5), atencion: String(x.atencion || '').slice(0, 600) }; }) };
+  }) };
+}
+
+/* ---------- Alumnos del grupo (v145) ----------
+   Nombres y nivel de cada alumno, solo para quien tiene ese grado y grupo en su plaza del padrón. El grado y grupo que manda la app no cuentan:
+   manda el padrón. Con el enlace general de la escuela no se entregan nombres. La app no los guarda en el dispositivo ni los manda a la IA. */
+function aulaPlazaGrupo_(p) {
+  if (/f[ií]sica|usaer|intend|secretar|\batp\b|asesor|supervis/i.test(p.funcion || '') && !/frente|con grupo/i.test(p.funcion || '')) return null;
+  const t = String(p.grupo || '').toUpperCase().replace(/["'«»“”]/g, ' ').replace(/([1-6])\s*\.?\s*(?:ER|RO|DO|TO|O|°|º)?\s*\.?/g, '$1 ').replace(/\s+/g, ' ').trim();
+  const r = t.match(/([1-6]) ?(?:-|–|AL|A) ?([1-6])/), L = [];
+  if (r && +r[2] > +r[1]) for (let i = +r[1]; i <= +r[2]; i++) L.push(String(i));
+  else (t.match(/[1-6]/g) || []).forEach(x => { if (L.indexOf(x) < 0) L.push(x); });
+  if (!L.length) return null;
+  return { grados: L, grupo: L.length === 1 ? (t.match(/^[1-6] ([A-F])$/) || [])[1] || '' : '' };
+}
+function aulaNombreClave_(n) { return String(n || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(String).sort().join(' '); }
+/** ¿El SisAT y los EIA de un mismo grupo traen alumnos distintos? Pasa cuando los archivos de A y B se cargaron al revés. a y b: listas de nombres */
+function aulaChoque_(a, b) {
+  const B = {}; b.forEach(n => { B[aulaNombreClave_(n)] = 1; });
+  return a.length >= 5 && b.length >= 5 && a.filter(n => B[aulaNombreClave_(n)]).length < 0.4 * Math.min(a.length, b.length);
+}
+function aulaAlumnos_(q) {
+  aulaQuien_(q, 30, 'aulaAlu');
+  const d = q.datos || {}, cct = String(d.cct || '').trim().toUpperCase(), u = usuario_(q.k), tl = u ? null : tlpVigente_(d.tok);
+  if (!leer_('dir').some(c => c.tipo === 'director' && c.cct === cct)) throw new Error('No se encontró la escuela.');
+  let mios;
+  if (u) {
+    if (u.rol === 'director' && cctDe_(u) !== cct) throw new Error('Su enlace es de otra escuela.');
+    mios = (Array.isArray(d.grados) ? d.grados : []).map(g => ({ grado: String(g), grupo: String(d.grupo || '') }));
+  } else {
+    const t = tl && leer_('trb').find(r => r.id === tl.id);
+    if (!t) throw new Error('Los nombres solo se muestran con su enlace personal.');
+    mios = [];
+    const otro = (g, G) => leer_('trb').some(r => r.id !== t.id && r.estado !== 'baja' && tlpActivas_(r).some(p => { const x = String(p.cct).toUpperCase() === cct && aulaPlazaGrupo_(p); return x && x.grados.indexOf(g) >= 0 && x.grupo === G; }));
+    const ult = (Array.isArray(t.historial) ? t.historial : []).filter(h => /grado y grupo/i.test(h.txt || '')).pop(), propio = !!ult && /desde Tlamatini Aula/i.test(ult.por || '');
+    tlpActivas_(t).filter(p => String(p.cct).toUpperCase() === cct).forEach(p => { const x = aulaPlazaGrupo_(p); if (x) x.grados.forEach(g => {
+      // si el docente cambió su grupo por su cuenta y alguien más ya lo tiene, primero lo confirma la Supervisión
+      if (propio && otro(g, x.grupo)) throw new Error('En el padrón hay otra persona con ese mismo grupo. Pida a su dirección o a la Supervisión que confirme su grado y grupo para ver los nombres.');
+      mios.push({ grado: g, grupo: x.grupo }); }); });
+    if (!mios.length) throw new Error('En el padrón no aparece su grado y grupo. Pida a su dirección que lo registre para ver los nombres.');
+  }
+  const pide = (Array.isArray(d.grados) ? d.grados : []).map(String);
+  const sis = leer_('sis').filter(r => r.cct === cct && !(+r.momento === 1 && String(r.grado) === '1')), eig = leer_('eig').filter(r => r.cct === cct);
+  const ciclo = sis.concat(eig).map(r => r.ciclo).sort().pop() || '', sia = leer_('sia').filter(r => r.cct === cct && r.ciclo === ciclo), eia = leer_('eia').filter(r => r.cct === cct && r.ciclo === ciclo);
+  const uni = l => l.filter((x, i, a) => a.indexOf(x) === i), clave = aulaNombreClave_;
+  return { ciclo: ciclo, grados: mios.filter((x, i, a) => pide.indexOf(x.grado) >= 0 && a.findIndex(y => y.grado === x.grado) === i).map(x => {
+    const g = x.grado, G = aulaGrupoClave_(g, x.grupo), ck = r => aulaGrupoClave_(g, r.grupo), del = l => l.filter(r => r.ciclo === ciclo && String(r.grado) === g);
+    const kS = uni(del(sis).map(ck)), kE = uni(del(eig).map(ck)), todas = uni(kS.concat(kE)), cS = aulaCualGrupo_(G, kS, todas), cE = aulaCualGrupo_(G, kE, todas), M = {};
+    // si los dos archivos traen alumnos distintos, no se sabe cuál es el de este grupo: no se muestra ningún nombre
+    if (cS && cE && cS.de === 'grupo' && cE.de === 'grupo' && aulaChoque_(del(sia).filter(r => ck(r) === cS.k && r.alumno).map(r => r.alumno), del(eia).filter(r => ck(r) === cE.k && r.alumno).map(r => r.alumno))) return { grado: g, alumnos: [], choque: true };
+    const de = a => { const k = clave(a.alumno); return M[k] || (M[k] = { n: String(a.alumno || '').trim() }); };
+    if (cS && cS.de === 'grupo') { const S = del(sia).filter(r => ck(r) === cS.k && !(+r.momento === 1 && g === '1')), m = Math.max.apply(null, [0].concat(S.map(r => +r.momento || 0)));
+      S.filter(r => +r.momento === m && r.alumno).forEach(r => { const a = de(r), nv = h => String((r[h] || {}).n || '').toLowerCase(); a.m = m; ['lec', 'tex', 'cal'].forEach(h => { if (nv(h)) a[h] = nv(h); }); }); }
+    if (cE && cE.de === 'grupo') del(eia).filter(r => ck(r) === cE.k && r.alumno).forEach(r => { const v = (Array.isArray(r.v) ? r.v : []).filter(z => z !== null && z !== '').map(Number).filter(z => z >= 0 && z <= 3);
+      if (!v.length) return; const p = v.filter(z => z <= 1).length / v.length; de(r).eia = p >= 0.75 ? 'alto' : p >= 0.5 ? 'rezago' : p >= 0.3 ? 'riesgo' : 'ok'; });
+    return { grado: g, alumnos: Object.keys(M).map(k => M[k]), parcial: !!(cS && cS.de !== 'grupo') || !!(cE && cE.de !== 'grupo') };
   }) };
 }
 

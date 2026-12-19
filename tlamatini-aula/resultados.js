@@ -1,7 +1,8 @@
 /* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
    Tlamatini Aula · Resultados de su grupo: el SisAT y los EIA que la escuela cargó en Tequio llegan solos al espacio de cada docente
    (su escuela, su grado y su grupo). Con ellos la app sugiere qué trabajar y Tlami los toma en cuenta al planear y preparar ejercicios.
-   Solo llegan cantidades: los nombres de los alumnos no salen de Tequio. Se guarda una copia para consultarlos sin internet. */
+   Lo que se guarda en el dispositivo son solo cantidades. Los nombres de los alumnos se piden al momento, solo los recibe quien tiene ese grupo
+   en el padrón, no se guardan aquí y nunca se mandan a Tlami (IA). */
 "use strict";
 const RES_H = [["lec", "Lectura"], ["tex", "Producción de textos"], ["cal", "Cálculo mental"]];
 const RES_MOD = ["sesion", "contexto", "guia", "dinamica", "examen", "lluvia", "lecturas", "retosMate"];   // en qué los usa Tlami
@@ -61,6 +62,7 @@ function resCambio(x, h) { const L = (x.sis || []).filter(s => resN(s[h])); if (
 function resNiveles(x, mg) { const s = resUlt(x), rz = (x.eia || {}).rz || {}, n = +(x.eia || {}).n || 0;
   if (!s && !x.eia) return `<section class="card mt"><h3>${mg ? x.grado + ".° grado" : "Aún no hay resultados"}</h3><p class="small muted">Todavía no aparecen en Tequio resultados del SisAT ni de los EIA de ${mg ? "este grado" : "su grupo"}. Cuando la dirección los cargue, llegarán solos aquí.</p></section>`;
   return `<section class="card mt"><h3>${mg ? x.grado + ".° grado · " : ""}${s ? "SisAT, momento " + s.m : "EIA"}</h3>
+   ${x.choque ? `<p class="small mb" style="color:var(--rojo)"><b>Revise con su dirección:</b> el SisAT y los EIA de este grupo traen alumnos distintos. Es posible que los archivos de dos grupos se hayan cargado al revés en Tequio.</p>` : ""}
    ${s ? `${x.sisDe === "grado" ? `<p class="small" style="color:var(--maiz-d)">El SisAT de ${x.grado}.° se cargó sin indicar el grupo: estos datos pueden ser de todo el grado.</p>` : ""}
     <p class="small muted mb">${[["ne", "Nivel esperado"], ["ed", "En desarrollo"], ["ra", "Requiere apoyo"]].map(([k, n]) => `<span style="white-space:nowrap;margin-right:12px"><span style="color:${RES_COL[k]}">■</span> ${n}</span>`).join(" ")}</p>
     ${RES_H.map(([h, nom]) => resN(s[h]) ? `<div style="margin-top:12px"><div class="fila" style="justify-content:space-between;gap:6px;margin-bottom:5px"><b>${nom}</b><span class="small muted">${s[h].ra || 0} de ${resN(s[h])} requieren apoyo</span></div>${resBarra(s[h])}${resCambio(x, h) ? `<div style="margin-top:5px">${resCambio(x, h)}</div>` : ""}</div>` : "").join("")}` : ""}
@@ -75,13 +77,38 @@ VISTAS.resultados = () => { const g = gAct(); if (!g) return VISTAS.inicio(); co
    ${C.length ? `<h2 class="sec-t">Qué trabajar<small>Son sugerencias: usted decide cuáles usar y cuándo.</small></h2>${C.map((c, i) => `<section class="card mt" style="margin-top:10px"><div class="fila" style="gap:6px;margin-bottom:6px">${mg ? `<span class="tag a">${c.grado}.°</span>` : ""}<span class="tag">${esc(c.campo)}</span></div><b>${esc(c.cont)}</b><p class="small" style="margin-top:4px">${esc(c.pda)}</p><p class="small muted" style="margin-top:4px">${esc(c.dato)}</p>
      <div class="fila mt"><button class="btn s p" data-rp="${i}">Planear con esto</button>${resEjercicio(c) ? `<button class="btn s" data-re="${i}">${resEjercicio(c)[1]}</button>` : ""}</div></section>`).join("")}` : ""}
    ${Ln.length ? `<h2 class="sec-t">Actividades sugeridas</h2>${Ln.map(x => x.a.lineas.map(l => `<details class="card mt" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;min-height:32px">${mg ? x.gr + ".° · " : ""}${esc(l.titulo)}</summary>${l.por ? `<p class="small mt">${esc(l.por)}</p>` : ""}${(l.act || []).length ? `<p class="small mt"><b>Actividades</b></p><ul class="small">${l.act.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${(l.avance || []).length ? `<p class="small mt"><b>Cómo saber si avanzan</b></p><ul class="small">${l.avance.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${l.libros ? `<p class="small mt"><b>Libros de texto:</b> ${esc(l.libros)}</p>` : ""}</details>`).join("")).join("")}` : ""}
-   ${at.length ? `<section class="card mt"><h3>Alumnos que requieren más atención</h3>${at.map(x => `<p class="small">${mg ? `<b>${x.gr}.°:</b> ` : ""}${esc(x.a.atencion)}</p>`).join("")}<p class="small muted mt">Aquí solo se muestran cantidades. La lista con nombres la tiene su dirección en Tequio.</p></section>` : ""}
+   ${at.length ? `<section class="card mt"><h3>Alumnos que requieren más atención</h3>${at.map(x => `<p class="small">${mg ? `<b>${x.gr}.°:</b> ` : ""}${esc(x.a.atencion)}</p>`).join("")}</section>` : ""}
+   ${resAlumnosHTML(g, r)}
    <section class="card mt"><h3>Tlami y estos resultados</h3><label class="rev-chk"><input type="checkbox" id="rsU" ${resUsa(g) ? "checked" : ""}> Que Tlami los tome en cuenta al planear y preparar ejercicios, exámenes, lecturas y cuadernillos</label>
     <p class="small muted mt">Tlami recibe solo cantidades y contenidos, nunca nombres. Los resultados vienen de lo que su escuela cargó en Tequio; lo que usted haga con ellos aquí no se comparte con nadie.</p></section></main>`; };
+const _pintarRes = pintar; pintar = function () { if (S.v !== "resultados") RES_AL = null; return _pintarRes.apply(this, arguments); };   // al salir de la página se borran los nombres de la memoria
 ENLAZAR.resultados = () => { const g = gAct(); if (!g) return; const C = resContenidos(g), act = async f => { try { const c = await resCargar(g, f); if (S.v === "resultados" && (c || f)) re(); if (f) toast("Resultados actualizados."); } catch (e) { toast(esc(e.message), 5000); const v = $("#rsV"); if (v && !resDe(g)) v.innerHTML = "No se pudieron traer los resultados: " + esc(e.message); } };
   $("#rsA") && ($("#rsA").onclick = () => act(true)); if (!DEMO) act(!resDe(g));
   $("#rsU") && ($("#rsU").onchange = e => { g.resIA = e.target.checked; guardar(); toast(g.resIA ? "Tlami tomará en cuenta los resultados." : "Tlami ya no usará los resultados."); });
-  $$("[data-rp]").forEach(b => b.onclick = () => resPlanear(g, C[+b.dataset.rp])); $$("[data-re]").forEach(b => b.onclick = () => { const c = C[+b.dataset.re], e = resEjercicio(c); e && e[2](g, c); }); };
+  resAlumnosCablear(g); $$("[data-rp]").forEach(b => b.onclick = () => resPlanear(g, C[+b.dataset.rp])); $$("[data-re]").forEach(b => b.onclick = () => { const c = C[+b.dataset.re], e = resEjercicio(c); e && e[2](g, c); }); };
+
+/* ---------- alumnos del grupo: solo en memoria, mientras la página está abierta ---------- */
+let RES_AL = null;   // { k, grados, todos }
+const RES_EIA = { alto: "Rezago alto", rezago: "Rezago", riesgo: "En riesgo" };
+const resPeso = a => ["lec", "tex", "cal"].reduce((s, h) => s + (a[h] === "ra" ? 3 : a[h] === "ed" ? .3 : 0), 0) + ({ alto: 3, rezago: 2, riesgo: .6 }[a.eia] || 0);
+const resApoyo = a => ["lec", "tex", "cal"].some(h => a[h] === "ra") || a.eia === "alto" || a.eia === "rezago";
+function resAlumnosHTML(g, r) { const L = RES_AL && RES_AL.k === resClave(g) ? RES_AL : null, mg = g.grados.length > 1;
+  if (!L) return `<section class="card mt" id="rsAl"><h3>Sus alumnos</h3><p class="small">Vea quiénes necesitan apoyo y en qué.</p><div class="fila mt"><button class="btn p" id="rsAv">Ver alumnos</button></div><p class="small muted mt" id="rsAe">Solo usted ve esta lista. No se guarda en el dispositivo. No comparta su enlace personal: con él se ven estos nombres.</p></section>`;
+  const tag = (t, f) => `<span class="tag" style="${f ? "background:var(--rojo-s);color:var(--rojo)" : "background:var(--maiz-s);color:var(--maiz-d)"}">${t}</span>`;
+  return `<section class="card mt" id="rsAl"><div class="fila" style="justify-content:space-between;gap:8px"><h3 style="margin:0">Sus alumnos</h3><button class="btn s" id="rsAo">Ocultar</button></div>
+   ${L.grados.map(x => { const T = x.alumnos.slice().sort((a, b) => resPeso(b) - resPeso(a) || a.n.localeCompare(b.n, "es")), V = L.todos ? T : T.filter(resApoyo);
+     return `<div class="mt">${mg ? `<b>${x.grado}.° grado</b>` : ""}<p class="small muted">${T.length ? `${T.filter(resApoyo).length} de ${T.length} requieren apoyo en algo.` : x.choque ? "El SisAT y los EIA de este grupo traen alumnos distintos. Por cuidado no se muestran los nombres hasta que su dirección revise los archivos en Tequio." : "No hay lista de alumnos de este grado en Tequio."}${x.parcial ? " Un archivo se cargó sin indicar el grupo, por eso faltan algunos datos." : ""}</p>
+      <div class="lista">${V.map(a => `<div class="it" style="align-items:flex-start"><span class="tx">${esc(a.n)}<span style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">${RES_H.filter(([h]) => a[h] === "ra").map(([, n]) => tag(n, 1)).join("")}${RES_EIA[a.eia] ? tag("EIA: " + RES_EIA[a.eia].toLowerCase(), a.eia !== "riesgo") : ""}${resApoyo(a) ? "" : `<span class="small muted">Sin alerta</span>`}</span></span></div>`).join("")}</div></div>`; }).join("")}
+   <p class="small muted mt">En rojo: requiere apoyo en el SisAT o tiene rezago en los EIA. Es un punto de partida; lo que usted observa en clase cuenta más.</p>
+   <div class="fila mt"><button class="btn s" id="rsAt">${L.todos ? "Ver solo quienes requieren apoyo" : "Ver todo el grupo"}</button></div></section>`; }
+function resAlumnosCablear(g) { const pinta = () => { const el = $("#rsAl"); if (!el) return; el.outerHTML = resAlumnosHTML(g); resAlumnosCablear(g); };
+  $("#rsAo") && ($("#rsAo").onclick = () => { RES_AL = null; pinta(); }); $("#rsAt") && ($("#rsAt").onclick = () => { RES_AL.todos = !RES_AL.todos; pinta(); });
+  const b = $("#rsAv"); if (b) b.onclick = async () => { b.disabled = true; b.textContent = "Buscando…";
+    try { const j = DEMO ? resAlumnosDemo(g) : await aulaPost("aulaAlumnos", { cct: g.cct, grados: g.grados, grupo: g.grupo || "" }, 60000); if (!(j.grados || []).length) throw new Error("El grado de este grupo no coincide con el que tiene en el padrón. Corríjalo en «Mi grupo» o pida a su dirección que lo revise.");
+      RES_AL = { k: resClave(g), grados: j.grados }; pinta(); }
+    catch (e) { b.disabled = false; b.textContent = "Ver alumnos"; const p = $("#rsAe"); if (p) { p.textContent = navigator.onLine === false ? "Para ver los nombres necesita internet." : e.message; p.style.color = "var(--rojo)"; } } }; }
+function resAlumnosDemo(g) { const N = (g.alumnos || []).map(a => [a.ap, a.n].filter(Boolean).join(" ") || a.nombre || "").filter(Boolean), L = N.length ? N : ["Alumno Ejemplo Uno", "Alumna Ejemplo Dos", "Alumno Ejemplo Tres", "Alumna Ejemplo Cuatro"], nv = ["ra", "ed", "ne", "ed", "ne"], e = ["alto", "ok", "rezago", "ok", "riesgo"];
+  return { grados: g.grados.map((gr, j) => ({ grado: String(gr), alumnos: L.filter((x, i) => i % g.grados.length === j).map((n, i) => Object.assign({ n, eia: e[i % 5] }, gr === 1 ? {} : { lec: nv[(i + 1) % 5], tex: nv[(i + 2) % 5], cal: nv[i % 5] })) })) }; }
 
 /* ---------- del resultado a la acción ---------- */
 /* Contenido del Programa Sintético que corresponde a lo que salió bajo. Si no es claro, no se elige ninguno: lo hace el docente */
