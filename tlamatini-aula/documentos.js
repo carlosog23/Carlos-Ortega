@@ -21,9 +21,16 @@ const docNom = q => ({ lectura: "su lectura de la realidad", analitico: "su prog
 /* se consulta una vez al día al abrir la app, y al entrar a la página */
 async function docCargar(g, forzar) { if (DEMO || !docAplica(g) || !g.cct || navigator.onLine === false) return false;
   const k = docLlave(g), c = LS(k); if (DOC_OCUPA[k] || (!forzar && c && c.f === hoy())) return false; DOC_OCUPA[k] = 1;
-  try { const j = await aulaPost("aulaVisita", { cct: g.cct, turno: g.turno || "" }, 60000), r = { docs: j.docs || {}, pmc: j.pmc || [] }, cambio = JSON.stringify((c || {}).r || null) !== JSON.stringify(r);
+  try { const j = await aulaPost("aulaVisita", { cct: g.cct, turno: g.turno || "" }, 60000), r = { docs: j.docs || {}, pmc: j.pmc || [], leidos: j.leidos || {} }, cambio = JSON.stringify((c || {}).r || null) !== JSON.stringify(r);
     try { localStorage.setItem(k, JSON.stringify({ f: hoy(), r })); } catch (e) {} return cambio; }
   catch (e) { if (forzar) throw e; return false; } finally { delete DOC_OCUPA[k]; } }
+
+/* Lo que Tlami leyó de noche en el servidor se guarda solo en el grupo, si el docente no tiene ya ese documento ni lo quitó antes */
+function docAdoptar(g) { const v = docVis(g), L = v && v.leidos, n = []; if (!L || DEMO) return n;
+  Object.keys(DOC_T).forEach(q => { const x = L[q]; if (!x || !x.r || !x.r.sintesis || docTiene(g, q) || (g.docNo || {})[q] === x.huella) return;
+    if (!(x.grados || []).some(y => g.grados.includes(+y))) return;   // se leyó para otro grado: lo lee desde la app
+    docGuardar(g, q, x.r, docArch(g, q).map(a => a.n), "visita"); n.push(q); });
+  if (n.length) { D.cfg.docNuevo = Object.assign({}, D.cfg.docNuevo, { [g.id]: [...new Set([...((D.cfg.docNuevo || {})[g.id] || []), ...n])] }); guardar(); } return n; }
 
 /* ---------- lo que se le manda a Tlami ---------- */
 const docPmc = g => ((g.docs || {}).pmc || []).length ? g.docs.pmc : ((docVis(g) || {}).pmc || []);
@@ -57,14 +64,18 @@ async function docSubir(g, q, files, listo) { if (q === "lectura") return lecSub
   catch (e) { cerrarDlg(); tlamiError(e); } }
 
 /* ---------- inicio ---------- */
-function docTarjeta(g) { const P = docPend(g); if (!P.length || ((D.cfg.docLuego || {})[g.id] || "") > hoy()) return "";
+function docTarjeta(g) { const N = docAplica(g) ? (D.cfg.docNuevo || {})[g.id] || [] : [];
+  if (N.length) return `<section class="card mt" id="docT" style="border-left:5px solid #1E8E5A"><h3>${ic("check", 18)} Tlami ya conoce sus documentos</h3><p class="small">Leyó <b>${docLista(N.map(docNom))}</b> de su visita a distancia. Sus planeaciones nuevas saldrán contextualizadas. Dele un vistazo al resumen: puede corregirlo.</p>
+   <div class="fila mt"><button class="btn s p" id="docV">Revisar el resumen</button><button class="btn s" id="docOk">Entendido</button></div></section>`;
+  const P = docPend(g); if (!P.length || ((D.cfg.docLuego || {})[g.id] || "") > hoy()) return "";
   return `<section class="card mt" id="docT" style="border-left:5px solid #1E8E5A"><h3>${ic("doc", 18)} Sus documentos ya están en su espacio</h3>
-   <p class="small">De su visita a distancia llegaron <b>${docLista(P.map(docNom))}</b>. Con un toque, Tlami los lee y sus planeaciones salen contextualizadas, sin volver a subir nada.</p>
-   <div class="fila mt"><button class="btn s p" id="docP">${ic("chispa", 16)} Usarlos para planear</button><button class="btn s" id="docV">Ver mis documentos</button><button class="btn s" id="docL">Después</button></div></section>`; }
-function docEnlazarInicio() { const g = gAct(); if (!docAplica(g)) return;
-  $("#docP") && ($("#docP").onclick = () => docPreparar(g, docPend(g), re)); $("#docV") && ($("#docV").onclick = () => ir("documentos"));
+   <p class="small">De su visita a distancia llegaron <b>${docLista(P.map(docNom))}</b>. Tlami los va leyendo por las noches para contextualizar sus planeaciones. Si los necesita ya, puede leerlos en este momento.</p>
+   <div class="fila mt"><button class="btn s p" id="docP">${ic("chispa", 16)} Leerlos ahora</button><button class="btn s" id="docV">Ver mis documentos</button><button class="btn s" id="docL">Después</button></div></section>`; }
+function docEnlazarInicio() { const g = gAct(); if (!docAplica(g)) return; const visto = () => { if ((D.cfg.docNuevo || {})[g.id]) { delete D.cfg.docNuevo[g.id]; guardar(); } };
+  $("#docOk") && ($("#docOk").onclick = () => { visto(); re(); });
+  $("#docP") && ($("#docP").onclick = () => docPreparar(g, docPend(g), re)); $("#docV") && ($("#docV").onclick = () => { visto(); ir("documentos"); });
   $("#docL") && ($("#docL").onclick = () => { const d = new Date(); d.setDate(d.getDate() + 7); D.cfg.docLuego = Object.assign({}, D.cfg.docLuego, { [g.id]: iso(d) }); guardar(); re(); toast("Se lo recordamos en una semana. Están en «Mis documentos base»."); });
-  if (!DEMO && ACCESO_OK) docCargar(g).then(c => { if (c && S.v === "inicio" && !$("#velo") && gAct() === g) re(); }); }
+  if (!DEMO && ACCESO_OK) docCargar(g).then(c => { const n = docAdoptar(g); if ((c || n.length) && S.v === "inicio" && !$("#velo") && gAct() === g) re(); }); }
 const docPuerta = g => { if (!docAplica(g)) return ""; const n = Object.keys(DOC_T).filter(q => docTiene(g, q)).length;
   return `<button class="puerta" data-v="documentos" style="--c:#1E8E5A;--c-s:#DDF1E6"><span class="ic">${ic("doc")}</span><b>Mis documentos base</b><span>${n ? `${n} de 3 listos · ` : ""}Lectura de la realidad, programa analítico y planeaciones</span></button>`; };
 
@@ -73,7 +84,7 @@ VISTAS.documentos = () => { const g = gAct(); if (!g) return VISTAS.inicio(); co
   if (!docAplica(g)) return cab + `<main class="wrap"><div class="vacio mt">Este apartado es para grupos de primaria.</div></main>`;
   const P = docPend(g), pm = docPmc(g);
   return cab + `<main class="wrap"><p class="small mt">Son el punto de partida de lo que Tlami le prepara. Con ellos, sus planeaciones salen ligadas a su grupo y a su escuela.</p>
-   ${P.length ? `<section class="card mt" style="border-left:5px solid #1E8E5A"><h3>Llegaron de su visita a distancia</h3><p class="small">${docLista(P.map(docNom)).replace(/^./, c => c.toUpperCase())}.</p><div class="fila mt"><button class="btn p" id="dcP">${ic("chispa", 16)} Usarlos para planear</button></div></section>` : ""}
+   ${P.length ? `<section class="card mt" style="border-left:5px solid #1E8E5A"><h3>Llegaron de su visita a distancia</h3><p class="small">${docLista(P.map(docNom)).replace(/^./, c => c.toUpperCase())}. Tlami los va leyendo por las noches; si los necesita ya, léalos ahora.</p><div class="fila mt"><button class="btn p" id="dcP">${ic("chispa", 16)} Leerlos ahora</button></div></section>` : ""}
    ${Object.keys(DOC_T).map(q => { const x = q === "lectura" ? g.lectura : (g.docs || {})[q], ok = docTiene(g, q), A = docArch(g, q);
      return `<section class="card mt"><div class="fila" style="justify-content:space-between;gap:8px"><h3 style="margin:0">${DOC_T[q][0]}</h3><span class="tag ${ok ? "" : "g"}">${ok ? "Listo para usar" : A.length ? "Por leer" : "Sin documento"}</span></div><p class="small muted" style="margin-top:4px">${DOC_T[q][1]}</p>
       ${ok ? `<p class="small mt" style="white-space:pre-line;max-height:7.6em;overflow:hidden">${esc(x.sint)}</p>` : ""}
@@ -83,13 +94,13 @@ VISTAS.documentos = () => { const g = gAct(); if (!g) return VISTAS.inicio(); co
    <section class="card mt"><h3>Tlami y sus documentos</h3><label class="rev-chk"><input type="checkbox" id="dcU" ${docUsa(g) ? "checked" : ""}> Que Tlami tome en cuenta el programa analítico, las planeaciones y el PMC</label>
     <p class="small muted mt">Solo usted ve esta página. Si corrige o quita algo aquí, su visita a distancia no cambia, y nada de lo que haga aquí se envía a su dirección ni a la Supervisión. Si sube documentos, procure que no lleven nombres de alumnos.</p></section></main>`; };
 ENLAZAR.documentos = () => { const g = gAct(); if (!docAplica(g)) return;
-  const act = async f => { try { const c = await docCargar(g, f); if (S.v === "documentos" && !$("#velo") && (c || f)) re(); if (f) toast("Documentos actualizados."); } catch (e) { toast(esc(e.message), 5000); } };
+  const act = async f => { try { const c = await docCargar(g, f); docAdoptar(g); if (S.v === "documentos" && !$("#velo") && (c || f)) re(); if (f) toast("Documentos actualizados."); } catch (e) { toast(esc(e.message), 5000); } };
   $("#dcA") && ($("#dcA").onclick = () => act(true)); if (!DEMO) act(false);
   $("#dcP") && ($("#dcP").onclick = () => docPreparar(g, docPend(g), re)); $("#dcE") && ($("#dcE").onclick = () => lecGuiada(g, re));
   $("#dcU").onchange = e => { g.docIA = e.target.checked; guardar(); toast(g.docIA ? "Tlami los tomará en cuenta." : "Tlami ya no usará esos documentos."); };
   $$("[data-ds]").forEach(f => f.onchange = () => { const L = [...f.files]; f.value = ""; if (L.length) docSubir(g, f.dataset.ds, L, re); });
   $$("[data-dr]").forEach(b => b.onclick = async () => { const q = b.dataset.dr; if (docTiene(g, q) && !(await confirmar("Se reemplazará la síntesis que tiene guardada, incluidas sus correcciones.", "Reemplazar"))) return; docPreparar(g, [q], re); });
-  $$("[data-dq]").forEach(b => b.onclick = async () => { const q = b.dataset.dq; if (!(await confirmar("Tlami dejará de tomarlo en cuenta. Sus planeaciones ya hechas no cambian.", "Quitar"))) return; if (q === "lectura") delete g.lectura; else delete g.docs[q]; guardar(); re(); });
+  $$("[data-dq]").forEach(b => b.onclick = async () => { const q = b.dataset.dq; if (!(await confirmar("Tlami dejará de tomarlo en cuenta. Sus planeaciones ya hechas no cambian.", "Quitar"))) return; { const x = ((docVis(g) || {}).leidos || {})[q]; if (x) g.docNo = Object.assign({}, g.docNo, { [q]: x.huella }); } if (q === "lectura") delete g.lectura; else delete g.docs[q]; guardar(); re(); });
   $$("[data-dv]").forEach(b => b.onclick = () => b.dataset.dv === "lectura" ? lecVer(g, re) : docVer(g, b.dataset.dv));
   $$("[data-df]").forEach(b => b.onclick = () => docAbrir(g, b.dataset.df)); };
 function docVer(g, q) { const x = g.docs[q], C = Object.entries(x.campos || {});

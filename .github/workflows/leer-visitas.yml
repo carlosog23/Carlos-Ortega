@@ -1,0 +1,23 @@
+# Lectura nocturna de los documentos de las visitas a distancia (para Tlamatini Aula): la deja programada y dice cómo va (solo cantidades).
+# QUE: estado (solo revisa) o leer (además lee un documento en ese momento, para probar).
+name: Lectura de documentos de las visitas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/leer-visitas.yml']
+  workflow_dispatch:
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Programar y revisar
+        env:
+          CLAVE: ${{ secrets.RELEVO_CLAVE }}
+          QUE: leer
+        run: |
+          U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
+          for i in $(seq 1 15); do curl -s -L --max-time 60 -H 'Content-Type: text/plain;charset=utf-8' -d '{"accion":"estadoInstalacion"}' "$U" | grep -qE '"version":(149|1[5-9][0-9]|[2-9][0-9][0-9])' && break; sleep 15; done
+          B=$(python3 -c "import json,os;print(json.dumps({'accion':'vdlControl','clave':os.environ['CLAVE'],'que':os.environ['QUE']}))")
+          R=$(curl -s -L --max-time 340 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 1500 | tr '\n' ' ')
+          echo "::notice title=Lectura de visitas::$R"
+          echo "$R" | grep -q '"ok":true'
