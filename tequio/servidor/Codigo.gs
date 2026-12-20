@@ -293,7 +293,7 @@ const NOMBRES = { bin: 'Bitácora de incidencias', vdi: 'Visita a distancia', ob
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 145;   // v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 146;   // v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -6011,6 +6011,7 @@ function respaldoSemanal_(forzar) {
 function respaldarAhora() { return respaldoSemanal_(true); }
 
 function tareaDiaria() {
+  try { avisosGrupos_(); } catch (e) { bitacora_('grupos', '', [], 'Revisión de grupos SisAT y EIA', 'error: ' + e.message); }
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { obsPistasPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar invitaciones pendientes: ' + e.message); }
   try { obsCambiosPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar avisos de cambios pendientes: ' + e.message); }
@@ -9089,6 +9090,74 @@ function aulaAlumnos_(q) {
       if (!v.length) return; const p = v.filter(z => z <= 1).length / v.length; de(r).eia = p >= 0.75 ? 'alto' : p >= 0.5 ? 'rezago' : p >= 0.3 ? 'riesgo' : 'ok'; });
     return { grado: g, alumnos: Object.keys(M).map(k => M[k]), parcial: !!(cS && cS.de !== 'grupo') || !!(cE && cE.de !== 'grupo') };
   }) };
+}
+
+/* ===================== Aviso a cinco direcciones: grupos por revisar (v146) =====================
+   Lo envía la tarea diaria el 7 de enero de 2027 (entre 6 y 7 h). Si falla, lo intenta los días hábiles siguientes, hasta el 15.
+   Antes de enviar revisa otra vez los datos: lo que ya se corrigió no se menciona, y si una escuela ya no tiene nada pendiente no se le escribe.
+   Para cancelarlo: propiedad del script AVISO_GRUPOS = {"cancelado":true}, o quitar la llamada en tareaDiaria. */
+const AVISO_GRUPOS = { desde: '2027-01-07', hasta: '2027-01-15', escuelas: [
+  { cct: '02DPR0150B', saludo: 'Estimado Mtro. Carlos Gustavo Domínguez Figueroa:', cruzado: '6' },
+  { cct: '02DPR0593W', saludo: 'Estimada Mtra. Lorena Valdez Rivera:', faltan: [['1', 'A'], ['4', 'B'], ['5', 'B']] },
+  { cct: '02DPR0077J', saludo: 'Estimada Mtra. Cecilia Gómez Martínez:', faltan: [['2', 'B']] },
+  { cct: '02DPR0882N', saludo: 'Estimado Mtro. Efraín López Alvarado:', faltan: [['2', 'A']], propio: true },
+  { cct: '02DPR0684N', saludo: 'Estimada Mtra. Citlali Shugey Nepita Anaya:', sinLetra: '4' }] };
+/** Arma el correo de una escuela con los datos de hoy. Regresa null si ya no hay nada que revisar. */
+function avisoGruposArmar_(E) {
+  const ciclo = '2026-2027', de = t => leer_(t).filter(r => r.cct === E.cct && r.ciclo === ciclo);
+  const claves = (l, g) => l.filter(r => String(r.grado) === g && !(g === '1' && +r.momento === 1)).map(r => aulaGrupoClave_(g, r.grupo)).filter((x, i, a) => a.indexOf(x) === i);
+  const plazas = []; leer_('trb').filter(t => t.estado !== 'baja').forEach(t => tlpActivas_(t).forEach(p => { if (String(p.cct).toUpperCase() !== E.cct) return; const x = aulaPlazaGrupo_(p); if (x) plazas.push({ t: t, x: x }); }));
+  const sis = de('sis'), eig = de('eig'), par = t => '<p>' + t + '</p>', lista = l => '<ul style="padding-left:20px">' + l.map(x => '<li style="margin:6px 0">' + x + '</li>').join('') + '</ul>';
+  const inicio = par(E.saludo) + par('Espero que haya tenido un buen descanso y un buen regreso a clases.');
+  const fin = par('Conviene dejarlo listo antes de la aplicación del SisAT de febrero, para que cada docente pueda comparar el avance de su propio grupo.') +
+    par('Si algo no coincide con lo que tiene en su escuela o necesita apoyo, responda a este correo y lo revisamos juntos. Gracias por su atención.');
+  if (E.cruzado) {
+    const g = E.cruzado, kS = claves(sis, g), kE = claves(eig, g), todas = kS.concat(kE).filter((x, i, a) => a.indexOf(x) === i);
+    const cruz = ['A', 'B'].some(G => { const a = aulaCualGrupo_(G, kS, todas), b = aulaCualGrupo_(G, kE, todas);
+      const nom = (t, k) => de(t).filter(r => String(r.grado) === g && aulaGrupoClave_(g, r.grupo) === k && r.alumno).map(r => r.alumno);
+      return a && b && a.de === 'grupo' && b.de === 'grupo' && aulaChoque_(nom('sia', a.k), nom('eia', b.k)); });
+    if (!cruz) return null;
+    return { asunto: 'Revisión de los grupos de ' + g + '.° en el SisAT y los EIA', cuerpo: inicio +
+      par('Al revisar en Tequio los resultados de <b>' + g + '.° grado</b>, encontramos que los grupos A y B parecen estar al revés: los alumnos que en el SisAT aparecen como grupo B, en los EIA están como grupo A, y al contrario.' + (kS.indexOf('') >= 0 ? ' Además, uno de los archivos del SisAT no dice de qué grupo es.' : '')) +
+      par('Mientras no se aclare, los dos docentes no pueden ver la lista de sus alumnos que requieren apoyo, porque podría mostrarles la del otro grupo.') +
+      par('Le pedimos de favor:') + lista(['Comparar los archivos del SisAT y de los EIA de ' + g + '.° con las listas oficiales de A y B.', 'En el que esté equivocado, corregir o anotar el grupo y volver a subirlo a su carpeta de Tequio en lugar del anterior.']) + fin };
+  }
+  if (E.sinLetra) {
+    const g = E.sinLetra, q = plazas.filter(p => p.x.grados.length === 1 && p.x.grados[0] === g && !p.x.grupo);
+    if (!q.length || claves(sis, g).concat(claves(eig, g)).filter((x, i, a) => x && a.indexOf(x) === i).length < 2) return null;
+    const quien = q.map(p => esc_(p.t.nombre || '')).filter(String).join(', ');
+    return { asunto: 'Falta la letra del grupo de ' + g + '.° en el registro de personal', cuerpo: inicio +
+      par('En el registro de personal de Tequio, una plaza de <b>' + g + '.° grado</b> aparece sin la letra de su grupo' + (quien ? ': <b>' + quien + '</b>' : '') + '.') +
+      par('Los resultados del SisAT y de los EIA de 4.° A y 4.° B ya están cargados, pero sin ese dato no sabemos cuál le corresponde, y por eso todavía no puede ver qué alumnos de su grupo requieren apoyo.'.replace(/4\.°/g, g + '.°')) +
+      par('Le pedimos de favor responder a este correo indicando qué grupo atiende, A o B, y nosotros lo registramos.') + fin };
+  }
+  const faltan = (E.faltan || []).filter(f => { const kS = claves(sis, f[0]), kE = claves(eig, f[0]), todas = kS.concat(kE).filter((x, i, a) => a.indexOf(x) === i), c = k => aulaCualGrupo_(f[1], k, todas);
+    const a = c(kS), b = c(kE); return !(a && a.de === 'grupo') && !(b && b.de === 'grupo') && plazas.some(p => p.x.grados.indexOf(f[0]) >= 0 && p.x.grupo === f[1]); });
+  if (!faltan.length) return null;
+  const t = faltan.map(f => f[0] + '.° ' + f[1]), uno = t.length === 1, txt = uno ? t[0] : t.slice(0, -1).join(', ') + ' y ' + t[t.length - 1], con1 = faltan.some(f => f[0] === '1');
+  return { asunto: 'Resultados del SisAT y de los EIA de ' + txt, cuerpo: inicio +
+    par('En el registro de personal de Tequio aparece' + (uno ? ' el grupo ' : 'n los grupos ') + '<b>' + txt + '</b>, pero no encontramos resultados cargados de ' + (uno ? 'ese grupo' : 'esos grupos') + '. Por eso ' + (E.propio ? 'usted todavía no puede' : uno ? 'su docente todavía no puede' : 'sus docentes todavía no pueden') + ' ver qué alumnos requieren apoyo.') +
+    par('Le pedimos de favor revisar cuál de estos casos corresponde:') + lista(['<b>Si falta subir los archivos:</b> agregarlos a las carpetas del SisAT y de los EIA de su escuela en Tequio, con el grado y el grupo escritos.' + (con1 ? ' En 1.° solo se necesitan los EIA, porque el SisAT del primer momento no se aplica en ese grado.' : ''),
+      '<b>Si ya se subieron:</b> revisar que digan el grado y el grupo correctos.', '<b>Si el grupo está mal en el registro de personal:</b> responder a este correo con el dato correcto y nosotros lo corregimos.']) + fin };
+}
+function avisosGrupos_() {
+  const hoy = hoy_(), P = PropertiesService.getScriptProperties();
+  if (hoy < AVISO_GRUPOS.desde || hoy > AVISO_GRUPOS.hasta || +Utilities.formatDate(new Date(), TZ, 'u') > 5) return;
+  const H = JSON.parse(P.getProperty('AVISO_GRUPOS') || '{}'); if (H.cancelado) return;
+  const dir = leer_('dir');
+  AVISO_GRUPOS.escuelas.forEach(E => {
+    if (H[E.cct]) return;
+    try {
+      const c = avisoGruposArmar_(E), d = dir.find(x => x.tipo === 'director' && x.cct === E.cct) || {};
+      if (!c) { H[E.cct] = hoy + ' ya corregido'; bitacora_('grupos', E.cct, [], 'Revisión de grupos SisAT y EIA', 'No se envió: ya está corregido'); }
+      else {
+        const para = [d.correo1, d.correo2].map(m => String(m || '').trim()).filter((m, i, a) => /@/.test(m) && a.indexOf(m) === i && CORREOS_NO_ENVIAR.indexOf(m.toLowerCase()) < 0);
+        if (enviarCorreo_(para, c.asunto, plantilla_(c.asunto, c.cuerpo), 'grupos', E.cct).ok) H[E.cct] = hoy + ' enviado';
+        else if (!para.length) bitacora_('grupos', E.cct, [], c.asunto, 'Sin correo de la dirección en el Directorio');
+      }
+      P.setProperty('AVISO_GRUPOS', JSON.stringify(H));
+    } catch (e) { bitacora_('grupos', E.cct, [], 'Revisión de grupos SisAT y EIA', 'error: ' + e.message); }
+  });
 }
 
 /* ===================== Grado y grupo del docente (v99) =====================
