@@ -1,0 +1,24 @@
+# Revisa cada lunes si la CONALITEG cambió alguno de los 30 libros de primaria que usa Tlamatini Aula (proyectos, Nuestros saberes y Múltiples lenguajes).
+# Si cambió, anota cuál en tlamatini-aula/libros-estado.json (la app avisa al docente que confirme la página) y abre un aviso aquí, en GitHub, para corregir el índice.
+name: Libros de texto · revisar cambios
+on:
+  schedule: [{ cron: '23 13 * * 1' }]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/libros-conaliteg.yml', 'tlamatini-aula/libros-revisar.py']
+  workflow_dispatch:
+permissions: { contents: write, issues: write }
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparar con la CONALITEG
+        run: python3 tlamatini-aula/libros-revisar.py
+      - name: Guardar y avisar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f /tmp/aviso.md ] || exit 0
+          git config user.name "Tlamatini"; git config user.email "noreply@github.com"
+          git add tlamatini-aula/libros-estado.json; git commit -qm "Libros de texto: la CONALITEG cambió algún libro" ; git pull -q --rebase origin main; git push -q
+          gh issue create --title "La CONALITEG actualizó libros de texto: hay que revisar el índice" --body-file /tmp/aviso.md --assignee "${{ github.repository_owner }}" || gh issue create --title "La CONALITEG actualizó libros de texto: hay que revisar el índice" --body-file /tmp/aviso.md
