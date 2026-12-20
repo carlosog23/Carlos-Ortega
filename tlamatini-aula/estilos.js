@@ -26,10 +26,10 @@ const esaBarras = n => { const T = ESA.reduce((t, e) => t + (+n[e[0]] || 0), 0);
 
 /* ---------- tarjeta al crear la planeación ---------- */
 function esaCard(g, P) { if (!esaAplica(g)) return ""; const n = esaTotal(g);
-  if (!n) return `<section class="card mt" id="esaC"><h3>Estilos de aprendizaje de su grupo <span class="tag g" style="font-size:12px;vertical-align:middle">Opcional</span></h3><p class="small">Anote cuántos alumnos aprenden mejor viendo, escuchando, leyendo o haciendo. Tlami variará las actividades y escribirá en cada sesión cómo participa cada estilo.</p><div class="fila mt"><button class="btn s p" id="esaE">${ic("mas", 16)} Agregar los estilos</button></div></section>`;
+  if (!n) return `<section class="card mt" id="esaC"><h3>Estilos de aprendizaje de su grupo <span class="tag g" style="font-size:12px;vertical-align:middle">Opcional</span></h3><p class="small">Anote cuántos alumnos aprenden mejor viendo, escuchando, leyendo o haciendo. Tlami variará las actividades y escribirá en cada sesión cómo participa cada estilo.</p><div class="fila mt"><button class="btn s p" id="esaE">${ic("mas", 16)} Agregar los estilos</button><button class="btn s" data-eq="1">${ic("lista", 16)} Aplicar cuestionario</button></div></section>`;
   return `<section class="card mt" id="esaC"><h3>Estilos de aprendizaje de su grupo</h3><div class="mt">${esaBarras(esaFoto(g).n)}</div>
     <label class="rev-chk mt"><input type="checkbox" id="esaU" ${P.esa === false ? "" : "checked"}> Tomarlos en cuenta en esta planeación</label><div class="fila mt"><button class="btn s" id="esaE">${ic("lapiz", 16)} Editar cantidades</button></div></section>`; }
-function esaCablear(g, P, repinta) { $("#esaE") && ($("#esaE").onclick = () => esaEditor(g, repinta)); $("#esaU") && ($("#esaU").onchange = e => { P.esa = e.target.checked; }); }
+function esaCablear(g, P, repinta) { $("#esaE") && ($("#esaE").onclick = () => { repinta(); esaEditor(g, repinta); }); $("#esaC [data-eq]") && ($("#esaC [data-eq]").onclick = () => { repinta(); ir("esaCuest"); }); $("#esaU") && ($("#esaU").onchange = e => { P.esa = e.target.checked; }); }
 
 /* ---------- capturar cantidades ---------- */
 function esaEditor(g, listo) { const mg = g.grados.length > 1, V = {}; g.grados.forEach(gr => V[gr] = Object.assign({}, esaV(g)[gr]));
@@ -48,8 +48,8 @@ function esaEditor(g, listo) { const mg = g.grados.length > 1, V = {}; g.grados.
 
 /* ---------- en «Mi grupo» ---------- */
 function esaGrupo(g) { if (!esaAplica(g)) return ""; const n = esaTotal(g);
-  return `<section class="card mt" id="esaG"><h3>Estilos de aprendizaje</h3>${n ? `<div class="mt">${esaBarras(esaFoto(g).n)}</div><p class="small muted mt">Actualizado el ${fCorta(g.esa.f)}.</p>` : `<p class="small">Anote cuántos alumnos aprenden mejor viendo, escuchando, leyendo o haciendo, y Tlami lo tomará en cuenta al planear.</p>`}<div class="fila mt"><button class="btn s" id="esaGe">${ic(n ? "lapiz" : "mas", 16)} ${n ? "Editar" : "Agregar"}</button></div></section>`; }
-const esaGrupoCablear = g => { $("#esaGe") && ($("#esaGe").onclick = () => esaEditor(g, re)); };
+  return `<section class="card mt" id="esaG"><h3>Estilos de aprendizaje</h3>${n ? `<div class="mt">${esaBarras(esaFoto(g).n)}</div><p class="small muted mt">Actualizado el ${fCorta(g.esa.f)}.</p>` : `<p class="small">Anote cuántos alumnos aprenden mejor viendo, escuchando, leyendo o haciendo, y Tlami lo tomará en cuenta al planear.</p>`}<div class="fila mt"><button class="btn s" id="esaGe">${ic(n ? "lapiz" : "mas", 16)} ${n ? "Editar" : "Agregar"}</button><button class="btn s" data-eq="1">${ic("lista", 16)} Aplicar cuestionario</button></div></section>`; }
+const esaGrupoCablear = g => { $("#esaG [data-eq]") && ($("#esaG [data-eq]").onclick = () => { D.gact = g.id; guardar(); ir("esaCuest"); }); $("#esaGe") && ($("#esaGe").onclick = () => esaEditor(g, re)); };
 
 /* ---------- en la planeación ---------- */
 function esaPlanHTML(p) { const g = grDe(p.gid); if (!esaAplica(g)) return ""; const e = p.esa, act = esaTxt(g);
@@ -66,3 +66,65 @@ const esaFila = p => p.esa ? `<tr><th>Estilos de aprendizaje del grupo</th><td>$
 const esaSesDoc = s => s.esa ? `<br><i>Estilos de aprendizaje: ${esc(s.esa)}</i>` : "";
 /* ejemplo para la demostración: Tlami agrega cómo participa cada estilo */
 const _esaDemoPost = demoPost; demoPost = async function (a, d) { const j = await _esaDemoPost(a, d); if (a === "aulaIA" && d.aprendizaje && j && j.r) { const t = "Visual: observan el esquema del pizarrón. Auditivo: comentan en parejas. Kinestésico: arman el modelo con material concreto."; if (j.r.sesiones && d.modo !== "materiales") j.r.sesiones.forEach(x => { x.estilos = t; }); else if (d.modo === "sesion") j.r.estilos = t; } return j; };
+
+/* =================== Cuestionario con dibujos ===================
+   8 preguntas con 4 dibujos (uno por estilo, en distinto orden). Se imprime y se contesta en papel, o se contesta en la pantalla.
+   En la app se guardan solo las respuestas por hoja y el grado (g.esaQ), sin nombres. Si ningún estilo le gana a los demás por 2 o más, queda «Combinado». */
+const ESQ = [["Cuando aprendo algo nuevo, me gusta más…", [["vis", "🎬", "ver dibujos o un video"], ["kin", "✋", "intentar hacerlo yo"], ["aud", "👂", "que me lo platiquen"], ["lec", "📖", "leerlo en un libro"]]],
+  ["En mi tiempo libre, prefiero…", [["aud", "🎵", "oír música o cantar"], ["lec", "📚", "leer cuentos"], ["kin", "⚽", "jugar y correr"], ["vis", "🎨", "pintar o ver imágenes"]]],
+  ["Para aprenderme un poema…", [["lec", "✏️", "lo escribo varias veces"], ["vis", "💭", "imagino cada parte"], ["aud", "📢", "lo repito en voz alta"], ["kin", "💃", "le pongo movimientos"]]],
+  ["Para armar un juguete nuevo…", [["kin", "🔧", "pruebo pieza por pieza"], ["aud", "💬", "pido que me expliquen"], ["vis", "📷", "miro la foto de la caja"], ["lec", "📄", "leo las instrucciones"]]],
+  ["De un paseo, recuerdo más…", [["vis", "🌄", "los lugares que vi"], ["lec", "📝", "los letreros que leí"], ["kin", "👟", "lo que hice y toqué"], ["aud", "🔊", "lo que oí y platicamos"]]],
+  ["Para llegar a un lugar que no conozco…", [["aud", "📞", "que me digan el camino"], ["kin", "🚶", "que me lleven caminando"], ["lec", "📋", "apunto las indicaciones"], ["vis", "🌎", "veo un mapa"]]],
+  ["En la escuela, me gusta más cuando…", [["kin", "🔬", "hacemos experimentos"], ["vis", "🌈", "usamos carteles y colores"], ["lec", "📓", "leemos y escribimos"], ["aud", "👥", "platicamos y contamos cuentos"]]],
+  ["Para decir lo que aprendí, prefiero…", [["lec", "📰", "escribirlo"], ["aud", "🎤", "contarlo en voz alta"], ["vis", "🖍️", "hacer un dibujo"], ["kin", "🎭", "actuarlo"]]]];
+const ESQ_L = ["A", "B", "C", "D"];
+const esqN = k => ESA.find(e => e[0] === k)[1];
+function esqEstilo(a) { const c = ["vis", "aud", "lec", "kin"].map(k => [k, a.filter(x => x === k).length]).sort((x, y) => y[1] - x[1]); return c[0][1] - c[1][1] >= 2 ? c[0][0] : "mix"; }
+const esqHojas = g => (g.esaQ || []).filter(h => g.grados.includes(+h.gr));
+function esqCuenta(g) { const V = {}; g.grados.forEach(gr => V[gr] = {}); esqHojas(g).forEach(h => { const k = esqEstilo(h.a); V[h.gr][k] = (V[h.gr][k] || 0) + 1; }); return V; }
+const esqSuma = V => Object.fromEntries(ESA.map(e => [e[0], Object.values(V).reduce((t, o) => t + (o[e[0]] || 0), 0)]));
+
+VISTAS.esaCuest = () => { const g = gAct(); if (!g) return VISTAS.inicio(); const H = esqHojas(g), n = H.length, N = activos(g).length;
+  return barra(esc(grNom(g)), "Cuestionario de estilos") + `<main class="wrap"><p class="small mt">Son 8 preguntas con dibujos; toma unos 10 minutos. Con los más pequeños, lea cada pregunta en voz alta. No hay respuestas buenas ni malas.</p>
+   <section class="card mt"><h3>En papel</h3><p class="small">Imprima la hoja del alumno y saque copias. Incluye una hoja para usted con la clave y el conteo.</p><div class="fila mt"><button class="btn s p" id="eqI">${ic("impr", 16)} Imprimir</button><button class="btn s" id="eqC">${ic("lapiz", 16)} Capturar las hojas contestadas</button></div></section>
+   <section class="card mt"><h3>En la pantalla</h3><p class="small">Cada alumno toca el dibujo que más se parece a él. Al terminar, pase el dispositivo al siguiente.</p><div class="fila mt"><button class="btn s p" id="eqP">${ic("play", 16)} Empezar</button></div></section>
+   <section class="card mt" id="eqR"><h3>Conteo${n ? ` · ${n}${N ? " de " + N : ""} ${n === 1 && !N ? "alumno" : "alumnos"}` : ""}</h3>${n ? `<div class="mt">${esaBarras(esqSuma(esqCuenta(g)))}</div><p class="small muted mt">«Combinado» es quien eligió dibujos variados, sin que un estilo destaque.</p>
+     <div class="fila mt"><button class="btn p" id="eqU">${ic("check", 16)} Usar estas cantidades</button><button class="btn s" id="eqD">Quitar la última</button><button class="btn s r" id="eqB">Empezar de nuevo</button></div>` : `<p class="small muted">Aquí aparecerá el conteo del grupo conforme contesten.</p>`}</section>
+   <p class="small muted mt">La app no guarda nombres. El cuestionario es una orientación para variar sus actividades, no un diagnóstico: lo que usted observa en clase cuenta más.</p></main>`; };
+ENLAZAR.esaCuest = () => { const g = gAct(); if (!g || !$("#eqI")) return;
+  $("#eqI").onclick = () => imprimir(esqDoc(g)); $("#eqC").onclick = () => esqGrado(g, gr => esqCapturar(g, gr)); $("#eqP").onclick = () => esqGrado(g, gr => esqPantalla(g, gr));
+  $("#eqU") && ($("#eqU").onclick = async () => { if (esaTotal(g) && !(await confirmar("Se reemplazarán las cantidades que tiene anotadas en los estilos de aprendizaje.", "Reemplazar"))) return; g.esa = { v: esqCuenta(g), f: hoy() }; guardar(); re(); toast("<b>Listo.</b> Tlami tomará en cuenta estos estilos en sus planeaciones nuevas.", 4500); });
+  $("#eqD") && ($("#eqD").onclick = () => { const u = esqHojas(g).pop(); g.esaQ = g.esaQ.filter(h => h !== u); guardar(); re(); toast("Se quitó la última hoja."); });
+  $("#eqB") && ($("#eqB").onclick = async () => { if (!(await confirmar("Se borrarán las respuestas del cuestionario. Las cantidades que ya esté usando no cambian.", "Borrar"))) return; delete g.esaQ; guardar(); re(); }); };
+function esqGrado(g, f) { if (g.grados.length < 2) return f(g.grados[0]);
+  dlg(`<h3>¿De qué grado?</h3><div class="chips mt">${g.grados.map(x => `<button class="chip" data-qg="${x}">${x}.°</button>`).join("")}</div><div class="fila fin mt"><button class="btn" id="qgX">Cancelar</button></div>`, v => { v.querySelector("#qgX").onclick = cerrarDlg; v.querySelectorAll("[data-qg]").forEach(b => b.onclick = () => f(+b.dataset.qg)); }); }
+const esqGuardar = (g, gr, a) => { (g.esaQ = g.esaQ || []).push({ gr, a }); guardar(); };
+const esqDe = (g, gr) => esqHojas(g).filter(h => +h.gr === +gr).length;
+/* el velo no se cierra al tocar fuera: se perderían las respuestas a medias */
+const esqFijo = v => v.addEventListener("click", e => { if (e.target === v) e.stopImmediatePropagation(); }, true);
+/* el alumno contesta tocando dibujos, una pregunta a la vez */
+function esqPantalla(g, gr, a = []) { const i = a.length;
+  if (i === ESQ.length) { esqGuardar(g, gr, a); return dlg(`<div style="text-align:center"><div style="font-size:56px" aria-hidden="true">🌟</div><h3>¡Gracias!</h3><p>Ya terminaste. Pasa el dispositivo a tu maestra o maestro.</p><p class="small muted mt">Van ${esqDe(g, gr)} ${g.grados.length > 1 ? "de " + gr + ".° grado" : "contestados"}.</p><div class="fila mt" style="justify-content:center"><button class="btn" id="qpF">Terminar</button><button class="btn p" id="qpS">Siguiente alumno</button></div></div>`, v => { esqFijo(v); v.querySelector("#qpF").onclick = () => { cerrarDlg(); re(); }; v.querySelector("#qpS").onclick = () => esqPantalla(g, gr); }); }
+  dlg(`<p class="small muted">Pregunta ${i + 1} de ${ESQ.length}</p><div class="prog"><i style="width:${Math.round(100 * i / ESQ.length)}%"></i></div><h3 class="mt" style="font-size:22px">${ESQ[i][0]}</h3>
+   <div class="mt" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${ESQ[i][1].map(([k, e, t], j) => `<button type="button" class="card" data-qo="${j}" style="margin:0;padding:14px 8px;text-align:center;cursor:pointer;color:inherit;font:inherit"><span style="display:block;font-size:46px;line-height:1.2" aria-hidden="true">${e}</span><b style="display:block;margin-top:6px">${t}</b></button>`).join("")}</div>
+   <div class="fila mt" style="justify-content:space-between"><button class="btn s" id="qpX">Salir</button>${i ? `<button class="btn s" id="qpA">Regresar</button>` : ""}</div>`, v => { esqFijo(v);
+    v.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => esqPantalla(g, gr, a.concat(ESQ[i][1][+b.dataset.qo][0])));
+    v.querySelector("#qpX").onclick = () => { cerrarDlg(); re(); }; v.querySelector("#qpA") && (v.querySelector("#qpA").onclick = () => esqPantalla(g, gr, a.slice(0, -1))); }); }
+/* el docente pasa las letras de cada hoja */
+function esqCapturar(g, gr, R = ESQ.map(() => -1)) {
+  dlg(`<h3>Hoja ${esqDe(g, gr) + 1}${g.grados.length > 1 ? " · " + gr + ".° grado" : ""}</h3><p class="small muted">Toque la letra que marcó el alumno en cada pregunta.</p><div class="mt" style="display:grid;gap:8px">${ESQ.map((q, i) => `<div class="fila" style="flex-wrap:nowrap;gap:6px"><b style="width:24px">${i + 1}.</b>${q[1].map((o, j) => `<button type="button" class="chip" data-qr="${i}|${j}" aria-pressed="${R[i] === j}" aria-label="Pregunta ${i + 1}, ${ESQ_L[j]}: ${o[2]}" style="flex:1;min-height:42px;justify-content:center;text-align:center">${ESQ_L[j]}</button>`).join("")}</div>`).join("")}</div>
+   <div class="fila fin mt"><button class="btn" id="qcX">Terminar</button><button class="btn p" id="qcOk">Guardar y seguir</button></div>`, v => { esqFijo(v);
+    v.querySelectorAll("[data-qr]").forEach(b => b.onclick = () => { const [i, j] = b.dataset.qr.split("|").map(Number); R[i] = j; v.querySelectorAll(`[data-qr^="${i}|"]`).forEach((x, k) => x.setAttribute("aria-pressed", k === j)); });
+    v.querySelector("#qcX").onclick = async () => { if (R.some(x => x >= 0) && !(await confirmar("Esta hoja no se ha guardado.", "Salir sin guardarla"))) return esqCapturar(g, gr, R); cerrarDlg(); re(); };
+    v.querySelector("#qcOk").onclick = () => { const f = R.map((x, i) => x < 0 ? i + 1 : 0).filter(Boolean); if (f.length > 2) return toast("Faltan las preguntas " + f.join(", ") + "."); esqGuardar(g, gr, R.map((x, i) => x < 0 ? "" : ESQ[i][1][x][0])); const k = esqEstilo(g.esaQ[g.esaQ.length - 1].a); esqCapturar(g, gr); toast("Hoja guardada: " + esqN(k).toLowerCase() + "."); }; }); }
+/* hoja del alumno y hoja del docente */
+function esqDoc(g) { const S2 = ["vis", "aud", "lec", "kin"];
+  return `<div class="doc">${encabezado(g, "¿Cómo me gusta aprender?")}
+   <p style="margin:6px 0">Nombre: __________________________________ &nbsp; Grado: ________ &nbsp; Fecha: ______________</p><p style="margin:4px 0 6px">En cada pregunta, encierra <b>un solo dibujo</b>: el que más se parece a ti. No hay respuestas buenas ni malas.</p>
+   <table style="table-layout:fixed"><tbody>${ESQ.map((q, i) => `<tr style="break-inside:avoid"><th style="width:24%;font-size:13.5px;text-align:left;vertical-align:middle">${i + 1}. ${q[0]}</th>${q[1].map(([k, e, t], j) => `<td style="text-align:center;vertical-align:middle;padding:3px 4px;height:24mm"><div style="text-align:left;font-size:11px;line-height:1"><b>${ESQ_L[j]}</b></div><div style="font-size:36px;line-height:1.15">${e}</div><div style="font-size:13.5px;line-height:1.15">${t}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="doc" style="break-before:page;page-break-before:always">${encabezado(g, "Estilos de aprendizaje · Hoja del docente")}
+   <h2>Cómo aplicarlo</h2><ol style="margin:4px 0 8px 20px;padding:0"><li>Diga al grupo que no es un examen. Con 1.° y 2.°, lea en voz alta cada pregunta y sus cuatro dibujos.</li><li>Cuente cuántas veces eligió cada estilo con la clave de abajo, o capture las hojas en Tlamatini Aula y la app hace el conteo.</li><li>Si un estilo le gana a los demás por <b>2 o más</b>, ese es el que prefiere. Si no, anótelo en <b>Combinado</b>.</li></ol>
+   <h2>Clave</h2><table><thead><tr><th>Pregunta</th>${S2.map(k => `<th class="c">${esqN(k)}</th>`).join("")}</tr></thead><tbody>${ESQ.map((q, i) => `<tr><td>${i + 1}. ${q[0]}</td>${S2.map(k => `<td class="c" style="text-align:center"><b>${ESQ_L[q[1].findIndex(o => o[0] === k)]}</b></td>`).join("")}</tr>`).join("")}</tbody></table>
+   <h2>Conteo del grupo</h2><table><thead><tr><th>Estilo</th>${g.grados.map(x => `<th>${x}.° grado</th>`).join("")}${g.grados.length > 1 ? "<th>Total</th>" : ""}</tr></thead><tbody>${ESA.map(e => `<tr><td style="height:9mm">${e[1]}</td>${g.grados.map(() => "<td></td>").join("")}${g.grados.length > 1 ? "<td></td>" : ""}</tr>`).join("")}</tbody></table>
+   <p style="font-size:11px;margin-top:8px">Es una orientación para variar las actividades, no un diagnóstico. Todo el grupo aprende mejor cuando ve, escucha, lee, escribe y hace.</p></div>`; }
