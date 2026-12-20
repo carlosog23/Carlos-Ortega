@@ -293,7 +293,7 @@ const NOMBRES = { bin: 'Bitácora de incidencias', vdi: 'Visita a distancia', ob
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 147;   // v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 148;   // v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -651,6 +651,10 @@ function doPost(e) {
     if (q.accion === 'aulaResultados') return json_(Object.assign({ ok: true }, aulaResultados_(q)));
     // Tlamatini Aula: alumnos del grupo con su nivel (v145); solo para el docente que tiene ese grupo en el padrón
     if (q.accion === 'aulaAlumnos') return json_(Object.assign({ ok: true }, aulaAlumnos_(q)));
+    // Tlamatini Aula: los documentos que el propio docente compartió en su visita a distancia (v148)
+    if (q.accion === 'aulaVisita') return json_(Object.assign({ ok: true }, aulaVisita_(q)));
+    if (q.accion === 'aulaVisitaArchivo') return json_(Object.assign({ ok: true }, aulaVisitaArchivo_(q)));
+    if (q.accion === 'aulaVisitaLeer') return json_(Object.assign({ ok: true }, aulaVisitaLeer_(q)));
     if (q.accion === 'aulaDinLista') return json_(Object.assign({ ok: true }, aulaDinLista_(q)));
     if (q.accion === 'aulaDinPublicar' || q.accion === 'aulaDinRetirar') {
       const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -7341,10 +7345,11 @@ function aulaJSON_(prompt, temp, op) {
   try { return JSON.parse(crudo.replace(/^```(json)?/i, '').replace(/```$/, '').trim()); } catch (e) { throw new Error('Tlami no pudo terminar la respuesta. Intente de nuevo.'); }
 }
 /** Tlami en el aula: detalla una sesión, propone ajustes razonables, crea una dinámica o mejora la redacción de una valoración. */
-function aulaIA_(q) {
-  aulaQuien_(q, 25, 'aulaIA');
+function aulaIA_(q) { aulaQuien_(q, 25, 'aulaIA'); return aulaIAHacer_(q.datos || {}); }
+const aulaDocLeer_ = d => aulaIAHacer_(d).r;
+function aulaIAHacer_(datos) {
   if (!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY')) throw new Error('La inteligencia artificial no está activada en el servidor de la zona.');
-  const d = q.datos || {}, L = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n || 600), modo = String(d.modo || '');
+  const d = datos, L = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n || 600), modo = String(d.modo || '');
   const sec = String(d.nivel || '') === 'secundaria', pre = String(d.nivel || '') === 'preescolar', niv = sec ? 'secundaria' : pre ? 'preescolar' : 'primaria', disc = L(d.disciplina, 60);
   const grados = (Array.isArray(d.grados) ? d.grados : []).map(Number).filter(x => x >= 1 && x <= (sec || pre ? 3 : 6));
   const gtxt = (grados.length > 1 ? 'grupo de ' + grados.map(x => x + '.°').join(', ') + ' de ' + niv : (grados[0] || (sec || pre ? 1 : 3)) + '.° grado de ' + niv) + (disc ? ' (disciplina: ' + disc + ')' : '');
@@ -7357,6 +7362,11 @@ function aulaIA_(q) {
   const resGrupo = ['sesion', 'contexto', 'guia', 'dinamica', 'examen', 'lluvia', 'lecturas', 'retosMate'].indexOf(modo) >= 0 ? L(d.resultados, 1800) : '';
   if (resGrupo) base.push('RESULTADOS DEL GRUPO en el SisAT y los Ejercicios Integradores del Aprendizaje: ' + resGrupo,
     'Toma en cuenta estos resultados solo donde se relacionen con lo que se pide: refuerza esas dificultades con práctica breve y gradual dentro de la misma actividad. Respeta siempre el tema, el contenido, los PDA y el grado que eligió el docente; no cambies de tema por los resultados ni menciones porcentajes en materiales para alumnos o familias.', '');
+  // Programa analítico, PMC y forma de planear del docente (v148): síntesis de sus propios documentos
+  const conDoc = ['sesion', 'contexto', 'guia', 'dinamica', 'examen'].indexOf(modo) >= 0, progTxt = conDoc ? L(d.programa, 2200) : '', estilo = conDoc && modo !== 'examen' && modo !== 'dinamica' ? L(d.estilo, 900) : '';
+  if (progTxt) base.push('PROGRAMA ANALÍTICO Y PMC (síntesis de los documentos del docente y su escuela): ' + progTxt,
+    'Relaciona lo que propones con esas problemáticas y acciones solo donde corresponda. Respeta siempre el tema, el contenido, los PDA y el grado que eligió el docente.', '');
+  if (estilo) base.push('CÓMO PLANEA ESTE DOCENTE: ' + estilo, 'Conserva su forma de trabajar (rutinas, estrategias, recursos) cuando sirva para esta sesión, sin copiar los temas de sus planeaciones anteriores.', '');
   // Inventario de materiales del docente (opcional, dic 2026): si llega, se planea solo con lo que tiene
   const inv = String(d.materiales || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
   const invTxt = inv ? 'MATERIALES CON LOS QUE CUENTA EL DOCENTE: ' + inv + '. Planea SOLO con estos materiales y con lo básico de cualquier salón (pizarrón, cuadernos, lápices). Si algo indispensable no está en la lista, propón una alternativa sencilla con lo que sí tiene o con material reciclado.' : '';
@@ -7417,7 +7427,7 @@ function aulaIA_(q) {
   if (modo === 'lectura') {
     // Lee la lectura de la realidad que subió el docente (PDF, fotos o texto de Word) y devuelve una síntesis para planear
     const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
-    const arch = (Array.isArray(d.archivos) ? d.archivos : []).slice(0, 8).filter(a => a && TIPOS.indexOf(a.tipo) >= 0 && typeof a.data === 'string' && a.data.length > 100).map(a => ({ tipo: a.tipo, data: a.data }));
+    const arch = (Array.isArray(d.archivos) ? d.archivos : []).slice(0, 10).filter(a => a && TIPOS.indexOf(a.tipo) >= 0 && typeof a.data === 'string' && a.data.length > 100).map(a => ({ tipo: a.tipo, data: a.data }));
     const texto = String(d.texto || '').slice(0, 60000);
     if (!arch.length && texto.replace(/\s/g, '').length < 40) throw new Error('No llegó la lectura de la realidad. Súbala de nuevo.');
     if (arch.reduce((t, a) => t + a.data.length, 0) > 19000000) throw new Error('La lectura de la realidad pesa mucho. Súbala en menos páginas o como fotos.');
@@ -7431,15 +7441,33 @@ function aulaIA_(q) {
     if (sint.length < 40) throw new Error('Tlami no pudo leer el documento. Revise que se vea bien e intente de nuevo.');
     return { r: { sintesis: sint, problemas: (Array.isArray(j.problemas) ? j.problemas : []).map(x => L(x, 250)).filter(String).slice(0, 5) } };
   }
+  if (modo === 'analitico' || modo === 'planeacion') {
+    // Lee el programa analítico o las planeaciones del docente (PDF, fotos o texto de Word) y devuelve una síntesis para planear (v148)
+    const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], ana = modo === 'analitico';
+    const arch = (Array.isArray(d.archivos) ? d.archivos : []).slice(0, 20).filter(a => a && TIPOS.indexOf(a.tipo) >= 0 && typeof a.data === 'string' && a.data.length > 100).map(a => ({ tipo: a.tipo, data: a.data }));
+    const texto = String(d.texto || '').slice(0, 60000);
+    if (!arch.length && texto.replace(/\s/g, '').length < 40) throw new Error('No llegó el documento. Súbalo de nuevo.');
+    if (arch.reduce((t, a) => t + a.data.length, 0) > 19000000) throw new Error('El documento pesa mucho. Súbalo en menos páginas o como fotos.');
+    const p = [].concat(base, [
+      'Un docente de ' + gtxt + ' compartió ' + (ana ? 'su PROGRAMA ANALÍTICO' : 'sus PLANEACIONES DIDÁCTICAS') + (arch.length ? ' en los archivos adjuntos' : '') + '. Lee todo.',
+      'Haz una síntesis útil para planear, SOLO con lo que dice el documento (no inventes; si algo no aparece, déjalo vacío). No escribas nombres de alumnos ni de familias.' + (ana ? ' Si abarca varios grados o fases, quédate con lo que corresponde a ' + gtxt + '.' : ''),
+      texto ? '\nTEXTO DEL DOCUMENTO:\n' + texto : '', '',
+      ana ? 'Responde SOLO con JSON: {"sintesis": "de 5 a 10 renglones con viñetas «- »: problemáticas priorizadas, propósitos o acuerdos del colectivo, estrategias y metodologías, evaluación y temporalidad", "campos": {"Lenguajes": "contenidos contextualizados o proyectos previstos, con su periodo si lo dice (máximo 400 caracteres)", "Saberes y pensamiento científico": "", "Ética, naturaleza y sociedades": "", "De lo humano y lo comunitario": ""}}'
+        : 'Responde SOLO con JSON: {"sintesis": "de 4 a 8 renglones con viñetas «- » sobre CÓMO planea: estructura y duración de sus sesiones, rutinas, estrategias y metodologías que usa, recursos, ajustes razonables e instrumentos de evaluación", "temas": ["temas o proyectos que ya planeó, breves, máximo 6"]}']).filter(x => x !== '');
+    const j = aulaJSON_(p.join('\n'), 0.3, { archivos: arch, max: 4096 }), sint = String(j.sintesis || '').replace(/\r/g, '').trim().slice(0, 2500);
+    if (sint.length < 40) throw new Error('Tlami no pudo leer el documento. Revise que se vea bien e intente de nuevo.');
+    const campos = {}; if (ana) ['Lenguajes', 'Saberes y pensamiento científico', 'Ética, naturaleza y sociedades', 'De lo humano y lo comunitario'].forEach(c => { const v = L((j.campos || {})[c], 500); if (v) campos[c] = v; });
+    return { r: ana ? { sintesis: sint, campos: campos } : { sintesis: sint, temas: (Array.isArray(j.temas) ? j.temas : []).map(x => L(x, 120)).filter(String).slice(0, 6) } };
+  }
   if (modo === 'contexto') {
     // Contextualiza una planeación ya armada con la síntesis de la lectura de la realidad del grupo
     const ses = (Array.isArray(d.sesiones) ? d.sesiones : []).slice(0, 40).map((x, i) => (i + 1) + '. ' + L(x.fase, 120) + ' — ' + L(x.des, 400));
     if (!ses.length) throw new Error('La planeación no tiene sesiones.');
     const lec = String(d.contexto || '').trim();
-    if (!lec && !inv && !resGrupo) throw new Error('Falta la lectura de la realidad, los resultados del grupo o el inventario de materiales.');
+    if (!lec && !inv && !resGrupo && !progTxt && !estilo) throw new Error('Falta la lectura de la realidad, los resultados del grupo o el inventario de materiales.');
     const p = [].concat(base, [
       lec ? 'CONTEXTUALIZA esta planeación de un ' + gtxt + ' con la LECTURA DE LA REALIDAD del grupo. El problema, los ejemplos, las situaciones, los materiales y los ajustes deben responder a lo que se describe del grupo, de las familias y de la comunidad.'
-        : 'MEJORA esta planeación de un ' + gtxt + (inv ? ' para que se pueda dar con los materiales que tiene el docente.' : ' para que responda a lo que más necesita el grupo según sus resultados.') + ' Contextualiza con la vida cotidiana de una comunidad rural o semiurbana de Baja California, sin inventar datos del grupo.',
+        : 'MEJORA esta planeación de un ' + gtxt + (inv ? ' para que se pueda dar con los materiales que tiene el docente.' : resGrupo ? ' para que responda a lo que más necesita el grupo según sus resultados.' : ' para que responda a su programa analítico y a su forma de trabajar.') + ' Contextualiza con la vida cotidiana de una comunidad rural o semiurbana de Baja California, sin inventar datos del grupo.',
       'Proyecto: ' + L(d.titulo, 150) + ' · Campo formativo: ' + L(d.campo, 80) + ' · Metodología: ' + L(d.metodo, 80) + (d.escenario ? ' · Escenario: ' + L(d.escenario, 40) : '') + '. Sesiones de unos ' + (parseInt(d.min, 10) || 50) + ' minutos.',
       'Contenido(s): ' + L(d.contenidos, 600), 'PDA por grado: ' + L(d.pdas, 1500),
       d.proposito ? 'Propósito que escribió el docente (consérvalo y solo mejóralo si hace falta): ' + L(d.proposito, 400) : '',
@@ -8157,6 +8185,61 @@ const VD_PUBLICAS = {
       return { registro: vdPublico_(o) }; }
     finally { lock.releaseLock(); } }
 };
+/* ===================== Documentos de la visita a distancia en Tlamatini Aula (v148) =====================
+   Lo que el docente compartió en SU visita a distancia (lectura de la realidad, programa analítico, planeaciones y acciones del PMC)
+   aparece en su propio espacio de Tlamatini Aula, para que Tlami planee con su contexto sin volver a subir nada.
+   Solo con el enlace personal: cada quien recibe únicamente lo suyo. Aquí no se guarda nada nuevo ni se modifica la visita. */
+const AV_CLAVES = ['lectura', 'analitico', 'plan1', 'plan2'];
+const AV_DE = { lectura: ['lectura'], analitico: ['analitico'], planeacion: ['plan1', 'plan2'] };
+function aulaVisitaReg_(d) {
+  const v = tlpVigente_(d.tok); if (!v) return null;
+  const cct = String(d.cct || '').trim().toUpperCase(), turno = String(d.turno || '').trim().toLowerCase();
+  const regs = leer_('vdi').filter(o => o.persona === v.id && String(o.cct || '').toUpperCase() === cct && o.estado !== 'noaplica');
+  const mt = regs.filter(o => turno && String(o.turno || '').trim().toLowerCase() === turno), L = mt.length ? mt : regs;
+  // Primero su visita como docente; quien además dirige la escuela completa con lo que subió como dirección
+  const doc = L.find(o => o.tipo !== 'director'), dir = L.find(o => o.tipo === 'director');
+  if (!doc && !dir) return null;
+  const arch = {}, A = o => o && o.arch && !Array.isArray(o.arch) ? o.arch : {};
+  AV_CLAVES.forEach(k => { const l = (A(doc)[k] || []).length ? A(doc)[k] : (A(dir)[k] || []); if (l.length) arch[k] = l; });
+  const F = o => (o && o.resp && !Array.isArray(o.resp) && o.resp.f) || {}, f = Object.assign({}, F(dir), F(doc));
+  const pmc = ['p1', 'p2', 'p3'].map(k => String(f[k] || '').replace(/\s+/g, ' ').trim().slice(0, 300)).filter(String);
+  return { arch: arch, pmc: pmc }; }
+function aulaVisita_(q) {
+  aulaQuien_(q, 40, 'aulaVis');
+  const r = aulaVisitaReg_(q.datos || {}); if (!r) return { docs: {}, pmc: [] };
+  const docs = {}; Object.keys(r.arch).forEach(k => { docs[k] = r.arch[k].map(a => ({ id: a.id, n: a.n, t: a.t, kb: a.kb, f: a.f })); });
+  return { docs: docs, pmc: r.pmc }; }
+function aulaVisitaArchivo_(q) {
+  aulaQuien_(q, 40, 'aulaVisA');
+  const d = q.datos || {}, r = aulaVisitaReg_(d), fid = String(d.fid || ''); let a = null;
+  if (r && fid) Object.keys(r.arch).forEach(k => r.arch[k].forEach(x => { if (x.id === fid) a = x; }));
+  if (!a) throw new Error('Ese archivo no está entre sus documentos.');
+  const b = DriveApp.getFileById(fid).getBlob();
+  return { nombre: a.n, tipo: b.getContentType() || a.t || '', datos: Utilities.base64Encode(b.getBytes()) }; }
+/** Tlami lee un documento de la visita (que: lectura | analitico | planeacion) y devuelve la síntesis; el docente la guarda en su dispositivo. */
+function aulaVisitaLeer_(q) {
+  const d = q.datos || {}, que = String(d.que || ''), claves = AV_DE[que]; if (!claves) throw new Error('Documento no válido.');
+  aulaQuien_(q, 20, 'aulaVisL');
+  const r = aulaVisitaReg_(d), lista = r ? [].concat.apply([], claves.map(k => (r.arch[k] || []).slice(0, 10))) : [];
+  if (!lista.length) throw new Error('Ese documento no está en su visita a distancia.');
+  const cache = CacheService.getScriptCache(), ck = 'avl-' + sha_([que, (d.grados || []).join(), lista.map(a => a.id).join()].join('|')).slice(0, 40), ya = cache.get(ck);
+  if (ya) return JSON.parse(ya);
+  const archivos = [], textos = [], fuera = []; let total = 0;
+  lista.forEach(a => {
+    try {
+      const f = DriveApp.getFileById(a.id), t = f.getMimeType(), tam = f.getSize();
+      if (/wordprocessingml|msword|google-apps\.document/.test(t) || (t === 'application/pdf' && tam > 1.5 * 1024 * 1024)) {
+        const tx = filtrarDatos_(textoDocumento_(f)); if (tx.replace(/\s/g, '').length < 60) throw new Error('sin texto'); textos.push(tx.slice(0, 40000)); return; }
+      if (!/^(application\/pdf|image\/)/.test(t)) { fuera.push(a.n); return; }
+      const x = /^image\//.test(t) ? vdImagenIA_(f) : { tipo: 'application/pdf', bytes: f.getBlob().getBytes() };
+      if (total + x.bytes.length > VD_IA_MAX) { fuera.push(a.n); return; }
+      total += x.bytes.length; archivos.push({ tipo: x.tipo, data: Utilities.base64Encode(x.bytes) });
+    } catch (e) { fuera.push(a.n); } });
+  if (!archivos.length && !textos.length) throw new Error('Tlami no pudo abrir ' + (lista.length === 1 ? 'el archivo' : 'los archivos') + ' de su visita. Súbalo aquí en PDF, Word (.docx) o fotos.');
+  const out = { r: aulaDocLeer_({ modo: que === 'lectura' ? 'lectura' : que, grados: d.grados, nivel: d.nivel, archivos: archivos, texto: textos.join('\n\n') }), fuera: fuera };
+  try { cache.put(ck, JSON.stringify(out), 21600); } catch (e) {}
+  return out; }
+
 /* v125: el ATP solo ve las escuelas de las que es responsable (la Supervisión ve todas) */
 const vdEscuelasDe_ = yo => yo && yo.rol === 'atp' ? escuelasDeAtp_(yo) : null;
 function vdPuede_(yo, p) { const m = vdEscuelasDe_(yo); if (m && m.indexOf(p.cct) < 0) throw new Error('Esa escuela no está entre las que acompaña.'); }
