@@ -1,0 +1,256 @@
+/* Comunidad: quién está en línea y chat interno, para Tequio y Tlamatini Aula.
+   © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez. Todos los derechos reservados.
+   - Los mensajes viven en Firebase (proyecto de la cuenta de la Supervisión). El servidor de Tequio solo firma el pase de entrada de cada persona.
+   - Las reglas de seguridad están en tequio/servidor/Codigo.gs (COM_REGLAS): cada quien escribe con su propio nombre y lee solo sus salas y sus directos.
+   - Tequio: todos se ven en línea entre ellos. Tlamatini Aula: es voluntario; el docente elige si se muestra. Nunca se dice qué está haciendo nadie.
+   - Con la pantalla apagada o en otra app, la conexión se cierra al minuto (el plan gratuito de Firebase admite 100 conexiones a la vez). */
+(function () {
+'use strict';
+const V = '10.12.2', SDK = 'https://www.gstatic.com/firebasejs/' + V + '/', DIAS = 180, TOPE = 1000, ULT = 60;
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const corto = n => String(n || '').replace(/^(Mtr[oa]\.|Profra?\.|Lic\.|Dra?\.|C\.)\s*/i, '').split(' ').slice(0, 2).join(' ');
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const I = {
+  chat: '<path d="M4 5.5h16v11H9.5L5 20v-3.5H4z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', atras: '<path d="M15 5l-7 7 7 7"/>', mas: '<path d="M12 5v14M5 12h14"/>',
+  envia: '<path d="M4 12l16-7-6 16-3-7z"/>', gente: '<circle cx="9" cy="9" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.400 1.600 6 5M16 6.200a3 3 0 010 5.600M17.500 14.400c2 .6 3.200 2.200 3.500 4.600"/>', borra: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
+const ic = k => `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+let O = null, B = null, YO = null, SALAS = [], CFG = null;
+let pres = { tq: {}, au: {} }, ult = {}, dir = {}, leido = null, fotos = {}, pidio = {};
+let estado = 'nada';                 // nada | conectando | lista | apagado | error
+let pan = null, vista = { v: 'chats' }, corta = null, msjs = [], reloj = null, borr = {}, error = '';
+
+/* ---------------- Conexión ---------------- */
+const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('No se pudo cargar el chat. Revise su internet.')); }; document.head.appendChild(s); });
+function motorFirebase() {
+  let db = null, app = null;
+  return {
+    async entrar(cfg, pase) {
+      if (!window.firebase || !window.firebase.database) { await js(SDK + 'firebase-app-compat.js'); await js(SDK + 'firebase-auth-compat.js'); await js(SDK + 'firebase-database-compat.js'); }
+      app = window.firebase.apps.find(a => a.name === 'comunidad') || window.firebase.initializeApp(cfg, 'comunidad');
+      await app.auth().setPersistence(window.firebase.auth.Auth.Persistence.NONE);   // el pase no se guarda en el dispositivo
+      await app.auth().signInWithCustomToken(pase); db = app.database();
+    },
+    ahora: () => window.firebase.database.ServerValue.TIMESTAMP,
+    id: () => db.ref('m').push().key,
+    oir(ruta, cb, no) { const r = db.ref(ruta), f = r.on('value', s => cb(s.val()), e => no && no(e)); return () => r.off('value', f); },
+    oirUlt(ruta, n, cb, no) { const r = db.ref(ruta).orderByChild('t').limitToLast(n), f = r.on('value', s => { const l = []; s.forEach(x => { l.push(Object.assign({ id: x.key }, x.val())); }); cb(l); }, e => no && no(e)); return () => r.off('value', f); },
+    async leer(ruta) { return (await db.ref(ruta).get()).val(); },
+    async viejos(ruta, t) { const l = []; (await db.ref(ruta).orderByChild('t').endAt(t).limitToFirst(100).get()).forEach(x => { l.push(x.key); }); return l; },
+    poner: (ruta, v) => db.ref(ruta).set(v), varios: m => db.ref().update(m),
+    presencia(ruta, v) {
+      const r = db.ref(ruta), c = db.ref('.info/connected'); let si = false;
+      const pon = () => { r.onDisconnect().remove().catch(() => {}); r.set(v()).catch(() => {}); };   // primero la salida, luego la entrada: van en orden
+      const f = c.on('value', s => { si = s.val() === true; if (si) pon(); });
+      const g = r.on('value', s => { if (si && !s.exists()) pon(); }, () => {});   // si cerró otra pestaña con la misma cuenta, sigue en línea aquí
+      return () => { si = false; c.off('value', f); r.off('value', g); r.onDisconnect().cancel().catch(() => {}); return r.remove().catch(() => {}); };
+    },
+    soltar: () => db && db.goOffline(), retomar: () => db && db.goOnline()
+  };
+}
+
+/* ---------------- Entrar, mostrarse, salir ---------------- */
+let quitaPres = null, oye = [];
+const uso = () => O.app === 'aula' ? Object.assign({ entro: false, visible: true }, LS('cmu-aula') || {}) : { entro: true, visible: true };
+async function entrar() {
+  if (estado === 'conectando' || estado === 'lista') return;
+  estado = 'conectando'; error = ''; pintar();
+  try {
+    const r = await O.pedir(); YO = r.yo; if (O.alSaber) O.alSaber(YO);
+    if (!r.activo) { estado = 'apagado'; pintar(); return; }
+    CFG = r.cfg; SALAS = r.salas || []; B = r.motor || motorFirebase();
+    await B.entrar(CFG, r.pase); estado = 'lista'; escuchar(); pintar();
+  } catch (e) { estado = 'error'; error = e && e.message || 'No se pudo entrar.'; pintar(); }
+}
+const puedeTq = () => !!(YO && YO.tq);
+function escuchar() {
+  soltarOidos(); const mal = () => {};
+  if (YO.mini) { fotos[YO.uid] = YO.mini; B.leer('f/' + YO.uid).then(v => { if (v !== YO.mini) return B.poner('f/' + YO.uid, YO.mini); }).catch(mal); }
+  mostrarse();
+  if (puedeTq()) oye.push(B.oir('p/tq', v => { pres.tq = v || {}; pintar(); }, mal));
+  oye.push(B.oir('p/au', v => { pres.au = v || {}; pintar(); }, mal));
+  SALAS.forEach(s => oye.push(B.oir('s/' + s.id, v => { ult[s.id] = v; pintar(); }, mal)));
+  oye.push(B.oir('i/' + YO.uid, v => { dir = v || {}; pintar(); }, mal));
+  oye.push(B.oir('r/' + YO.uid, v => { if (!v) { const m = {}; SALAS.forEach(s => { m[s.id] = B.ahora(); }); B.poner('r/' + YO.uid, m).catch(mal); } leido = v || {}; pintar(); }, mal));
+  limpiar();
+}
+function soltarOidos() { oye.forEach(f => f()); oye = []; }
+function mostrarse() {
+  if (quitaPres) { quitaPres(); quitaPres = null; }
+  if (!uso().visible) return;
+  // quien usa Tequio sale en la lista de Tequio, aunque abra Tlamatini Aula con ese enlace
+  quitaPres = B.presencia((puedeTq() ? 'p/tq/' : 'p/au/') + YO.uid, () => ({ n: YO.n, c: YO.c || '', e: YO.esc || '', t: B.ahora() }));
+}
+async function salir() { try { if (quitaPres) await quitaPres(); quitaPres = null; await B.poner('f/' + YO.uid, null); } catch (e) {} soltarOidos(); if (corta) corta(); corta = null; B.soltar(); estado = 'nada'; pres = { tq: {}, au: {} }; }
+// Los mensajes se conservan 180 días: la Supervisión limpia las salas y cada quien sus directos
+async function limpiar() {
+  const k = 'cmu-limpia', h = new Date().toISOString().slice(0, 10); if (LS(k) === h) return; LS(k, h);
+  const t = Date.now() - DIAS * 864e5, rutas = (YO.ad ? SALAS.map(s => 'm/' + s.id) : []).concat(Object.keys(await B.leer('i/' + YO.uid).catch(() => null) || {}).map(p => 'd/' + p));
+  for (const r of rutas) try { const l = await B.viejos(r, t); if (l.length) { const m = {}; l.forEach(x => { m[r + '/' + x] = null; }); await B.varios(m); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (estado !== 'lista') return; clearTimeout(reloj);
+  if (document.visibilityState === 'hidden') reloj = setTimeout(() => { reloj = 0; B.soltar(); }, 60000); else { B.retomar(); if (pan) marcar(); } });
+
+/* ---------------- Datos ---------------- */
+function enLinea() {
+  const l = [], ya = {}, a = (o, g) => Object.keys(o || {}).forEach(u => { if (ya[u] || !o[u]) return; ya[u] = 1; l.push({ uid: u, n: o[u].n, c: o[u].c, e: o[u].e, g }); });
+  if (puedeTq()) a(pres.tq, 'tq'); a(pres.au, 'au');
+  return l.sort((x, y) => (y.uid === YO.uid) - (x.uid === YO.uid) || String(corto(x.n)).localeCompare(corto(y.n), 'es'));
+}
+const estaEn = u => !!(pres.tq[u] || pres.au[u]);
+const nuevoEn = (id, o) => !!(o && leido && o.u !== YO.uid && o.t > (leido[id] || 0));
+const sinLeer = () => estado !== 'lista' || !leido ? 0 : SALAS.filter(s => nuevoEn(s.id, ult[s.id])).length + Object.keys(dir).filter(p => nuevoEn(p, dir[p])).length;
+const par = u => [YO.uid, u].sort().join('_');
+function foto(u) { if (fotos[u] === undefined && !pidio[u] && B && estado === 'lista') { pidio[u] = 1; B.leer('f/' + u).then(v => { fotos[u] = v || ''; if (v) pintar(); }).catch(() => { fotos[u] = ''; }); } return fotos[u] || ''; }
+const COL = ['#24427A', '#A64B2A', '#2E7D4F', '#7A4A8C', '#8A6414', '#1F6F78'];
+function av(u, n, px, punto) {
+  const f = foto(u), i = corto(n).split(' ').map(x => x[0] || '').join('').toUpperCase(), c = COL[[...String(u)].reduce((a, x) => a + x.charCodeAt(0), 0) % COL.length];
+  return `<span class="cmu-av" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .38)}px;background-color:${c}">${f && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(f) ? `<img src="${f}" alt="">` : esc(i)}${punto ? '<i></i>' : ''}</span>`;
+}
+const DIA = 864e5, hora = t => new Date(t).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+function dia(t) { const d = new Date(t), h = new Date(), k = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((k(h) - k(d)) / DIA); return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); }
+const ligas = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`).replace(/\n/g, '<br>');
+
+/* ---------------- Botones de la barra ---------------- */
+function barra() {
+  const l = estado === 'lista' ? enLinea() : [], n = sinLeer(), ver = l.filter(x => x.uid !== YO.uid);
+  document.querySelectorAll('[data-cmu-barra]').forEach(el => {
+    const h = (ver.length ? `<button type="button" class="cmu-pila" data-com="linea" title="En línea" aria-label="${ver.length} ${ver.length === 1 ? 'persona' : 'personas'} en línea">${ver.slice(0, 4).map(x => av(x.uid, x.n, 30)).join('')}${ver.length > 4 ? `<span class="cmu-av cmu-n">+${ver.length - 4}</span>` : ''}</button>` : '')
+      + (!O || estado === 'apagado' ? '' : `<button type="button" class="cmu-ch" data-com="chats" title="Chat" aria-label="Chat${n ? ', ' + n + ' con mensajes nuevos' : ''}">${ic('chat')}${n ? `<b>${n}</b>` : ver.length ? `<u>${ver.length}</u>` : ''}</button>`);
+    if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
+    el.querySelectorAll('[data-com]').forEach(b => { b.onclick = () => abrir({ v: b.dataset.com }); });
+  });
+  document.querySelectorAll('[data-cmu-yo]').forEach(el => { const n = YO ? YO.n : el.dataset.n || '', px = +el.dataset.px || 34, m = YO && YO.mini || el.dataset.mini || ''; if (YO || m) fotos.__yo = m;
+    const h = `<button type="button" class="cmu-yo" title="Mi perfil" aria-label="Mi perfil: ${esc(n)}">${av('__yo', n, px, estado === 'lista' && uso().visible)}</button>`; if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h; el.firstChild.onclick = () => !O ? 0 : O.perfil ? O.perfil() : abrir({ v: 'yo' }); });
+}
+let cola = 0;
+function pintar() { if (cola) return; cola = 1; Promise.resolve().then(() => { cola = 0; barra(); if (pan) panel(); }); }
+
+/* ---------------- Panel ---------------- */
+function abrir(v) {
+  vista = v; if (!pan) { pan = document.createElement('section'); pan.id = 'comPan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Comunidad'); document.body.appendChild(pan); document.addEventListener('keydown', tecla); }
+  pan.dataset.k = ''; if (v.v !== 'sala' && corta) { corta(); corta = null; }
+  if (v.v === 'sala') oirSala(); if (uso().entro && (estado === 'nada' || estado === 'error')) entrar(); panel();
+}
+function cerrar() { if (corta) corta(); corta = null; if (pan) pan.remove(); pan = null; document.removeEventListener('keydown', tecla); }
+function tecla(e) { if (e.key === 'Escape') cerrar(); }
+function oirSala() { if (corta) corta(); msjs = null; const s = vista; const pon = l => { if (vista !== s) return; msjs = l; marcar(); panel(); };
+  if (estado !== 'lista') return; corta = B.oirUlt((s.p ? 'd/' + s.p : 'm/' + s.id), ULT, pon, () => pon([])); }
+function marcar() { if (!pan || vista.v !== 'sala' || document.visibilityState !== 'visible' || !msjs || !msjs.length) return; const k = vista.p || vista.id, u = msjs[msjs.length - 1]; if (leido && u.t > (leido[k] || 0) && u.u !== YO.uid) { leido[k] = u.t; B.poner('r/' + YO.uid + '/' + k, u.t).catch(() => {}); } }
+const cab = (t, d, at) => `<header class="cmu-cab">${at ? `<button type="button" class="cmu-ib" data-ir="${at}" aria-label="Regresar">${ic('atras')}</button>` : ''}<div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div><button type="button" class="cmu-ib" data-x aria-label="Cerrar">${ic('x')}</button></header>`;
+const pest = () => `<nav class="cmu-pest"><button type="button" data-ir="chats" aria-current="${vista.v === 'chats'}">Conversaciones</button><button type="button" data-ir="linea" aria-current="${vista.v === 'linea'}">En línea (${enLinea().length})</button></nav>`;
+function panel() {
+  let h; const u = uso();
+  if (!u.entro) h = cab('Comunidad') + `<div class="cmu-cu cmu-inv"><h3>Platique con sus compañeros de la zona</h3><p>Entrar es <b>voluntario</b>. Si entra, sus compañeros verán su <b>nombre, su función, su escuela y su foto de perfil</b> junto a lo que escriba.</p>
+      <label class="cmu-op"><input type="checkbox" id="comVis" checked><span><b>Mostrar cuando estoy en línea</b><small>Verán su foto mientras tenga abierta la app. Lo puede cambiar cuando quiera.</small></span></label>
+      <p class="cmu-nota">Nadie ve qué está haciendo: sus planeaciones, su grupo y sus notas siguen siendo solo suyos.</p><p class="cmu-nota">El chat lo administra la Supervisión, y en la sala de la zona también participan las direcciones y la Mesa Técnica. Para asuntos personales o delicados use otro medio.</p><button type="button" class="cmu-b" id="comSi">Entrar</button><button type="button" class="cmu-b sec" data-x>Ahora no</button></div>`;
+  else if (estado === 'apagado') h = cab('Comunidad') + '<div class="cmu-cu cmu-vac">La Supervisión todavía no activa el chat. Muy pronto estará disponible.</div>';
+  else if (estado === 'error') h = cab('Comunidad') + `<div class="cmu-cu cmu-vac">${esc(error)}<br><button type="button" class="cmu-b" id="comRe">Intentar de nuevo</button></div>`;
+  else if (estado !== 'lista') h = cab('Comunidad') + '<div class="cmu-cu cmu-vac">Entrando…</div>';
+  else if (vista.v === 'linea') h = cab('Comunidad') + pest() + `<div class="cmu-cu">${gente()}</div>`;
+  else if (vista.v === 'yo') h = cab('Mi perfil', '', 'chats') + perfil();
+  else if (vista.v === 'sala') return sala();
+  else h = cab('Comunidad') + pest() + `<div class="cmu-cu">${chats()}</div>`;
+  if (pan.dataset.k === h) return; pan.dataset.k = h; const y = (pan.querySelector('.cmu-cu') || {}).scrollTop || 0; pan.innerHTML = h; const c = pan.querySelector('.cmu-cu'); if (c) c.scrollTop = y; ligar();
+}
+function gente() {
+  const l = enLinea(), g = (t, x) => x.length ? `<h4>${t} · ${x.length}</h4>${x.map(p => `<button type="button" class="cmu-f" ${p.uid === YO.uid ? 'data-ir="yo"' : `data-dm="${p.uid}" data-n="${esc(p.n)}"`}>${av(p.uid, p.n, 42, true)}<span><b>${esc(p.n)}${p.uid === YO.uid ? ' (usted)' : ''}</b><small>${esc([p.c, p.e].filter(Boolean).join(' · '))}</small></span></button>`).join('')}` : '';
+  return (g('En Tequio', l.filter(x => x.g === 'tq')) + g('En Tlamatini Aula', l.filter(x => x.g === 'au')) || '<div class="cmu-vac">Por ahora no hay nadie más en línea.</div>')
+    + `<p class="cmu-nota">${O.app === 'tequio' ? 'En Tlamatini Aula solo aparecen los docentes que eligieron mostrarse. ' : 'Aparecen los compañeros que eligieron mostrarse. '}Toque a una persona para escribirle.</p>`;
+}
+function chats() {
+  const f = (k, at, t, d, o, a) => `<button type="button" class="cmu-f${nuevoEn(k, o) ? ' nuevo' : ''}" ${at}>${a}<span><b>${esc(t)}</b><small>${esc(d)}</small></span>${o && o.t ? `<time>${dia(o.t) === 'Hoy' ? hora(o.t) : dia(o.t) === 'Ayer' ? 'Ayer' : new Date(o.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</time>` : ''}</button>`;
+  const D = Object.keys(dir).map(p => Object.assign({ p }, dir[p])).sort((a, b) => b.t - a.t);
+  return `<h4>Salas</h4>${SALAS.map(s => f(s.id, `data-sala="${esc(s.id)}"`, s.t, s.d, ult[s.id], `<span class="cmu-av cmu-sala">${ic('gente')}</span>`)).join('')}
+    <h4>Mensajes directos</h4>${D.map(x => f(x.p, `data-dm="${esc(x.o)}" data-n="${esc(x.n)}"`, x.n, nuevoEn(x.p, x) ? 'Mensaje nuevo' : x.u === YO.uid ? 'Usted escribió' : 'Conversación', x, av(x.o, x.n, 42, estaEn(x.o)))).join('') || '<p class="cmu-nota">Para escribirle a alguien, tóquelo en «En línea» o en un mensaje de una sala.</p>'}
+    ${O.app === 'aula' ? `<button type="button" class="cmu-lk" data-ir="yo">Mi perfil y qué se muestra de mí</button>` : ''}`;
+}
+function perfil() { const u = uso(); return `<div class="cmu-cu cmu-inv"><div class="cmu-pf">${av(YO.uid, YO.n, 96)}<b>${esc(YO.n)}</b><small>${esc([YO.c, YO.esc].filter(Boolean).join(' · '))}</small></div>
+  ${O.cambiarFoto ? `<button type="button" class="cmu-b sec" id="comFo">${YO.mini ? 'Cambiar mi foto' : 'Subir mi foto'}</button>` : ''}
+  ${O.app === 'aula' ? `<label class="cmu-op"><input type="checkbox" id="comVis2" ${u.visible ? 'checked' : ''}><span><b>Mostrar cuando estoy en línea</b><small>Si lo quita, puede usar el chat sin aparecer en la lista.</small></span></label><button type="button" class="cmu-lk" id="comNo">Salir de la comunidad</button>` : ''}</div>`; }
+function sala() {
+  const s = vista, S = s.p ? { t: s.n, d: estaEn(s.o) ? 'En línea' : 'Mensaje directo' } : SALAS.find(x => x.id === s.id) || { t: '', d: '' };
+  if (pan.dataset.k !== 'sala|' + (s.p || s.id)) {
+    pan.dataset.k = 'sala|' + (s.p || s.id);
+    pan.innerHTML = `<div data-cab></div><div class="cmu-ms" aria-live="polite"></div><form class="cmu-es"><textarea rows="1" maxlength="${TOPE}" placeholder="Escriba un mensaje" aria-label="Mensaje"></textarea><button class="cmu-en" aria-label="Enviar">${ic('envia')}</button></form>
+      <p class="cmu-pie">${s.p ? 'Solo lo leen ustedes dos dentro de la app.' : 'Lo leen todos los de esta sala.'} No escriba datos de alumnos.</p>`;
+    const t = pan.querySelector('textarea'), k = s.p || s.id; t.value = borr[k] || ''; t.oninput = () => { borr[k] = t.value; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; };
+    t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); enviar(t); } };
+    pan.querySelector('form').onsubmit = e => { e.preventDefault(); enviar(t); }; if (innerWidth > 700) t.focus();
+  }
+  const c = pan.querySelector('[data-cab]'), hc = cab(esc(S.t), esc(S.d), 'chats'); if (c.dataset.h !== hc) { c.dataset.h = hc; c.innerHTML = hc; ligar(c); }
+  const m = pan.querySelector('.cmu-ms'); let d = '', de = '';
+  const h = msjs === null ? '<div class="cmu-vac">Cargando…</div>' : !msjs.length ? '<div class="cmu-vac">Todavía no hay mensajes. Escriba el primero.</div>' : msjs.map(x => { const nd = dia(x.t), mio = x.u === YO.uid, jun = nd === d && de === x.u; let o = nd !== d ? `<div class="cmu-d">${nd}</div>` : ''; d = nd; de = x.u;
+    return o + `<div class="cmu-m${mio ? ' mio' : ''}${jun ? ' jun' : ''}">${mio || s.p ? '' : jun ? '<span class="cmu-hu"></span>' : `<button type="button" class="cmu-ab" data-dm="${x.u}" data-n="${esc(x.n)}" aria-label="Escribirle a ${esc(x.n)}">${av(x.u, x.n, 32, estaEn(x.u))}</button>`}<div class="cmu-g">${mio || s.p || jun ? '' : `<b>${esc(x.n)}</b>${x.e && s.id !== 'tequio' && !/^esc-/.test(s.id) ? `<small>${esc(x.e)}</small>` : ''}`}<p>${ligas(x.x)}</p><time>${hora(x.t)}</time>${mio || (YO.ad && !s.p) ? `<button type="button" class="cmu-bo" data-bo="${x.id}" aria-label="Borrar mensaje">${ic('borra')}</button>` : ''}</div></div>`; }).join('');
+  if (m.dataset.h === h) return; const abajo = !m.dataset.h || m.scrollHeight - m.scrollTop - m.clientHeight < 90; m.dataset.h = h; m.innerHTML = h; ligar(m); if (abajo) m.scrollTop = m.scrollHeight;
+}
+let ultimo = 0;
+async function enviar(t) {
+  const x = t.value.trim().slice(0, TOPE), s = vista; if (!x || estado !== 'lista' || Date.now() - ultimo < 600) return; ultimo = Date.now();
+  const id = B.id(), a = B.ahora(), m = { u: YO.uid, n: YO.n, e: YO.esc || '', x, t: a }, w = {}, k = s.p || s.id; if (!m.e) delete m.e;
+  if (s.p) { w['d/' + s.p + '/' + id] = m; w['i/' + YO.uid + '/' + s.p] = { o: s.o, n: s.n, t: a, u: YO.uid }; w['i/' + s.o + '/' + s.p] = { o: YO.uid, n: YO.n, t: a, u: YO.uid }; }
+  else { w['m/' + s.id + '/' + id] = m; w['s/' + s.id] = { t: a, u: YO.uid }; }
+  t.value = ''; borr[k] = ''; t.style.height = 'auto';
+  try { await B.varios(w); } catch (e) { if (!t.value) t.value = x; borr[k] = x; avisa('No se pudo enviar. Revise su internet e intente de nuevo.'); }
+}
+function avisa(t) { const c = pan && pan.querySelector('.cmu-pie'); if (!c) return; const a = c.textContent; c.textContent = t; c.classList.add('mal'); setTimeout(() => { c.textContent = a; c.classList.remove('mal'); }, 5000); }
+function dm(u, n) { if (u === YO.uid) return; abrir({ v: 'sala', p: par(u), o: u, n }); }
+function ligar(r) {
+  r = r || pan; const q = (s, f) => r.querySelectorAll(s).forEach(b => { b.onclick = () => f(b); }), id = (i, f) => { const b = r.querySelector('#' + i); if (b) b.onclick = f; };
+  q('[data-x]', cerrar); q('[data-ir]', b => abrir({ v: b.dataset.ir })); q('[data-sala]', b => abrir({ v: 'sala', id: b.dataset.sala })); q('[data-dm]', b => dm(b.dataset.dm, b.dataset.n));
+  q('[data-bo]', b => { if (confirm('¿Borrar este mensaje para todos?')) B.poner((vista.p ? 'd/' + vista.p : 'm/' + vista.id) + '/' + b.dataset.bo, null).catch(() => avisa('No se pudo borrar.')); });
+  id('comSi', () => { LS('cmu-aula', { entro: true, visible: r.querySelector('#comVis').checked }); entrar(); if (O.alCambiar) O.alCambiar(); });
+  id('comRe', entrar); id('comFo', () => O.cambiarFoto()); id('comNo', async () => { if (!confirm('¿Salir de la comunidad? Ya no aparecerá en línea ni verá el chat. Puede volver cuando quiera.')) return; LS('cmu-aula', { entro: false, visible: true }); await salir(); cerrar(); pintar(); if (O.alCambiar) O.alCambiar(); });
+  const v = r.querySelector('#comVis2'); if (v) v.onchange = () => { LS('cmu-aula', { entro: true, visible: v.checked }); mostrarse(); pintar(); };
+}
+
+/* ---------------- Demostración: todo pasa en el dispositivo ---------------- */
+function motorDemo(yo, gente) {
+  const D = { p: { tq: {}, au: {} }, f: {}, m: {}, s: {}, d: {}, i: {}, r: {} }, oi = []; let n = 0;
+  const lee = r => r.split('/').reduce((o, k) => o == null ? null : o[k], D), pon = (r, v) => { const a = r.split('/'), k = a.pop(); let o = D; a.forEach(x => { o = o[x] = o[x] || {}; }); if (v === null) delete o[k]; else o[k] = v; };
+  const avisar = () => oi.forEach(f => f()), T = () => Date.now(), msj = (s, g, x, min) => { const t = T() - min * 6e4; pon('m/' + s + '/x' + (++n), { u: g.uid, n: g.n, e: g.e, x, t }); pon('s/' + s, { t, u: g.uid }); };
+  gente.forEach(g => { pon('p/' + g.g + '/' + g.uid, { n: g.n, c: g.c, e: g.e, t: T() }); });
+  const q = g => gente.filter(x => x.g === g);
+  msj('tequio', q('tq')[0], 'Buenos días. Ya está la guía de la siguiente sesión de CTE en su apartado.', 95); msj('tequio', q('tq')[1], 'Gracias. La reviso con mi colectivo hoy.', 80);
+  msj('docentes', q('au')[0], '¿Alguien trabajó la dinámica del tendedero de palabras en 2.°?', 60); msj('docentes', q('au')[1], 'Sí, me funcionó muy bien por equipos. Les comparto cómo la organicé.', 42);
+  pon('r/' + yo.uid, { tequio: T() - 90 * 6e4, docentes: T() });
+  return { entrar: async () => {}, ahora: T, id: () => 'y' + (++n), async leer(r) { return lee(r); }, async viejos() { return []; }, soltar() {}, retomar() {},
+    oir(r, cb) { const f = () => cb(JSON.parse(JSON.stringify(lee(r) || null))); oi.push(f); setTimeout(f, 30); return () => oi.splice(oi.indexOf(f), 1); },
+    oirUlt(r, k, cb) { const f = () => cb(Object.entries(lee(r) || {}).map(([id, v]) => Object.assign({ id }, v)).sort((a, b) => a.t - b.t).slice(-k)); oi.push(f); setTimeout(f, 30); return () => oi.splice(oi.indexOf(f), 1); },
+    async poner(r, v) { pon(r, v); avisar(); }, async varios(m) { Object.keys(m).forEach(k => pon(k, m[k])); avisar(); },
+    presencia(r, v) { pon(r, v()); avisar(); return async () => { pon(r, null); avisar(); }; } };
+}
+function demo(yo) {
+  const g = [['tq', 'Mtra. Laura Ejemplo', 'Mesa Técnica', ''], ['tq', 'Mtro. Mario Ejemplo', 'Dirección', 'Benito Juárez'], ['tq', 'Mtra. Rosa Ejemplo', 'Subdirección', 'Leona Vicario'], ['au', 'Mtra. Ana Ejemplo Díaz', 'Docente', 'Benito Juárez'], ['au', 'Mtro. Luis Ejemplo Mora', 'Docente', 'Leona Vicario'], ['au', 'Mtra. Inés Ejemplo Luna', 'Docente', 'Amado Nervo']]
+    .map((x, i) => ({ uid: 'demo' + i + 'xxxxxxxxxxxx', g: x[0], n: x[1], c: x[2], e: x[3] }));
+  const salas = [yo.tq && { id: 'tequio', t: 'Directivos y Mesa Técnica', d: 'Solo quienes usan Tequio' }, yo.esc && { id: 'esc-DEMO', t: yo.esc, d: 'Dirección y personal de la escuela' }, { id: 'docentes', t: 'Docentes de la zona', d: 'Todo el personal de la zona' }].filter(Boolean);
+  return { activo: true, yo, salas, cfg: {}, pase: '', motor: motorDemo(yo, g) };
+}
+
+/* ---------------- Estilos ---------------- */
+const st = document.createElement('style'); st.textContent = `
+.cmu-av{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%;color:#fff;font-weight:700;font-family:inherit;line-height:1;width:42px;height:42px}.cmu-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.cmu-av i{position:absolute;right:-1px;bottom:-1px;width:28%;height:28%;min-width:9px;min-height:9px;border-radius:50%;background:#34B36B;border:2px solid #fff}
+.cmu-barra{display:inline-flex;align-items:center;gap:6px;flex:none}.cmu-pila,.cmu-ch,.cmu-yo{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:center}.cmu-pila{min-height:44px;padding:0 4px}.cmu-pila .cmu-av{margin-left:-8px;box-shadow:0 0 0 2px var(--cmu-b,#fff)}.cmu-pila .cmu-av:first-child{margin-left:0}.cmu-n{width:30px;height:30px;font-size:12px;background:#5B6475}
+.cmu-ch{position:relative;width:44px;height:44px;justify-content:center;border-radius:10px}.cmu-ch b,.cmu-ch u{position:absolute;top:3px;right:1px;min-width:18px;height:18px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;text-align:center;text-decoration:none;color:#fff;background:#C0392B;padding:0 4px}.cmu-ch u{background:#2E8B57}.cmu-yo{min-width:44px;min-height:44px;justify-content:center}
+#comPan{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:9200;display:flex;flex-direction:column;background:#FFFDF8;color:#1E2A40;box-shadow:-10px 0 40px rgba(20,28,48,.3);font-family:inherit;font-size:16px;line-height:1.4}#comPan *{box-sizing:border-box}#comPan button{font:inherit;cursor:pointer}
+.cmu-cab{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;min-height:60px;background:#1F3A6B;color:#FBF6EC;border-bottom:4px solid #C2603A;flex:none}.cmu-cab div{flex:1;min-width:0}.cmu-cab b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmu-cab small{opacity:.85;font-size:13px}.cmu-ib{width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;border-radius:10px;flex:none}
+.cmu-pest{display:flex;flex:none;border-bottom:1px solid #E4D8C3}.cmu-pest button{flex:1;min-height:46px;border:0;background:none;color:#5B6475;font-weight:600!important;border-bottom:3px solid transparent}.cmu-pest [aria-current=true]{color:#1F3A6B;border-color:#C2603A}
+.cmu-cu{flex:1;overflow-y:auto;padding:6px 10px 20px;overscroll-behavior:contain}.cmu-cu h4{font-size:13px;color:#8A4526;margin:14px 6px 4px;font-family:inherit}.cmu-f{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;border:0;border-radius:12px;background:none;text-align:left;color:inherit}.cmu-f:hover{background:#F4EEE2}.cmu-f>span:nth-child(2){flex:1;min-width:0}.cmu-f b{display:block;font-weight:600}.cmu-f small{display:block;color:#5B6475;font-size:13.5px}.cmu-f time{color:#5B6475;font-size:12.5px;align-self:flex-start;padding-top:3px}.cmu-f.nuevo b{font-weight:800}.cmu-f.nuevo small{color:#A64B2A;font-weight:700}.cmu-f.nuevo time{color:#A64B2A;font-weight:700}
+.cmu-sala{background:#E3E9F4;color:#24427A}.cmu-nota{font-size:13.5px;color:#5B6475;margin:12px 6px}.cmu-vac{padding:40px 20px;text-align:center;color:#5B6475}
+.cmu-inv{padding:18px}.cmu-inv h3{margin:0 0 8px;font-size:20px;line-height:1.25}.cmu-inv p{margin:0 0 12px}.cmu-op{display:flex;gap:12px;align-items:flex-start;border:1px solid #E4D8C3;border-radius:12px;padding:12px;margin:0 0 12px;cursor:pointer}.cmu-b+.cmu-op{margin-top:14px}.cmu-op input{width:22px;height:22px;flex:none;margin:1px 0 0}.cmu-op small{display:block;color:#5B6475}
+#comPan .cmu-b{display:block;width:100%;min-height:48px;border:1.5px solid #24427A;border-radius:12px;background:#24427A;color:#fff;font-weight:700;margin-top:10px}#comPan .cmu-b.sec{background:none;color:#24427A}#comPan .cmu-lk{border:0;background:none;color:#24427A;text-decoration:underline;padding:12px 6px;min-height:44px}
+.cmu-pf{text-align:center;margin:6px 0 14px}.cmu-pf .cmu-av{margin-bottom:10px}.cmu-pf b,.cmu-pf small{display:block}.cmu-pf b{font-size:18px}.cmu-pf small{color:#5B6475}
+.cmu-ms{flex:1;overflow-y:auto;padding:10px 12px;background:#F6F1E7;overscroll-behavior:contain}.cmu-d{text-align:center;font-size:12.5px;color:#5B6475;margin:12px 0 8px}.cmu-m{display:flex;gap:8px;margin-top:10px;align-items:flex-start}.cmu-m.jun{margin-top:3px}.cmu-m.mio{justify-content:flex-end}.cmu-ab{border:0;background:none;padding:0}.cmu-hu{width:32px;flex:none}
+.cmu-g{position:relative;max-width:80%;background:#fff;border:1px solid #E4D8C3;border-radius:14px;padding:7px 12px 5px;overflow-wrap:anywhere}.cmu-m.mio .cmu-g{background:#E3E9F4;border-color:#C9D5EA}.cmu-g b{font-size:13.5px;color:#8A4526}.cmu-g small{color:#5B6475;font-size:12.5px;margin-left:6px}.cmu-g p{margin:0}.cmu-g time{font-size:11.5px;color:#5B6475}.cmu-g a{color:#24427A}#comPan .cmu-bo{border:0;background:none;color:#8a8577;padding:4px;margin:-4px 0 -6px 4px;vertical-align:middle}.cmu-bo svg{width:15px;height:15px;display:block}
+.cmu-es{display:flex;gap:8px;align-items:flex-end;padding:10px 10px 4px;flex:none;border-top:1px solid #E4D8C3}.cmu-es textarea{flex:1;min-width:0;resize:none;border:1.5px solid #CFC4AE;border-radius:14px;padding:10px 12px;font:inherit;background:#fff;color:inherit;min-height:46px;max-height:120px}.cmu-en{width:48px;height:46px;border:0;border-radius:14px;background:#A64B2A;color:#fff;display:grid;place-items:center;flex:none}.cmu-pie{margin:0;padding:2px 12px 10px;font-size:12.5px;color:#5B6475;flex:none}.cmu-pie.mal{color:#B3261E;font-weight:700}
+.cmu-yo:focus-visible,.cmu-ch:focus-visible,.cmu-pila:focus-visible,#comPan button:focus-visible,#comPan textarea:focus-visible{outline:3px solid #E3A63B;outline-offset:1px}
+@media print{#comPan,.cmu-barra{display:none!important}}`;
+document.head.appendChild(st);
+
+window.Comunidad = {
+  iniciar(op) { O = op; if (uso().entro) entrar(); else pintar(); },
+  repintar() { document.querySelectorAll('[data-cmu-barra],[data-cmu-yo]').forEach(e => { e.dataset.h = ''; }); barra(); },
+  abrir: v => abrir(v || { v: 'chats' }), cerrar, demo, uso: () => O ? uso() : null, estado: () => estado, yo: () => YO,
+  ponerFoto(m) { if (!YO) return; YO.mini = m; fotos[YO.uid] = m; if (estado === 'lista') B.poner('f/' + YO.uid, m).catch(() => {}); if (pan) pan.dataset.k = ''; pintar(); }
+};
+})();

@@ -10,11 +10,11 @@ const fotoAplica = () => !APP_PRE && !APP_ESP && ACCESO_OK && (DEMO || !!LS("tlp
 async function fotoPost(accion, d) {
   if (!DEMO) return aulaPost(accion, d);
   await new Promise(r => setTimeout(r, 600)); const E = MIFOTO && MIFOTO.demo ? MIFOTO : { demo: true, foto: null, bono: { gana: true, ya: false, cierre: "jueves 17 de diciembre a las 10:30 a. m." } };
-  if (accion === "perFotoSubir") { const boleto = !!E.bono.gana, cambio = !!E.foto; E.foto = { mini: d.mini, f: new Date().toISOString() }; if (boleto) { E.bono = Object.assign({}, E.bono, { gana: false, ya: true }); if (typeof OBS !== "undefined" && OBS) OBS.extras = (OBS.extras || 0) + 1; }
+  E.com = true; if (accion === "perFotoSubir") { const boleto = !!E.bono.gana, cambio = !!E.foto; E.foto = { mini: d.mini, f: new Date().toISOString() }; if (boleto) { E.bono = Object.assign({}, E.bono, { gana: false, ya: true }); if (typeof OBS !== "undefined" && OBS) OBS.extras = (OBS.extras || 0) + 1; }
     return Object.assign({}, E, { boleto, cambio }); }
   return E; }
 async function fotoCargar(forzar) { if (!fotoAplica() || (!forzar && Date.now() - MIFOTO_CARGA < 120000)) return; MIFOTO_CARGA = Date.now();
-  try { const antes = JSON.stringify(MIFOTO || {}); const r = await fotoPost("perFotoMia", {}); MIFOTO = Object.assign({ demo: DEMO }, { foto: r.foto, bono: r.bono }); localStorage.setItem(MIFOTO_CLAVE, JSON.stringify(MIFOTO));
+  try { const antes = JSON.stringify(MIFOTO || {}); const r = await fotoPost("perFotoMia", {}); MIFOTO = Object.assign({ demo: DEMO }, { foto: r.foto, bono: r.bono, com: !!r.com }); localStorage.setItem(MIFOTO_CLAVE, JSON.stringify(MIFOTO));
     if (antes !== JSON.stringify(MIFOTO) && (S.v === "inicio" || S.v === "miFoto" || S.v === "ajustes")) re(); } catch (e) {} }
 
 /* ---------- estilos ---------- */
@@ -55,7 +55,7 @@ VISTAS.miFoto = () => { const f = MIFOTO && MIFOTO.foto, b = (MIFOTO && MIFOTO.b
     ${nueva ? `<div class="foto-bt"><button class="btn" id="fotoOtra">Escoger otra</button><button class="btn p" id="fotoSubir">Subir esta foto</button></div>`
       : `<div class="foto-bt"><button class="btn p" id="fotoCam">📷 Tomarme una foto</button><button class="btn" id="fotoGal">🖼️ Escoger de la galería</button></div>`}
     <input type="file" accept="image/*" capture="user" id="fotoInCam" hidden><input type="file" accept="image/*" id="fotoInGal" hidden></section>
-   <section class="card mt"><p class="small" style="margin:0"><b>¿Para qué es?</b> Su foto va a su <b>expediente en la Supervisión Escolar</b> (Tequio), para que la Supervisión y la Mesa Técnica le identifiquen, por ejemplo al revisar la Visita a distancia. Solo ellos la ven; no se publica. Subirla es voluntario y puede cambiarla cuando quiera.</p></section>${pie()}</main>`; };
+   <section class="card mt"><p class="small" style="margin:0"><b>¿Para qué es?</b> Su foto va a su <b>expediente en la Supervisión Escolar</b> (Tequio), para que la Supervisión y la Mesa Técnica le identifiquen, por ejemplo al revisar la Visita a distancia. No se publica. Si usted entra a la <b>Comunidad</b> (chat y en línea), también la ven sus compañeros de la zona. Subirla es voluntario y puede cambiarla cuando quiera.</p></section>${pie()}</main>`; };
 ENLAZAR.miFoto = () => { fotoCargar(true);
   const elegir = async inp => { const file = inp.files && inp.files[0]; if (!file) return; try { const img = await fotoLeer(file); ir("miFoto", { nueva: fotoCuadro(img, 640, .86), mini: fotoCuadro(img, 120, .72) }, true); } catch (e) { toast(esc(e.message), 4000); } };
   $("#fotoInCam").onchange = e => elegir(e.target); $("#fotoInGal").onchange = e => elegir(e.target);
@@ -63,7 +63,7 @@ ENLAZAR.miFoto = () => { fotoCargar(true);
   $("#fotoOtra") && ($("#fotoOtra").onclick = () => ir("miFoto", {}, true));
   $("#fotoSubir") && ($("#fotoSubir").onclick = async () => { const bt = $("#fotoSubir"); bt.disabled = true; bt.textContent = "Subiendo…";
     try { const r = await fotoPost("perFotoSubir", { datos: S.nueva, mini: S.mini }); MIFOTO = Object.assign({ demo: DEMO }, MIFOTO || {}, { foto: r.foto, bono: Object.assign({}, (MIFOTO && MIFOTO.bono) || {}, { gana: false, ya: !!(r.boleto || (MIFOTO && MIFOTO.bono && MIFOTO.bono.ya)) }) });
-      localStorage.setItem(MIFOTO_CLAVE, JSON.stringify(MIFOTO)); ir("miFoto", {}, true);
+      localStorage.setItem(MIFOTO_CLAVE, JSON.stringify(MIFOTO)); if (window.Comunidad) Comunidad.ponerFoto(MIFOTO.foto && MIFOTO.foto.mini || ""); ir("miFoto", {}, true);
       if (r.boleto) { if (typeof OBS_CARGA !== "undefined") { OBS_CARGA = 0; try { obsCargar(true); } catch (e) {} }
         dlg(`<div class="obs-hallado" style="text-align:center"><div style="font-size:58px;line-height:1">📸🎁</div><h3 style="font-family:Fraunces,Georgia,serif;color:#8E1B1B">¡Gracias! Ganó un boleto adicional</h3><p>Su foto ya está en su expediente. Como agradecimiento, tiene <b>un boleto adicional</b> para el Obsequio Navideño 2026: escoja su número en el tablero.</p><div class="fila fin mt" style="justify-content:center"><button class="btn" id="fLuego">Después</button><button class="btn p" id="fYa">Escoger mi número</button></div></div>`,
           w => { w.querySelector("#fLuego").onclick = cerrarDlg; w.querySelector("#fYa").onclick = () => { cerrarDlg(); ir("obsTablero", { extra: true }); }; }); }

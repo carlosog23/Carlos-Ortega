@@ -296,7 +296,7 @@ const NOMBRES = { vdl: 'Visita · Documentos leídos', bin: 'Bitácora de incide
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 154;   // v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 155;   // v155: enlaces propios para subdirecciones y ATP de escuela, foto de quien usa la cuenta, y entrada a «Comunidad» (en línea y chat con Firebase). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -696,6 +696,8 @@ function doPost(e) {
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
       try { return json_(Object.assign({ ok: true }, cgpEnviar_(q.datos || {}))); } finally { lock.releaseLock(); }
     }
+    // Comunidad (en línea y chat): con el enlace de Tequio o el enlace personal de Tlamatini Aula
+    if (q.accion === 'comEntrar') return json_(Object.assign({ ok: true }, comEntrar_(q)));
     // Suspensión oficial de clases vigente: es información pública (comunicado oficial); la ven Tlamatini Aula y Tablet-Tini sin enlace personal
     if (q.accion === 'susZona') return json_({ ok: true, suspensiones: susVigentes_() });
     const yo = usuario_(q.k);
@@ -728,10 +730,10 @@ function soltarFila_(lock) { try { SpreadsheetApp.flush(); } finally { lock.rele
 function enFila_(fn) { const lock = LockService.getScriptLock(); if (!lock.tryLock(28000)) throw new Error(FILA_LLENA); try { return fn(); } finally { soltarFila_(lock); } }
 
 // Lo único que puede hacer un enlace de dirección
-const SOLO_DIRECTOR = ['prmSolicitar', 'prmCancelar', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
+const SOLO_DIRECTOR = ['comFoto', 'prmSolicitar', 'prmCancelar', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'cnsMias', 'ppieLista', 'ppieMarcar', 'minutaIA', 'minutaDatos', 'minutaGuardar', 'minutaAcuerdo', 'minutaEliminar', 'personal', 'personalGuardar', 'personalGrupos', 'firmaLista', 'datos', 'verInforme', 'crearAclaracion', 'responderAclaracion', 'subirArchivo', 'visitaFoto', 'quitarFotoVisita', 'prepararVisita', 'sisatComentar', 'sisatGuardar', 'sisatArchivos', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar',
   'eiaGuardar', 'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'tlaDatos', 'leerDirectorio', 'finDatos', 'finGuardar', 'finEliminar', 'vidEstado', 'vidConectar', 'ayudante', 'asiDatos', 'asiGrupos', 'asiCapturar', 'cpeDatos', 'cpeGuardar', 'cpaGuardar', 'cpaEvaluar', 'cpaEliminar', 'cpaImportar', 'cpeAvisar', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'llDatos', 'llValidarDir'];
 // Acciones que tardan (Drive); se bloquean solo al escribir en la hoja
-const SIN_BLOQUEO = ['binFoto', 'binQuitarFoto', 'datos', 'obsDatos', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
+const SIN_BLOQUEO = ['comEstado', 'comConfigurar', 'comFoto', 'binFoto', 'binQuitarFoto', 'datos', 'obsDatos', 'vdEscuela', 'vdEscVer', 'vdEscArchivo', 'fotosMini', 'fotoPersona', 'obsEnviarPistas', 'obsEnviarListas', 'cpeLeer', 'cpePmcDrive', 'cpePmcEstado', 'minutaIA', 'visInforme', 'ayudante', 'norma', 'vidEstado', 'moverSueltos', 'revFoto', 'ateFoto', 'subirAnexoOficio', 'quitarCarpeta', 'enviarInforme', 'firmaLista', 'visitaFoto', 'quitarFotoVisita', 'leerDirectorio', 'revisarEvidencias', 'subirArchivo', 'crearCarpeta', 'redactarOficio', 'enviarOficio', 'archivarOficio', 'configOficios', 'recursosOficio', 'analizarOficioRecibido', 'numeroOficio', 'sisatArchivos', 'sisatLeer', 'sisatBajar', 'sisatSubir', 'sisatAlumnos', 'inscripcionArchivos', 'cteDatos', 'cteSubir', 'cteQuitar', 'cteSubirInsumo', 'cteQuitarInsumo', 'cteVisitaFoto', 'cteVisitaQuitarFoto', 'cteVisitaFotosDatos', 'visFotosDatos',
   'eiaArchivos', 'eiaBajar', 'eiaSubir', 'eiaAlumnos', 'corRevisar', 'corClasificar', 'pmcBuscar', 'pmcLeer'];
 // Tamaño máximo por archivo que se sube desde la página (el servidor de Google acepta envíos de hasta ~50 MB)
 const MAX_MB = 20;
@@ -2243,13 +2245,37 @@ const ACCIONES_CPE_ = {
     const usr = leer_('usr'), cambios = [];
     leer_('dir').filter(c => c.tipo === 'director' && c.activo && c.cct).forEach(c => {
       const correo = [c.correo1, c.correo2].filter(Boolean).join(',');
-      const u = usr.find(x => x.rol === 'director' && x.contacto === c.id);
+      const u = usr.find(x => x.rol === 'director' && x.contacto === c.id && !esEquipo_(x));
       if (!u) cambios.push({ id: 'u-d-' + c.cct, nombre: c.nombre, rol: 'director', contacto: c.id, correo: correo, whatsapp: c.whatsapp || '', tokenHash: '', activo: true, creado: ahora_() });
       else if (u.nombre !== c.nombre || u.correo !== correo || u.whatsapp !== (c.whatsapp || '')) cambios.push(Object.assign(u, { nombre: c.nombre, correo: correo, whatsapp: c.whatsapp || '' }));
     });
     guardarVarios_('usr', cambios);
     return { usr: leer_('usr').map(publico_), cambios: cambios.length };
   },
+
+  // Subdirecciones y ATP de cada escuela (según la base del personal): cada quien con su propio usuario. Ven lo mismo que su dirección.
+  // Quien ya no tiene esa función en la escuela queda sin enlace.
+  prepararEquipo: (yo) => {
+    soloAdmin_(yo);
+    const usr = leer_('usr'), cambios = [], van = {};
+    const dir = leer_('dir').filter(c => c.tipo === 'director' && c.activo !== false && c.cct);
+    leer_('trb').filter(t => t.estado !== 'baja').forEach(t => {
+      const pz = tlpActivas_(t).find(p => EQUIPO_RE.test(String(p.funcion || '')) && dir.some(c => c.cct === p.cct)); if (!pz) return;
+      const c = dir.find(x => x.cct === pz.cct), id = 'u-e-' + t.id; van[id] = 1;
+      const d = { id: id, nombre: tlpTrato_(t) + ' ' + tlpNombre_(t), rol: 'director', contacto: c.id, correo: [t.correoInst, t.correoPers].filter(Boolean).join(','), whatsapp: String(t.celular || '').replace(/\D/g, '').slice(-10), activo: true };
+      const u = usr.find(x => x.id === id);
+      if (!u) cambios.push(Object.assign({ tokenHash: '', creado: ahora_() }, d));
+      else if (['nombre', 'contacto', 'correo', 'whatsapp'].some(k => String(u[k] || '') !== String(d[k] || '')) || !u.activo) cambios.push(Object.assign(u, d, u.contacto !== d.contacto ? { tokenHash: '' } : {}));
+    });
+    usr.filter(u => esEquipo_(u) && u.activo && !van[u.id]).forEach(u => cambios.push(Object.assign(u, { activo: false, tokenHash: '' })));
+    if (cambios.length) guardarVarios_('usr', cambios);
+    return { usr: leer_('usr').map(publico_), cambios: cambios.length };
+  },
+
+  /* ---- Comunidad: en línea y chat ---- */
+  comEstado: (yo) => { soloAdmin_(yo); return { com: comCfgPublica_() }; },
+  comConfigurar: (yo, d) => { soloAdmin_(yo); return { com: comConfigurar_(d) }; },
+  comFoto: (yo, d) => { const p = comPersona_({ k: null, yo: yo }); return { mini: comFotoGuardar_(p.pid, p.n, d) }; },
 
   // Mesa Técnica: cada ATP de la Supervisión del Directorio (tipo «atp») tiene su usuario con rol ATP.
   // Si esa persona había quedado con otro rol (p. ej. como directora), se corrige a ATP. Su enlace se genera aparte.
@@ -4275,6 +4301,7 @@ function prmNorm_(n) {
 // La misma clave de persona que usa la página (así una ATP que también es encargada de despacho lleva un solo saldo)
 function prmYo_(yo) {
   const dir = leer_('dir');
+  if (esEquipo_(yo)) throw new Error('Sus permisos los solicita con la dirección de su escuela.');
   if (yo.rol === 'director') {
     const c = dir.find(x => x.id === yo.contacto && x.tipo === 'director');
     if (!c) throw new Error('Su usuario no está ligado a una escuela. Avise a la Supervisión.');
@@ -4848,7 +4875,7 @@ function datosDirector_(yo) {
     { id: c.id, tipo: c.tipo, nombre: c.nombre, cargo: c.cargo, cct: c.cct, escuela: c.escuela, municipio: c.municipio, multigrado: c.multigrado, activo: c.activo, turno: c.turno });
   return {
     zona: zonaPublica_(),
-    yo: Object.assign(publico_(yo), { cct: cct }),
+    yo: Object.assign(publico_(yo), { cct: cct }, esEquipo_(yo) ? { cargo: equipoCargo_(yo) } : {}),
     act: leer_('act').filter(a => !a.confidencial),
     seg: leer_('seg').filter(s => s.cct === cct && !s.confidencial && s.origen !== 'ate')
       .map(s => s.origen === 'vis' ? Object.assign({}, s, { resumen: '' }) : s), // de las visitas de supervisión la escuela solo ve los acuerdos
@@ -6919,13 +6946,23 @@ function visible_(u, x) { return !x.confidencial || u.rol === 'admin' || x.cread
 function puedeEstrategias_(u) { if (!u) return false; return u.rol === 'admin' || u.rol === 'atp'; }
 function soloEstrategias_(u) { if (!puedeEstrategias_(u)) throw new Error('Este apartado es solo para la Supervisión y las ATP de zona.'); }
 function soloAdmin_(u) { if (u.rol !== 'admin') throw new Error('Solo la Supervisión puede hacer esto.'); }
-function publico_(u) { return { id: u.id, nombre: u.nombre, rol: u.rol, contacto: u.contacto, correo: u.correo, whatsapp: u.whatsapp, activo: u.activo, conEnlace: !!u.tokenHash, estrategias: puedeEstrategias_(u) }; }
+function publico_(u) { return { equipo: esEquipo_(u) || undefined, id: u.id, nombre: u.nombre, rol: u.rol, contacto: u.contacto, correo: u.correo, whatsapp: u.whatsapp, activo: u.activo, conEnlace: !!u.tokenHash, estrategias: puedeEstrategias_(u) }; }
 
 function usuario_(k) {
   if (!k || String(k).length < 20) return null;
-  const h = sha_(k);
-  return leer_('usr').find(u => u.activo && u.tokenHash && u.tokenHash === h) || null;
+  const h = sha_(k), u = leer_('usr').find(x => x.activo && x.tokenHash && x.tokenHash === h) || null;
+  // Subdirección o ATP de escuela: su enlace vale mientras conserve la función en esa escuela
+  if (u && esEquipo_(u) && !equipoPlaza_(u)) return null;
+  return u;
 }
+/* Equipo directivo de la escuela (subdirección y ATP). Su usuario tiene rol «director» ligado a su escuela y id «u-e-<trabajador>». */
+const EQUIPO_RE = /^\s*(sub\s*-?\s*direc|atp\b|a\.\s*t\.\s*p|asesor|apoyo t[eé]cnico)/i;
+function esEquipo_(u) { return /^u-e-/.test(String((u || {}).id || '')); }
+function equipoPlaza_(u) {
+  const t = leer_('trb').find(x => 'u-e-' + x.id === u.id && x.estado !== 'baja'), cct = t ? cctDe_(u) : '';
+  return t ? tlpActivas_(t).find(p => p.cct === cct && EQUIPO_RE.test(String(p.funcion || ''))) || null : null;
+}
+function equipoCargo_(u) { const p = equipoPlaza_(u), f = String((p || {}).funcion || ''); return /direc/i.test(f) ? 'Subdirección' : 'ATP de la escuela'; }
 
 function nuevoEnlace_(id) {
   const u = buscar_('usr', id);
@@ -8563,7 +8600,7 @@ function fotoQuien_(d) { const v = tlpVigente_(d.tok); if (!v) throw new Error('
   const t = leer_('trb').find(r => r.id === v.id && r.estado !== 'baja'); if (!t) throw new Error('No se encontraron sus datos en el Personal de la zona.'); return t; }
 const FOTO_PUBLICAS = {
   perFotoMia: (d) => { const t = fotoQuien_(d), r = fotoIdx_().x[t.id], B = obsProp_('obsFotoBono', {}), part = obsParticipantes_().some(p => p.id === t.id);
-    return { foto: r ? { mini: r.mini, f: r.f } : null, bono: { gana: part && !B[t.id] && FOTO_BONO_HASTA(), ya: !!B[t.id], cierre: OBS_CIERRE_TXT } }; },
+    return { com: !!comCfgPublica_().activo, foto: r ? { mini: r.mini, f: r.f } : null, bono: { gana: part && !B[t.id] && FOTO_BONO_HASTA(), ya: !!B[t.id], cierre: OBS_CIERRE_TXT } }; },
   perFotoSubir: (d) => { const t = fotoQuien_(d), nombre = tlpTrato_(t) + ' ' + tlpNombre_(t);
     const m = String(d.datos || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/), mm = String(d.mini || '');
     if (!m) throw new Error('La foto no llegó bien. Intente de nuevo.');
@@ -9643,3 +9680,102 @@ function vdRetroGuardar_(yo, d, enviar) {
   }
   rub.retro = rt; o.rub = rub; guardar_('vdi', o);
   return Object.assign(vdDatos_(yo), { aviso: enviar ? 'Listo: la retroalimentación se envió a ' + p.correo + '.' : 'Retroalimentación guardada.' }); }
+
+/* ===================== Comunidad: en línea y chat (v155) =====================
+   Los mensajes y la lista de conectados viven en Firebase (Realtime Database), en un proyecto de la cuenta de la Supervisión; aquí NO pasan.
+   Este servidor solo reconoce a la persona por su enlace y le firma un pase de una hora con su nombre, su escuela y las salas que le tocan.
+   Las reglas (COM_REGLAS) hacen valer ese pase: nadie puede escribir con el nombre de otro ni leer salas o mensajes ajenos.
+   La clave del proyecto se guarda en las propiedades del script (COM_CLAVE), nunca en el repositorio. */
+function comClave_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('COM_CLAVE') || 'null'); } catch (e) { return null; } }
+function comCfg_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('COM_CFG') || 'null'); } catch (e) { return null; } }
+function comCfgPublica_() { const c = comCfg_(); return c && comClave_() ? { activo: true, proyecto: c.projectId, desde: c.desde } : { activo: false }; }
+const comB64_ = v => Utilities.base64EncodeWebSafe(v).replace(/=+$/, '');
+function comFirmar_(datos, clave) {
+  const t = comB64_(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + comB64_(Utilities.newBlob(JSON.stringify(datos)).getBytes());
+  return t + '.' + comB64_(Utilities.computeRsaSha256Signature(t, clave.private_key));
+}
+function comPase_(uid, claims, clave) {
+  const s = Math.floor(Date.now() / 1000);
+  return comFirmar_({ iss: clave.client_email, sub: clave.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: s, exp: s + 3600, uid: uid, claims: claims }, clave);
+}
+/** Quién es: por el usuario de Tequio (yo o k) o por el enlace personal del trabajador (tok). pid: su registro de personal, para que sea la misma persona en las dos apps. */
+function comPersona_(q) {
+  const tk = tlpVigente_((q.datos || {}).tok), u = q.yo || usuario_(q.k), trb = leer_('trb').filter(t => t.estado !== 'baja'), dir = leer_('dir').filter(c => c.tipo === 'director' && c.activo !== false);
+  const esc = cct => String((dir.find(c => c.cct === cct) || {}).escuela || '');
+  if (u) {
+    const n = prmNorm_(u.nombre), c = u.rol === 'director' ? dir.find(x => x.id === u.contacto) : null, eq = esEquipo_(u);
+    const nombre = c && !eq && String(c.nombre || '').trim() ? c.nombre : u.nombre, nn = prmNorm_(nombre);
+    const t = eq ? trb.find(x => 'u-e-' + x.id === u.id) : trb.find(x => { const m = prmNorm_(tlpNombre_(x)); return m && (m === nn || m === n); });
+    const cargo = u.rol === 'admin' ? (Z().cargoSupervisor || 'Supervisor Escolar') : u.rol === 'atp' ? 'Mesa Técnica' : eq ? equipoCargo_(u) : /encargad/i.test(c && c.cargo || '') ? String(c.cargo).trim().slice(0, 40) : 'Dirección';
+    // En Tlamatini Aula manda el enlace personal: si en ese equipo quedó abierto el Tequio de otra persona, no se entra con su nombre
+    if (!tk || (t && t.id === tk.id)) return { pid: t ? t.id : u.id, n: String(nombre).trim().slice(0, 70), c: cargo, esc: c ? c.escuela : '', ccts: c ? [c.cct] : [], tq: true, ad: u.rol === 'admin' };
+  }
+  const v = tk; if (!v) throw new Error('Para entrar a la comunidad abra la app con su enlace personal de la zona.');
+  const t = trb.find(x => x.id === v.id), pz = tlpActivas_(t), ccts = pz.map(p => p.cct).filter((x, i, a) => esc(x) && a.indexOf(x) === i);
+  return { pid: t.id, n: (tlpTrato_(t) + ' ' + tlpNombre_(t)).slice(0, 70), c: String((pz[0] || {}).funcion || 'Docente').replace(/ frente a grupo/i, '').slice(0, 40), esc: ccts.map(esc).join(' y ').slice(0, 90), ccts: ccts, tq: false, ad: false };
+}
+function comEntrar_(q) {
+  const p = comPersona_(q), cache = CacheService.getScriptCache(), uid = sha_('com|' + p.pid).slice(0, 20).toLowerCase();
+  const kk = 'com-' + uid, n = (parseInt(cache.get(kk), 10) || 0) + 1; if (n > 60) throw new Error('Entró muchas veces seguidas. Intente más tarde.'); cache.put(kk, String(n), 3600);
+  let mini = ''; try { mini = (fotoIdx_().x[p.pid] || {}).mini || ''; } catch (e) {}
+  const yo = { uid: uid, n: p.n, c: p.c, esc: p.esc, tq: p.tq, ad: p.ad, mini: mini }, cfg = comCfg_(), clave = comClave_();
+  if (!cfg || !clave) return { activo: false, yo: yo };
+  const salas = [];
+  if (p.tq) salas.push({ id: 'tequio', t: 'Directivos y Mesa Técnica', d: 'Solo quienes usan Tequio' });
+  p.ccts.forEach(c => salas.push({ id: 'esc-' + c, t: nombreEscuelaDir_(c), d: 'Dirección y personal de la escuela' }));
+  salas.push({ id: 'docentes', t: 'Docentes de la zona', d: 'Todo el personal de la zona' });
+  return { activo: true, yo: yo, salas: salas, cfg: { apiKey: cfg.apiKey, databaseURL: cfg.databaseURL, projectId: cfg.projectId },
+    pase: comPase_(uid, { nm: p.n, cg: p.c, ec: p.esc, tq: p.tq, ad: p.ad, es: '|' + p.ccts.join('|') + '|' }, clave) };
+}
+function comFotoGuardar_(id, nombre, d) {
+  const m = String(d.datos || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/), mm = String(d.mini || '');
+  if (!m || !/^data:image\/(jpeg|png|webp);base64,/.test(mm) || mm.length > 40000) throw new Error('La foto no llegó bien. Intente de nuevo.');
+  const bytes = Utilities.base64Decode(m[2]); if (bytes.length > 3 * 1024 * 1024) throw new Error('La foto pesa demasiado. Intente con otra.');
+  const f = fotoCarpeta_().createFile(Utilities.newBlob(bytes, m[1], String(nombre).replace(/[\\/:*?"<>|]+/g, ' ') + ' · ' + id + ' · ' + hoy_() + '.jpg'));
+  return enFila_(() => {
+    const o = fotoIdx_(), prev = o.x[id];
+    if (prev && prev.full) { try { DriveApp.getFileById(prev.full).setTrashed(true); } catch (e) {} }
+    o.x[id] = { full: f.getId(), mini: mm, f: ahora_(), nombre: nombre }; fotoIdxGuardar_(o);
+    bitacora_('personal', id, [], 'Foto de perfil', nombre + (prev ? ' cambió' : ' subió') + ' su foto de perfil desde Tequio');
+    return mm; });
+}
+const COM_SALA_ = "(auth != null && (($s === 'tequio' && auth.token.tq === true) || $s === 'docentes' || ($s.beginsWith('esc-') && auth.token.es.contains('|' + $s.replace('esc-', '') + '|'))))";
+const COM_MSJ_ = { '.validate': "newData.hasChildren(['u','n','x','t'])",
+  u: { '.validate': 'newData.val() === auth.uid' }, n: { '.validate': 'newData.val() === auth.token.nm' }, e: { '.validate': 'newData.val() === auth.token.ec' },
+  x: { '.validate': 'newData.isString() && newData.val().length > 0 && newData.val().length <= 1000' }, t: { '.validate': 'newData.val() === now' }, $o: { '.validate': false } };
+const COM_PRES_ = { '.validate': "newData.hasChildren(['n','c','t'])", n: { '.validate': 'newData.val() === auth.token.nm' }, c: { '.validate': 'newData.val() === auth.token.cg' }, e: { '.validate': 'newData.val() === auth.token.ec' }, t: { '.validate': 'newData.val() === now' }, $o: { '.validate': false } };
+const COM_REGLAS = { rules: { '.read': false, '.write': false,
+  // en línea: tq = quienes usan Tequio (solo se ven entre ellos); au = docentes que eligieron mostrarse
+  p: { tq: { '.read': 'auth != null && auth.token.tq === true', $u: Object.assign({ '.write': 'auth != null && auth.uid === $u && auth.token.tq === true' }, COM_PRES_) },
+    au: { '.read': 'auth != null', $u: Object.assign({ '.write': 'auth != null && auth.uid === $u' }, COM_PRES_) } },
+  f: { $u: { '.read': 'auth != null', '.write': 'auth != null && auth.uid === $u', '.validate': 'newData.isString() && newData.val().length < 41000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/)' } },
+  // salas: se escribe un mensaje nuevo o se borra el propio (la Supervisión puede borrar cualquiera)
+  m: { $s: { '.read': COM_SALA_, '.indexOn': 't', $m: Object.assign({ '.write': COM_SALA_ + ' && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && (data.child(\'u\').val() === auth.uid || auth.token.ad === true)))' }, COM_MSJ_) } },
+  s: { $s: { '.read': COM_SALA_, '.write': COM_SALA_ + ' && newData.exists()', '.validate': "newData.hasChildren(['t','u']) && newData.child('t').val() === now && newData.child('u').val() === auth.uid" } },
+  // directos: solo las dos personas
+  d: { $p: { '.read': 'auth != null && $p.contains(auth.uid)', '.indexOn': 't', $m: Object.assign({ '.write': 'auth != null && $p.contains(auth.uid) && $p.matches(/^[0-9a-f]{20}_[0-9a-f]{20}$/) && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && (data.child(\'u\').val() === auth.uid || data.child(\'t\').val() < now - 15552000000)))' }, COM_MSJ_) } },
+  i: { $u: { '.read': 'auth != null && auth.uid === $u', $p: { '.write': 'auth != null && $p.contains(auth.uid) && $p.contains($u)', '.validate': "newData.hasChildren(['o','n','t','u']) && newData.child('t').val() === now && newData.child('u').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length < 100 && ($u === auth.uid || (newData.child('n').val() === auth.token.nm && newData.child('o').val() === auth.uid && ($p === auth.uid + '_' + $u || $p === $u + '_' + auth.uid)))" } } },
+  r: { $u: { '.read': 'auth != null && auth.uid === $u', '.write': 'auth != null && auth.uid === $u', $k: { '.validate': 'newData.isNumber()' } } } } };
+/** La Supervisión sube el archivo de clave del proyecto y la clave web; se comprueba todo y se publican las reglas antes de activarlo. */
+function comConfigurar_(d) {
+  const p = PropertiesService.getScriptProperties();
+  if (d.apagar) { p.deleteProperty('COM_CLAVE'); p.deleteProperty('COM_CFG'); return comCfgPublica_(); }
+  let k; try { k = JSON.parse(String(d.clave || '')); } catch (e) { throw new Error('Ese archivo no es la clave del proyecto. Es el archivo .json que se descarga en «Cuentas de servicio».'); }
+  if (k.type !== 'service_account' || !k.private_key || !k.client_email || !k.project_id) throw new Error('Ese archivo no es la clave del proyecto. Es el archivo .json que se descarga en «Cuentas de servicio».');
+  const clave = { private_key: k.private_key, client_email: k.client_email, project_id: k.project_id }, api = String(d.apiKey || '').trim();
+  if (!/^AIza[\w-]{30,}$/.test(api)) throw new Error('La «Clave de API web» no es correcta: empieza con AIza.');
+  const base = (String(d.base || '').trim() || 'https://' + k.project_id + '-default-rtdb.firebaseio.com').replace(/\/+$/, '');
+  if (!/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(base)) throw new Error('La dirección de la base de datos no es correcta.');
+  const op = o => Object.assign({ muteHttpExceptions: true }, o), s = Math.floor(Date.now() / 1000);
+  const t = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', op({ method: 'post', payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    assertion: comFirmar_({ iss: clave.client_email, scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email', aud: 'https://oauth2.googleapis.com/token', iat: s, exp: s + 3600 }, clave) } }));
+  if (t.getResponseCode() !== 200) throw new Error('Google no aceptó la clave del proyecto. Descargue una nueva e intente otra vez.');
+  const r = UrlFetchApp.fetch(base + '/.settings/rules.json', op({ method: 'put', contentType: 'application/json', payload: JSON.stringify(COM_REGLAS), headers: { Authorization: 'Bearer ' + JSON.parse(t.getContentText()).access_token } }));
+  if (r.getResponseCode() !== 200) throw new Error(r.getResponseCode() === 404 ? 'No se encontró la base de datos. Revise que ya creó «Realtime Database» y pegue aquí su dirección.' : 'No se pudieron poner las reglas de seguridad (' + r.getResponseCode() + '): ' + r.getContentText().slice(0, 200));
+  const a = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=' + encodeURIComponent(api), op({ method: 'post', contentType: 'application/json',
+    payload: JSON.stringify({ token: comPase_('prueba-tequio', { nm: 'Prueba', tq: false, ad: false, es: '||' }, clave), returnSecureToken: true }) }));
+  if (a.getResponseCode() !== 200) throw new Error(/CONFIGURATION_NOT_FOUND/.test(a.getContentText()) ? 'Falta activar «Authentication» en el proyecto (botón Comenzar).' : 'La «Clave de API web» no corresponde a este proyecto.');
+  p.setProperty('COM_CLAVE', JSON.stringify(clave));
+  p.setProperty('COM_CFG', JSON.stringify({ apiKey: api, databaseURL: base, projectId: k.project_id, desde: ahora_() }));
+  return comCfgPublica_();
+}

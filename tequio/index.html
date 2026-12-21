@@ -808,6 +808,9 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .plg-b{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex:none;border:0;background:none;color:var(--indigo);font:600 14px/1 inherit;font-family:inherit;text-transform:none;letter-spacing:0;padding:8px 4px;cursor:pointer}.plg-b svg{width:15px;height:15px;transition:transform .15s}.plg-ab .plg-b svg{transform:rotate(90deg)}
 @media screen{.plg-oculta{display:none!important}}
 @media print{.plg-b{display:none}}
+.cmu-yo-c{display:inline-flex;margin-left:10px;flex:none}.barra{--cmu-b:var(--indigo-d)}
+@media (max-width:760px){.cmu-yo-c{margin-left:auto}.barra-ico{margin-left:0!important}.barra .cmu-pila,.barra #b-instalar{display:none}.barra .envoltura{gap:4px;padding:0 10px}.barra .marca small{display:none}}
+@media (max-width:430px){.barra .marca div{display:none}}
 @media (max-width:760px){.ini-acc{grid-template-columns:repeat(2,minmax(0,1fr))}.vis-sub{width:auto}.vis-sub button{flex:1 1 auto;justify-content:center;padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){.plg-b svg{transition:none}}
 .tla-intro p{line-height:1.55}.tla-pasos{margin:10px 0 0;padding-left:22px;line-height:1.6}
@@ -957,6 +960,7 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 <script src="consulta-demo.js"></script>
 <script src="comite.js?v=2026-12-02a"></script>
 <script src="inicio.js?v=2026-12-21b"></script>
+<script src="../comunidad/comunidad.js?v=2026-12-21a"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -1085,6 +1089,9 @@ const horario = a => a.horaInicio ? a.horaInicio + (a.horaFin ? ' a ' + a.horaFi
 const uid = p => p + '-' + Math.random().toString(36).slice(2, 10);
 const esAdmin = () => S && S.yo && S.yo.rol === 'admin';
 const esDirector = () => S && S.yo && S.yo.rol === 'director';
+// Subdirección o ATP de la escuela: entra con su propio enlace y ve lo mismo que su dirección
+const esEquipo = () => !!(S && S.yo && S.yo.equipo);
+const miNombre = () => esDirector() && !esEquipo() && (escuelaDe(miCct()) || {}).nombre || S.yo.nombre;
 const miCct = () => esDirector() ? (S.yo.cct || '') : '';
 const MAX_MB = 20;
 const ahora = () => { const d = new Date(); return iso(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
@@ -1193,7 +1200,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-1115';
+const PUBLICACION = '2026-12-21-1300';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1221,7 +1228,7 @@ async function cargar() {
     if (esDirector() && !vista.entro) vista.tab = 'inicio';   // la dirección siempre entra a su Inicio
     vista.entro = true;
     if (vista.atp === null) vista.atp = S.yo.rol === 'atp' && escuelasDeAtp(S.yo).length ? S.yo.id : '';
-    pintar();
+    pintar(); comIniciar();
     // el semáforo de la carpeta CTEs (Evidencias, informes) sale del apartado CTE: se carga en segundo plano
     if (S.evi && pestanas().some(t => t[0] === 'cte') && !S.cteD) cteCargar();
     setTimeout(tlaAuto, 25000);   // resultados nuevos (SisAT, EIA): se publican solos para Tlamatini Aula
@@ -1230,6 +1237,50 @@ async function cargar() {
     // solo si de verdad no hay internet se abre lo guardado para la revisión en campo; cualquier otro error se muestra tal cual
     if (!S) { if (cfg && !cfg.demo && (e.sinConexion || navigator.onLine === false) && await cmpIntentarSinConexion()) return; portada(e.message); } else aviso(esc(e.message), 'mal', 9000);
   } finally { cargando(false); }
+}
+
+/* ---------------- Comunidad: foto de quien usa la cuenta, en línea y chat (../comunidad/comunidad.js) ---------------- */
+const CMU_VER = 155;
+let COM_LISTO = false;
+function comIniciar() {
+  if (COM_LISTO || MODO_CAMPO || !S || S.offline || cfg.lectura || !(cfg.demo || S.version >= CMU_VER)) return;
+  COM_LISTO = true;
+  const yo = { uid: 'yoyoyoyoyoyoyoyoyoyo', n: miNombre(), c: esAdmin() ? 'Supervisor Escolar' : esEquipo() ? S.yo.cargo : esDirector() ? 'Dirección' : 'Mesa Técnica', esc: esDirector() ? nombreEscuela(miCct()) : '', tq: true, ad: esAdmin(), mini: '' };
+  Comunidad.iniciar({ app: 'tequio', perfil: comPerfil, pedir: () => cfg.demo ? Promise.resolve(Comunidad.demo(yo)) : api('comEntrar', {}) });
+}
+function comPerfil() {
+  const y = Comunidad.yo() || {}, m = y.mini || '';
+  modal('Mi perfil', `<div style="text-align:center">${m ? `<img src="${esc(m)}" alt="Mi foto" style="width:150px;height:150px;border-radius:50%;object-fit:cover">` : '<div style="width:150px;height:150px;border-radius:50%;background:var(--arena-2);display:inline-grid;place-items:center;color:var(--gris)">Sin foto</div>'}
+    <div style="font-size:19px;font-weight:700;margin-top:10px">${esc(y.n || miNombre())}</div><div class="mudo">${esc([y.c, y.esc].filter(Boolean).join(' · '))}</div>
+    <p class="peq mudo">Su foto queda en su expediente y la ven sus compañeros de Tequio. Es la misma de Tlamatini Aula.</p></div>
+    <input type="file" id="cp-f" accept="image/*" hidden>`, `<button class="boton sec" id="cp-c">Cerrar</button><button class="boton terra" id="cp-s">${m ? 'Cambiar mi foto' : 'Subir mi foto'}</button>`);
+  $('#cp-c').onclick = cerrarModal; $('#cp-s').onclick = () => cfg.lectura ? aviso('Es una consulta: no se puede modificar.') : $('#cp-f').click();
+  $('#cp-f').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; let u = '';
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('No se pudo abrir esa imagen. Intente con otra.')); i.src = u = URL.createObjectURL(f); });
+      const cuad = (n, q) => { const c = document.createElement('canvas'), x = c.getContext('2d'), l = Math.min(img.naturalWidth, img.naturalHeight); c.width = c.height = n; x.imageSmoothingQuality = 'high'; x.drawImage(img, (img.naturalWidth - l) / 2, (img.naturalHeight - l) / 2, l, l, 0, 0, n, n); return c.toDataURL('image/jpeg', q); };
+      const mini = cuad(120, .72), r = cfg.demo ? { mini } : await conCarga(() => api('comFoto', { datos: cuad(640, .86), mini })); if (!r) return;
+      Comunidad.ponerFoto(r.mini); comPerfil(); aviso('Su foto quedó guardada.', 'ok', 3000);
+    } catch (x) { aviso(esc(x.message), 'mal', 6000); } finally { if (u) URL.revokeObjectURL(u); }
+  };
+}
+/* Tarjeta de la Supervisión en Enlaces: conectar el chat con su proyecto de Firebase */
+async function comTarjeta() {
+  const c = $('#cmu-cfg'); if (!c) return;
+  let e; try { e = (await api('comEstado', {})).com; } catch (x) { c.innerHTML = '<h2 style="font-size:19px;margin:0 0 6px">En línea y chat</h2><p class="peq mudo" style="margin:0">No se pudo consultar: ' + esc(x.message) + '</p>'; return; }
+  c.innerHTML = `<h2 style="font-size:19px;margin:0 0 6px">En línea y chat ${e.activo ? '<span class="chip ok">Activo</span>' : '<span class="chip aviso">Sin activar</span>'}</h2>` + (e.activo ? `<p class="peq" style="margin:0 0 10px">Conectado al proyecto <b>${esc(e.proyecto)}</b> desde el ${esc(fechaLarga(String(e.desde).slice(0, 10)))}.</p><button class="boton sec chico" id="cc-off">Apagar el chat</button>`
+    : `<p class="peq" style="margin:0 0 12px">Siga la <a href="../comunidad/guia.html" target="_blank" rel="noopener">guía para activarlo</a> (unos 10 minutos, una sola vez). Al final, llene esto:</p>
+    <div class="campo"><label for="cc-a">1. Clave de API web (empieza con AIza)</label><input id="cc-a" autocomplete="off"></div>
+    <div class="campo"><label for="cc-b">2. Dirección de la base de datos</label><input id="cc-b" autocomplete="off" placeholder="https://…firebaseio.com"></div>
+    <div class="campo"><label for="cc-c">3. Archivo de la clave privada (.json)</label><input id="cc-c" type="file" accept=".json,application/json"></div>
+    <p class="peq mudo">El archivo va directo a su servidor de Tequio; no se guarda en este dispositivo. No se lo mande a nadie.</p><button class="boton terra" id="cc-on">Activar el chat</button>`);
+  if ($('#cc-off')) $('#cc-off').onclick = async () => { if (!confirm('¿Apagar el chat y la lista de conectados para todos? Los mensajes no se borran.')) return; if (await conCarga(() => api('comConfigurar', { apagar: true }))) comTarjeta(); };
+  if ($('#cc-on')) $('#cc-on').onclick = async () => {
+    const f = $('#cc-c').files[0]; if (!$('#cc-a').value.trim() || !f) return aviso('Faltan la clave de API web o el archivo .json.', 'mal');
+    const clave = await f.text(), r = await conCarga(() => api('comConfigurar', { apiKey: $('#cc-a').value, base: $('#cc-b').value, clave })); if (!r) return;
+    aviso('<b>Chat activado.</b> Tequio se vuelve a abrir para entrar.', 'ok', 3000); setTimeout(() => location.reload(), 2500);
+  };
 }
 
 function salir(invalido) {
@@ -1334,6 +1385,7 @@ function pestanas() {
       || (t[0] === 'insumos' && (on.includes('sisat') || on.includes('eia')))
       || (t[0] === 'distancia' && (on.includes('seguimiento') || on.includes('campo')))
       || (t[0] === 'herramientas' && String(ZONA.numero) === '050' && !ZONA.modulosEditado))
+    .filter(t => t[0] !== 'permisos' || !esEquipo())   // sus permisos los ve con su dirección
     .filter(t => t[0] !== 'herramientas' || ['admin', 'atp', 'director'].includes(S.yo.rol));
 }
 function pestanasTodas() {
@@ -1435,7 +1487,7 @@ function membrete(movil) {
   const lz = hayZ ? `<img src="${esc(ZONA.logoZona === 'img/zona050.png' ? 'img/zona050-menu.webp' : ZONA.logoZona)}" alt="Logotipo de la ${esc(ZONA.nombreNo)}">` : '';
   const l2 = c ? (LOGOS_ESC.includes(c.cct) ? `<img src="img/escuelas/${c.cct}.webp" alt="Logotipo de la escuela ${esc(c.escuela)}">` : '') : `<img class="inst" src="${esc(ZONA.logoInst)}" alt="${esc(ZONA.inst)}">`;
   return `<div class="membrete${movil ? ' mov' : ''}"><div class="mb-l">${c ? lz + l2 : l2 + lz}</div>
-    <div class="mb-z">${esc(ZONA.nombreNo)}</div>${c ? `<div class="mb-e">${/^(escuela|primaria)/i.test(c.escuela) ? '' : '<small>Escuela Primaria</small>'}${esc(c.escuela)}</div><div class="mb-c">C.C.T. ${esc(c.cct)}</div>${c.nombre ? `<div class="mb-d">${esc(conMtro(c.nombre))}</div><div class="mb-c">${mbCargo(c)}</div>` : ''}` : `<div class="mb-c">${esc(ZONA.nivelSost)}</div>`}</div>`;
+    <div class="mb-z">${esc(ZONA.nombreNo)}</div>${c ? `<div class="mb-e">${/^(escuela|primaria)/i.test(c.escuela) ? '' : '<small>Escuela Primaria</small>'}${esc(c.escuela)}</div><div class="mb-c">C.C.T. ${esc(c.cct)}</div>${esEquipo() ? `<div class="mb-d">${esc(S.yo.nombre)}</div><div class="mb-c">${esc(S.yo.cargo || '')}</div>` : c.nombre ? `<div class="mb-d">${esc(conMtro(c.nombre))}</div><div class="mb-c">${mbCargo(c)}</div>` : ''}` : `<div class="mb-c">${esc(ZONA.nivelSost)}</div>`}</div>`;
 }
 function barraIconos(tabs) {
   const tit = { pendientes: 'Tablón', enlaces: 'Enlaces' };
@@ -1470,7 +1522,8 @@ function pintar() {
   <header class="barra"><div class="envoltura">
     <button class="b-menu" id="b-menu" aria-label="Abrir menú" aria-controls="lateral">${ico('i-menu')}</button>
     <a class="marca" href="#" id="b-inicio"><svg aria-hidden="true"><use href="#logo"/></svg><div><b>Tequio</b><small>${LEMA}</small></div></a>
-    <div class="yo"><b>${esc(nombreCorto(S.yo.nombre))}</b><span>${S.yo.rol === 'admin' ? 'Supervisión Escolar' : esDirector() ? esc(nombreEscuela(miCct())) : 'Mesa Técnica'}</span></div>
+    <div class="yo"><b>${esc(nombreCorto(miNombre()))}</b><span>${S.yo.rol === 'admin' ? 'Supervisión Escolar' : esDirector() ? esc(nombreEscuela(miCct())) : 'Mesa Técnica'}</span></div>
+    <span class="cmu-yo-c" data-cmu-yo data-n="${esc(miNombre())}" data-px="38"></span><span class="cmu-barra" data-cmu-barra></span>
     ${barraIconos(tabs)}
   </div></header>
   ${ZONA.aviso && ZONA.aviso.texto ? `<div class="aviso-caja" style="max-width:1100px;margin:12px auto 0"><b>Aviso del administrador de Tequio:</b> ${esc(ZONA.aviso.texto)}</div>` : ''}
@@ -1499,7 +1552,7 @@ function pintar() {
   $('#b-inicio').onclick = e => { e.preventDefault(); vista.tab = tabInicio(); try { localStorage.setItem('tequio.tab', vista.tab); } catch (e) {} vista.escuela = null; pintar(); };
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
   ({ inicio: vInicio, estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, bitacora: vBitacora, norma: vNorma })[vista.tab]();
-  pintarBandaVid(); vidVigilar(); pintarBandaAsi();
+  pintarBandaVid(); vidVigilar(); pintarBandaAsi(); Comunidad.repintar();
   if (vista.tab === tabInicio()) ppieBanda();
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
 }
@@ -1511,7 +1564,7 @@ function prmPorAtender() {
 }
 // Aviso arriba (fuera de la sección de permisos): solicitudes por responder, o la respuesta de la Supervisión a quien solicitó
 function prmBanda() {
-  if (!S || !Array.isArray(S.prm) || vista.tab === 'permisos' || !['admin', 'atp', 'director'].includes(S.yo.rol)) return '';
+  if (!S || esEquipo() || !Array.isArray(S.prm) || vista.tab === 'permisos' || !['admin', 'atp', 'director'].includes(S.yo.rol)) return '';
   const vivos = S.prm.filter(p => p.activo !== false && p.activo !== 'false');
   let t = '';
   if (esAdmin()) { const n = vivos.filter(p => p.estado === 'solicitado').length; if (n) t = `<b>${n} ${n === 1 ? 'solicitud de permiso o facilidad espera' : 'solicitudes de permiso o facilidad esperan'} su respuesta.</b>`; }
@@ -9323,7 +9376,8 @@ function vEnlaces() {
       ${u.conEnlace ? `<button class="boton peligro chico" data-anular="${u.id}">Anular</button>` : ''}`}
     </div></div>`;
   const mesa = S.usr.filter(u => u.rol !== 'director');
-  const dirs = S.usr.filter(u => u.rol === 'director' && u.activo).sort((a, b) => nombreEscuela((S.dir.find(c => c.id === a.contacto) || {}).cct).localeCompare(nombreEscuela((S.dir.find(c => c.id === b.contacto) || {}).cct), 'es'));
+  const equipo = S.usr.filter(u => u.equipo && u.activo).sort((a, b) => (nombreEscuela((S.dir.find(c => c.id === a.contacto) || {}).cct) + a.nombre).localeCompare(nombreEscuela((S.dir.find(c => c.id === b.contacto) || {}).cct) + b.nombre, 'es'));
+  const dirs = S.usr.filter(u => u.rol === 'director' && !u.equipo && u.activo).sort((a, b) => nombreEscuela((S.dir.find(c => c.id === a.contacto) || {}).cct).localeCompare(nombreEscuela((S.dir.find(c => c.id === b.contacto) || {}).cct), 'es'));
   $('#vista').innerHTML = `
   <div class="titulo-vista"><h1>Enlaces de acceso</h1></div>
   <div class="aviso-caja">Cada persona entra con su propio enlace. Si genera uno nuevo, el anterior deja de funcionar. Si alguien pierde su teléfono o deja la zona, anule su enlace.</div>
@@ -9333,6 +9387,10 @@ function vEnlaces() {
   <div class="seccion-t" style="padding:22px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Directores<button class="boton sec chico" id="b-dirs" style="margin-left:auto;text-transform:none;letter-spacing:0">${ico('i-dir')}${dirs.length ? 'Actualizar desde el Directorio' : 'Agregar a los directores'}</button></div>
   <p class="peq mudo" style="margin:0 0 10px">Con su enlace, cada director ve la agenda de la zona, el avance y los pendientes de su escuela, el avance general de la zona y las carpetas de su escuela, donde puede subir archivos. No ve visitas ni datos de otras escuelas ni lo confidencial, y no puede modificar nada.</p>
   ${dirs.length ? `<div class="contactos">${dirs.map(tarjeta).join('')}</div>` : '<div class="tarjeta vacio peq">Pulse «Agregar a los directores» para crear un usuario por cada escuela con los datos del Directorio. Después genere y envíe el enlace de cada uno.</div>'}
+  <div class="seccion-t" style="padding:22px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Subdirección y ATP de las escuelas<button class="boton sec chico" id="b-eq" style="margin-left:auto;text-transform:none;letter-spacing:0">${ico('i-dir')}${equipo.length ? 'Actualizar desde el Personal' : 'Agregar a subdirectores y ATP'}</button></div>
+  <p class="peq mudo" style="margin:0 0 10px">Cada quien entra con su propio enlace y ve lo mismo que su dirección, incluidos expedientes y recursos financieros. Aparecen quienes tienen esa función en la base del Personal; si dejan la función, su enlace deja de servir.</p>
+  ${equipo.length ? `<div class="contactos">${equipo.map(tarjeta).join('')}</div>` : '<div class="tarjeta vacio peq">Pulse «Agregar a subdirectores y ATP» y después genere y envíe el enlace de cada uno.</div>'}
+  ${esAdmin() && !cfg.demo && S.version >= CMU_VER ? '<div class="tarjeta pad" id="cmu-cfg" style="margin-top:16px"><h2 style="font-size:19px;margin:0">En línea y chat</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   <div class="tarjeta pad" style="margin-top:16px">
     <h2 style="font-size:19px;margin-bottom:6px">Correos de hoy</h2>
     <p class="peq" style="margin:0">Quedan <b>${S.cuota != null ? S.cuota : '—'}</b> envíos disponibles hoy en ${esc(ZONA.correoSupervision)}. Gmail permite cerca de 100 destinatarios al día en una cuenta gratuita; si se agotan, Tequio deja los avisos para la mañana siguiente.</p>
@@ -9341,6 +9399,9 @@ function vEnlaces() {
   ${esAdmin() ? tarjetaModulos() : ''}`;
   ligarModulos();
   if ($('#medtq')) medCargar();
+  comTarjeta();
+  $('#b-eq').onclick = () => { if (!(S.version >= CMU_VER) && !cfg.demo) return aviso('El servidor de Tequio se está actualizando. Intente en unos minutos.', 'mal', 6000);
+    accion('prepararEquipo', {}, r => { if (r.usr) S.usr = r.usr; vEnlaces(); aviso(r.cambios ? 'Subdirectores y ATP actualizados: ' + r.cambios + '.' : 'Ya estaban al día.', 'ok', 3000); }); };
   $('#b-atps').onclick = () => { if (!(S.version >= 67) && !cfg.demo) return aviso('Para esto, actualice el servidor de Tequio (Código.gs) a la versión 67.', 'mal', 7000);
     accion('prepararAtps', {}, r => { if (r.usr) S.usr = r.usr; vEnlaces(); aviso(r.cambios ? 'ATP actualizados: ' + r.cambios + '. Genere y envíe su enlace.' : 'Los ATP ya estaban al día.', 'ok', 4000); }); };
   $('#b-dirs').onclick = () => accion('prepararDirectores', {}, r => { if (r.usr) S.usr = r.usr; vEnlaces(); aviso(r.cambios ? 'Directores actualizados: ' + r.cambios + '.' : 'Los directores ya estaban al día.', 'ok', 3000); });
@@ -9392,7 +9453,8 @@ function ligarModulos() {
   };
 }
 function mostrarEnlace(u, enlace) {
-  const texto = u.rol === 'director'
+  const texto = u.equipo ? `Hola, ${nombreCorto(u.nombre)}. Este es su enlace personal para entrar a *Tequio* con su propio nombre y foto. Ve lo mismo que la dirección de su escuela: pendientes, evidencias, CTE, resultados y personal.\n\n${enlace}\n\nÁbralo en su teléfono y guárdelo; no lo comparta. _${LEMA}_`
+    : u.rol === 'director'
     ? `Hola, ${nombreCorto(u.nombre)}. Este es el enlace de su escuela para entrar a *Tequio*, la agenda de asesoría y seguimiento de la Supervisión Zona ${ZONA.numero}. Ahí puede ver la agenda de la zona, el avance y los pendientes de su escuela, y subir sus evidencias al Drive:\n\n${enlace}\n\nÁbralo en su teléfono y guárdelo; no lo comparta. _${LEMA}_`
     : `Hola, ${nombreCorto(u.nombre)}. Este es su enlace personal para entrar a *Tequio*, la agenda de asesoría y seguimiento de la Supervisión Zona ${ZONA.numero}:\n\n${enlace}\n\nÁbralo en su teléfono y guárdelo; no lo comparta. _${LEMA}_`;
   const tels = telefonos(u.whatsapp), mails = correos(u);
@@ -13862,6 +13924,8 @@ const Demo = (() => {
       return { seg: copia(s), avisos: av, cuota: D.cuota };
     },
     guardarContacto: d => { const c = Object.assign({}, d, { id: d.id || uid('c') }); poner(D.dir, c); return { contacto: copia(c) }; },
+    prepararEquipo: () => { const c = D.dir.find(x => x.cct === '02DPR0684N' || x.tipo === 'director'); if (D.usr.some(u => u.equipo)) return { usr: copia(D.usr), cambios: 0 };
+      D.usr.push({ id: 'u-e-1', equipo: true, nombre: 'Mtra. Elena Ejemplo Ruiz', rol: 'director', contacto: c.id, correo: 'elena@ejemplo.mx', whatsapp: '', activo: true, conEnlace: false }, { id: 'u-e-2', equipo: true, nombre: 'Mtro. Raúl Ejemplo Sosa', rol: 'director', contacto: c.id, correo: 'raul@ejemplo.mx', whatsapp: '', activo: true, conEnlace: false }); return { usr: copia(D.usr), cambios: 2 }; },
     enlaceUsuario: d => { const u = D.usr.find(x => x.id === d.id); u.conEnlace = true; return { enlace: 'https://carlosog23.github.io/Carlos-Ortega/tequio/ (en la versión real aquí aparece el enlace personal)' }; },
     anularUsuario: d => { const u = D.usr.find(x => x.id === d.id); u.conEnlace = false; return { usuario: copia(u) }; },
     guardarReunion: d => {

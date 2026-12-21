@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Activar el chat de Tequio</title>
+<style>:root{--i:#1F3A6B;--t:#A64B2A}body{margin:0;background:#FAF6EE;color:#1E2A40;font:17px/1.55 "Source Sans 3",system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:28px 20px 80px}h1{font:700 32px/1.15 Georgia,serif;color:var(--i);margin:0 0 8px}h2{font:700 21px/1.25 Georgia,serif;color:var(--i);margin:0 0 6px}section{background:#fff;border:1px solid #E4D8C3;border-radius:14px;padding:18px 20px;margin-top:16px}ol{margin:0;padding-left:22px}li{margin:7px 0}.n{color:var(--t);font-weight:700;font-size:14.5px}.a{background:#FBEFDC;border-color:#E3B566}a{color:var(--i)}code{background:#F2ECE0;border-radius:5px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}</style></head><body><main>
+<h1>Activar el chat y «En línea»</h1>
+<p>Se hace una sola vez, en computadora, y toma unos 10 minutos. No tiene costo ni pide tarjeta. Hágalo con la cuenta <b>supervision050sep@gmail.com</b>, para que el chat se quede con la zona.</p>
+<section><div class="n">Paso 1</div><h2>Crear el proyecto</h2><ol>
+<li>Abra <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>. Revise arriba a la derecha que la cuenta sea la de la Supervisión.</li>
+<li>Pulse <b>Crear un proyecto</b> y póngale <code>comunidad-zona-050</code>.</li>
+<li>Si le ofrece Google Analytics o asistencia con Gemini, puede dejarlos apagados. Termine y espere a que diga que está listo.</li></ol></section>
+<section><div class="n">Paso 2</div><h2>Encender la entrada de usuarios</h2><ol>
+<li>En el menú de la izquierda busque <b>Authentication</b> (puede estar dentro de «Compilación» o «Seguridad»).</li>
+<li>Pulse <b>Comenzar</b>. No hay que elegir nada más.</li></ol></section>
+<section><div class="n">Paso 3</div><h2>Crear la base de datos</h2><ol>
+<li>En el mismo menú busque <b>Realtime Database</b> (dentro de «Bases de datos y almacenamiento»). Ojo: no es «Firestore».</li>
+<li>Pulse <b>Crear base de datos</b> y deje la ubicación de <b>Estados Unidos</b>.</li>
+<li>Elija <b>modo bloqueado</b> y termine. Tequio pone después las reglas de seguridad.</li>
+<li>Copie la dirección que aparece arriba de la tabla; empieza con <code>https://</code> y termina en <code>firebaseio.com</code>. Es el <b>dato 2</b>.</li></ol></section>
+<section><div class="n">Paso 4</div><h2>Obtener la clave web y el archivo</h2><ol>
+<li>Pulse el engrane de arriba a la izquierda y entre a <b>Configuración del proyecto</b>.</li>
+<li>En la pestaña <b>General</b> copie la <b>Clave de API web</b>; empieza con <code>AIza</code>. Es el <b>dato 1</b>. Si no aparece, en esa misma página, abajo, en «Tus apps», pulse el símbolo <code>&lt;/&gt;</code>, escriba <code>Tequio</code> y registre la app: ahí se muestra como <code>apiKey</code>.</li>
+<li>Pase a la pestaña <b>Cuentas de servicio</b> y pulse <b>Generar nueva clave privada</b>. Se descarga un archivo que termina en <code>.json</code>. Es el <b>dato 3</b>.</li></ol></section>
+<section><div class="n">Paso 5</div><h2>Ponerlos en Tequio</h2><ol>
+<li>Abra Tequio con su enlace de la Supervisión, entre a <b>Enlaces</b> (la llave de arriba) y baje a <b>En línea y chat</b>.</li>
+<li>Pegue el dato 1 y el dato 2, elija el archivo y pulse <b>Activar el chat</b>. Tequio lo revisa todo; si algo falta, le dice qué.</li>
+<li>Cuando diga «Activo», borre el archivo .json de sus descargas.</li></ol></section>
+<section class="a"><h2>Cuide ese archivo</h2><p style="margin:0">El archivo .json es la llave del chat. No lo mande por WhatsApp ni correo, y no lo pegue en una conversación con nadie, tampoco con Claude. Solo se sube en Tequio.</p></section>
+</main></body></html>
