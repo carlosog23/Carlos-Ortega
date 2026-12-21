@@ -55,7 +55,7 @@ function vInicio() {
     hay('ppie') && ['ppie', 'i-pend', 'Protocolos PPIE', 'Qué hacer ante una situación'],
     hay('herramientas') && ['herramientas', 'i-tlm', 'Tlamatini', 'Formatos y documentos']
   ].filter(Boolean);
-  $('#vista').innerHTML = `
+  $('#vista').innerHTML = `${membrete(true)}
   <div class="ini-cab"><div><h1>${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}</h1>
     <div class="mudo">${esc(c.escuela)}${atp ? ' · Su ATP: ' + esc(nombreCorto(atp.nombre)) : ''}</div></div>
     ${a && hay('acuerdos') ? `<button class="ini-av" data-iir="acuerdos" aria-label="Avance de su escuela: ${a.pct} por ciento a la fecha. Ver el detalle"><b>${a.pct}%</b><span>avance<br>a la fecha</span></button>` : ''}</div>

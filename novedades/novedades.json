@@ -72,6 +72,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-21b",
+      "fecha": "2026-12-21",
+      "titulo": "Menú con el logo de su escuela",
+      "texto": "El menú de Tequio ahora lleva el logo de la Supervisión y el de su escuela, con su nombre y C.C.T. Tequio los pone solo, según el enlace personal de cada quien.",
+      "donde": "Tequio · Menú e Inicio"
+    },
+    {
       "id": "2026-12-21",
       "fecha": "2026-12-21",
       "titulo": "Tequio más corto y más fácil",

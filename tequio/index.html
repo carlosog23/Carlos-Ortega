@@ -780,6 +780,14 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 @media (prefers-reduced-motion:reduce){.lateral,.lat-c .cv{transition:none}}
 @media print{.lateral,.velo-lat,.migas-sec,.barra-ico,.b-menu{display:none!important}.marco{display:block}}
 /* ---- Inicio de la dirección, listas plegables y pestañas de cada opción del menú ---- */
+.membrete{background:#fff;border:1px solid var(--borde);border-top:4px solid var(--indigo);border-radius:4px 4px 12px 12px;padding:14px 10px 12px;margin:0 0 12px;text-align:center;color:#1E2A40}
+.mb-l{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}.mb-l img{height:78px;width:auto;max-width:92px;object-fit:contain;flex:0 1 auto;min-width:0}.mb-l img+img{padding-left:12px;border-left:1px solid #D9D2C2;box-sizing:content-box}.mb-l img.inst{height:46px;max-width:96px}
+.mb-z{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6475;line-height:1.35;text-wrap:balance}
+.mb-e{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;line-height:1.2;color:#1F3A6B;margin-top:8px;padding-top:8px;border-top:2px solid var(--terra);text-wrap:balance}.mb-e small{display:block;font:600 12px/1.5 'Source Sans 3',Inter,system-ui,sans-serif;color:#5B6475}
+.mb-c{font-size:12px;color:#5B6475;margin-top:3px}.mb-d{font-size:13px;font-weight:600;margin-top:5px;line-height:1.3;text-wrap:balance}
+.membrete.mov{display:none}
+.lat-c[aria-current="true"]{box-shadow:inset 4px 0 0 var(--terra)}html[data-diseno="anil"] .lat-c[aria-current="true"]{box-shadow:none}
+@media (max-width:760px){.membrete.mov{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:12px;margin-bottom:14px}.membrete.mov .mb-l{grid-row:1/6;margin:0;gap:8px}.membrete.mov .mb-l img{height:66px;max-width:70px}.membrete.mov .mb-l img+img{padding-left:8px}.membrete.mov .mb-z{font-size:10px}.membrete.mov .mb-e{border:0;padding:0;margin-top:3px;font-size:18px}.membrete.mov .mb-e small{display:none}.membrete.mov .mb-c{margin-top:1px}.membrete.mov .mb-d{margin-top:2px}}
 .ini-cab{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:2px 0 14px}.ini-cab h1{margin:0}
 .ini-av{display:flex;align-items:center;gap:8px;flex:none;border:1px solid var(--borde);background:var(--papel);border-radius:14px;padding:8px 14px;font:inherit;color:var(--gris);font-size:12.5px;line-height:1.2;text-align:left;cursor:pointer}.ini-av b{font-family:Fraunces,Georgia,serif;font-size:25px;color:var(--indigo)}.ini-av:hover{border-color:var(--indigo)}
 .ini-hacer{padding:16px 16px 12px}.ini-hacer h2,.ini-fcab h2{font-size:20px;margin:0}.ini-hacer>p{margin:2px 0 8px}
@@ -948,7 +956,7 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js"></script>
 <script src="comite.js?v=2026-12-02a"></script>
-<script src="inicio.js?v=2026-12-21a"></script>
+<script src="inicio.js?v=2026-12-21b"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -1185,7 +1193,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-0830';
+const PUBLICACION = '2026-12-21-0900';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1401,6 +1409,23 @@ function gruposLat(tabs) {
 function lateralHTML(tabs) {
   return gruposLat(tabs).map(g => `<div class="lat-g"><button class="lat-c" data-tab="${g.items[0][0]}" aria-current="${g.items.some(t => t[0] === vista.tab)}">${ico(g.ic)}${esc(g.nom)}${g.items.map(t => insigniaPest(t[0])).join('')}</button></div>`).join('');
 }
+/* Membrete del menú: logo de la Supervisión y, para la dirección, el de su escuela (se reconoce por la C.C.T. de su enlace).
+   La Mesa Técnica ve ISEP y Supervisión. En otras zonas se usan sus propios logos; la escuela sin logo sale solo con su nombre. */
+const LOGOS_ESC = ['02DPR0012Z', '02DPR0014Y', '02DPR0077J', '02DPR0150B', '02DPR0210Z', '02DPR0378F', '02DPR0379E', '02DPR0382S', '02DPR0425Z', '02DPR0556S', '02DPR0593W', '02DPR0684N', '02DPR0862Z', '02DPR0882N'];
+// En la zona, directores y encargados van siempre como Mtro. o Mtra., aunque el directorio traiga otro título o ninguno
+function conMtro(n) {
+  const t = String(n || '').trim(); if (!t || /^Mtr[oa]\.\s/.test(t)) return t;
+  const q = (t.match(/^(Mtr[oa]|Profra|Profr|Prof|Lic|Dra|Dr|C)\.?\s+/i) || [''])[0], solo = t.slice(q.length);
+  const mujer = /^(mtra|profra|dra)/i.test(q) || (!/^(mtro|profr?|dr)\b/i.test(q) && /^(\S+a|citlali|isabel|raquel|carmen|guadalupe|beatriz|luz|ruth|noem[ií])\s/i.test(solo));
+  return (mujer ? 'Mtra. ' : 'Mtro. ') + solo;
+}
+function membrete(movil) {
+  const hayZ = ZONA.logoZona && (!/^data:/.test(ZONA.logoZona) || ZONA.logoZona.length > 300), c = esDirector() ? escuelaDe(miCct()) : null;
+  const lz = hayZ ? `<img src="${esc(ZONA.logoZona === 'img/zona050.png' ? 'img/zona050-menu.webp' : ZONA.logoZona)}" alt="Logotipo de la ${esc(ZONA.nombreNo)}">` : '';
+  const l2 = c ? (LOGOS_ESC.includes(c.cct) ? `<img src="img/escuelas/${c.cct}.webp" alt="Logotipo de la escuela ${esc(c.escuela)}">` : '') : `<img class="inst" src="${esc(ZONA.logoInst)}" alt="${esc(ZONA.inst)}">`;
+  return `<div class="membrete${movil ? ' mov' : ''}"><div class="mb-l">${c ? lz + l2 : l2 + lz}</div>
+    <div class="mb-z">${esc(ZONA.nombreNo)}</div>${c ? `<div class="mb-e">${/^(escuela|primaria)/i.test(c.escuela) ? '' : '<small>Escuela Primaria</small>'}${esc(c.escuela)}</div><div class="mb-c">C.C.T. ${esc(c.cct)}</div>${c.nombre ? `<div class="mb-d">${esc(conMtro(c.nombre))}</div>` : ''}` : `<div class="mb-c">${esc(ZONA.nivelSost)}</div>`}</div>`;
+}
 function barraIconos(tabs) {
   const tit = { pendientes: 'Tablón', enlaces: 'Enlaces' };
   const b = LAT_ARRIBA.map(id => tabs.find(t => t[0] === id)).filter(Boolean);
@@ -1442,7 +1467,7 @@ function pintar() {
   <div id="asi-caja"></div>
   ${prmBanda()}
   <div class="marco" id="marco">
-  <aside class="lateral" id="lateral" aria-label="Secciones">${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
+  <aside class="lateral" id="lateral" aria-label="Secciones">${membrete()}${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
   <div><main><div class="envoltura">${subnav(tabs)}<div id="vista"></div></div></main>
   <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)} · <a href="#" onclick="window.Novedades&&Novedades.abrir({app:'tequio',nombre:'Tequio',color:'#1F3A6B'});return false" style="color:inherit">Novedades</a> · <a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></div>
