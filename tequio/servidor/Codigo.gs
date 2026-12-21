@@ -296,7 +296,7 @@ const NOMBRES = { vdl: 'Visita · Documentos leídos', bin: 'Bitácora de incide
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 154;   // v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 155;   // v155: preparado para mudar el servidor a otra cuenta (apagado mientras no se active). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -460,7 +460,7 @@ function instalarZona_(d) {
       const p = PropertiesService.getScriptProperties();
       ['ZONA', 'SHEET_ID', 'WEBAPP_URL', 'FIRMA_ID', 'SELLO_ID', 'INFORME_CFG', 'MODULOS', 'SEMANAL_PROXIMO'].forEach(k => p.deleteProperty(k));
       ScriptApp.getProjectTriggers().forEach(t => { if (['tareaDiaria', 'informeSemanal'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
-      try { if (hecho.carpeta) hecho.carpeta.setTrashed(true); } catch (e2) {}
+      try { if (hecho.carpeta) aPapelera_(hecho.carpeta); } catch (e2) {}
       ZONA_CACHE_ = null;
     }
     throw e;
@@ -1047,7 +1047,7 @@ const ACCIONES_CPE_ = {
     if (!o0 || !visible_(yo, o0)) throw new Error('No se encontró el registro de la bitácora.');
     const fid = String(d.foto || '');
     if (!(o0.fotos || []).some(x => x.id === fid)) throw new Error('Esa foto ya no está en el registro.');
-    try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+    try { aPapelera_(DriveApp.getFileById(fid)); } catch (e) {}
     return enFila_(() => {
       const o = buscar_('bin', o0.id);
       o.fotos = (o.fotos || []).filter(x => x.id !== fid);
@@ -1346,7 +1346,7 @@ const ACCIONES_CPE_ = {
     f.setDescription(SUBIDO_POR + yo.nombre);
     return conLock_(() => {
       const o = buscar_('ctv', o0.id);
-      if ((o.fotos || []).length >= 3) { try { f.setTrashed(true); } catch (e) {} throw new Error('La visita ya tiene 3 fotos.'); }
+      if ((o.fotos || []).length >= 3) { try { aPapelera_(f); } catch (e) {} throw new Error('La visita ya tiene 3 fotos.'); }
       o.fotos = (o.fotos || []).concat([{ id: f.getId(), nombre: f.getName(), url: f.getUrl(), pie: String(d.pie || '').trim().slice(0, 160), por: yo.nombre, fecha: ahora_() }]);
       o.actualizado = ahora_();
       guardar_('ctv', o);
@@ -2177,7 +2177,7 @@ const ACCIONES_CPE_ = {
     a.actualizado = ahora_();
     const aviso = [];
     if (d.estado === 'cancelada' && !a.confidencial) {
-      if (a.calEventId) { try { CalendarApp.getEventById(a.calEventId).deleteEvent(); } catch (e) {} a.calEventId = ''; }
+      if (a.calEventId) { try { calZona_().getEventById(a.calEventId).deleteEvent(); } catch (e) {} a.calEventId = ''; }
       if (d.avisar && !CORREOS_APAGADOS.agendaAviso) aviso.push(enviarAviso_(a, 'cancelada'));
     }
     guardar_('act', a);
@@ -2348,7 +2348,7 @@ const ACCIONES_CPE_ = {
     const carpetas = filas.map(e => ({ e: e, f: DriveApp.getFolderById(e.carpetaId) }));
     const conArchivos = carpetas.map(x => ({ cct: x.e.cct, n: cuenta(x.f) })).filter(x => x.n);
     if (conArchivos.length) throw new Error('No se quitó: tiene archivos en ' + conArchivos.map(x => nombreEscuelaDir_(x.cct) + ' (' + x.n + ')').join(', ') + '. Muévalos o bórrelos primero.');
-    carpetas.forEach(x => x.f.setTrashed(true));
+    carpetas.forEach(x => aPapelera_(x.f));
     conLock_(() => reemplazarTodo_('evi', leer_('evi').filter(e => { const r = normRuta_(e.ruta); return r !== k && r.indexOf(k + '/') !== 0; })));
     bitacora_('carpeta', ruta, [], 'Carpeta quitada', 'a la papelera en ' + carpetas.length + ' escuelas por ' + yo.nombre);
     return { quitadas: carpetas.length, evi: leer_('evi') };
@@ -2767,7 +2767,7 @@ const ACCIONES_CPE_ = {
     }
     const nombre = (String(d.archivo || 'Informe de visita').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 150) || 'Informe de visita').replace(/\.pdf$/i, '') + '.pdf';
     // si ya había un informe de esta visita, se manda a la papelera y queda el nuevo
-    if (o.informe && o.informe.id) { try { DriveApp.getFileById(o.informe.id).setTrashed(true); } catch (e) {} }
+    if (o.informe && o.informe.id) { try { aPapelera_(DriveApp.getFileById(o.informe.id)); } catch (e) {} }
     const f = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(datos), 'application/pdf', nombre));
     f.setDescription(SUBIDO_POR + yo.nombre);
     o.informe = Object.assign({}, o.informe || {}, { id: f.getId(), n: nombre, f: ahora_(), por: yo.nombre });
@@ -3182,7 +3182,7 @@ const ACCIONES_CPE_ = {
       const foto = (it.fotos || []).find(x => x.id === d.id);
       if (!foto) throw new Error('No se encontró la foto.');
       if (yo.rol === 'director' && (v.estado === 'cerrada' || foto.por !== yo.nombre)) throw new Error('Solo puede quitar las fotos que subió usted antes de que se cierre la visita.');
-      try { DriveApp.getFileById(d.id).setTrashed(true); } catch (e) {}
+      try { aPapelera_(DriveApp.getFileById(d.id)); } catch (e) {}
       it.fotos = it.fotos.filter(x => x.id !== d.id);
       v.actualizado = ahora_();
       guardar_('vis', v);
@@ -3374,7 +3374,7 @@ const ACCIONES_CPE_ = {
       if (!d[k]) return;
       const carpeta = carpetaRecursos_();
       const previo = props.getProperty(k.toUpperCase() + '_ID');
-      if (previo) { try { DriveApp.getFileById(previo).setTrashed(true); } catch (e) {} }
+      if (previo) { try { aPapelera_(DriveApp.getFileById(previo)); } catch (e) {} }
       const f = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(d[k]), 'image/png', k + '-supervision.png'));
       props.setProperty(k.toUpperCase() + '_ID', f.getId());
     });
@@ -3550,7 +3550,7 @@ function textoDocumento_(f) {
     payload: JSON.stringify({ name: 'Tequio temporal · ' + f.getName(), mimeType: MimeType.GOOGLE_DOCS }) });
   if (r.getResponseCode() !== 200) throw new Error('No se pudo convertir el documento de Word (' + r.getResponseCode() + ').');
   const id = JSON.parse(r.getContentText()).id;
-  try { return exportar(id); } finally { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+  try { return exportar(id); } finally { try { aPapelera_(DriveApp.getFileById(id)); } catch (e) {} }
 }
 
 function leerPmcIA_(f, escuela, ciclo) {
@@ -4029,7 +4029,7 @@ function recBorrar_(q) {
   return { borrado: resto.length !== l.length };
 }
 /** Cada 15 minutos: envía los avisos que ya tocan y los borra de la hoja. */
-function recordatoriosRevisar() {
+function recordatoriosRevisar() { if (cuentaAnterior_()) return;
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try {
     const ahora = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm"), l = leer_('rcd');
@@ -4575,7 +4575,7 @@ function carpetaOficios_() {
   const p = PropertiesService.getScriptProperties();
   const id = p.getProperty('OFI_CARPETA');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  const raiz = DriveApp.getRootFolder();
+  const raiz = raizZona_();
   const docs = raiz.getFoldersByName('Documentos');
   const f = carpetaPorNombre_(docs.hasNext() ? docs.next() : raiz, 'Oficios Tequio');
   p.setProperty('OFI_CARPETA', f.getId());
@@ -4601,7 +4601,7 @@ function guardarCorreo_(o, envio, asunto, cuerpo, yo) {
 function carpetaRecibidos_() {
   return carpetaPorNombre_(carpetaPorNombre_(carpetaOficios_(), 'Recibidos'), hoy_().slice(0, 4));
 }
-function carpetaRecursos_() { return carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Recursos (no compartir)'); }
+function carpetaRecursos_() { return carpetaPorNombre_(raizZona_(), 'Tequio · Recursos (no compartir)'); }
 
 function archivar_(id, pdf) {
   const o = buscar_('ofi', id);
@@ -4609,7 +4609,7 @@ function archivar_(id, pdf) {
   if (!pdf) { if (!o.pdfId) throw new Error('Falta el PDF del oficio.'); return o; }
   const datos = Utilities.base64Decode(String(pdf));
   const nombre = o.folio.replace(/\//g, '-') + ' · ' + String(o.asunto).replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80) + '.pdf';
-  if (o.pdfId) { try { DriveApp.getFileById(o.pdfId).setTrashed(true); } catch (e) {} }
+  if (o.pdfId) { try { aPapelera_(DriveApp.getFileById(o.pdfId)); } catch (e) {} }
   const f = carpetaOficios_().createFile(Utilities.newBlob(datos, 'application/pdf', nombre));
   f.setDescription('Generado en Tequio');
   o.pdfId = f.getId();
@@ -5151,7 +5151,7 @@ function blobCte_(d) {
   const nombre = String(d.nombre || 'archivo').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 180) || 'archivo';
   return Utilities.newBlob(Utilities.base64Decode(datos), d.mime || 'application/octet-stream', nombre);
 }
-function papeleraCte_(id) { if (!id || /^l/.test(id) && id.length < 15) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+function papeleraCte_(id) { if (!id || /^l/.test(id) && id.length < 15) return; try { aPapelera_(DriveApp.getFileById(id)); } catch (e) {} }
 
 /* ===================== EIA ===================== */
 
@@ -5280,7 +5280,7 @@ function enviarMinuta_(s) {
 
 function sincronizarCalendario_(a, previa) {
   try {
-    const cal = CalendarApp.getDefaultCalendar();
+    const cal = calZona_();
     const invitados = correosDe_(a);
     const desc = (a.proposito ? a.proposito + '\n\n' : '') + Z().nombre + ' · Tequio\n«' + LEMA + '»';
     let ev = a.calEventId ? (function () { try { return cal.getEventById(a.calEventId); } catch (e) { return null; } })() : null;
@@ -5362,7 +5362,7 @@ function programarContinuacion_(si) {
     if (si) ScriptApp.newTrigger('continuarEvidencias').timeBased().after(60 * 1000).create();
   } catch (e) { bitacora_('evidencias', '', [], 'Programar la continuación de la revisión', 'error: ' + e.message); }
 }
-function continuarEvidencias() {
+function continuarEvidencias() { if (cuentaAnterior_()) return;
   try { revisarEvidencias_({ limite: 300000 }); }
   catch (e) { bitacora_('evidencias', '', [], 'Revisión del Drive (continuación)', 'error: ' + e.message); programarContinuacion_(true); }
 }
@@ -6013,7 +6013,7 @@ function respaldoSemanal_(forzar) {
   const copias = [], f = carpeta.getFiles();
   while (f.hasNext()) { const a = f.next(); if (/^Respaldo Tequio/.test(a.getName())) copias.push(a); }
   copias.sort((a, b) => b.getDateCreated() - a.getDateCreated());
-  copias.slice(RESPALDO_CONSERVAR_).forEach(a => { try { a.setTrashed(true); } catch (e) {} });
+  copias.slice(RESPALDO_CONSERVAR_).forEach(a => { try { aPapelera_(a); } catch (e) {} });
   p.setProperty('RESPALDO_ULTIMO', hoy);
   bitacora_('respaldo', copia.getId(), [], 'Respaldo semanal de Tequio', 'ok: ' + copia.getName());
   return { hecho: true, ultimo: hoy, archivo: copia.getName(), carpeta: carpeta.getUrl() };
@@ -6021,7 +6021,7 @@ function respaldoSemanal_(forzar) {
 /** Para hacer un respaldo en este momento: ejecute esta función desde el editor de Apps Script. */
 function respaldarAhora() { return respaldoSemanal_(true); }
 
-function tareaDiaria() {
+function tareaDiaria() { if (cuentaAnterior_()) return;
   try { avisosGrupos_(); } catch (e) { bitacora_('grupos', '', [], 'Revisión de grupos SisAT y EIA', 'error: ' + e.message); }
   try { latido_(); CacheService.getScriptCache().remove('estadoRegistro'); } catch (e) {}
   try { obsPistasPendientes_(); } catch (e) { bitacora_('obsequio', '', [], 'Obsequio navideño', 'error al enviar invitaciones pendientes: ' + e.message); }
@@ -6113,10 +6113,11 @@ function corLista_() {
 function corCfg_() {
   const p = PropertiesService.getScriptProperties();
   return { ultimo: p.getProperty('COR_REVISADO') || '', ia: !!p.getProperty('GEMINI_KEY'), cuenta: Session.getEffectiveUser().getEmail(),
-    carpeta: p.getProperty('COR_CARPETA') || '', automatico: ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'revisarCorreos'), clasif: COR_CLASIF };
+    carpeta: p.getProperty('COR_CARPETA') || '', automatico: !enCasa_() || ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'revisarCorreos'), clasif: COR_CLASIF };
 }
 /** Disparador de cada hora. */
 function revisarCorreos() {
+  try { mudanzaCola_(); } catch (e) { bitacora_('correos', '', [], 'Pendientes de la mudanza', 'error: ' + e.message); }
   try { correosCorreccion_(); } catch (e) {}
   try { revisarCorreos_({}); } catch (e) { bitacora_('correos', '', [], 'Lectura del correo', 'error: ' + e.message); }
 }
@@ -6127,12 +6128,14 @@ function activarCorreos() {
   Logger.log('Listo. Correos nuevos leídos: ' + r.nuevos + (r.facturas ? ' · facturas: ' + r.facturas : '') + (r.urgentes ? ' · urgentes: ' + r.urgentes : '') + (r.faltan ? ' · faltan ' + r.faltan + ' (se leen en la próxima vuelta)' : '') + '. Se revisará cada hora.');
 }
 function asegurarCorreos_() {
+  if (!enCasa_()) return;
   if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'revisarCorreos')) return;
   ScriptApp.newTrigger('revisarCorreos').timeBased().everyHours(1).create();
 }
 
 function revisarCorreos_(op) {
   op = op || {};
+  if (!enCasa_()) return { nuevos: 0, facturas: 0, urgentes: 0, enOtraCuenta: true };   // nunca se lee el Gmail de quien solo hospeda el servidor
   // Candado propio de la lectura (no el general): así Tequio sigue respondiendo mientras se leen los correos
   const lock = LockService.getUserLock();
   if (!lock.tryLock(op.manual ? 20000 : 5000)) return { nuevos: 0, facturas: 0, urgentes: 0, ocupado: true };
@@ -6290,11 +6293,13 @@ function corClasificar_(id, clasif, yo) {
   if (!corEsFactura_(o)) o.factura = Object.assign({}, Array.isArray(o.factura) ? {} : o.factura, { es: true });
   const anio = String((o.factura && o.factura.fechaFac) || o.fecha).slice(0, 4);
   let archivos = (o.archivos || []).filter(a => a && a.id);
+  if (!enCasa_()) mudanzaDesencolar_('fac', o.id);
   if (clasif === 'sin') {
     if (archivos.length) { const c = corCarpeta_('sin', anio); archivos.forEach(a => { try { DriveApp.getFileById(a.id).moveTo(c); } catch (e) {} }); }
   } else {
     const c = corCarpeta_(clasif, anio);
     if (archivos.length) archivos.forEach(a => { try { DriveApp.getFileById(a.id).moveTo(c); } catch (e) {} });
+    else if (!enCasa_()) mudanzaEncolar_('fac', { id: o.id, clasif: clasif, por: { id: yo.id, nombre: yo.nombre } });   // la guarda en un rato la cuenta de la Supervisión, que es la que tiene el correo
     else {
       let m;
       try { m = GmailApp.getMessageById(o.id); } catch (e) { m = null; }
@@ -6312,9 +6317,9 @@ function corClasificar_(id, clasif, yo) {
         archivos.push({ id: x.getId(), n: x.getName() });
       }
     }
-    try { const l = GmailApp.getUserLabelByName('Tequio/Facturas/' + COR_CLASIF[clasif]) || GmailApp.createLabel('Tequio/Facturas/' + COR_CLASIF[clasif]); l.addToThread(GmailApp.getThreadById(o.hilo)); } catch (e) {}
+    if (enCasa_()) try { const l = GmailApp.getUserLabelByName('Tequio/Facturas/' + COR_CLASIF[clasif]) || GmailApp.createLabel('Tequio/Facturas/' + COR_CLASIF[clasif]); l.addToThread(GmailApp.getThreadById(o.hilo)); } catch (e) {}
   }
-  if (o.clasif && o.clasif !== clasif && o.clasif !== 'sin') { try { const l = GmailApp.getUserLabelByName('Tequio/Facturas/' + COR_CLASIF[o.clasif]); if (l) l.removeFromThread(GmailApp.getThreadById(o.hilo)); } catch (e) {} }
+  if (enCasa_() && o.clasif && o.clasif !== clasif && o.clasif !== 'sin') { try { const l = GmailApp.getUserLabelByName('Tequio/Facturas/' + COR_CLASIF[o.clasif]); if (l) l.removeFromThread(GmailApp.getThreadById(o.hilo)); } catch (e) {} }
   o.archivos = archivos;
   o.historial = (o.historial || []).concat([{ f: ahora_(), por: yo.id, nom: yo.nombre, a: (clasif === 'sin' ? 'dejó sin clasificar' : 'guardó en ' + COR_CLASIF[clasif]) }]).slice(-20);
   o.clasif = clasif; o.clasifPor = yo.id; o.clasifNombre = yo.nombre; o.clasificado = ahora_(); o.actualizado = ahora_();
@@ -6328,7 +6333,7 @@ function corCarpeta_(clasif, anio) {
   const p = PropertiesService.getScriptProperties();
   let raiz = null;
   try { if (p.getProperty('COR_CARPETA')) raiz = DriveApp.getFolderById(p.getProperty('COR_CARPETA')); } catch (e) { raiz = null; }
-  if (!raiz || raiz.isTrashed()) { raiz = carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Facturas (no compartir)'); p.setProperty('COR_CARPETA', raiz.getId()); }
+  if (!raiz || raiz.isTrashed()) { raiz = carpetaPorNombre_(raizZona_(), 'Tequio · Facturas (no compartir)'); p.setProperty('COR_CARPETA', raiz.getId()); }
   const orden = Object.keys(COR_CLASIF), n = clasif === 'sin' ? '00 · Sin clasificar' : ('0' + orden.indexOf(clasif) + 1).slice(-2) + ' · ' + COR_CLASIF[clasif];
   return carpetaPorNombre_(carpetaPorNombre_(raiz, n), anio);
 }
@@ -6397,7 +6402,7 @@ function activarInformeSemanal() {
 /** Prueba: arma los informes de todas las escuelas y se los manda SOLO a la Supervisión, para revisarlos. */
 function probarInformeSemanal() { informeSemanal_(true); }
 /** La ejecuta el disparador de los lunes. */
-function informeSemanal() {
+function informeSemanal() { if (cuentaAnterior_()) return;
   try { informeSemanal_(false); }
   finally { programarInformeSemanal_(); }
 }
@@ -8167,7 +8172,7 @@ function vdGuardarResp_(p, d, enviar) {
 function vdCarpeta_(o) {
   if (o.carpeta) { try { return DriveApp.getFolderById(o.carpeta); } catch (e) {} }
   const nom = (String(o.nombre || o.id) + (o.tipo === 'director' ? ' · Dirección' : '')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 100), ciclo = 'Visita a distancia · ' + cicloActual_();
-  let base; try { base = carpetaPorNombre_(carpetaVisitasSup_(o.cct), ciclo); } catch (e) { base = carpetaPorNombre_(carpetaPorNombre_(DriveApp.getRootFolder(), 'Tequio · Visita a distancia'), o.escuela || o.cct || 'Sin escuela'); }
+  let base; try { base = carpetaPorNombre_(carpetaVisitasSup_(o.cct), ciclo); } catch (e) { base = carpetaPorNombre_(carpetaPorNombre_(raizZona_(), 'Tequio · Visita a distancia'), o.escuela || o.cct || 'Sin escuela'); }
   return carpetaPorNombre_(base, nom); }
 const VD_PUBLICAS = {
   vdMio: (d) => { const p = vdQuien_(d), regs = leer_('vdi'), o = regs.find(x => x.id === p.id) || null;
@@ -8206,7 +8211,7 @@ const VD_PUBLICAS = {
     try { const o = vdRegistro_(p), a = Array.isArray(o.arch) ? {} : (o.arch || {}), l = a[clave] || [];
       if (!l.some(x => x.id === fid)) throw new Error('Ese archivo ya no está.');
       a[clave] = l.filter(x => x.id !== fid); o.arch = a; o.actualizado = ahora_(); guardar_('vdi', o);
-      try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+      try { aPapelera_(DriveApp.getFileById(fid)); } catch (e) {}
       return { registro: vdPublico_(o) }; }
     finally { lock.releaseLock(); } }
 };
@@ -8327,7 +8332,7 @@ function vdlPlan_() {
   // los que ya fallaron van al final, para no detener a los demás
   pend.sort((a, b) => a.intentos - b.intentos);
   return { total: total, listos: listos, error: error, sinGrado: sinGrado, pend: pend }; }
-function leerVisitasNoche() {
+function leerVisitasNoche() { if (cuentaAnterior_()) return;
   const h = +Utilities.formatDate(new Date(), TZ, 'H'); if (h < VDL_INI && h >= VDL_FIN) return;
   vdlAnotar_('inicio', '');   // si una vuelta queda en «inicio», Google la cortó por tiempo
   try { const t = vdlTanda_(VDL_POR_VEZ); vdlAnotar_(t.leidos, t.alto || t.fallas.map(vdlCausa_).join(' + ')); }
@@ -8548,7 +8553,7 @@ function vdCorreoVista_(id) { const todas = vdParticipantes_(), p = todas.find(q
 function fotoCarpeta_() {
   const P = PropertiesService.getScriptProperties(), id = P.getProperty('FOTO_CARPETA');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  const raiz = DriveApp.getRootFolder(), docs = raiz.getFoldersByName('Documentos');
+  const raiz = raizZona_(), docs = raiz.getFoldersByName('Documentos');
   const f = carpetaPorNombre_(carpetaPorNombre_(docs.hasNext() ? docs.next() : raiz, 'Expedientes del personal'), 'Fotos');
   P.setProperty('FOTO_CARPETA', f.getId()); return f; }
 function fotoIdx_() { const c = fotoCarpeta_(), it = c.getFilesByName('indice-fotos.json');
@@ -8573,7 +8578,7 @@ const FOTO_PUBLICAS = {
     const f = fotoCarpeta_().createFile(Utilities.newBlob(bytes, m[1], tlpNombre_(t) + ' · ' + t.id + ' · ' + hoy_() + '.jpg'));   // subir tarda: se hace sin ocupar el turno
     return enFila_(() => {
     const o = fotoIdx_(), prev = o.x[t.id];
-    if (prev && prev.full) { try { DriveApp.getFileById(prev.full).setTrashed(true); } catch (e) {} }
+    if (prev && prev.full) { try { aPapelera_(DriveApp.getFileById(prev.full)); } catch (e) {} }
     o.x[t.id] = { full: f.getId(), mini: mm, f: ahora_(), nombre: nombre }; fotoIdxGuardar_(o);
     bitacora_('personal', t.id, [], 'Foto de perfil', nombre + (prev ? ' cambió' : ' subió') + ' su foto de perfil desde Tlamatini Aula');
     // Obsequio Navideño: un boleto adicional la primera vez (solo participantes y mientras esté abierto el registro)
@@ -9643,3 +9648,115 @@ function vdRetroGuardar_(yo, d, enviar) {
   }
   rub.retro = rt; o.rub = rub; guardar_('vdi', o);
   return Object.assign(vdDatos_(yo), { aviso: enviar ? 'Listo: la retroalimentación se envió a ' + p.correo + '.' : 'Retroalimentación guardada.' }); }
+
+/* ===================== Mudanza del servidor a otra cuenta =====================
+   El proyecto cambia de dueño; la hoja de datos y las carpetas de las escuelas se quedan en la cuenta de la zona, compartidas.
+   Mientras la propiedad MUDANZA_DE esté vacía, nada de esto cambia el funcionamiento.
+   Orden: mudanzaPreparar y mudanzaRevisar (cuenta de la zona) → mudanzaApagar (cuenta de la zona) → cambio de dueño y nueva
+   implementación → mudanzaEncender (cuenta nueva). Para arrepentirse: mudanzaRegresar (cuenta de la zona). */
+const MUDANZA_A = 'carlosog23@gmail.com';
+const MUD_CARPETAS = ['Documentos', 'Tequio · Recursos (no compartir)', 'Tequio · Facturas (no compartir)', 'Tequio · Visita a distancia', 'Tequio · Respaldos'];
+let MUD_CTA_ = null, MUD_DE_ = null;
+const mudProp_ = k => PropertiesService.getScriptProperties().getProperty(k) || '';
+function cuentaActual_() { if (MUD_CTA_ === null) MUD_CTA_ = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); return MUD_CTA_; }
+function mudadaDe_() { if (MUD_DE_ === null) MUD_DE_ = mudProp_('MUDANZA_DE').toLowerCase(); return MUD_DE_; }
+/** ¿Se está ejecutando en la cuenta de la zona (la del correo, el calendario y el Drive)? Sin mudanza, siempre sí. */
+function enCasa_() { return !mudadaDe_() || cuentaActual_() === mudadaDe_(); }
+/** La cuenta anterior, ya mudado el servidor: no repite los procesos (evita correos dobles). */
+function cuentaAnterior_() { return !!mudadaDe_() && cuentaActual_() === mudadaDe_(); }
+function calZona_() {
+  if (enCasa_()) return CalendarApp.getDefaultCalendar();
+  const c = CalendarApp.getCalendarById(mudadaDe_());
+  if (!c) throw new Error('El calendario de ' + mudadaDe_() + ' no está compartido con esta cuenta.');
+  return c;
+}
+/** Raíz del Drive de la zona. Ya mudado, encuentra por su identificador las carpetas que dejó anotadas mudanzaPreparar. */
+function raizZona_() {
+  const raiz = DriveApp.getRootFolder();
+  if (enCasa_()) return raiz;
+  const ids = JSON.parse(mudProp_('MUDANZA_CARPETAS') || '{}');
+  return { getFoldersByName: n => { if (!ids[n]) return raiz.getFoldersByName(n); let va = false; return { hasNext: () => !va, next: () => { va = true; return DriveApp.getFolderById(ids[n]); } }; },
+    createFolder: n => raiz.createFolder(n), createFile: b => raiz.createFile(b), getId: () => raiz.getId() };
+}
+/** Manda a la papelera; si el archivo es de la cuenta de la zona, lo deja anotado para que ella lo haga en su siguiente vuelta. */
+function aPapelera_(f) {
+  try { return f.setTrashed(true); } catch (e) { if (enCasa_()) throw e; mudanzaEncolar_('pap', { id: f.getId() }); return f; }
+}
+function mudanzaCambiarCola_(fn) {   // candado propio: nunca suelta el general, que puede tenerlo quien la llama
+  const lock = LockService.getUserLock(); lock.tryLock(10000);
+  try { const l = fn(JSON.parse(mudProp_('MUDANZA_COLA') || '[]')).slice(-60); PropertiesService.getScriptProperties().setProperty('MUDANZA_COLA', JSON.stringify(l)); return l; } finally { lock.releaseLock(); }
+}
+function mudanzaEncolar_(que, d) { mudanzaCambiarCola_(l => l.filter(x => !(x.que === que && x.id === d.id)).concat([Object.assign({ que: que }, d)])); }
+function mudanzaDesencolar_(que, id) { if (mudProp_('MUDANZA_COLA').indexOf(id) >= 0) mudanzaCambiarCola_(l => l.filter(x => !(x.que === que && x.id === id))); }
+/** Cada hora, en la cuenta de la zona: guarda las facturas clasificadas y manda a la papelera lo que quedó anotado. */
+function mudanzaCola_() {
+  if (!cuentaAnterior_()) return 0;
+  const l = JSON.parse(mudProp_('MUDANZA_COLA') || '[]'); let n = 0;
+  l.forEach(x => {
+    try { if (x.que === 'fac') corClasificar_(x.id, x.clasif, x.por); else DriveApp.getFileById(x.id).setTrashed(true); n++; }
+    catch (e) { bitacora_('mudanza', x.id, [], x.que === 'fac' ? 'Guardar factura' : 'Papelera', 'error: ' + e.message); }
+    mudanzaDesencolar_(x.que, x.id);
+  });
+  return n;
+}
+/** 1. Cuenta de la zona. Comparte con la cuenta nueva lo que usará el servidor y anota dónde está. No detiene nada. */
+function mudanzaPreparar() {
+  if (cuentaActual_() !== CORREO_SUPERVISION.toLowerCase()) throw new Error('Ejecútela con la cuenta ' + CORREO_SUPERVISION + '.');
+  const p = PropertiesService.getScriptProperties(), ids = {}, raiz = DriveApp.getRootFolder();
+  MUD_CARPETAS.forEach(n => { const it = raiz.getFoldersByName(n); if (it.hasNext()) { const f = it.next(); f.addEditor(MUDANZA_A); ids[n] = f.getId(); } });
+  p.setProperty('MUDANZA_CARPETAS', JSON.stringify(ids));
+  DriveApp.getFileById(p.getProperty('SHEET_ID')).addEditor(MUDANZA_A);
+  ['OFI_CARPETA', 'COR_CARPETA', 'FOTO_CARPETA', 'CGP_CARPETA'].forEach(k => { const id = p.getProperty(k); if (id) try { DriveApp.getFolderById(id).addEditor(MUDANZA_A); } catch (e) { Logger.log(k + ': ' + e.message); } });
+  ['FIRMA_ID', 'SELLO_ID'].forEach(k => { const id = p.getProperty(k); if (id) try { DriveApp.getFileById(id).addEditor(MUDANZA_A); } catch (e) { Logger.log(k + ': ' + e.message); } });
+  Logger.log('Listo. Carpetas compartidas: ' + Object.keys(ids).join(', ') + '.');
+  mudanzaRevisar();
+}
+/** 2. En cualquiera de las dos cuentas. Solo revisa y dice qué falta; no cambia nada ni muestra claves. */
+function mudanzaRevisar() {
+  const p = PropertiesService.getScriptProperties(), out = [], ver = (t, fn) => { let m; try { m = fn(); m = m === false ? 'FALTA' : 'bien' + (m && m !== true ? ' · ' + m : ''); } catch (e) { m = 'FALTA · ' + e.message; } out.push(t + ': ' + m); };
+  out.push('Cuenta: ' + cuentaActual_() + (mudadaDe_() ? ' · mudanza activada' : ' · mudanza sin activar') + ' · versión ' + VERSION);
+  ver('Hoja de datos', () => leer_('dir').length + ' contactos');
+  ver('Carpeta de las escuelas', () => DriveApp.getFolderById(CARPETA_EVIDENCIAS).getName());
+  const ids = JSON.parse(p.getProperty('MUDANZA_CARPETAS') || '{}');
+  Object.keys(ids).forEach(n => ver('Carpeta «' + n + '»', () => !!DriveApp.getFolderById(ids[n]).getName()));
+  ['OFI_CARPETA', 'COR_CARPETA', 'FOTO_CARPETA'].forEach(k => { if (p.getProperty(k)) ver(k, () => DriveApp.getFolderById(p.getProperty(k)).getName()); });
+  ver('Firma y sello', () => !!(DriveApp.getFileById(p.getProperty('FIRMA_ID')).getName() && DriveApp.getFileById(p.getProperty('SELLO_ID')).getName()));
+  ver('Calendario de la Supervisión', () => (cuentaActual_() === CORREO_SUPERVISION.toLowerCase() ? CalendarApp.getDefaultCalendar() : CalendarApp.getCalendarById(CORREO_SUPERVISION)).getName());
+  ver('Clave de la IA', () => !!p.getProperty('GEMINI_KEY'));
+  ver('Correos que quedan hoy', () => String(Envio.getRemainingDailyQuota()));
+  ver('Enviar como ' + CORREO_INSTITUCIONAL, () => GmailApp.getAliases().map(x => x.toLowerCase()).indexOf(CORREO_INSTITUCIONAL.toLowerCase()) >= 0);
+  ver('Espacio libre en el Drive', () => Math.round((DriveApp.getStorageLimit() - DriveApp.getStorageUsed()) / 1073741824 * 10) / 10 + ' GB');
+  out.push('Procesos de esta cuenta: ' + (ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()).join(', ') || 'ninguno'));
+  Logger.log(out.join('\n')); return out;
+}
+/** 3. Cuenta de la zona, el día del cambio. Respalda, activa la mudanza y quita los procesos; solo queda la lectura del correo. */
+function mudanzaApagar() {
+  if (cuentaActual_() !== CORREO_SUPERVISION.toLowerCase()) throw new Error('Ejecútela con la cuenta ' + CORREO_SUPERVISION + '.');
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('MUDANZA_CARPETAS')) throw new Error('Primero ejecute mudanzaPreparar.');
+  respaldoSemanal_(true);
+  asegurarCorreos_();
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() !== 'revisarCorreos') ScriptApp.deleteTrigger(t); });
+  p.setProperty('MUDANZA_DE', cuentaActual_()); MUD_DE_ = null;
+  Logger.log('Listo. En esta cuenta solo queda la lectura del correo. Siga con el cambio de dueño y mudanzaEncender.');
+}
+/** 4. Cuenta nueva, después de volver a implementar. Programa los procesos. Se puede repetir: no los duplica. */
+function mudanzaEncender() {
+  if (!mudadaDe_()) throw new Error('Falta ejecutar mudanzaApagar en la cuenta ' + CORREO_SUPERVISION + '.');
+  if (enCasa_()) throw new Error('Ejecútela con la cuenta nueva (' + MUDANZA_A + ').');
+  leer_('dir'); DriveApp.getFolderById(CARPETA_EVIDENCIAS).getName(); calZona_();   // si falta algún permiso, se detiene aquí
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('tareaDiaria').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  asegurarRecordatorios_(); programarInformeSemanal_(); vdlAsegurar_();
+  mudanzaRevisar();
+}
+/** Para regresar todo como estaba: cuenta de la zona (después, vuelva a implementar con esa cuenta). */
+function mudanzaRegresar() {
+  if (cuentaActual_() !== CORREO_SUPERVISION.toLowerCase()) throw new Error('Ejecútela con la cuenta ' + CORREO_SUPERVISION + '.');
+  mudanzaCola_();
+  PropertiesService.getScriptProperties().deleteProperty('MUDANZA_DE'); MUD_DE_ = null;
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('tareaDiaria').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  asegurarCorreos_(); asegurarRecordatorios_(); programarInformeSemanal_(); vdlAsegurar_();
+  Logger.log('Listo: Tequio volvió a la cuenta ' + cuentaActual_() + '. En la cuenta anterior, borre los procesos que hayan quedado.');
+}
