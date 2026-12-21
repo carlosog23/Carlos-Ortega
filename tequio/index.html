@@ -1193,7 +1193,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-1000';
+const PUBLICACION = '2026-12-21-1115';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1425,10 +1425,10 @@ function conMtro(n) {
   const mujer = /^(mtra|profra|dra)/i.test(q) || (!/^(mtro|profr?|dr)\b/i.test(q) && /^(\S+a|citlali|isabel|raquel|carmen|guadalupe|beatriz|luz|ruth|noem[ií])\s/i.test(solo));
   return (mujer ? 'Mtra. ' : 'Mtro. ') + solo;
 }
-// Cargo que sale en el membrete: el del Directorio; si ahí falta o dice solo «Director», manda el oficial de la zona mientras sea la misma persona
+// Cargo de la dirección según el Directorio (menú y documentos)
 function mbCargo(c) {
-  const f = esZona050() ? ESC_050[c.cct] : null, of = f && normNom(f[4]) === normNom(c.nombre) ? f[5] : '', m = /^Mtra/.test(conMtro(c.nombre));
-  return /encargad/i.test((c.cargo || '') + ' ' + of) ? (m ? 'Encargada' : 'Encargado') + ' de despacho' : m ? 'Directora' : 'Director';
+  const m = /^Mtra/.test(conMtro(c.nombre)), k = String(c.cargo || '');
+  return /encargad/i.test(k) ? (m ? 'Encargada' : 'Encargado') + ' de despacho' : /subdirec/i.test(k) ? (m ? 'Subdirectora' : 'Subdirector') : m ? 'Directora' : 'Director';
 }
 function membrete(movil) {
   const hayZ = ZONA.logoZona && (!/^data:/.test(ZONA.logoZona) || ZONA.logoZona.length > 300), c = esDirector() ? escuelaDe(miCct()) : null;
@@ -16637,9 +16637,9 @@ const LA_FUNC_OPC = ['DOC.', 'SUBDIR.', 'ED. FÍS.', 'INGLÉS', 'USAER', 'PROM. 
 const LA_POR_HOJA = 24;   // renglones que caben en una hoja con letra legible
 let LA_FIRMA = null, LA_FIRMA_AVISO = '';
 const laAbrev = f => { f = String(f || '').trim(); const m = LA_ABREV.find(([r]) => r.test(f)); return m ? m[1] : f.toUpperCase().slice(0, 12); };
-const laNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(PROFRA?|MTRA?|LIC|DRA?)\.?\s+/i, '').toUpperCase().split(/\s+/).filter(Boolean).sort().join(' ');
+const laNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(PROFRA?|MTR[OA]?|LIC|DRA?)\.?\s+/i, '').toUpperCase().split(/\s+/).filter(Boolean).sort().join(' ');
 const laMay = s => String(s || '').trim().toUpperCase();
-const laTitulo = s => String(s || '').replace(/^(PROFRA?|MTRA?|LIC|DRA?)\.?\s+/i, '').toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
+const laTitulo = s => String(s || '').replace(/^(PROFRA?|MTR[OA]?|LIC|DRA?)\.?\s+/i, '').toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
 
 // Sesiones del ciclo: fase intensiva (5 días), 8 ordinarias y extraordinaria
 function laSesiones() {
@@ -16841,7 +16841,7 @@ async function cteListaAsistencia(n, cct0) {
       ${LA_FIRMA_AVISO ? `<div class="aviso-caja peq" style="margin:0 0 8px">${esc(LA_FIRMA_AVISO)}</div>` : ''}
       ${st.sinNombres ? `<div class="campo" style="max-width:260px"><label for="la-ren">Renglones</label><select id="la-ren">${[10, 12, 14, 16, 18, 20].map(x => `<option ${x === st.renglones ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`
       : `<details open class="sis-mas"><summary>Personal en la lista · ${st.personas.length}</summary>
-        <p class="peq mudo" style="margin:6px 0">${esc(origenTxt())} ${cct === LA_MULTI ? `Sesión conjunta de ${multis.length} escuelas multigrado: los encargados de despacho firman en la tabla y la Profra. ${esc(laTitulo((ESC_050[LA_MULTI_SEDE] || [])[4]))} firma abajo como responsable de dirigir los trabajos.` : 'El director no aparece en la tabla: firma abajo, donde va su nombre.'}</p>
+        <p class="peq mudo" style="margin:6px 0">${esc(origenTxt())} ${cct === LA_MULTI ? `Sesión conjunta de ${multis.length} escuelas multigrado: los encargados de despacho firman en la tabla y ${esc(conMtro((escuelaDe(LA_MULTI_SEDE) || {}).nombre))} firma abajo como responsable de dirigir los trabajos.` : 'El director no aparece en la tabla: firma abajo, donde va su nombre.'}</p>
         <div style="overflow-x:auto"><table class="la-ed"><thead><tr><th>Ap. paterno</th><th>Ap. materno</th><th>Nombre(s)</th><th>RFC</th><th>CURP</th><th>H/M</th><th>Función</th><th></th></tr></thead>
         <tbody>${st.personas.map(fila).join('')}</tbody></table></div>
         <datalist id="la-funcs">${LA_FUNC_OPC.map(x => `<option value="${x}">`).join('')}</datalist>
@@ -17449,13 +17449,14 @@ async function archivarPdf(o, blob) {
    en el Drive de la Supervisión y no se mezcla con el consecutivo de la Supervisión.
    ========================================================= */
 // Datos de una escuela para documentos: [nombre, municipio, localidad, domicilio, director, cargo, turno].
-// En la Zona 050 se usan los capturados abajo; en las demás, los del Directorio (localidad, domicilio y turno).
+// El director, su cargo y lo que se capture en el Directorio mandan siempre; ESC_050 solo completa localidad, domicilio y turno de la Zona 050.
 function escDatos(cct) {
   if (!cct) return undefined;
-  if (esZona050() && ESC_050[cct]) return ESC_050[cct];
-  const c = escuelaDe(cct);
-  if (!c) return undefined;
-  return [c.escuela || '', c.municipio || '', c.localidad || '', c.domicilio || '', String(c.nombre || '').toUpperCase(), String(c.cargo || 'Director').toUpperCase(), sisTurno(cct)];
+  const c = escuelaDe(cct), f = esZona050() ? ESC_050[cct] : null;
+  if (!c) return f || undefined;
+  const b = f || [];
+  return [b[0] || c.escuela || '', c.municipio || b[1] || '', c.localidad || b[2] || '', c.domicilio || b[3] || '',
+    c.nombre ? conMtro(c.nombre).toUpperCase() : b[4] || '', mbCargo(c).toUpperCase(), c.turno || b[6] || sisTurno(cct)];
 }
 const ESC_050 = {
   '02DPR0210Z': ['Belisario Domínguez', 'San Quintín', 'Camalú', 'Carretera Transpeninsular, Camalú, C.P. 22910', 'PROFR. LUIS ÁNGEL BANDALA GUERRERO', 'DIRECTOR', 'Matutino'],
@@ -17483,7 +17484,7 @@ function eoBase() {
   const cct = miCct(), e = escDatos(cct), c = escuelaDe(cct) || {};
   const escuela = e ? e[0] : (c.escuela || ''), municipio = e ? e[1] : (c.municipio || ''), localidad = e ? e[2] : '';
   return { cct, ofi: [], per: [], cfg: { escuela, cct, municipio, localidad, domicilio: e ? e[3] : '', turno: e ? e[6] : 'Matutino', telefono: '', correo: '',
-    lugar: [localidad, municipio].filter(Boolean).join(', ') + (municipio ? ', B.C.' : ''), firmante: e ? e[4] : String(c.nombre || '').toUpperCase(), cargo: e ? e[5] : 'DIRECTOR(A)',
+    lugar: [localidad, municipio].filter(Boolean).join(', ') + (municipio ? ', B.C.' : ''), firmante: e ? e[4] : String(c.nombre || '').toUpperCase(), cargo: e ? e[5] : 'DIRECTOR(A)', dirBase: e ? e[4] : '',
     lema: '', prefijo: '', ultimos: {}, logo: null, firma: null, sello: null } };
 }
 function eoDatos() {
@@ -17491,6 +17492,12 @@ function eoDatos() {
   const b = eoBase();
   let g = null;
   if (!eoDemo()) try { g = JSON.parse(localStorage.getItem(eoClave()) || 'null'); } catch (e) {}
+  if (g && g.cfg) {   // la firma guardada era de la dirección anterior: se toma la del Directorio (lo escrito a mano se respeta)
+    const antes = g.cfg.dirBase || (esZona050() && ESC_050[b.cct] || [])[4] || '';
+    if (antes && laNorm(antes) !== laNorm(b.cfg.firmante) && laNorm(g.cfg.firmante) === laNorm(antes)) { delete g.cfg.firmante; delete g.cfg.cargo; delete g.cfg.firma; }
+    delete g.cfg.dirBase;
+    if (laNorm(g.cfg.firmante) === laNorm(b.cfg.firmante) && /^(DIRECTORA?|ENCARGAD[OA] DE DESPACHO)$/i.test(String(g.cfg.cargo || '').trim())) delete g.cfg.cargo;   // misma persona con cargo nuevo
+  }
   EO = g ? { cct: b.cct, ofi: g.ofi || [], per: g.per || [], cfg: Object.assign(b.cfg, g.cfg || {}) } : b;
   return EO;
 }
