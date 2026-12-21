@@ -56,13 +56,17 @@ label.campo textarea{min-height:120px;resize:vertical;line-height:1.5}
 .ayuda{background:#fff;border-left:4px solid var(--oro);border-radius:8px;padding:12px 14px;color:#3d4757;font-size:14px;margin-bottom:14px}
 
 /* Notas */
-.item{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start}
+.item{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:22px 96px 1fr auto;gap:12px;align-items:start}
+.item .mini{width:96px;aspect-ratio:16/10;border-radius:8px;background:#ece8df center/cover no-repeat}
+.extracto{background:#f8f6f1;border:1px solid var(--linea);border-radius:9px;padding:10px 12px;font-size:14px;color:#3e4858;margin-top:10px}
+.extracto b{display:block;font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.prevfoto{margin-top:8px;max-width:240px;border-radius:8px;display:block}
 .item.lector{border-color:#ecd28f;background:#fffcf2}
 .item h3{font:600 17px/1.3 var(--serif);margin:3px 0 4px;color:var(--tinta)}
 .item p{margin:4px 0 0;color:#3e4858;font-size:14px}
 .item .meta{font-size:12.5px;color:var(--gris);display:flex;flex-wrap:wrap;gap:4px 10px}
 .item .acc{display:flex;flex-direction:column;gap:6px}
-@media(max-width:640px){.item{grid-template-columns:22px 1fr}.item .acc{grid-column:2;flex-direction:row;flex-wrap:wrap}}
+@media(max-width:640px){.item{grid-template-columns:22px 72px 1fr}.item .mini{width:72px}.item .acc{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
 .chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:#fff}
 .chip.bc{background:var(--bc)}.chip.nacional{background:var(--nac)}.chip.sec{background:#e8edf4;color:var(--tinta2)}.chip.lec{background:var(--oro)}.chip.dest{background:#7a4b00}
 .vacio{background:#fff;border:1px dashed #cfc7b6;border-radius:12px;padding:30px;text-align:center;color:var(--gris)}
@@ -130,6 +134,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
   <label class="campo">Título<input id="eTitulo" maxlength="220" required></label>
   <label class="campo">Resumen para los maestros
     <textarea id="eResumen" maxlength="1500" placeholder="Dos o tres oraciones con los datos concretos: qué pasó, a quién aplica, fechas o montos. Sin opiniones."></textarea></label>
+  <div class="extracto oculto" id="eExtracto"><b>Lo que dice el medio (no se publica)</b><span id="eExtTxt"></span><br><button type="button" class="btn chico" id="eUsar" style="margin-top:8px">Usarlo como punto de partida</button></div>
   <div class="ia"><small id="eCuenta" class="contador"></small><span><a class="btn chico" id="eAbrir" target="_blank" rel="noopener">Abrir la fuente ↗</a> <button type="button" class="btn chico" id="eIA">✨ Proponer resumen con IA</button></span></div>
   <div class="fila3">
     <label class="campo">Tipo<select id="eTipo">
@@ -150,7 +155,8 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
     <label class="campo">Fecha de la nota<input id="eFecha" type="date"></label>
   </div>
   <label class="campo">Enlace a la nota original o fuente oficial<input id="eUrl" type="url"></label>
-  <label class="campo">Imagen (enlace, opcional)<input id="eImagen" type="url"></label>
+  <label class="campo">Foto (enlace; si la deja vacía, se toma la foto de la nota original al publicar)<input id="eImagen" type="url"></label>
+  <img id="ePrev" class="prevfoto oculto" alt="" referrerpolicy="no-referrer">
   <label class="campo" style="display:flex;gap:8px;align-items:center"><input id="eDestacada" type="checkbox" style="width:auto;margin:0"> Destacar en la portada</label>
   <div class="pie">
     <button type="button" class="btn" id="eCancelar">Cancelar</button>
@@ -260,11 +266,12 @@ function pintarLista() {
   if (!l.length) { c.innerHTML = `<div class="vacio">${TAB === "pendientes" ? "No hay notas por revisar. ¡Todo al día!" : "No hay notas aquí."}</div>`; return; }
   c.innerHTML = l.map(n => `<article class="item ${n.tipo === "sugerencia" ? "lector" : ""}" data-id="${esc(n.id)}">
       <input type="checkbox" class="sel" aria-label="Seleccionar" ${TAB !== "pendientes" ? "style='visibility:hidden'" : ""} ${SEL.has(n.id) ? "checked" : ""}>
+      <div class="mini" ${n.imagen ? `style="background-image:url('${esc(n.imagen)}')"` : ""}></div>
       <div>
         <div class="meta"><span class="chip ${n.ambito}">${n.ambito === "bc" ? "BC" : "Nacional"}</span><span class="chip sec">${esc(SEC[n.seccion] || "General")}</span>
           ${n.tipo === "sugerencia" ? `<span class="chip lec">Consulta de lector</span>` : ""}${n.tipo === "verificacion" ? `<span class="chip sec">¿Es cierto? · ${esc(n.veredicto || "sin veredicto")}</span>` : ""}${n.tipo === "convocatoria" ? `<span class="chip sec">Vence ${n.limite ? fecha(n.limite) : "— sin fecha"}</span>` : ""}${n.destacada ? `<span class="chip dest">Destacada</span>` : ""}</div>
         <h3>${esc(n.titulo)}</h3>
-        ${n.resumen ? `<p>${esc(n.resumen.length > 260 ? n.resumen.slice(0, 260) + "…" : n.resumen)}</p>` : ""}
+        ${n.resumen ? `<p>${esc(n.resumen.length > 260 ? n.resumen.slice(0, 260) + "…" : n.resumen)}</p>` : n.extracto ? `<p style="color:var(--gris)"><i>${esc(n.extracto.slice(0, 200))}</i></p>` : ""}
         <div class="meta" style="margin-top:6px"><b>${esc(n.fuente)}</b><span>${fecha(n.fecha)}</span>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir fuente ↗</a>` : ""}${n.revisor && TAB !== "pendientes" ? `<span>· ${TAB === "publicadas" ? "Publicó" : "Descartó"} ${esc(n.revisor)}</span>` : ""}</div>
       </div>
       <div class="acc">${botones(n)}</div></article>`).join("");
@@ -311,12 +318,16 @@ function abrirEditor(n) {
   $("#eIA").classList.toggle("oculto", !D.ia);
   $("#ePublicar").textContent = EDIT.estado === "publicada" ? "Guardar cambios" : "Publicar";
   $("#eGuardar").classList.toggle("oculto", EDIT.estado === "publicada");
-  campos(); cuenta(); $("#dEd").showModal();
+  $("#eExtracto").classList.toggle("oculto", !EDIT.extracto); $("#eExtTxt").textContent = EDIT.extracto || "";
+  campos(); cuenta(); prev(); $("#dEd").showModal();
 }
 function campos() { const t = $("#eTipo").value; $("#cLimite").classList.toggle("oculto", t !== "convocatoria"); $("#cVeredicto").classList.toggle("oculto", t !== "verificacion"); const u = $("#eUrl").value; $("#eAbrir").classList.toggle("oculto", !u); $("#eAbrir").href = u || "#"; }
 function cuenta() { const w = $("#eResumen").value.trim().split(/\s+/).filter(Boolean).length; $("#eCuenta").textContent = w ? w + " palabras" + (w > 120 ? " · procure algo más breve" : "") : ""; }
 $("#eTipo").onchange = () => { if ($("#eTipo").value === "convocatoria") $("#eSeccion").value = "convocatorias"; campos(); };
 $("#eUrl").oninput = campos; $("#eResumen").oninput = cuenta;
+function prev() { const u = $("#eImagen").value, i = $("#ePrev"); i.classList.toggle("oculto", !u); if (u) { i.src = u; i.onerror = () => i.classList.add("oculto"); } }
+$("#eImagen").oninput = prev;
+$("#eUsar").onclick = () => { $("#eResumen").value = EDIT.extracto; cuenta(); $("#eResumen").focus(); toast("Ahora redáctelo con sus palabras y agregue los datos clave"); };
 $("#eCancelar").onclick = () => $("#dEd").close();
 function leerEditor() {
   const res = $("#eResumen").value.trim() || (EDIT.tipo === "sugerencia" && $("#eTipo").value === "sugerencia" ? EDIT.resumen : "");

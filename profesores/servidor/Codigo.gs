@@ -2,7 +2,8 @@
  * Profesores en servicio BC · Servidor de noticias
  * ------------------------------------------------------------
  * Google Apps Script, en la cuenta personal de Google del dueño.
- *  - Junta noticias del magisterio dos veces al día (Google Noticias).
+ *  - Junta noticias del magisterio dos veces al día (Bing Noticias, con foto
+ *    y enlace directo, y Google Noticias).
  *  - Nada se publica solo: un administrador aprueba cada nota.
  *  - Administradores entran con su correo y un código que les llega.
  *  - El dueño (la cuenta que ejecuta instalar) da de alta y de baja
@@ -15,13 +16,13 @@
 
 const NOMBRE = 'Profesores en servicio BC';
 const PAGINA = 'https://carlosog23.github.io/Carlos-Ortega/profesores/';
-const VERSION_SERVIDOR = 1;
+const VERSION_SERVIDOR = 2;
 const P = PropertiesService.getScriptProperties();
 const CACHE = CacheService.getScriptCache();
 
 const COLS = {
   Notas: ['id', 'estado', 'tipo', 'seccion', 'ambito', 'titulo', 'resumen', 'fuente', 'url', 'fecha', 'ingreso',
-          'limite', 'veredicto', 'destacada', 'imagen', 'revisor', 'revisado', 'clave', 'puntos', 'origen'],
+          'limite', 'veredicto', 'destacada', 'imagen', 'revisor', 'revisado', 'clave', 'puntos', 'origen', 'extracto'],
   Administradores: ['correo', 'nombre', 'rol', 'activo', 'alta'],
   Sesiones: ['token', 'correo', 'vence'],
   'Bitácora': ['fecha', 'correo', 'accion', 'id', 'detalle']
@@ -30,7 +31,7 @@ const COLS = {
 const SECCIONES = ['sep', 'usicamm', 'salario', 'issste', 'sindical', 'convocatorias', 'politica', 'general'];
 const VEREDICTOS = ['Cierto', 'Falso', 'Engañoso', 'Parcialmente cierto', 'Sin confirmar'];
 
-/* Búsquedas diarias en Google Noticias (últimos 3 días). */
+/* Búsquedas diarias (últimos días) en Bing Noticias y Google Noticias. */
 const BUSQUEDAS = [
   'maestros "Baja California"', 'docentes "Baja California"', '"Secretaría de Educación" "Baja California"',
   'ISEP "Baja California"', 'magisterio Baja California', 'SNTE "sección 2"', 'SNTE "sección 37"',
@@ -154,6 +155,38 @@ function clasificar_(texto) {
   return { seccion: seccion, ambito: ambito, puntos: puntos, tipo: seccion === 'convocatorias' ? 'convocatoria' : 'noticia' };
 }
 
+/** Lee las notas de una búsqueda. Bing trae foto, extracto y enlace directo; Google solo título. */
+function leerFuente_(fuente, q) {
+  const url = fuente === 'bing'
+    ? 'https://www.bing.com/news/search?q=' + encodeURIComponent(q) + '&format=rss&setlang=es-MX&cc=MX&qft=' + encodeURIComponent('interval="7"')
+    : 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:3d') + '&hl=es-419&gl=MX&ceid=MX:es-419';
+  let items;
+  try {
+    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (r.getResponseCode() !== 200) return [];
+    items = XmlService.parse(r.getContentText()).getRootElement().getChild('channel').getChildren('item');
+  } catch (e) { return []; }
+  return items.slice(0, 20).map(function (it) {
+    const o = { titulo: it.getChildText('title') || '', link: it.getChildText('link') || '', fecha: new Date(it.getChildText('pubDate')), fuente: '', imagen: '', extracto: '' };
+    it.getChildren().forEach(function (c) {
+      const n = c.getName();
+      if (n === 'source' || n === 'Source') o.fuente = c.getText();
+      else if (n === 'Image') o.imagen = c.getText();
+      else if (n === 'description' && fuente === 'bing') o.extracto = decodificar_(c.getText()).replace(/<[^>]+>/g, '').trim();
+    });
+    o.link = decodificar_(o.link); o.imagen = decodificar_(o.imagen);
+    if (fuente === 'bing') {
+      const m = o.link.match(/[?&]url=([^&]+)/i);
+      if (m) { try { o.link = decodeURIComponent(m[1]); } catch (e) {} }
+      if (o.imagen) o.imagen = o.imagen.replace(/^http:/, 'https:') + '&w=1200&h=675&c=14';
+    } else if (o.fuente && o.titulo.slice(-(o.fuente.length + 3)) === ' - ' + o.fuente) {
+      o.titulo = o.titulo.slice(0, -(o.fuente.length + 3));
+    }
+    o.titulo = decodificar_(o.titulo).trim();
+    return o;
+  });
+}
+
 /** Busca notas nuevas y las deja en la bandeja de pendientes. Devuelve cuántas agregó. */
 function recolectar() {
   const lock = LockService.getScriptLock();
@@ -165,40 +198,38 @@ function recolectar() {
     const nuevas = [];
     const hace = Date.now() - 4 * 864e5;
 
-    BUSQUEDAS.forEach(function (q) {
-      const url = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q + ' when:3d') + '&hl=es-419&gl=MX&ceid=MX:es-419';
-      let items;
-      try {
-        const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-        if (r.getResponseCode() !== 200) return;
-        items = XmlService.parse(r.getContentText()).getRootElement().getChild('channel').getChildren('item');
-      } catch (e) { return; }
-      items.slice(0, 20).forEach(function (it) {
-        let t = it.getChildText('title') || '';
-        const s = it.getChild('source');
-        const fuente = s ? s.getText() : '';
-        if (fuente && t.slice(-(fuente.length + 3)) === ' - ' + fuente) t = t.slice(0, -(fuente.length + 3));
-        t = t.trim();
-        const link = it.getChildText('link') || '';
-        const k = clave_(t);
-        if (!t || !k || vistas[k] || vistas[link]) return;
-        if (!RE_MAGISTERIO.test(t) || RE_FUERA.test(t)) return;
-        const fecha = new Date(it.getChildText('pubDate'));
-        if (isNaN(fecha) || fecha.getTime() < hace) return;
-        vistas[k] = 1; vistas[link] = 1;
-        const c = clasificar_(t + ' ' + fuente);
-        nuevas.push({
-          id: Utilities.getUuid().slice(0, 8), estado: 'pendiente', tipo: c.tipo, seccion: c.seccion, ambito: c.ambito,
-          titulo: t, resumen: '', fuente: fuente, url: link, fecha: fecha, ingreso: new Date(),
-          destacada: false, clave: k, puntos: c.puntos, origen: 'automatico'
+    ['bing', 'google'].forEach(function (fuente) {
+      BUSQUEDAS.forEach(function (q) {
+        leerFuente_(fuente, q).forEach(function (o) {
+          const k = clave_(o.titulo);
+          if (!o.titulo || !k || vistas[k] || vistas[o.link]) return;
+          if (!RE_MAGISTERIO.test(o.titulo + ' ' + o.extracto) || RE_FUERA.test(o.titulo)) return;
+          if (isNaN(o.fecha) || o.fecha.getTime() < hace) return;
+          vistas[k] = 1; vistas[o.link] = 1;
+          const c = clasificar_(o.titulo + ' ' + o.extracto + ' ' + o.fuente);
+          nuevas.push({
+            id: Utilities.getUuid().slice(0, 8), estado: 'pendiente', tipo: c.tipo, seccion: c.seccion, ambito: c.ambito,
+            titulo: o.titulo, resumen: '', fuente: o.fuente, url: o.link, fecha: o.fecha, ingreso: new Date(),
+            destacada: false, imagen: o.imagen, clave: k, puntos: c.puntos + (o.imagen ? 1 : 0), origen: 'automatico', extracto: o.extracto.slice(0, 600)
+          });
         });
+        Utilities.sleep(200);
       });
-      Utilities.sleep(250);
     });
     agregarVarios_('Notas', nuevas);
     depurar_();
     return nuevas.length;
   } finally { lock.releaseLock(); }
+}
+
+/** Intenta obtener la foto principal (og:image) de la nota original. */
+function fotoDe_(url) {
+  if (!url || /news\.google\./.test(url)) return '';
+  try {
+    const html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0' } }).getContentText().slice(0, 200000);
+    const m = html.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+    return m ? decodificar_(m[1]) : '';
+  } catch (e) { return ''; }
 }
 
 /** Borra lo que ya no sirve para que la hoja no crezca: descartadas de más de 45 días
@@ -328,7 +359,7 @@ function panel_(yo) {
   const r = { pendientes: [], publicadas: [], descartadas: [] };
   notas.forEach(function (n) {
     const o = publica_(n);
-    o.estado = n.estado; o.revisor = n.revisor; o.origen = n.origen; o.puntos = Number(n.puntos) || 0; o.ingreso = iso_(n.ingreso);
+    o.estado = n.estado; o.extracto = n.extracto; o.revisor = n.revisor; o.origen = n.origen; o.puntos = Number(n.puntos) || 0; o.ingreso = iso_(n.ingreso);
     if (n.estado === 'pendiente') r.pendientes.push(o);
     else if (n.estado === 'publicada') r.publicadas.push(o);
     else if (n.estado === 'descartada' && ahora - new Date(n.revisado || n.ingreso).getTime() < 7 * 864e5) r.descartadas.push(o);
@@ -371,6 +402,7 @@ function guardar_(yo, d) {
     if (n.tipo === 'sugerencia') throw new Error('Cambie el tipo de la nota antes de publicarla (por ejemplo, «¿Es cierto?»).');
     if (!String(n.resumen).trim()) throw new Error('Escriba un resumen antes de publicar: es lo que leen los maestros.');
     if (n.tipo === 'verificacion' && !n.veredicto) throw new Error('Elija el veredicto de la verificación.');
+    if (!n.imagen) n.imagen = fotoDe_(n.url);
     if (n.estado !== 'publicada') { n.estado = 'publicada'; n.revisado = new Date(); n.revisor = yo.correo; }
   }
   if (n._fila) actualizar_('Notas', n); else agregar_('Notas', n);
