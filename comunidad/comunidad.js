@@ -12,13 +12,19 @@ const corto = n => String(n || '').replace(/^(Mtr[oa]\.|Profra?\.|Lic\.|Dra?\.|C
 const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 const I = {
   chat: '<path d="M4 5.5h16v11H9.5L5 20v-3.5H4z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', atras: '<path d="M15 5l-7 7 7 7"/>', mas: '<path d="M12 5v14M5 12h14"/>',
-  envia: '<path d="M4 12l16-7-6 16-3-7z"/>', gente: '<circle cx="9" cy="9" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.400 1.600 6 5M16 6.200a3 3 0 010 5.600M17.500 14.400c2 .6 3.200 2.200 3.500 4.600"/>', borra: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
+  envia: '<path d="M4 12l16-7-6 16-3-7z"/>', gente: '<circle cx="9" cy="9" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.400 1.600 6 5M16 6.200a3 3 0 010 5.600M17.500 14.400c2 .6 3.200 2.200 3.500 4.600"/>', resp: '<path d="M10 7L4 12l6 5v-3.500c5 0 8 1.500 10 5-.5-6-4-9.500-10-9.500z"/>', cara: '<circle cx="12" cy="12" r="8.5"/><path d="M8.500 14.500c1.800 2.300 5.200 2.300 7 0M9 9.500v.01M15 9.500v.01"/>', stk: '<path d="M5 4h14v9l-6 7H5zM13 20v-7h6"/>',
+  borra: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
+const REAC = [['like', '👍', 'Me gusta'], ['amor', '❤️', 'Me encanta'], ['aplauso', '👏', 'Aplauso'], ['risa', '😂', 'Me da risa'], ['idea', '💡', 'Buena idea'], ['fuerza', '💪', 'Ánimo']];
+/* Stickers: [id, texto, archivo]. Para agregar uno: imagen cuadrada en comunidad/stickers/ y su renglón aquí. No quitar los ya usados (los mensajes guardan su id). */
+const STK = [['excelente', '¡Excelente!'], ['gracias', '¡Gracias!'], ['buenos-dias', '¡Buenos días!'], ['buena-idea', '¡Buena idea!'], ['de-acuerdo', 'De acuerdo'], ['buen-trabajo', '¡Buen trabajo!'], ['vamos-juntos', '¡Vamos juntos!'], ['cuente-conmigo', 'Cuente conmigo'], ['me-ayudan', '¿Me ayudan?'], ['cafecito', '¿Un cafecito?'], ['felicidades', '¡Felicidades!'], ['a-descansar', '¡A descansar!']].map(x => [x[0], x[1], x[2] || x[0] + '.svg']);
+const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
+const stk = id => STK.find(x => x[0] === id);
 const ic = k => `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 
 let O = null, B = null, YO = null, SALAS = [], CFG = null;
 let pres = { tq: {}, au: {} }, ult = {}, dir = {}, leido = null, fotos = {}, pidio = {};
 let estado = 'nada';                 // nada | conectando | lista | apagado | error
-let pan = null, vista = { v: 'chats' }, corta = null, msjs = [], reloj = null, borr = {}, error = '';
+let pan = null, vista = { v: 'chats' }, corta = null, msjs = [], reloj = null, borr = {}, error = '', RV = 1, reac = {}, cita = null, menu = '', charola = false, citas = {};
 
 /* ---------------- Conexión ---------------- */
 const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('No se pudo cargar el chat. Revise su internet.')); }; document.head.appendChild(s); });
@@ -58,7 +64,7 @@ async function entrar() {
   try {
     const r = await O.pedir(); YO = r.yo; if (O.alSaber) O.alSaber(YO);
     if (!r.activo) { estado = 'apagado'; pintar(); return; }
-    CFG = r.cfg; SALAS = r.salas || []; B = r.motor || motorFirebase();
+    CFG = r.cfg; RV = r.reglas || 1; SALAS = r.salas || []; B = r.motor || motorFirebase();
     await B.entrar(CFG, r.pase); estado = 'lista'; escuchar(); pintar();
   } catch (e) { estado = 'error'; error = e && e.message || 'No se pudo entrar.'; pintar(); }
 }
@@ -71,7 +77,7 @@ function escuchar() {
   oye.push(B.oir('p/au', v => { pres.au = v || {}; pintar(); }, mal));
   SALAS.forEach(s => oye.push(B.oir('s/' + s.id, v => { ult[s.id] = v; pintar(); }, mal)));
   oye.push(B.oir('i/' + YO.uid, v => { dir = v || {}; pintar(); }, mal));
-  oye.push(B.oir('r/' + YO.uid, v => { if (!v) { const m = {}; SALAS.forEach(s => { m[s.id] = B.ahora(); }); B.poner('r/' + YO.uid, m).catch(mal); } leido = v || {}; pintar(); }, mal));
+  oye.push(B.oir('r/' + YO.uid, v => { leido = v || {}; pintar(); }, mal));
   limpiar();
 }
 function soltarOidos() { oye.forEach(f => f()); oye = []; }
@@ -86,7 +92,7 @@ async function salir() { try { if (quitaPres) await quitaPres(); quitaPres = nul
 async function limpiar() {
   const k = 'cmu-limpia', h = new Date().toISOString().slice(0, 10); if (LS(k) === h) return; LS(k, h);
   const t = Date.now() - DIAS * 864e5, rutas = (YO.ad ? SALAS.map(s => 'm/' + s.id) : []).concat(Object.keys(await B.leer('i/' + YO.uid).catch(() => null) || {}).map(p => 'd/' + p));
-  for (const r of rutas) try { const l = await B.viejos(r, t); if (l.length) { const m = {}; l.forEach(x => { m[r + '/' + x] = null; }); await B.varios(m); } } catch (e) {}
+  for (const r of rutas) try { const l = await B.viejos(r, t); if (l.length) { const m = {}; l.forEach(x => { m[r + '/' + x] = null; if (RV > 1) m['e/' + r + '/' + x] = null; }); await B.varios(m); } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (estado !== 'lista') return; clearTimeout(reloj);
   if (document.visibilityState === 'hidden') reloj = setTimeout(() => { reloj = 0; B.soltar(); }, 60000); else { B.retomar(); if (pan) marcar(); } });
@@ -128,14 +134,16 @@ function pintar() { if (cola) return; cola = 1; Promise.resolve().then(() => { c
 
 /* ---------------- Panel ---------------- */
 function abrir(v) {
-  vista = v; if (!pan) { pan = document.createElement('section'); pan.id = 'comPan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Comunidad'); document.body.appendChild(pan); document.addEventListener('keydown', tecla); }
+  vista = v; cita = null; menu = ''; charola = false; reac = {}; if (!pan) { pan = document.createElement('section'); pan.id = 'comPan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Comunidad'); document.body.appendChild(pan); document.addEventListener('keydown', tecla); }
   pan.dataset.k = ''; if (v.v !== 'sala' && corta) { corta(); corta = null; }
   if (v.v === 'sala') oirSala(); if (uso().entro && (estado === 'nada' || estado === 'error')) entrar(); panel();
 }
 function cerrar() { if (corta) corta(); corta = null; if (pan) pan.remove(); pan = null; document.removeEventListener('keydown', tecla); }
 function tecla(e) { if (e.key === 'Escape') cerrar(); }
 function oirSala() { if (corta) corta(); msjs = null; const s = vista; const pon = l => { if (vista !== s) return; msjs = l; marcar(); panel(); };
-  if (estado !== 'lista') return; corta = B.oirUlt((s.p ? 'd/' + s.p : 'm/' + s.id), ULT, pon, () => pon([])); }
+  if (estado !== 'lista') return; const a = B.oirUlt(ruta(s), ULT, pon, () => pon([]));
+  const b = RV > 1 ? B.oir('e/' + ruta(s), v => { if (vista !== s) return; reac = v || {}; panel(); }, () => {}) : () => {}; corta = () => { a(); b(); }; }
+const ruta = s => s.p ? 'd/' + s.p : 'm/' + s.id;
 function marcar() { if (!pan || vista.v !== 'sala' || document.visibilityState !== 'visible' || !msjs || !msjs.length) return; const k = vista.p || vista.id, u = msjs[msjs.length - 1]; if (leido && u.t > (leido[k] || 0) && u.u !== YO.uid) { leido[k] = u.t; B.poner('r/' + YO.uid + '/' + k, u.t).catch(() => {}); } }
 const cab = (t, d, at) => `<header class="cmu-cab">${at ? `<button type="button" class="cmu-ib" data-ir="${at}" aria-label="Regresar">${ic('atras')}</button>` : ''}<div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div><button type="button" class="cmu-ib" data-x aria-label="Cerrar">${ic('x')}</button></header>`;
 const pest = () => `<nav class="cmu-pest"><button type="button" data-ir="chats" aria-current="${vista.v === 'chats'}">Conversaciones</button><button type="button" data-ir="linea" aria-current="${vista.v === 'linea'}">En línea (${enLinea().length})</button></nav>`;
@@ -172,33 +180,54 @@ function sala() {
   const s = vista, S = s.p ? { t: s.n, d: estaEn(s.o) ? 'En línea' : 'Mensaje directo' } : SALAS.find(x => x.id === s.id) || { t: '', d: '' };
   if (pan.dataset.k !== 'sala|' + (s.p || s.id)) {
     pan.dataset.k = 'sala|' + (s.p || s.id);
-    pan.innerHTML = `<div data-cab></div><div class="cmu-ms" aria-live="polite"></div><form class="cmu-es"><textarea rows="1" maxlength="${TOPE}" placeholder="Escriba un mensaje" aria-label="Mensaje"></textarea><button class="cmu-en" aria-label="Enviar">${ic('envia')}</button></form>
+    pan.innerHTML = `<div data-cab></div><div class="cmu-ms" aria-live="polite"></div><div data-cita></div><div data-stk></div><form class="cmu-es">${RV > 1 ? `<button type="button" class="cmu-ib cmu-bs" aria-label="Stickers" title="Stickers">${ic('stk')}</button>` : ''}<textarea rows="1" maxlength="${TOPE}" placeholder="Escriba un mensaje" aria-label="Mensaje"></textarea><button class="cmu-en" aria-label="Enviar">${ic('envia')}</button></form>
       <p class="cmu-pie">${s.p ? 'Solo lo leen ustedes dos dentro de la app.' : 'Lo leen todos los de esta sala.'} No escriba datos de alumnos.</p>`;
     const t = pan.querySelector('textarea'), k = s.p || s.id; t.value = borr[k] || ''; t.oninput = () => { borr[k] = t.value; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; };
     t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); enviar(t); } };
+    const bs = pan.querySelector('.cmu-bs'); if (bs) bs.onclick = () => { charola = !charola; panel(); };
     pan.querySelector('form').onsubmit = e => { e.preventDefault(); enviar(t); }; if (innerWidth > 700) t.focus();
   }
   const c = pan.querySelector('[data-cab]'), hc = cab(esc(S.t), esc(S.d), 'chats'); if (c.dataset.h !== hc) { c.dataset.h = hc; c.innerHTML = hc; ligar(c); }
+  const ci = pan.querySelector('[data-cita]'), hi = cita ? `<div class="cmu-ct"><span><b>Responde a ${esc(cita.u === YO.uid ? 'usted' : cita.n)}</b>${esc(cita.x.slice(0, 90))}</span><button type="button" class="cmu-ib" data-nocita aria-label="Quitar respuesta">${ic('x')}</button></div>` : '';
+  if (ci.dataset.h !== hi) { ci.dataset.h = hi; ci.innerHTML = hi; ligar(ci); }
+  const cs = pan.querySelector('[data-stk]'), hs = charola ? `<div class="cmu-sk">${STK.map(x => `<button type="button" data-stkr="${x[0]}" aria-label="${esc(x[1])}"><img src="${BASE}stickers/${x[2]}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
+  if ((cs.dataset.h || '') !== hs) { cs.dataset.h = hs; cs.innerHTML = hs; ligar(cs); }
   const m = pan.querySelector('.cmu-ms'); let d = '', de = '';
   const h = msjs === null ? '<div class="cmu-vac">Cargando…</div>' : !msjs.length ? '<div class="cmu-vac">Todavía no hay mensajes. Escriba el primero.</div>' : msjs.map(x => { const nd = dia(x.t), mio = x.u === YO.uid, jun = nd === d && de === x.u; let o = nd !== d ? `<div class="cmu-d">${nd}</div>` : ''; d = nd; de = x.u;
-    return o + `<div class="cmu-m${mio ? ' mio' : ''}${jun ? ' jun' : ''}">${mio || s.p ? '' : jun ? '<span class="cmu-hu"></span>' : `<button type="button" class="cmu-ab" data-dm="${x.u}" data-n="${esc(x.n)}" aria-label="Escribirle a ${esc(x.n)}">${av(x.u, x.n, 32, estaEn(x.u))}</button>`}<div class="cmu-g">${mio || s.p || jun ? '' : `<b>${esc(x.n)}</b>${x.e && s.id !== 'tequio' && !/^esc-/.test(s.id) ? `<small>${esc(x.e)}</small>` : ''}`}<p>${ligas(x.x)}</p><time>${hora(x.t)}</time>${mio || (YO.ad && !s.p) ? `<button type="button" class="cmu-bo" data-bo="${x.id}" aria-label="Borrar mensaje">${ic('borra')}</button>` : ''}</div></div>`; }).join('');
+    return o + `<div class="cmu-m${mio ? ' mio' : ''}${jun ? ' jun' : ''}">${mio || s.p ? '' : jun ? '<span class="cmu-hu"></span>' : `<button type="button" class="cmu-ab" data-dm="${x.u}" data-n="${esc(x.n)}" aria-label="Escribirle a ${esc(x.n)}">${av(x.u, x.n, 32, estaEn(x.u))}</button>`}<div class="cmu-g">${mio || s.p || jun ? '' : `<b>${esc(x.n)}</b>${x.e && s.id !== 'tequio' && !/^esc-/.test(s.id) ? `<small>${esc(x.e)}</small>` : ''}`}${citada(x)}${cuerpo(x)}<time>${hora(x.t)}</time>${RV > 1 ? `<button type="button" class="cmu-bo" data-rs="${x.id}" aria-label="Responder" title="Responder">${ic('resp')}</button><button type="button" class="cmu-bo" data-mn="${x.id}" aria-label="Reaccionar" title="Reaccionar">${ic('cara')}</button>` : ''}${mio || (YO.ad && !s.p) ? `<button type="button" class="cmu-bo" data-bo="${x.id}" aria-label="Borrar mensaje">${ic('borra')}</button>` : ''}${menu === x.id ? `<div class="cmu-rp">${REAC.map(r => `<button type="button" data-re="${r[0]}" data-id="${x.id}" aria-label="${r[2]}" title="${r[2]}">${r[1]}</button>`).join('')}</div>` : ''}${reacs(x)}</div></div>`; }).join('');
   if (m.dataset.h === h) return; const abajo = !m.dataset.h || m.scrollHeight - m.scrollTop - m.clientHeight < 90; m.dataset.h = h; m.innerHTML = h; ligar(m); if (abajo) m.scrollTop = m.scrollHeight;
 }
+const cuerpo = x => { const s = x.k && stk(x.k); return s ? `<img class="cmu-stk" src="${BASE}stickers/${s[2]}" alt="${esc(s[1])}">` : `<p>${ligas(x.x)}</p>`; };
+// A qué mensaje responde: solo se guarda cuál es; si lo borraron, su texto ya no aparece
+function citada(x) {
+  if (!x.r) return ''; const o = (msjs || []).find(m => m.id === x.r) || citas[x.r];
+  if (o === undefined) { citas[x.r] = null; B.leer(ruta(vista) + '/' + x.r).then(v => { citas[x.r] = v || false; panel(); }).catch(() => {}); }
+  return `<div class="cmu-qt">${o ? `<b>${esc(o.u === YO.uid ? 'Usted' : o.n)}</b>${esc(String(o.x).slice(0, 90))}` : o === false ? 'Mensaje borrado' : '…'}</div>`;
+}
+function reacs(x) {
+  const r = reac[x.id]; if (!r) return ''; const n = {}; Object.values(r).forEach(k => { n[k] = (n[k] || 0) + 1; });
+  return `<div class="cmu-rs">${REAC.filter(k => n[k[0]]).map(k => `<button type="button" data-re="${k[0]}" data-id="${x.id}" aria-pressed="${r[YO.uid] === k[0]}" aria-label="${k[2]}: ${n[k[0]]}">${k[1]} ${n[k[0]]}</button>`).join('')}</div>`;
+}
 let ultimo = 0;
-async function enviar(t) {
-  const x = t.value.trim().slice(0, TOPE), s = vista; if (!x || estado !== 'lista' || Date.now() - ultimo < 600) return; ultimo = Date.now();
-  const id = B.id(), a = B.ahora(), m = { u: YO.uid, n: YO.n, e: YO.esc || '', x, t: a }, w = {}, k = s.p || s.id; if (!m.e) delete m.e;
+async function enviar(t, sk) {
+  const x = sk ? sk[1] : t.value.trim().slice(0, TOPE), s = vista, ct = cita; if (!x || estado !== 'lista' || Date.now() - ultimo < 600) return; ultimo = Date.now();
+  const id = B.id(), a = B.ahora(), m = { u: YO.uid, n: YO.n, e: YO.esc || '', x, t: a }, w = {}, k = s.p || s.id; if (!m.e) delete m.e; if (sk) m.k = sk[0]; if (ct) m.r = ct.id;
   if (s.p) { w['d/' + s.p + '/' + id] = m; w['i/' + YO.uid + '/' + s.p] = { o: s.o, n: s.n, t: a, u: YO.uid }; w['i/' + s.o + '/' + s.p] = { o: YO.uid, n: YO.n, t: a, u: YO.uid }; }
   else { w['m/' + s.id + '/' + id] = m; w['s/' + s.id] = { t: a, u: YO.uid }; }
-  t.value = ''; borr[k] = ''; t.style.height = 'auto';
-  try { await B.varios(w); } catch (e) { if (!t.value) t.value = x; borr[k] = x; avisa('No se pudo enviar. Revise su internet e intente de nuevo.'); }
+  if (!sk) { t.value = ''; borr[k] = ''; t.style.height = 'auto'; } cita = null; charola = false; panel();
+  try { await B.varios(w); } catch (e) { if (!sk) { if (!t.value) t.value = x; borr[k] = x; } avisa('No se pudo enviar. Revise su internet e intente de nuevo.'); }
 }
 function avisa(t) { const c = pan && pan.querySelector('.cmu-pie'); if (!c) return; const a = c.textContent; c.textContent = t; c.classList.add('mal'); setTimeout(() => { c.textContent = a; c.classList.remove('mal'); }, 5000); }
 function dm(u, n) { if (u === YO.uid) return; abrir({ v: 'sala', p: par(u), o: u, n }); }
 function ligar(r) {
   r = r || pan; const q = (s, f) => r.querySelectorAll(s).forEach(b => { b.onclick = () => f(b); }), id = (i, f) => { const b = r.querySelector('#' + i); if (b) b.onclick = f; };
   q('[data-x]', cerrar); q('[data-ir]', b => abrir({ v: b.dataset.ir })); q('[data-sala]', b => abrir({ v: 'sala', id: b.dataset.sala })); q('[data-dm]', b => dm(b.dataset.dm, b.dataset.n));
-  q('[data-bo]', b => { if (confirm('¿Borrar este mensaje para todos?')) B.poner((vista.p ? 'd/' + vista.p : 'm/' + vista.id) + '/' + b.dataset.bo, null).catch(() => avisa('No se pudo borrar.')); });
+  q('[data-bo]', b => { if (confirm('¿Borrar este mensaje para todos?')) B.varios(Object.assign({ [ruta(vista) + '/' + b.dataset.bo]: null }, RV > 1 ? { ['e/' + ruta(vista) + '/' + b.dataset.bo]: null } : {})).catch(() => avisa('No se pudo borrar.')); });
+  q('[data-mn]', b => { menu = menu === b.dataset.mn ? '' : b.dataset.mn; panel(); });
+  q('[data-rs]', b => { cita = (msjs || []).find(m => m.id === b.dataset.rs) || null; panel(); const t = pan.querySelector('textarea'); if (t) t.focus(); });
+  q('[data-nocita]', () => { cita = null; panel(); });
+  q('[data-stkr]', b => enviar(pan.querySelector('textarea'), stk(b.dataset.stkr)));
+  q('[data-re]', b => { const i = b.dataset.id, k = b.dataset.re, ya = (reac[i] || {})[YO.uid] === k; menu = ''; panel(); B.poner('e/' + ruta(vista) + '/' + i + '/' + YO.uid, ya ? null : k).catch(() => avisa('No se pudo guardar su reacción.')); });
   id('comSi', () => { LS('cmu-aula', { entro: true, visible: r.querySelector('#comVis').checked }); entrar(); if (O.alCambiar) O.alCambiar(); });
   id('comRe', entrar); id('comFo', () => O.cambiarFoto()); id('comNo', async () => { if (!confirm('¿Salir de la comunidad? Ya no aparecerá en línea ni verá el chat. Puede volver cuando quiera.')) return; LS('cmu-aula', { entro: false, visible: true }); await salir(); cerrar(); pintar(); if (O.alCambiar) O.alCambiar(); });
   const v = r.querySelector('#comVis2'); if (v) v.onchange = () => { LS('cmu-aula', { entro: true, visible: v.checked }); mostrarse(); pintar(); };
@@ -213,6 +242,7 @@ function motorDemo(yo, gente) {
   const q = g => gente.filter(x => x.g === g);
   msj('tequio', q('tq')[0], 'Buenos días. Ya está la guía de la siguiente sesión de CTE en su apartado.', 95); msj('tequio', q('tq')[1], 'Gracias. La reviso con mi colectivo hoy.', 80);
   msj('docentes', q('au')[0], '¿Alguien trabajó la dinámica del tendedero de palabras en 2.°?', 60); msj('docentes', q('au')[1], 'Sí, me funcionó muy bien por equipos. Les comparto cómo la organicé.', 42);
+  pon('m/docentes/z1', { u: q('au')[2].uid, n: q('au')[2].n, e: q('au')[2].e, x: '¡Buena idea!', k: 'buena-idea', r: 'x4', t: T() - 30 * 6e4 }); pon('e/m/docentes/x4', { a: 'like', b: 'like', c: 'aplauso' });
   pon('r/' + yo.uid, { tequio: T() - 90 * 6e4, docentes: T() });
   return { entrar: async () => {}, ahora: T, id: () => 'y' + (++n), async leer(r) { return lee(r); }, async viejos() { return []; }, soltar() {}, retomar() {},
     oir(r, cb) { const f = () => cb(JSON.parse(JSON.stringify(lee(r) || null))); oi.push(f); setTimeout(f, 30); return () => oi.splice(oi.indexOf(f), 1); },
@@ -224,7 +254,7 @@ function demo(yo) {
   const g = [['tq', 'Mtra. Laura Ejemplo', 'Mesa Técnica', ''], ['tq', 'Mtro. Mario Ejemplo', 'Dirección', 'Benito Juárez'], ['tq', 'Mtra. Rosa Ejemplo', 'Subdirección', 'Leona Vicario'], ['au', 'Mtra. Ana Ejemplo Díaz', 'Docente', 'Benito Juárez'], ['au', 'Mtro. Luis Ejemplo Mora', 'Docente', 'Leona Vicario'], ['au', 'Mtra. Inés Ejemplo Luna', 'Docente', 'Amado Nervo']]
     .map((x, i) => ({ uid: 'demo' + i + 'xxxxxxxxxxxx', g: x[0], n: x[1], c: x[2], e: x[3] }));
   const salas = [yo.tq && { id: 'tequio', t: 'Directivos y Mesa Técnica', d: 'Solo quienes usan Tequio' }, yo.esc && { id: 'esc-DEMO', t: yo.esc, d: 'Dirección y personal de la escuela' }, { id: 'docentes', t: 'Docentes de la zona', d: 'Todo el personal de la zona' }].filter(Boolean);
-  return { activo: true, yo, salas, cfg: {}, pase: '', motor: motorDemo(yo, g) };
+  return { activo: true, reglas: 2, yo, salas, cfg: {}, pase: '', motor: motorDemo(yo, g) };
 }
 
 /* ---------------- Estilos ---------------- */
@@ -244,6 +274,10 @@ const st = document.createElement('style'); st.textContent = `
 .cmu-g{position:relative;max-width:80%;background:#fff;border:1px solid #E4D8C3;border-radius:14px;padding:7px 12px 5px;overflow-wrap:anywhere}.cmu-m.mio .cmu-g{background:#E3E9F4;border-color:#C9D5EA}.cmu-g b{font-size:13.5px;color:#8A4526}.cmu-g small{color:#5B6475;font-size:12.5px;margin-left:6px}.cmu-g p{margin:0}.cmu-g time{font-size:11.5px;color:#5B6475}.cmu-g a{color:#24427A}#comPan .cmu-bo{border:0;background:none;color:#8a8577;padding:4px;margin:-4px 0 -6px 4px;vertical-align:middle}.cmu-bo svg{width:15px;height:15px;display:block}
 .cmu-es{display:flex;gap:8px;align-items:flex-end;padding:10px 10px 4px;flex:none;border-top:1px solid #E4D8C3}.cmu-es textarea{flex:1;min-width:0;resize:none;border:1.5px solid #CFC4AE;border-radius:14px;padding:10px 12px;font:inherit;background:#fff;color:inherit;min-height:46px;max-height:120px}.cmu-en{width:48px;height:46px;border:0;border-radius:14px;background:#A64B2A;color:#fff;display:grid;place-items:center;flex:none}.cmu-pie{margin:0;padding:2px 12px 10px;font-size:12.5px;color:#5B6475;flex:none}.cmu-pie.mal{color:#B3261E;font-weight:700}
 .cmu-yo:focus-visible,.cmu-ch:focus-visible,.cmu-pila:focus-visible,#comPan button:focus-visible,#comPan textarea:focus-visible{outline:3px solid #E3A63B;outline-offset:1px}
+.cmu-g{min-width:96px}#comPan .cmu-g .cmu-bo{color:#6b6f78;padding:5px;margin:-3px 0 -6px 2px}.cmu-stk{display:block;width:132px;height:132px;object-fit:contain;margin:2px 0}.cmu-qt{border-left:3px solid #C2603A;background:rgba(194,96,58,.09);border-radius:0 8px 8px 0;padding:4px 8px;margin:2px 0 5px;font-size:13.5px;color:#4a5365}.cmu-qt b{display:block}
+.cmu-rp,.cmu-rs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 3px}#comPan .cmu-rp button{width:38px;height:38px;border:0;border-radius:50%;background:#F4EEE2;font-size:20px;padding:0}#comPan .cmu-rs button{min-height:28px;border:1px solid #E4D8C3;border-radius:14px;background:#fff;padding:0 8px;font-size:14px;color:inherit}#comPan .cmu-rs [aria-pressed=true]{background:#FBEFDC;border-color:#C2603A}
+.cmu-ct{display:flex;align-items:center;gap:6px;border-top:1px solid #E4D8C3;padding:4px 4px 4px 14px;font-size:14px}.cmu-ct span{flex:1;min-width:0;border-left:3px solid #C2603A;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmu-ct b{display:block;color:#8A4526}.cmu-bs{color:#24427A!important;height:46px!important}
+.cmu-sk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-top:1px solid #E4D8C3;max-height:236px;overflow-y:auto}#comPan .cmu-sk button{border:0;background:none;padding:3px;border-radius:12px;aspect-ratio:1}#comPan .cmu-sk button:hover{background:#F4EEE2}.cmu-sk img{width:100%;height:100%;object-fit:contain;display:block}
 @media print{#comPan,.cmu-barra{display:none!important}}`;
 document.head.appendChild(st);
 
