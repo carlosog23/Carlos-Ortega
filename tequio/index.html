@@ -1200,7 +1200,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-1300';
+const PUBLICACION = '2026-12-21-1420';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1270,14 +1270,15 @@ async function comTarjeta() {
   const c = $('#cmu-cfg'); if (!c) return;
   let e; try { e = (await api('comEstado', {})).com; } catch (x) { c.innerHTML = '<h2 style="font-size:19px;margin:0 0 6px">En línea y chat</h2><p class="peq mudo" style="margin:0">No se pudo consultar: ' + esc(x.message) + '</p>'; return; }
   c.innerHTML = `<h2 style="font-size:19px;margin:0 0 6px">En línea y chat ${e.activo ? '<span class="chip ok">Activo</span>' : '<span class="chip aviso">Sin activar</span>'}</h2>` + (e.activo ? `<p class="peq" style="margin:0 0 10px">Conectado al proyecto <b>${esc(e.proyecto)}</b> desde el ${esc(fechaLarga(String(e.desde).slice(0, 10)))}.</p><button class="boton sec chico" id="cc-off">Apagar el chat</button>`
-    : `<p class="peq" style="margin:0 0 12px">Siga la <a href="../comunidad/guia.html" target="_blank" rel="noopener">guía para activarlo</a> (unos 10 minutos, una sola vez). Al final, llene esto:</p>
-    <div class="campo"><label for="cc-a">1. Clave de API web (empieza con AIza)</label><input id="cc-a" autocomplete="off"></div>
-    <div class="campo"><label for="cc-b">2. Dirección de la base de datos</label><input id="cc-b" autocomplete="off" placeholder="https://…firebaseio.com"></div>
-    <div class="campo"><label for="cc-c">3. Archivo de la clave privada (.json)</label><input id="cc-c" type="file" accept=".json,application/json"></div>
+    : `<p class="peq" style="margin:0 0 12px">Siga la <a href="../comunidad/guia.html" target="_blank" rel="noopener">guía para activarlo</a> (una sola vez) y suba aquí el archivo:</p>
+    <div class="campo"><label for="cc-c">Archivo de la clave privada (.json)</label><input id="cc-c" type="file" accept=".json,application/json"></div>
+    <details style="margin:0 0 10px"><summary class="peq">Escribir los datos a mano (solo si Tequio lo pide)</summary>
+    <div class="campo" style="margin-top:8px"><label for="cc-a">Clave de API web (empieza con AIza)</label><input id="cc-a" autocomplete="off"></div>
+    <div class="campo"><label for="cc-b">Dirección de la base de datos</label><input id="cc-b" autocomplete="off" placeholder="https://…firebaseio.com"></div></details>
     <p class="peq mudo">El archivo va directo a su servidor de Tequio; no se guarda en este dispositivo. No se lo mande a nadie.</p><button class="boton terra" id="cc-on">Activar el chat</button>`);
   if ($('#cc-off')) $('#cc-off').onclick = async () => { if (!confirm('¿Apagar el chat y la lista de conectados para todos? Los mensajes no se borran.')) return; if (await conCarga(() => api('comConfigurar', { apagar: true }))) comTarjeta(); };
   if ($('#cc-on')) $('#cc-on').onclick = async () => {
-    const f = $('#cc-c').files[0]; if (!$('#cc-a').value.trim() || !f) return aviso('Faltan la clave de API web o el archivo .json.', 'mal');
+    const f = $('#cc-c').files[0]; if (!f) return aviso('Falta elegir el archivo .json.', 'mal');
     const clave = await f.text(), r = await conCarga(() => api('comConfigurar', { apiKey: $('#cc-a').value, base: $('#cc-b').value, clave })); if (!r) return;
     aviso('<b>Chat activado.</b> Tequio se vuelve a abrir para entrar.', 'ok', 3000); setTimeout(() => location.reload(), 2500);
   };
