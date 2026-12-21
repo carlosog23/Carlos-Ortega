@@ -959,8 +959,8 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js"></script>
 <script src="comite.js?v=2026-12-02a"></script>
-<script src="inicio.js?v=2026-12-21b"></script>
-<script src="../comunidad/comunidad.js?v=2026-12-21d"></script>
+<script src="inicio.js?v=2026-12-21c"></script>
+<script src="../comunidad/comunidad.js?v=2026-12-21e"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -1200,7 +1200,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-1800';
+const PUBLICACION = '2026-12-21-1900';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1245,8 +1245,8 @@ let COM_LISTO = false;
 function comIniciar() {
   if (COM_LISTO || MODO_CAMPO || !S || S.offline || cfg.lectura || !(cfg.demo || S.version >= CMU_VER)) return;
   COM_LISTO = true;
-  const yo = { uid: 'yoyoyoyoyoyoyoyoyoyo', n: miNombre(), c: esAdmin() ? 'Supervisor Escolar' : esEquipo() ? S.yo.cargo : esDirector() ? 'Dirección' : 'Mesa Técnica', esc: esDirector() ? nombreEscuela(miCct()) : '', tq: true, ad: esAdmin(), mini: '' };
-  Comunidad.iniciar({ app: 'tequio', perfil: comPerfil, pedir: () => cfg.demo ? Promise.resolve(Comunidad.demo(yo)) : api('comEntrar', {}) });
+  const yo = { uid: 'yoyoyoyoyoyoyoyoyoyo', n: miNombre(), c: esAdmin() ? 'Supervisor Escolar' : esEquipo() ? S.yo.cargo : esDirector() ? 'Dirección' : 'Mesa Técnica', esc: esDirector() ? nombreEscuela(miCct()) : '', tq: true, ad: esAdmin(), mt: esMesa(), mini: '' };
+  Comunidad.iniciar({ app: 'tequio', donde: () => 'Tequio, ' + ((pestanas().find(t => t[0] === vista.tab) || [])[1] || 'Inicio'), perfil: comPerfil, pedir: () => cfg.demo ? Promise.resolve(Comunidad.demo(yo)) : api('comEntrar', {}) });
 }
 function comPerfil() {
   const y = Comunidad.yo() || {}, m = y.mini || '';

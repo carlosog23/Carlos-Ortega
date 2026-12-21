@@ -53,7 +53,8 @@ function vInicio() {
     hay('sisat') && ['sisat', 'i-graf', 'SisAT y EIA', 'Resultados de su escuela'],
     hay('personal') && ['personal', 'i-dir', 'Mi personal', 'Plantilla y expedientes'],
     hay('ppie') && ['ppie', 'i-pend', 'Protocolos PPIE', 'Qué hacer ante una situación'],
-    hay('herramientas') && ['herramientas', 'i-tlm', 'Tlamatini', 'Formatos y documentos']
+    hay('herramientas') && ['herramientas', 'i-tlm', 'Tlamatini', 'Formatos y documentos'],
+    window.Comunidad && Comunidad.estado() !== 'apagado' && ['ayuda', 'i-tel', 'Pedir ayuda', 'A la Supervisión']
   ].filter(Boolean);
   $('#vista').innerHTML = `${membrete(true)}
   <div class="ini-cab"><div><h1>${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}</h1>
@@ -72,7 +73,7 @@ function vInicio() {
   const ir = t => { vista.tab = t; pintar(); window.scrollTo(0, 0); };
   $$('[data-iir]').forEach(b => b.onclick = () => ir(b.dataset.iir));
   $$('[data-isub]').forEach(b => b.onclick = () => formSubir(cct, b.dataset.isub));
-  $$('[data-iacc]').forEach(b => b.onclick = () => b.dataset.iacc === 'subir' ? formSubir(cct) : ir(b.dataset.iacc));
+  $$('[data-iacc]').forEach(b => b.onclick = () => b.dataset.iacc === 'subir' ? formSubir(cct) : b.dataset.iacc === 'ayuda' ? Comunidad.ayuda() : ir(b.dataset.iacc));
   $$('#vista [data-act]').forEach(b => b.onclick = () => detalleActividad(b.dataset.act));
   tqInstalarAgendaEnlazar();
   iniConsultas();
