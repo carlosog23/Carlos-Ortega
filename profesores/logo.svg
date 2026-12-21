@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Profesores en servicio BC">
-  <rect width="120" height="120" rx="26" fill="#13294b"/>
-  <circle cx="60" cy="60" r="44" fill="none" stroke="#d9a441" stroke-width="2.5" opacity=".9"/>
+  <rect width="120" height="120" rx="26" fill="#0081c2"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#ffffff" stroke-width="2.5" opacity=".9"/>
   <path d="M60 46c-9-6-20-7-30-5v36c10-2 21-1 30 5 9-6 20-7 30-5V41c-10-2-21-1-30 5z" fill="#fff"/>
-  <path d="M60 46v36" stroke="#13294b" stroke-width="2.4"/>
-  <path d="M36 52c7-1 14 0 19 3M36 60c7-1 14 0 19 3M36 68c7-1 14 0 19 3M65 55c5-3 12-4 19-3M65 63c5-3 12-4 19-3" stroke="#9fb1c9" stroke-width="2" stroke-linecap="round" fill="none"/>
-  <path d="M80 30l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1z" fill="#d9a441"/>
+  <path d="M60 46v36" stroke="#0081c2" stroke-width="2.4"/>
+  <path d="M36 52c7-1 14 0 19 3M36 60c7-1 14 0 19 3M36 68c7-1 14 0 19 3M65 55c5-3 12-4 19-3M65 63c5-3 12-4 19-3" stroke="#7fc3e6" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M80 30l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1z" fill="#ffffff"/>
 </svg>
