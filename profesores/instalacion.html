@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar el servidor · Profesores en servicio BC</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{--tinta:#13294b;--oro:#c08a2c;--papel:#f6f4ef;--gris:#5d6878;--linea:#e2ddd2;--verde:#1f7a3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:#1c2533;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--tinta);color:#fff;padding:22px 18px}
+header .e,main{max-width:760px;margin:0 auto}
+header h1{font:700 24px Georgia,serif;margin:0}
+header p{margin:4px 0 0;color:#c9d3e2}
+main{padding:22px 18px 60px}
+.paso{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:18px 20px;margin-bottom:14px;display:grid;grid-template-columns:38px 1fr;gap:14px}
+.n{width:38px;height:38px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font-weight:700}
+.paso h2{font-size:17px;margin:6px 0 6px;color:var(--tinta)}
+.paso p,.paso li{margin:6px 0;color:#2d3746}
+.paso ol{padding-left:20px;margin:6px 0}
+.btn{display:inline-block;background:var(--tinta);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer;margin-top:6px}
+.btn.sec{background:#fff;color:var(--tinta);border:1px solid var(--linea)}
+code,kbd{background:#eef2f7;border-radius:5px;padding:1px 6px;font-size:14px}
+.nota{border-left:4px solid var(--oro);background:#fffaf0;padding:10px 14px;border-radius:6px;margin:10px 0;font-size:15px}
+.opcional .n{background:#8a94a3}
+#copiado{color:var(--verde);font-weight:600;margin-left:8px}
+</style>
+</head>
+<body>
+<header><div class="e"><h1>Instalar el servidor de noticias</h1><p>Profesores en servicio BC · Se hace una sola vez, unos 10 minutos</p></div></header>
+<main>
+  <div class="nota">Hágalo desde una <b>computadora</b> con Chrome. Si tiene varias cuentas de Google abiertas, use una <b>ventana de incógnito</b> y entre solo con su cuenta personal de Gmail (la misma de su GitHub y de Ulama). Esa cuenta quedará como <b>dueña</b> de la página.</div>
+
+  <section class="paso"><span class="n">1</span><div>
+    <h2>Cree el proyecto</h2>
+    <p>Abra Google Apps Script y cree un proyecto nuevo. Arriba a la izquierda, donde dice «Proyecto sin título», tóquelo y escriba <b>Profesores en servicio BC</b>.</p>
+    <a class="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Crear proyecto nuevo ↗</a>
+  </div></section>
+
+  <section class="paso"><span class="n">2</span><div>
+    <h2>Pegue el código</h2>
+    <ol>
+      <li>Toque el botón de abajo para copiar el código.</li>
+      <li>En el proyecto, borre todo lo que aparece en <code>Código.gs</code> (Ctrl + A y Suprimir).</li>
+      <li>Pegue (Ctrl + V) y guarde con el ícono del disquete o Ctrl + S.</li>
+    </ol>
+    <button class="btn" id="bCopiar">Copiar el código</button><span id="copiado"></span>
+  </div></section>
+
+  <section class="paso"><span class="n">3</span><div>
+    <h2>Ejecute «instalar»</h2>
+    <ol>
+      <li>Arriba, junto al botón <b>Ejecutar</b>, elija la función <code>instalar</code> en la lista.</li>
+      <li>Toque <b>Ejecutar</b>. Google le pedirá permisos: <b>Revisar permisos</b> → elija su cuenta.</li>
+      <li>Si aparece «Google no ha verificado esta app», toque <b>Configuración avanzada</b> → <b>Ir a Profesores en servicio BC</b> → <b>Permitir</b>. Es normal: la app es suya.</li>
+      <li>Espere a que abajo diga <b>«Listo»</b> y cuántas notas encontró. Se crea sola una hoja de cálculo en su Drive con las notas.</li>
+    </ol>
+    <p>Con esto quedan programadas dos búsquedas diarias, a las 6:00 y a las 14:00.</p>
+  </div></section>
+
+  <section class="paso"><span class="n">4</span><div>
+    <h2>Publíquelo como aplicación web</h2>
+    <ol>
+      <li>Arriba a la derecha: <b>Implementar</b> → <b>Nueva implementación</b>.</li>
+      <li>Toque el engrane junto a «Seleccionar tipo» → <b>Aplicación web</b>.</li>
+      <li>En <b>Ejecutar como</b> deje <b>Yo</b>. En <b>Quién tiene acceso</b> elija <b>Cualquier usuario</b>.</li>
+      <li>Toque <b>Implementar</b> y copie la <b>URL de la aplicación web</b> (termina en <code>/exec</code>).</li>
+    </ol>
+  </div></section>
+
+  <section class="paso"><span class="n">5</span><div>
+    <h2>Mándeme la dirección</h2>
+    <p>Pegue esa URL en el chat con Claude. Yo la conecto a la página y al panel, y le aviso cuando ya pueda entrar con su correo.</p>
+  </div></section>
+
+  <section class="paso opcional"><span class="n">+</span><div>
+    <h2>Opcional: resúmenes con IA</h2>
+    <p>Si quiere el botón «Proponer resumen con IA» en el panel:</p>
+    <ol>
+      <li>En el proyecto, a la izquierda, toque el engrane <b>Configuración del proyecto</b>.</li>
+      <li>Abajo, en <b>Propiedades de la secuencia de comandos</b>, toque <b>Agregar propiedad</b>.</li>
+      <li>Propiedad: <code>GEMINI_KEY</code>. Valor: su clave de Gemini (puede crear una gratis en Google AI Studio). Guarde.</li>
+    </ol>
+    <a class="btn sec" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Abrir Google AI Studio ↗</a>
+    <p class="nota">La IA solo <b>propone</b> el resumen; siempre lo revisa una persona antes de publicar.</p>
+  </div></section>
+
+  <section class="paso opcional"><span class="n">i</span><div>
+    <h2>Cuando haya una versión nueva del código</h2>
+    <p>Pegue el código nuevo, guarde y vaya a <b>Implementar</b> → <b>Administrar implementaciones</b> → lápiz → en «Versión» elija <b>Nueva versión</b> → <b>Implementar</b>. Así la dirección no cambia.</p>
+  </div></section>
+</main>
+<script>
+document.getElementById("bCopiar").onclick = async () => {
+  const s = document.getElementById("copiado");
+  try {
+    const t = await fetch("servidor/Codigo.gs?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(); });
+    await navigator.clipboard.writeText(t);
+    s.textContent = "✓ Copiado. Ahora péguelo en el proyecto.";
+  } catch (e) { s.style.color = "#a3322a"; s.textContent = "No se pudo copiar. Abra servidor/Codigo.gs y cópielo a mano."; }
+};
+</script>
+</body>
+</html>

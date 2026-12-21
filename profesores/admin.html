@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel del equipo · Profesores en servicio BC</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13294b">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#13294b;--tinta2:#1f3d6b;--oro:#c08a2c;--papel:#f4f2ed;--texto:#1c2533;--gris:#5d6878;--linea:#e2ddd2;--bc:#0f6b5c;--nac:#36557f;--rojo:#a3322a;--verde:#1f7a3f;
+  --serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--texto);font:15px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.oculto{display:none!important}
+header{background:var(--tinta);color:#fff}
+header .env{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px}
+header h1{font:700 19px var(--serif);margin:0}
+header small{display:block;font:500 12.5px var(--sans);color:#b9c6da}
+header .yo{margin-left:auto;text-align:right;font-size:13px;color:#cfd8e6}
+header .yo button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:4px 12px;margin-left:8px;font-size:12.5px}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:9px;padding:8px 13px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--tinta)}
+.btn.prim{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.btn.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.peligro{color:var(--rojo);border-color:#e9c3bf}
+.btn.chico{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* Acceso */
+.acceso{max-width:420px;margin:50px auto;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:28px}
+.acceso h2{font:700 24px var(--serif);color:var(--tinta);margin:0 0 6px}
+.acceso p{color:var(--gris);margin:0 0 18px}
+label.campo{display:block;font-size:13px;font-weight:600;color:var(--gris);margin:12px 0 0}
+label.campo input,label.campo select,label.campo textarea{display:block;width:100%;margin-top:5px;border:1px solid var(--linea);border-radius:9px;padding:9px 11px;font-size:15px;color:var(--texto);background:#fff}
+label.campo textarea{min-height:120px;resize:vertical;line-height:1.5}
+.msg{font-size:14px;margin:12px 0 0}.msg.err{color:var(--rojo)}.msg.ok{color:var(--verde)}
+.acceso .btn{width:100%;margin-top:16px;padding:11px}
+
+/* Pestañas */
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--linea);margin-bottom:16px;overflow-x:auto}
+.pestanas button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:600;color:var(--gris);white-space:nowrap}
+.pestanas button[aria-selected="true"]{color:var(--tinta);border-color:var(--oro)}
+.pestanas .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:#e8edf4;color:var(--tinta);font-size:12px;margin-left:4px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.barra input,.barra select{border:1px solid var(--linea);border-radius:9px;padding:8px 10px;background:#fff}
+.barra input{flex:1;min-width:160px}
+.barra .der{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ayuda{background:#fff;border-left:4px solid var(--oro);border-radius:8px;padding:12px 14px;color:#3d4757;font-size:14px;margin-bottom:14px}
+
+/* Notas */
+.item{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start}
+.item.lector{border-color:#ecd28f;background:#fffcf2}
+.item h3{font:600 17px/1.3 var(--serif);margin:3px 0 4px;color:var(--tinta)}
+.item p{margin:4px 0 0;color:#3e4858;font-size:14px}
+.item .meta{font-size:12.5px;color:var(--gris);display:flex;flex-wrap:wrap;gap:4px 10px}
+.item .acc{display:flex;flex-direction:column;gap:6px}
+@media(max-width:640px){.item{grid-template-columns:22px 1fr}.item .acc{grid-column:2;flex-direction:row;flex-wrap:wrap}}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:#fff}
+.chip.bc{background:var(--bc)}.chip.nacional{background:var(--nac)}.chip.sec{background:#e8edf4;color:var(--tinta2)}.chip.lec{background:var(--oro)}.chip.dest{background:#7a4b00}
+.vacio{background:#fff;border:1px dashed #cfc7b6;border-radius:12px;padding:30px;text-align:center;color:var(--gris)}
+.tabla{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);font-size:14px;vertical-align:top}
+.tabla th{background:#f8f6f1;font-size:12.5px;color:var(--gris)}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:18px;margin-bottom:16px}
+.caja h2{font:700 19px var(--serif);color:var(--tinta);margin:0 0 6px}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fila3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:640px){.fila2,.fila3{grid-template-columns:1fr}}
+
+/* Editor */
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:94vh;box-shadow:0 30px 80px rgba(10,20,40,.35)}
+dialog::backdrop{background:rgba(12,22,40,.55)}
+.ed{padding:22px 24px;overflow:auto;max-height:94vh}
+.ed h2{font:700 22px var(--serif);color:var(--tinta);margin:0 0 4px}
+.ed .pie{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px;position:sticky;bottom:-22px;background:#fff;padding:12px 0}
+.ed .ia{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.ed .ia small{color:var(--gris)}
+.contador{font-size:12px;color:var(--gris);text-align:right}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50}
+.cargando{position:fixed;inset:0;background:rgba(244,242,237,.6);display:grid;place-items:center;z-index:40;font-weight:600;color:var(--tinta)}
+</style>
+</head>
+<body>
+<header><div class="env">
+  <img src="logo.svg" alt="">
+  <div><h1>Panel del equipo</h1><small>Profesores en servicio BC</small></div>
+  <div class="yo oculto" id="yo"></div>
+</div></header>
+
+<main>
+  <!-- Acceso -->
+  <section class="acceso oculto" id="vAcceso">
+    <h2>Entrar al panel</h2>
+    <p>Escriba su correo de administrador. Le enviaremos un código de 6 números.</p>
+    <form id="fCorreo">
+      <label class="campo">Correo<input id="aCorreo" type="email" autocomplete="email" required></label>
+      <button class="btn prim" id="bCodigo">Enviarme el código</button>
+    </form>
+    <form id="fCodigo" class="oculto">
+      <label class="campo">Código que le llegó al correo<input id="aCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button class="btn prim" id="bEntrar">Entrar</button>
+      <button class="btn" type="button" id="bOtro" style="margin-top:8px">Usar otro correo</button>
+    </form>
+    <div class="msg" id="aMsg" role="status"></div>
+  </section>
+
+  <section class="acceso oculto" id="vSinServidor">
+    <h2>Falta conectar el servidor</h2>
+    <p>La página todavía no tiene la dirección de su servidor. Siga la <a href="instalacion.html">guía de instalación</a>.</p>
+  </section>
+
+  <!-- Panel -->
+  <section class="oculto" id="vPanel">
+    <div class="pestanas" role="tablist" id="tabs"></div>
+    <div id="vista"></div>
+  </section>
+</main>
+
+<dialog id="dEd"><form class="ed" id="fEd" method="dialog">
+  <h2 id="edTit">Revisar nota</h2>
+  <div class="msg" id="edMsg"></div>
+  <label class="campo">Título<input id="eTitulo" maxlength="220" required></label>
+  <label class="campo">Resumen para los maestros
+    <textarea id="eResumen" maxlength="1500" placeholder="Dos o tres oraciones con los datos concretos: qué pasó, a quién aplica, fechas o montos. Sin opiniones."></textarea></label>
+  <div class="ia"><small id="eCuenta" class="contador"></small><span><a class="btn chico" id="eAbrir" target="_blank" rel="noopener">Abrir la fuente ↗</a> <button type="button" class="btn chico" id="eIA">✨ Proponer resumen con IA</button></span></div>
+  <div class="fila3">
+    <label class="campo">Tipo<select id="eTipo">
+      <option value="noticia">Noticia</option><option value="convocatoria">Convocatoria (con fecha límite)</option>
+      <option value="verificacion">¿Es cierto? (verificación)</option><option value="aviso">Aviso</option><option value="sugerencia">Consulta de lector (sin publicar)</option></select></label>
+    <label class="campo">Sección<select id="eSeccion">
+      <option value="sep">SEP y calendario</option><option value="usicamm">USICAMM y carrera</option><option value="salario">Salario y prestaciones</option>
+      <option value="issste">ISSSTE y pensiones</option><option value="sindical">Vida sindical</option><option value="convocatorias">Convocatorias</option>
+      <option value="politica">Política educativa</option><option value="general">Más noticias</option></select></label>
+    <label class="campo">Ámbito<select id="eAmbito"><option value="bc">Baja California</option><option value="nacional">Nacional</option></select></label>
+  </div>
+  <div class="fila2">
+    <label class="campo" id="cLimite">Fecha límite<input id="eLimite" type="date"></label>
+    <label class="campo" id="cVeredicto">Veredicto<select id="eVeredicto"><option value="">— Elija —</option><option>Cierto</option><option>Falso</option><option>Engañoso</option><option>Parcialmente cierto</option><option>Sin confirmar</option></select></label>
+  </div>
+  <div class="fila2">
+    <label class="campo">Fuente (medio o dependencia)<input id="eFuente" maxlength="120"></label>
+    <label class="campo">Fecha de la nota<input id="eFecha" type="date"></label>
+  </div>
+  <label class="campo">Enlace a la nota original o fuente oficial<input id="eUrl" type="url"></label>
+  <label class="campo">Imagen (enlace, opcional)<input id="eImagen" type="url"></label>
+  <label class="campo" style="display:flex;gap:8px;align-items:center"><input id="eDestacada" type="checkbox" style="width:auto;margin:0"> Destacar en la portada</label>
+  <div class="pie">
+    <button type="button" class="btn" id="eCancelar">Cancelar</button>
+    <button type="button" class="btn" id="eGuardar">Guardar sin publicar</button>
+    <button type="button" class="btn ok" id="ePublicar">Publicar</button>
+  </div>
+</form></dialog>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const SRV = (window.PSBC || {}).servidor || localStorage.getItem("psbc.servidor") || "";
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SEC = { sep: "SEP", usicamm: "USICAMM", salario: "Salario", issste: "ISSSTE", sindical: "Sindical", convocatorias: "Convocatoria", politica: "Política", general: "General" };
+const fecha = d => d ? new Date(d).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "";
+const fechaHora = d => d ? new Date(d).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+let TOKEN = localStorage.getItem("psbc.token") || "", YO = null, D = null, TAB = "pendientes", SEL = new Set(), EDIT = null, FILTRO = { q: "", amb: "", sec: "" };
+
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function cargando(on, t) { let c = $("#cargando"); if (on) { if (!c) { c = document.createElement("div"); c.id = "cargando"; c.className = "cargando"; document.body.appendChild(c); } c.textContent = t || "Un momento…"; } else if (c) c.remove(); }
+
+async function api(accion, datos) {
+  const r = await fetch(SRV, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ accion, token: TOKEN }, datos || {})) }).then(r => r.json());
+  if (r.sesion === false) { salirLocal(); throw new Error(r.error); }
+  if (!r.ok) throw new Error(r.error || "Algo salió mal.");
+  return r;
+}
+
+/* ---------- Acceso ---------- */
+function verAcceso() { $("#vAcceso").classList.remove("oculto"); $("#vPanel").classList.add("oculto"); $("#yo").classList.add("oculto"); }
+function salirLocal() { TOKEN = ""; localStorage.removeItem("psbc.token"); verAcceso(); }
+$("#fCorreo").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#bCodigo"); b.disabled = true;
+  try { await api("pedirCodigo", { correo: $("#aCorreo").value }); $("#fCorreo").classList.add("oculto"); $("#fCodigo").classList.remove("oculto"); $("#aCodigo").focus();
+    msgA("Si el correo está dado de alta, le llegó un código. Revise también «Spam» o «Promociones».", "ok"); }
+  catch (err) { msgA(err.message, "err"); }
+  b.disabled = false;
+});
+$("#fCodigo").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#bEntrar"); b.disabled = true;
+  try { const r = await api("entrar", { correo: $("#aCorreo").value, codigo: $("#aCodigo").value }); TOKEN = r.token; localStorage.setItem("psbc.token", TOKEN); msgA("", ""); await abrirPanel(); }
+  catch (err) { msgA(err.message, "err"); }
+  b.disabled = false;
+});
+$("#bOtro").onclick = () => { $("#fCodigo").classList.add("oculto"); $("#fCorreo").classList.remove("oculto"); msgA("", ""); };
+function msgA(t, c) { const m = $("#aMsg"); m.textContent = t; m.className = "msg " + c; }
+
+/* ---------- Panel ---------- */
+async function abrirPanel() {
+  cargando(true, "Cargando el panel…");
+  try {
+    D = await api("panel"); YO = D.yo;
+    $("#vAcceso").classList.add("oculto"); $("#vPanel").classList.remove("oculto");
+    $("#yo").classList.remove("oculto");
+    $("#yo").innerHTML = `${esc(YO.nombre || YO.correo)}<br><span style="opacity:.8">${YO.rol === "dueno" ? "Dueño" : "Administrador"}</span><button id="bSalir">Salir</button>`;
+    $("#bSalir").onclick = async () => { try { await api("salir"); } catch (e) {} salirLocal(); };
+    pintarTabs(); pintar();
+  } catch (err) { if (TOKEN) toast(err.message); }
+  cargando(false);
+}
+async function refrescar() { D = await api("panel"); SEL.clear(); pintarTabs(); pintar(); }
+
+function pintarTabs() {
+  const t = [["pendientes", "Por revisar", D.pendientes.length], ["publicadas", "Publicadas", D.publicadas.length], ["descartadas", "Descartadas", D.descartadas.length], ["nueva", "Agregar nota"]];
+  if (YO.rol === "dueno") t.push(["equipo", "Equipo"], ["bitacora", "Bitácora"]);
+  $("#tabs").innerHTML = t.map(([id, n, c]) => `<button role="tab" data-t="${id}" aria-selected="${TAB === id}">${n}${c != null ? `<span class="n">${c}</span>` : ""}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.t; SEL.clear(); pintarTabs(); pintar(); });
+}
+
+function filtrar(l) {
+  const q = FILTRO.q.toLowerCase();
+  return l.filter(n => (!FILTRO.amb || n.ambito === FILTRO.amb) && (!FILTRO.sec || n.seccion === FILTRO.sec || (FILTRO.sec === "lector" && n.tipo === "sugerencia")) && (!q || (n.titulo + " " + n.fuente).toLowerCase().includes(q)));
+}
+function barraFiltros() {
+  return `<input id="fq" type="search" placeholder="Buscar en títulos…" value="${esc(FILTRO.q)}">
+    <select id="famb"><option value="">BC y Nacional</option><option value="bc" ${FILTRO.amb === "bc" ? "selected" : ""}>Solo BC</option><option value="nacional" ${FILTRO.amb === "nacional" ? "selected" : ""}>Solo Nacional</option></select>
+    <select id="fsec"><option value="">Todas las secciones</option>${Object.entries(SEC).map(([k, v]) => `<option value="${k}" ${FILTRO.sec === k ? "selected" : ""}>${v}</option>`).join("")}<option value="lector" ${FILTRO.sec === "lector" ? "selected" : ""}>Consultas de lectores</option></select>`;
+}
+function enlazarFiltros() {
+  $("#fq").oninput = e => { FILTRO.q = e.target.value; pintarLista(); };
+  $("#famb").onchange = e => { FILTRO.amb = e.target.value; pintarLista(); };
+  $("#fsec").onchange = e => { FILTRO.sec = e.target.value; pintarLista(); };
+}
+
+function pintar() {
+  const v = $("#vista");
+  if (TAB === "pendientes") {
+    v.innerHTML = `<div class="ayuda">Estas notas llegaron solas de los buscadores (6:00 y 14:00) o las enviaron lectores. <b>Ninguna se publica sin su aprobación.</b> Abra la fuente, escriba un resumen y toque «Publicar». Lo que no sirva, descártelo; lo no revisado se borra solo a los 10 días.</div>
+      <div class="barra">${barraFiltros()}<div class="der"><button class="btn" id="bBuscar">Buscar noticias ahora</button><button class="btn peligro" id="bDescSel" disabled>Descartar seleccionadas</button></div></div><div id="lista"></div>`;
+    $("#bBuscar").onclick = async () => { cargando(true, "Buscando noticias nuevas… (puede tardar un minuto)"); try { const r = await api("recolectar"); toast(r.nuevas ? r.nuevas + " notas nuevas" : "No hay notas nuevas por ahora"); await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
+    $("#bDescSel").onclick = () => descartar([...SEL]);
+  } else if (TAB === "publicadas") {
+    v.innerHTML = `<div class="ayuda">Lo que ya ven los maestros en la página. Puede corregir cualquier nota y destacarla en la portada.${YO.rol === "dueno" ? " Como dueño, también puede retirarla o eliminarla." : " Para retirar una nota publicada, pídaselo al dueño."}</div>
+      <div class="barra">${barraFiltros()}<div class="der"><a class="btn" href="./" target="_blank" rel="noopener">Ver la página ↗</a></div></div><div id="lista"></div>`;
+  } else if (TAB === "descartadas") {
+    v.innerHTML = `<div class="ayuda">Descartadas en los últimos 7 días, por si alguna se descartó por error.</div><div class="barra">${barraFiltros()}</div><div id="lista"></div>`;
+  } else if (TAB === "nueva") return pintarNueva();
+  else if (TAB === "equipo") return pintarEquipo();
+  else if (TAB === "bitacora") return pintarBitacora();
+  enlazarFiltros(); pintarLista();
+}
+
+function pintarLista() {
+  const l = filtrar(D[TAB] || []);
+  const c = $("#lista");
+  if (!l.length) { c.innerHTML = `<div class="vacio">${TAB === "pendientes" ? "No hay notas por revisar. ¡Todo al día!" : "No hay notas aquí."}</div>`; return; }
+  c.innerHTML = l.map(n => `<article class="item ${n.tipo === "sugerencia" ? "lector" : ""}" data-id="${esc(n.id)}">
+      <input type="checkbox" class="sel" aria-label="Seleccionar" ${TAB !== "pendientes" ? "style='visibility:hidden'" : ""} ${SEL.has(n.id) ? "checked" : ""}>
+      <div>
+        <div class="meta"><span class="chip ${n.ambito}">${n.ambito === "bc" ? "BC" : "Nacional"}</span><span class="chip sec">${esc(SEC[n.seccion] || "General")}</span>
+          ${n.tipo === "sugerencia" ? `<span class="chip lec">Consulta de lector</span>` : ""}${n.tipo === "verificacion" ? `<span class="chip sec">¿Es cierto? · ${esc(n.veredicto || "sin veredicto")}</span>` : ""}${n.tipo === "convocatoria" ? `<span class="chip sec">Vence ${n.limite ? fecha(n.limite) : "— sin fecha"}</span>` : ""}${n.destacada ? `<span class="chip dest">Destacada</span>` : ""}</div>
+        <h3>${esc(n.titulo)}</h3>
+        ${n.resumen ? `<p>${esc(n.resumen.length > 260 ? n.resumen.slice(0, 260) + "…" : n.resumen)}</p>` : ""}
+        <div class="meta" style="margin-top:6px"><b>${esc(n.fuente)}</b><span>${fecha(n.fecha)}</span>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir fuente ↗</a>` : ""}${n.revisor && TAB !== "pendientes" ? `<span>· ${TAB === "publicadas" ? "Publicó" : "Descartó"} ${esc(n.revisor)}</span>` : ""}</div>
+      </div>
+      <div class="acc">${botones(n)}</div></article>`).join("");
+  c.querySelectorAll(".item").forEach(el => {
+    const id = el.dataset.id, n = (D[TAB] || []).find(x => x.id === id);
+    el.querySelector(".sel").onchange = e => { e.target.checked ? SEL.add(id) : SEL.delete(id); const b = $("#bDescSel"); if (b) { b.disabled = !SEL.size; b.textContent = SEL.size ? `Descartar seleccionadas (${SEL.size})` : "Descartar seleccionadas"; } };
+    el.querySelectorAll("[data-a]").forEach(b => b.onclick = () => accion(b.dataset.a, n));
+  });
+}
+function botones(n) {
+  if (TAB === "pendientes") return `<button class="btn ok chico" data-a="editar">Revisar y publicar</button><button class="btn chico" data-a="descartar">Descartar</button>`;
+  if (TAB === "publicadas") return `<button class="btn chico" data-a="editar">Corregir</button><button class="btn chico" data-a="destacar">${n.destacada ? "Quitar de portada" : "Destacar"}</button>` +
+    (YO.rol === "dueno" ? `<button class="btn chico peligro" data-a="retirar">Retirar</button><button class="btn chico peligro" data-a="eliminar">Eliminar</button>` : "");
+  if (TAB === "descartadas") return `<button class="btn chico" data-a="recuperar">Regresar a revisión</button>`;
+  return "";
+}
+async function accion(a, n) {
+  try {
+    if (a === "editar") return abrirEditor(n);
+    if (a === "descartar") return descartar([n.id]);
+    if (a === "destacar") { await api("destacar", { id: n.id }); toast(n.destacada ? "Quitada de la portada" : "Destacada en la portada"); }
+    if (a === "retirar") { if (!confirm("¿Retirar esta nota de la página? Volverá a «Por revisar».")) return; await api("pendiente", { id: n.id }); toast("Nota retirada"); }
+    if (a === "eliminar") { if (!confirm("¿Eliminar esta nota para siempre? No se puede deshacer.")) return; await api("eliminar", { id: n.id }); toast("Nota eliminada"); }
+    if (a === "recuperar") { await api("pendiente", { id: n.id }); toast("Regresó a «Por revisar»"); }
+    await refrescar();
+  } catch (e) { toast(e.message); }
+}
+async function descartar(ids) {
+  if (!ids.length) return;
+  try { cargando(true); await api("descartar", { ids }); toast(ids.length > 1 ? ids.length + " notas descartadas" : "Nota descartada"); await refrescar(); } catch (e) { toast(e.message); }
+  cargando(false);
+}
+
+/* ---------- Editor ---------- */
+const dia = d => d ? new Date(d).toISOString().slice(0, 10) : "";
+function abrirEditor(n) {
+  EDIT = n || {};
+  $("#edTit").textContent = !n || !n.id ? "Nueva nota" : n.estado === "publicada" ? "Corregir nota publicada" : "Revisar nota";
+  $("#eTitulo").value = EDIT.titulo || ""; $("#eResumen").value = EDIT.tipo === "sugerencia" ? "" : (EDIT.resumen || "");
+  $("#eTipo").value = EDIT.tipo || "noticia"; $("#eSeccion").value = EDIT.seccion || "general"; $("#eAmbito").value = EDIT.ambito || "bc";
+  $("#eLimite").value = dia(EDIT.limite); $("#eVeredicto").value = EDIT.veredicto || ""; $("#eFuente").value = EDIT.tipo === "sugerencia" ? "" : (EDIT.fuente || "");
+  $("#eFecha").value = dia(EDIT.fecha || new Date()); $("#eUrl").value = EDIT.url || ""; $("#eImagen").value = EDIT.imagen || ""; $("#eDestacada").checked = !!EDIT.destacada;
+  $("#edMsg").innerHTML = EDIT.tipo === "sugerencia" ? `<div class="ayuda" style="margin:8px 0 0"><b>Lo que escribió el lector:</b><br>${esc(EDIT.resumen)}<br><br>Para publicarlo como verificación, elija el tipo «¿Es cierto?», escriba el título con el rumor entre comillas, la explicación con la fuente oficial y el veredicto.</div>` : "";
+  $("#eIA").classList.toggle("oculto", !D.ia);
+  $("#ePublicar").textContent = EDIT.estado === "publicada" ? "Guardar cambios" : "Publicar";
+  $("#eGuardar").classList.toggle("oculto", EDIT.estado === "publicada");
+  campos(); cuenta(); $("#dEd").showModal();
+}
+function campos() { const t = $("#eTipo").value; $("#cLimite").classList.toggle("oculto", t !== "convocatoria"); $("#cVeredicto").classList.toggle("oculto", t !== "verificacion"); const u = $("#eUrl").value; $("#eAbrir").classList.toggle("oculto", !u); $("#eAbrir").href = u || "#"; }
+function cuenta() { const w = $("#eResumen").value.trim().split(/\s+/).filter(Boolean).length; $("#eCuenta").textContent = w ? w + " palabras" + (w > 120 ? " · procure algo más breve" : "") : ""; }
+$("#eTipo").onchange = () => { if ($("#eTipo").value === "convocatoria") $("#eSeccion").value = "convocatorias"; campos(); };
+$("#eUrl").oninput = campos; $("#eResumen").oninput = cuenta;
+$("#eCancelar").onclick = () => $("#dEd").close();
+function leerEditor() {
+  const res = $("#eResumen").value.trim() || (EDIT.tipo === "sugerencia" && $("#eTipo").value === "sugerencia" ? EDIT.resumen : "");
+  return { id: EDIT.id || "", titulo: $("#eTitulo").value, resumen: res, tipo: $("#eTipo").value, seccion: $("#eSeccion").value, ambito: $("#eAmbito").value,
+    limite: $("#eLimite").value, veredicto: $("#eVeredicto").value, fuente: $("#eFuente").value, fecha: $("#eFecha").value ? $("#eFecha").value + "T12:00:00" : "", url: $("#eUrl").value, imagen: $("#eImagen").value, destacada: $("#eDestacada").checked };
+}
+async function enviar(publicar) {
+  const b = publicar ? $("#ePublicar") : $("#eGuardar"); b.disabled = true;
+  try { await api(publicar ? "publicar" : "guardar", { nota: leerEditor() }); $("#dEd").close(); toast(publicar ? (EDIT.estado === "publicada" ? "Cambios guardados" : "¡Publicada!") : "Guardada en «Por revisar»"); if (TAB === "nueva") TAB = publicar ? "publicadas" : "pendientes"; await refrescar(); }
+  catch (e) { $("#edMsg").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; $("#dEd").querySelector(".ed").scrollTop = 0; }
+  b.disabled = false;
+}
+$("#ePublicar").onclick = () => enviar(true);
+$("#eGuardar").onclick = () => enviar(false);
+$("#eIA").onclick = async () => {
+  const b = $("#eIA"); b.disabled = true; b.textContent = "Buscando la nota…";
+  try { const r = await api("resumenIA", { titulo: $("#eTitulo").value, fuente: $("#eFuente").value, fecha: $("#eFecha").value, url: $("#eUrl").value });
+    $("#eResumen").value = r.resumen; cuenta(); toast("Revise el resumen antes de publicar"); }
+  catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = "✨ Proponer resumen con IA";
+};
+
+/* ---------- Nueva nota ---------- */
+function pintarNueva() {
+  $("#vista").innerHTML = `<div class="caja"><h2>Desde un enlace</h2><p style="color:var(--gris);margin:0 0 10px">Pegue el enlace de una nota o de un comunicado oficial; se llenan solos el título, la fuente y la imagen.</p>
+      <div class="barra"><input id="nUrl" type="url" placeholder="https://…"><button class="btn prim" id="nTraer">Traer datos</button></div></div>
+    <div class="caja"><h2>Escribir desde cero</h2><p style="color:var(--gris);margin:0 0 10px">Para avisos, verificaciones («¿Es cierto?») o información que llegó por otro medio.</p>
+      <button class="btn" id="nCero">Nota en blanco</button> <button class="btn" id="nVer">Nueva verificación</button></div>`;
+  $("#nTraer").onclick = async () => {
+    const b = $("#nTraer"); b.disabled = true; b.textContent = "Leyendo…";
+    try { const r = await api("desdeEnlace", { url: $("#nUrl").value }); abrirEditor(r.nota); } catch (e) { toast(e.message); }
+    b.disabled = false; b.textContent = "Traer datos";
+  };
+  $("#nCero").onclick = () => abrirEditor({ tipo: "noticia", ambito: "bc", seccion: "general" });
+  $("#nVer").onclick = () => abrirEditor({ tipo: "verificacion", ambito: "bc", seccion: "general" });
+}
+
+/* ---------- Equipo (solo dueño) ---------- */
+async function pintarEquipo() {
+  const v = $("#vista"); v.innerHTML = `<div class="vacio">Cargando…</div>`;
+  try {
+    const r = await api("admins");
+    v.innerHTML = `<div class="caja"><h2>Dar de alta a un administrador</h2><p style="color:var(--gris);margin:0 0 6px">Podrá revisar, publicar, corregir y descartar notas. No podrá retirar notas publicadas, eliminar, ni dar de alta a otros.</p>
+        <div class="fila2"><label class="campo">Nombre<input id="qNom" placeholder="Mtra. …"></label><label class="campo">Correo<input id="qCor" type="email" placeholder="correo@gmail.com"></label></div>
+        <label class="campo" style="display:flex;gap:8px;align-items:center"><input id="qAv" type="checkbox" checked style="width:auto;margin:0"> Enviarle un correo con el enlace al panel</label>
+        <button class="btn prim" id="qAlta" style="margin-top:12px">Dar de alta</button></div>
+      <table class="tabla"><thead><tr><th>Nombre</th><th>Correo</th><th>Papel</th><th>Estado</th><th></th></tr></thead><tbody>${r.admins.map(a => `<tr>
+        <td>${esc(a.nombre || "—")}</td><td>${esc(a.correo)}</td><td>${a.rol === "dueno" ? "Dueño" : "Administrador"}</td><td>${a.activo ? "Activo" : "De baja"}</td>
+        <td>${a.rol === "dueno" ? "" : a.activo ? `<button class="btn chico peligro" data-baja="${esc(a.correo)}">Dar de baja</button>` : `<button class="btn chico" data-alta="${esc(a.correo)}" data-nom="${esc(a.nombre)}">Reactivar</button>`}</td></tr>`).join("")}</tbody></table>`;
+    $("#qAlta").onclick = async () => { try { await api("adminAlta", { correo: $("#qCor").value, nombre: $("#qNom").value, avisar: $("#qAv").checked }); toast("Administrador dado de alta"); pintarEquipo(); } catch (e) { toast(e.message); } };
+    v.querySelectorAll("[data-baja]").forEach(b => b.onclick = async () => { if (!confirm("¿Dar de baja a " + b.dataset.baja + "? Ya no podrá entrar al panel.")) return; try { await api("adminBaja", { correo: b.dataset.baja }); toast("Dado de baja"); pintarEquipo(); } catch (e) { toast(e.message); } });
+    v.querySelectorAll("[data-alta]").forEach(b => b.onclick = async () => { try { await api("adminAlta", { correo: b.dataset.alta, nombre: b.dataset.nom }); toast("Reactivado"); pintarEquipo(); } catch (e) { toast(e.message); } });
+  } catch (e) { v.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+async function pintarBitacora() {
+  const v = $("#vista"); v.innerHTML = `<div class="vacio">Cargando…</div>`;
+  try {
+    const r = await api("bitacora");
+    v.innerHTML = `<div class="ayuda">Quién hizo qué en el panel (últimos 200 movimientos).</div><table class="tabla"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th><th>Nota</th></tr></thead><tbody>${r.bitacora.map(b => `<tr><td>${fechaHora(b.fecha)}</td><td>${esc(b.correo)}</td><td>${esc(b.accion)}</td><td>${esc(b.detalle)}</td></tr>`).join("") || `<tr><td colspan="4">Sin movimientos.</td></tr>`}</tbody></table>`;
+  } catch (e) { v.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+
+/* ---------- Inicio ---------- */
+if (!SRV) $("#vSinServidor").classList.remove("oculto");
+else if (TOKEN) abrirPanel().then(() => { if (!YO) verAcceso(); });
+else verAcceso();
+</script>
+</body>
+</html>

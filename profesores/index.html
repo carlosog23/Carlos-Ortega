@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profesores en servicio BC · Noticias del magisterio</title>
+<meta name="description" content="Noticias que importan al magisterio de Baja California y de México: SEP, USICAMM, salario y prestaciones, ISSSTE y pensiones, vida sindical y convocatorias. Cada nota, revisada y con su fuente.">
+<meta property="og:title" content="Profesores en servicio BC">
+<meta property="og:description" content="Noticias que importan al magisterio, revisadas y con su fuente.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://carlosog23.github.io/Carlos-Ortega/profesores/img/compartir.png">
+<meta name="theme-color" content="#13294b">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#13294b; --tinta2:#1f3d6b; --oro:#c08a2c; --papel:#f6f4ef; --blanco:#fff; --texto:#1c2533; --gris:#5d6878; --linea:#e2ddd2;
+  --bc:#0f6b5c; --nac:#36557f; --rojo:#a3322a;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--texto);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.envoltura{max-width:1180px;margin:0 auto;padding:0 20px}
+.oculto{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Franja superior */
+.franja{background:var(--tinta);color:#cfd8e6;font-size:12.5px}
+.franja .envoltura{display:flex;justify-content:space-between;gap:12px;padding-top:7px;padding-bottom:7px}
+.franja a{color:#fff;text-decoration:none;font-weight:600}
+.franja .act{opacity:.85}
+
+/* Cabezal */
+header.cabezal{background:var(--blanco);border-bottom:1px solid var(--linea)}
+.cabezal .envoltura{display:flex;align-items:center;gap:18px;padding-top:22px;padding-bottom:18px}
+.cabezal img.logo{width:62px;height:62px;flex:none}
+.cabezal h1{font:700 clamp(28px,4.4vw,46px)/1.02 var(--serif);margin:0;color:var(--tinta);letter-spacing:-.5px}
+.cabezal h1 span{color:var(--oro)}
+.cabezal p.lema{margin:6px 0 0;color:var(--gris);font-size:14.5px}
+.cabezal .acciones{margin-left:auto;display:flex;gap:8px;flex:none}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--tinta)}
+.btn.prim{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.btn svg{width:16px;height:16px}
+
+/* Navegación */
+nav.secciones{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--linea)}
+nav.secciones .envoltura{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.secciones .envoltura::-webkit-scrollbar{display:none}
+nav.secciones a{flex:none;text-decoration:none;font-size:14px;font-weight:600;color:var(--gris);padding:13px 11px;border-bottom:3px solid transparent}
+nav.secciones a[aria-current="page"]{color:var(--tinta);border-color:var(--oro)}
+nav.secciones a:hover{color:var(--tinta)}
+.buscar{display:flex;align-items:center;gap:6px;border:1px solid var(--linea);border-radius:999px;padding:0 12px;background:var(--papel);color:var(--gris)}
+.buscar svg{width:16px;height:16px;flex:none}
+.buscar input{border:0;background:none;padding:9px 0;font:14px var(--sans);width:170px;outline:none;color:var(--texto)}
+@media(max-width:700px){
+  .cabezal .envoltura{flex-wrap:wrap;gap:12px;padding-top:16px;padding-bottom:14px}
+  .cabezal img.logo{width:48px;height:48px}
+  .cabezal > .envoltura > div:nth-child(2){flex:1;min-width:0}
+  .cabezal p.lema{font-size:13px}
+  .cabezal .acciones{width:100%;margin:0}
+  .buscar{flex:1}.buscar input{width:100%}
+}
+
+/* Aviso de ejemplo */
+.aviso-ejemplo{background:#fff4d6;border-bottom:1px solid #ecd28f;color:#6b4d00;font-size:14px;text-align:center;padding:9px 14px}
+
+main{padding:28px 0 50px}
+.rejilla{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:34px}
+@media(max-width:960px){.rejilla{grid-template-columns:1fr}}
+
+/* Etiquetas */
+.etq{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+.etq .amb{padding:2px 7px;border-radius:4px;color:#fff;letter-spacing:.04em}
+.amb.bc{background:var(--bc)} .amb.nacional{background:var(--nac)}
+.etq .sec{color:var(--tinta2)}
+.meta{font-size:13px;color:var(--gris);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.meta b{color:var(--texto);font-weight:600}
+
+/* Principal */
+.principal{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;padding-bottom:28px;border-bottom:2px solid var(--tinta);margin-bottom:28px}
+.principal.solo{grid-template-columns:1fr}.principal.solo .lider p{max-width:70ch}
+@media(max-width:760px){.principal{grid-template-columns:1fr}}
+.lider{cursor:pointer}
+.lider .foto{aspect-ratio:16/9;border-radius:6px;background:linear-gradient(135deg,#1f3d6b,#13294b);margin-bottom:14px;overflow:hidden;position:relative}
+.lider .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.lider h2{font:700 clamp(26px,3.6vw,40px)/1.1 var(--serif);margin:10px 0 12px;color:var(--tinta);letter-spacing:-.3px}
+.lider p{margin:0;font-size:17px;color:#2d3746}
+.lider:hover h2,.tarjeta:hover h3,.renglon:hover h3{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.secundarias{display:flex;flex-direction:column;gap:0}
+.secundarias .tarjeta{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--linea)}
+.secundarias .tarjeta:last-child{border:0;margin:0;padding:0}
+
+.tarjeta{cursor:pointer}
+.tarjeta h3{font:600 20px/1.22 var(--serif);margin:6px 0 6px;color:var(--tinta)}
+.tarjeta p{margin:0;color:#374253;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Columnas BC / Nacional */
+.columnas{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+@media(max-width:760px){.columnas{grid-template-columns:1fr}}
+.bloque-tit{display:flex;align-items:baseline;justify-content:space-between;border-top:3px solid var(--tinta);padding-top:10px;margin:0 0 4px}
+.bloque-tit h2{font:700 21px var(--serif);margin:0;color:var(--tinta)}
+.bloque-tit a{font-size:13px;font-weight:600;color:var(--tinta2);text-decoration:none}
+.bloque-tit.bc{border-color:var(--bc)} .bloque-tit.nacional{border-color:var(--nac)}
+.renglon{padding:14px 0;border-bottom:1px solid var(--linea);cursor:pointer}
+.renglon h3{font:600 17.5px/1.28 var(--serif);margin:4px 0 0;color:var(--tinta)}
+.renglon p{margin:6px 0 0;font-size:14.5px;color:#3e4858;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Lista de sección */
+.lista-sec h2.tit-sec{font:700 32px var(--serif);color:var(--tinta);margin:0 0 4px}
+.lista-sec .desc-sec{color:var(--gris);margin:0 0 18px;max-width:60ch}
+.mas{display:block;margin:22px auto 0}
+
+/* Barra lateral */
+aside .caja{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:18px 18px 8px;margin-bottom:22px}
+aside .caja h2{font:700 19px var(--serif);margin:0 0 2px;color:var(--tinta);display:flex;align-items:center;gap:8px}
+aside .caja .sub{font-size:13px;color:var(--gris);margin:0 0 8px}
+.conv{padding:12px 0;border-top:1px solid var(--linea);cursor:pointer;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start}
+.conv .dias{text-align:center;border-radius:8px;background:#eef3f9;color:var(--tinta);padding:6px 2px;line-height:1.05}
+.conv .dias b{display:block;font:700 22px var(--serif)}
+.conv .dias small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.conv .dias.urge{background:#fbe9e7;color:var(--rojo)}
+.conv h3{font:600 15px/1.3 var(--sans);margin:0;color:var(--texto)}
+.conv .lim{font-size:12.5px;color:var(--gris);margin-top:3px}
+.ver{padding:12px 0;border-top:1px solid var(--linea);cursor:pointer}
+.ver h3{font:600 15px/1.35 var(--sans);margin:6px 0 0}
+.veredicto{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff;background:#6b7280}
+.veredicto.Cierto{background:#1f7a3f}.veredicto.Falso{background:#b42318}.veredicto.Engañoso{background:#b54708}
+.veredicto[class*="Parcialmente"]{background:#a15c07}.veredicto[class*="Sin"]{background:#5b6475}
+.vacio-caja{font-size:14px;color:var(--gris);padding:6px 0 12px}
+
+form.pregunta textarea,form.pregunta input{width:100%;border:1px solid var(--linea);border-radius:8px;padding:10px 12px;font:14.5px var(--sans);background:var(--papel);resize:vertical}
+form.pregunta textarea{min-height:92px}
+form.pregunta input{margin-top:8px}
+form.pregunta .btn{margin:10px 0 12px;width:100%;justify-content:center}
+.trampa{position:absolute;left:-5000px}
+.msg{font-size:13.5px;margin:4px 0 10px}
+.msg.ok{color:#1f7a3f}.msg.err{color:var(--rojo)}
+
+/* Estado vacío */
+.vacio{background:#fff;border:1px dashed #cfc7b6;border-radius:12px;padding:44px 26px;text-align:center;color:var(--gris)}
+.vacio h2{font:700 24px var(--serif);color:var(--tinta);margin:0 0 8px}
+.vacio p{max-width:52ch;margin:0 auto}
+
+/* Lectura de nota */
+dialog.nota{border:0;padding:0;border-radius:14px;width:min(720px,94vw);max-height:92vh;box-shadow:0 30px 80px rgba(10,20,40,.35)}
+dialog.nota::backdrop{background:rgba(12,22,40,.55)}
+.nota-int{padding:30px 32px 26px;overflow:auto;max-height:92vh}
+@media(max-width:600px){.nota-int{padding:22px 20px}}
+.nota-int h2{font:700 clamp(24px,3.4vw,32px)/1.15 var(--serif);color:var(--tinta);margin:10px 0 14px}
+.nota-int .resumen{font-size:17.5px;line-height:1.65;color:#232d3b;white-space:pre-line}
+.nota-int .foto{border-radius:8px;overflow:hidden;margin:0 0 16px}
+.nota-int .foto img{width:100%;display:block}
+.nota-int .fuente-caja{margin:22px 0 4px;padding:14px 16px;border-radius:10px;background:var(--papel);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.nota-int .fuente-caja span{font-size:14px;color:var(--gris)}
+.nota-int .compartir{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cerrar{position:sticky;top:0;float:right;margin:-14px -14px 0 0;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:#fff;font-size:20px;line-height:1;color:var(--gris)}
+.aviso-ver{margin-top:14px;font-size:13.5px;color:var(--gris);border-left:3px solid var(--oro);padding:2px 0 2px 12px}
+
+/* Pie */
+footer{background:var(--tinta);color:#c9d3e2;padding:38px 0 26px;font-size:14px}
+footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}
+@media(max-width:760px){footer .cols{grid-template-columns:1fr}}
+footer h2{font:700 18px var(--serif);color:#fff;margin:0 0 10px}
+footer ul{margin:0;padding-left:18px}
+footer li{margin:4px 0}
+footer a{color:#fff}
+footer .base{border-top:1px solid rgba(255,255,255,.14);margin-top:28px;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px}
+footer .base img{height:30px;opacity:.85}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50}
+</style>
+</head>
+<body>
+
+<div class="franja"><div class="envoltura"><span id="hoy"></span><span class="act" id="actualizado"></span></div></div>
+
+<header class="cabezal">
+  <div class="envoltura">
+    <img class="logo" src="logo.svg" alt="">
+    <div>
+      <h1>Profesores en servicio <span>BC</span></h1>
+      <p class="lema">Noticias que importan al magisterio · Baja California y México</p>
+    </div>
+    <div class="acciones">
+      <label class="buscar"><span class="sr">Buscar noticias</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar noticias" autocomplete="off"></label>
+      <a class="btn prim" id="aGrupo" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8V6c0-.9.6-1 1-1h2V2h-3c-3 0-4 2-4 4v2H8v3h2v11h4V11h3l.5-3H14z"/></svg>Grupo</a>
+    </div>
+  </div>
+</header>
+
+<nav class="secciones" aria-label="Secciones">
+  <div class="envoltura" id="nav"></div>
+</nav>
+<div class="aviso-ejemplo oculto" id="avisoEjemplo">Vista de ejemplo: estas notas son ficticias y solo muestran cómo se verá la página.</div>
+
+<main>
+  <div class="envoltura rejilla">
+    <div id="contenido" aria-live="polite"></div>
+    <aside>
+      <section class="caja">
+        <h2>Convocatorias y fechas límite</h2>
+        <p class="sub">Lo que vence pronto, del más cercano al más lejano.</p>
+        <div id="convocatorias"></div>
+      </section>
+      <section class="caja">
+        <h2>¿Es cierto?</h2>
+        <p class="sub">Verificamos lo que circula entre maestros.</p>
+        <div id="verificaciones"></div>
+      </section>
+      <section class="caja">
+        <h2>¿Escuchó algo?</h2>
+        <p class="sub">Envíenos un rumor para verificarlo o una noticia que deba conocer el magisterio. No pedimos su nombre.</p>
+        <form class="pregunta" id="fPregunta">
+          <label class="sr" for="pTexto">Qué escuchó o qué noticia propone</label>
+          <textarea id="pTexto" maxlength="1500" placeholder="Por ejemplo: «Dicen que el pago del bono se recorre a enero…»" required></textarea>
+          <label class="sr" for="pEnlace">Enlace (opcional)</label>
+          <input id="pEnlace" type="url" placeholder="Enlace donde lo vio (opcional)">
+          <div class="trampa" aria-hidden="true"><input id="pWeb" tabindex="-1" autocomplete="off"></div>
+          <div class="msg" id="pMsg" role="status"></div>
+          <button class="btn prim" type="submit" id="pBtn">Enviar al equipo</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <div class="cols">
+      <div>
+        <h2>Profesores en servicio BC</h2>
+        <p>Página de noticias del grupo de Facebook del mismo nombre, que desde 2018 reúne a maestras y maestros de Baja California para contribuir desde nuestras trincheras a una nueva era docente, con autocrítica, anécdotas, noticias y señalamientos.</p>
+      </div>
+      <div>
+        <h2>Cómo trabajamos</h2>
+        <ul>
+          <li>Cada nota la revisa una persona del equipo antes de publicarse.</li>
+          <li>Siempre citamos la fuente y enlazamos al original.</li>
+          <li>Lo que no está confirmado se dice así.</li>
+          <li>En temas políticos informamos sin tomar partido.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Participe</h2>
+        <ul>
+          <li><a id="aGrupo2" href="#" target="_blank" rel="noopener">Únase al grupo en Facebook</a></li>
+          <li><a href="#pregunta" id="aPregunta">Envíenos un rumor para verificar</a></li>
+          <li><a href="admin.html">Acceso del equipo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="base">
+      <span>© <span id="anio"></span> Profesores en servicio BC. Los resúmenes son propios; cada nota pertenece a su medio de origen.</span>
+      <img src="firma-autor-blanca.svg" alt="Desarrollo: Maestro">
+    </div>
+  </div>
+</footer>
+
+<dialog class="nota" id="dNota" aria-labelledby="nTitulo"><div class="nota-int" id="nInt"></div></dialog>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.PSBC || {};
+const SEC = {
+  sep: ["SEP y calendario", "Calendario escolar, ciclo escolar, Consejo Técnico, libros de texto y lo que dispone la SEP."],
+  usicamm: ["USICAMM y carrera", "Admisión, promoción vertical y horizontal, plazas y todo lo de la carrera docente."],
+  salario: ["Salario y prestaciones", "Aumentos, pagos, aguinaldo, bonos, retenciones y prestaciones."],
+  issste: ["ISSSTE y pensiones", "Servicio médico, pensiones, jubilación, Fovissste y vivienda."],
+  sindical: ["Vida sindical", "SNTE, CNTE y la vida gremial del magisterio."],
+  convocatorias: ["Convocatorias", "Registros, becas, concursos y trámites con fecha límite."],
+  politica: ["Política educativa", "Leyes, presupuesto y decisiones públicas que afectan a la escuela. Informamos sin tomar partido."],
+  general: ["Más noticias", "Otras noticias del ámbito educativo."]
+};
+const NAV = [["", "Portada"], ["bc", "Baja California"], ["nacional", "Nacional"], ["s/sep", "SEP"], ["s/usicamm", "USICAMM"], ["s/salario", "Salario"], ["s/issste", "ISSSTE y pensiones"], ["s/sindical", "Sindical"], ["s/convocatorias", "Convocatorias"], ["s/politica", "Política educativa"], ["verifica", "¿Es cierto?"]];
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (d, o) => d ? new Date(d).toLocaleDateString("es-MX", o || { day: "numeric", month: "long", year: "numeric" }) : "";
+const hace = d => {
+  if (!d) return "";
+  const m = Math.round((Date.now() - new Date(d)) / 60000);
+  if (m < 60) return "hace " + Math.max(1, m) + " min";
+  if (m < 1440) return "hace " + Math.round(m / 60) + " h";
+  const dd = Math.round(m / 1440);
+  return dd === 1 ? "ayer" : dd < 7 ? "hace " + dd + " días" : fmt(d, { day: "numeric", month: "short" });
+};
+const EJEMPLO = /[?&]ejemplo\b/.test(location.search);
+let NOTAS = [], ACT = "", LIMITE = 12, Q = "";
+
+$("#hoy").textContent = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+$("#anio").textContent = new Date().getFullYear();
+["#aGrupo", "#aGrupo2"].forEach(s => $(s).href = CFG.grupo || "#");
+
+/* ---------- Navegación ---------- */
+$("#nav").innerHTML = NAV.map(([h, t]) => `<a href="#${h}" data-h="${h}">${t}</a>`).join("") +
+  "";
+$("#q").addEventListener("input", e => { Q = e.target.value.trim(); LIMITE = 12; pintar(); });
+
+function ruta() { return location.hash.slice(1); }
+window.addEventListener("hashchange", () => { LIMITE = 12; pintar(); if (!ruta().startsWith("n/")) window.scrollTo({ top: 0 }); });
+
+/* ---------- Piezas ---------- */
+const etiqueta = n => `<span class="etq"><span class="amb ${n.ambito === "bc" ? "bc" : "nacional"}">${n.ambito === "bc" ? "BC" : "Nacional"}</span><span class="sec">${esc(n.tipo === "verificacion" ? "¿Es cierto?" : (SEC[n.seccion] || SEC.general)[0])}</span></span>`;
+const meta = n => `<div class="meta"><b>${esc(n.fuente || "")}</b><span>${hace(n.fecha || n.publicada)}</span>${n.tipo === "convocatoria" && n.limite ? `<span>· Vence ${fmt(n.limite, { day: "numeric", month: "short" })}</span>` : ""}</div>`;
+const tarjeta = n => `<article class="tarjeta" data-id="${esc(n.id)}">${etiqueta(n)}<h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p>${meta(n)}</article>`;
+const renglon = n => `<article class="renglon" data-id="${esc(n.id)}">${etiqueta(n)}<h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p>${meta(n)}</article>`;
+
+function lider(n) {
+  return `<article class="lider" data-id="${esc(n.id)}">
+    ${n.imagen ? `<div class="foto"><img src="${esc(n.imagen)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ""}
+    ${etiqueta(n)}<h2>${esc(n.titulo)}</h2><p>${esc(n.resumen)}</p>${meta(n)}</article>`;
+}
+
+const noticias = () => NOTAS.filter(n => n.tipo !== "verificacion");
+function filtrar(lista) {
+  if (!Q) return lista;
+  const q = Q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return lista.filter(n => (n.titulo + " " + n.resumen + " " + n.fuente).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
+}
+
+/* ---------- Vistas ---------- */
+function pintar() {
+  let r = ruta();
+  if (r.startsWith("n/")) { if (!$("#dNota").open) abrirNota(r.slice(2)); if ($("#contenido").innerHTML) return; r = ""; }
+  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.dataset.h === r ? "page" : "false"));
+  const c = $("#contenido");
+  if (!NOTAS.length) {
+    c.innerHTML = `<div class="vacio"><h2>Muy pronto, las primeras notas</h2><p>El equipo está revisando las noticias del día. En cuanto se aprueben aparecerán aquí, cada una con su fuente.</p></div>`;
+    lateral(); return;
+  }
+  if (Q) return lista(filtrar(NOTAS), `Resultados para «${esc(Q)}»`, "");
+  if (r === "bc") return lista(noticias().filter(n => n.ambito === "bc"), "Baja California", "Lo que pasa en las escuelas, el sindicato y la Secretaría de Educación del estado.");
+  if (r === "nacional") return lista(noticias().filter(n => n.ambito !== "bc"), "Nacional", "SEP, USICAMM, ISSSTE y las decisiones federales que llegan a nuestras aulas.");
+  if (r === "verifica") return lista(NOTAS.filter(n => n.tipo === "verificacion"), "¿Es cierto?", "Revisamos lo que circula en grupos y redes, y le decimos qué tanto hay de cierto, con la fuente oficial.");
+  if (r.startsWith("s/")) { const s = r.slice(2), d = SEC[s] || SEC.general; return lista(noticias().filter(n => n.seccion === s || (s === "convocatorias" && n.tipo === "convocatoria")), d[0], d[1]); }
+  portada();
+}
+
+function portada() {
+  const ns = noticias();
+  const dest = ns.filter(n => n.destacada);
+  const resto = ns.filter(n => !n.destacada);
+  const top = dest.concat(resto).slice(0, 4);
+  const usados = new Set(top.map(n => n.id));
+  const bc = ns.filter(n => n.ambito === "bc" && !usados.has(n.id)).slice(0, 6);
+  const nac = ns.filter(n => n.ambito !== "bc" && !usados.has(n.id)).slice(0, 6);
+  $("#contenido").innerHTML = `
+    <section class="principal${top.length < 2 ? " solo" : ""}">${top[0] ? lider(top[0]) : ""}<div class="secundarias">${top.slice(1).map(tarjeta).join("")}</div></section>
+    <section class="columnas">
+      <div><div class="bloque-tit bc"><h2>Baja California</h2><a href="#bc">Ver todo →</a></div>${bc.map(renglon).join("") || `<p class="vacio-caja">Sin notas del estado por ahora.</p>`}</div>
+      <div><div class="bloque-tit nacional"><h2>Nacional</h2><a href="#nacional">Ver todo →</a></div>${nac.map(renglon).join("") || `<p class="vacio-caja">Sin notas nacionales por ahora.</p>`}</div>
+    </section>`;
+  lateral();
+}
+
+function lista(arr, titulo, desc) {
+  const v = arr.slice(0, LIMITE);
+  $("#contenido").innerHTML = `<section class="lista-sec"><h2 class="tit-sec">${titulo}</h2>${desc ? `<p class="desc-sec">${esc(desc)}</p>` : ""}
+    ${v.map(renglon).join("") || `<div class="vacio"><h2>Nada por aquí todavía</h2><p>Cuando el equipo publique notas de esta sección, aparecerán aquí.</p></div>`}
+    ${arr.length > LIMITE ? `<button class="btn mas" id="bMas">Ver más notas</button>` : ""}</section>`;
+  const b = $("#bMas"); if (b) b.onclick = () => { LIMITE += 12; pintar(); };
+  lateral();
+}
+
+function lateral() {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const conv = NOTAS.filter(n => n.tipo === "convocatoria" && n.limite && new Date(n.limite) >= hoy)
+    .sort((a, b) => new Date(a.limite) - new Date(b.limite)).slice(0, 6);
+  $("#convocatorias").innerHTML = conv.map(n => {
+    const d = Math.round((new Date(n.limite) - hoy) / 864e5);
+    return `<article class="conv" data-id="${esc(n.id)}"><div class="dias ${d <= 5 ? "urge" : ""}"><b>${d}</b><small>${d === 1 ? "día" : "días"}</small></div>
+      <div><h3>${esc(n.titulo)}</h3><div class="lim">Vence el ${fmt(n.limite, { weekday: "long", day: "numeric", month: "long" })}</div></div></article>`;
+  }).join("") || `<p class="vacio-caja">No hay convocatorias abiertas en este momento.</p>`;
+  const ver = NOTAS.filter(n => n.tipo === "verificacion").slice(0, 4);
+  $("#verificaciones").innerHTML = ver.map(n => `<article class="ver" data-id="${esc(n.id)}"><span class="veredicto ${esc(n.veredicto)}">${esc(n.veredicto || "En revisión")}</span><h3>${esc(n.titulo)}</h3></article>`).join("")
+    + (ver.length ? `<p style="margin:10px 0 12px"><a href="#verifica" style="font-size:13px;font-weight:600;color:var(--tinta2);text-decoration:none">Ver todas →</a></p>` : `<p class="vacio-caja">Todavía no hay verificaciones publicadas.</p>`);
+}
+
+/* ---------- Abrir una nota ---------- */
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-id]");
+  if (a && !e.target.closest("a")) { abrirNota(a.dataset.id); }
+});
+function enlaceNota(n) { return location.origin + location.pathname + "?n=" + encodeURIComponent(n.id); }
+function abrirNota(id) {
+  const n = NOTAS.find(x => x.id === id);
+  if (!n) return;
+  const url = enlaceNota(n);
+  const texto = n.titulo + " — " + url;
+  $("#nInt").innerHTML = `<button class="cerrar" id="nCerrar" aria-label="Cerrar">×</button>
+    ${etiqueta(n)}
+    ${n.tipo === "verificacion" ? `<div style="margin-top:10px"><span class="veredicto ${esc(n.veredicto)}" style="font-size:13px">${esc(n.veredicto || "En revisión")}</span></div>` : ""}
+    <h2 id="nTitulo">${esc(n.titulo)}</h2>
+    ${n.imagen ? `<div class="foto"><img src="${esc(n.imagen)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ""}
+    <div class="resumen">${esc(n.resumen)}</div>
+    ${n.tipo === "convocatoria" && n.limite ? `<p class="aviso-ver"><b>Fecha límite:</b> ${fmt(n.limite, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}. Confirme siempre los requisitos en la convocatoria oficial.</p>` : ""}
+    ${n.veredicto === "Sin confirmar" ? `<p class="aviso-ver">No hay una fuente oficial que lo confirme. Le avisaremos si eso cambia.</p>` : ""}
+    <div class="fuente-caja"><span>Fuente: <b>${esc(n.fuente || "—")}</b> · ${fmt(n.fecha || n.publicada)}</span>
+      ${n.url ? `<a class="btn prim" href="${esc(n.url)}" target="_blank" rel="noopener">${n.tipo === "verificacion" ? "Ver la fuente oficial" : "Leer la nota completa"} ↗</a>` : ""}</div>
+    <div class="compartir">
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">WhatsApp</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Compartir en Facebook</a>
+      <button class="btn" id="nCopiar">Copiar enlace</button>
+    </div>`;
+  const d = $("#dNota");
+  if (!d.open) d.showModal();
+  $("#nCerrar").onclick = () => d.close();
+  $("#nCopiar").onclick = () => { navigator.clipboard.writeText(url).then(() => toast("Enlace copiado")); };
+}
+$("#dNota").addEventListener("click", e => { if (e.target.id === "dNota") e.target.close(); });
+
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+/* ---------- Enviar un rumor o noticia ---------- */
+$("#aPregunta").onclick = e => { e.preventDefault(); $("#pTexto").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("#pTexto").focus(), 400); };
+$("#fPregunta").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("#pMsg"), b = $("#pBtn");
+  if (!CFG.servidor || EJEMPLO) { m.className = "msg err"; m.textContent = "El envío estará disponible muy pronto."; return; }
+  b.disabled = true; b.textContent = "Enviando…";
+  try {
+    const r = await fetch(CFG.servidor, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "sugerir", texto: $("#pTexto").value, enlace: $("#pEnlace").value, trampa: $("#pWeb").value }) }).then(r => r.json());
+    if (!r.ok) throw new Error(r.error);
+    m.className = "msg ok"; m.textContent = "Gracias. El equipo lo revisará; si lo verificamos, aparecerá en «¿Es cierto?».";
+    $("#fPregunta").reset();
+  } catch (err) { m.className = "msg err"; m.textContent = err.message || "No se pudo enviar. Intente de nuevo."; }
+  b.disabled = false; b.textContent = "Enviar al equipo";
+});
+
+/* ---------- Carga ---------- */
+async function cargar() {
+  const q = new URLSearchParams(location.search).get("n");
+  if (EJEMPLO) { NOTAS = ejemplos(); $("#avisoEjemplo").classList.remove("oculto"); ACT = new Date().toISOString(); }
+  else {
+    try { const c = JSON.parse(localStorage.getItem("psbc.notas") || "null"); if (c) { NOTAS = c.notas || []; ACT = c.actualizado; } } catch (e) {}
+    pintar();
+    if (CFG.servidor) {
+      try {
+        const r = await fetch(CFG.servidor + "?accion=notas&t=" + Date.now()).then(r => r.json());
+        if (r.ok) { NOTAS = r.notas || []; ACT = r.actualizado; try { localStorage.setItem("psbc.notas", JSON.stringify(r)); } catch (e) {} }
+      } catch (e) {}
+    }
+  }
+  $("#actualizado").textContent = ACT ? "Actualizado " + hace(ACT) : "";
+  pintar();
+  if (q) abrirNota(q);
+}
+
+/* Vista de ejemplo (?ejemplo): notas ficticias solo para mostrar el diseño. */
+function ejemplos() {
+  const d = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+  const f = (dias) => new Date(Date.now() + dias * 864e5).toISOString();
+  return [
+    { id: "e1", tipo: "noticia", seccion: "sep", ambito: "bc", destacada: true, titulo: "Ejemplo: Secretaría de Educación confirma fecha de regreso a clases tras vacaciones de invierno", resumen: "Nota de ejemplo. Aquí aparece el resumen que escribe el equipo: dos o tres oraciones con los datos concretos (fechas, a quién aplica y qué deben hacer las escuelas), sin opiniones.", fuente: "Medio de ejemplo", fecha: d(3) },
+    { id: "e2", tipo: "noticia", seccion: "issste", ambito: "nacional", titulo: "Ejemplo: Fovissste abre registro a programa de vivienda para trabajadores con menores ingresos", resumen: "Nota de ejemplo. El resumen indica quiénes pueden aplicar, los requisitos principales y dónde registrarse.", fuente: "Fuente oficial de ejemplo", fecha: d(9) },
+    { id: "e3", tipo: "noticia", seccion: "usicamm", ambito: "nacional", titulo: "Ejemplo: USICAMM publica calendario del proceso de promoción horizontal", resumen: "Nota de ejemplo con las etapas del proceso y sus fechas.", fuente: "Medio de ejemplo", fecha: d(20) },
+    { id: "e4", tipo: "noticia", seccion: "sindical", ambito: "bc", titulo: "Ejemplo: Sección sindical informa resultados de mesa de trabajo con autoridades educativas", resumen: "Nota de ejemplo con los acuerdos alcanzados y los pendientes.", fuente: "Medio de ejemplo", fecha: d(26) },
+    { id: "e5", tipo: "noticia", seccion: "salario", ambito: "bc", titulo: "Ejemplo: Calendario de pagos de la segunda quincena de diciembre", resumen: "Nota de ejemplo con las fechas de depósito y los conceptos incluidos.", fuente: "Medio de ejemplo", fecha: d(30) },
+    { id: "e6", tipo: "noticia", seccion: "politica", ambito: "nacional", titulo: "Ejemplo: Comisión legislativa analiza iniciativa sobre carga administrativa docente", resumen: "Nota de ejemplo. En política informamos qué se propone y en qué etapa va, sin tomar partido.", fuente: "Medio de ejemplo", fecha: d(40) },
+    { id: "e7", tipo: "convocatoria", seccion: "convocatorias", ambito: "bc", titulo: "Ejemplo: Registro a curso de actualización docente", resumen: "Convocatoria de ejemplo.", fuente: "Fuente oficial de ejemplo", fecha: d(50), limite: f(4) },
+    { id: "e8", tipo: "convocatoria", seccion: "convocatorias", ambito: "nacional", titulo: "Ejemplo: Convocatoria a reconocimiento a la práctica educativa", resumen: "Convocatoria de ejemplo.", fuente: "Fuente oficial de ejemplo", fecha: d(60), limite: f(19) },
+    { id: "e9", tipo: "verificacion", seccion: "salario", ambito: "bc", veredicto: "Falso", titulo: "Ejemplo: «El aguinaldo se pagará en enero»", resumen: "Verificación de ejemplo: explica qué dice la fuente oficial y por qué el rumor no es cierto.", fuente: "Fuente oficial de ejemplo", fecha: d(12) },
+    { id: "e10", tipo: "verificacion", seccion: "sep", ambito: "nacional", veredicto: "Sin confirmar", titulo: "Ejemplo: «Varios estados recorren el regreso a clases»", resumen: "Verificación de ejemplo: lo que se sabe y lo que falta confirmar.", fuente: "Fuente de ejemplo", fecha: d(18) }
+  ];
+}
+cargar();
+</script>
+</body>
+</html>
