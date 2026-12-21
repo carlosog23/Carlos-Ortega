@@ -1193,7 +1193,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-0945';
+const PUBLICACION = '2026-12-21-1000';
 async function hayVersionNueva() {
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
@@ -1357,8 +1357,8 @@ function pestanasTodas() {
   return l;
 }
 /* ---------------- Menú lateral ----------------
-   Una sola lista corta, sin submenús: cada opción reúne lo que se usa junto, y sus apartados salen como pestañas
-   arriba de la pantalla. El Tablón y Enlaces van como íconos en la barra. */
+   Una sola lista corta: cada opción reúne lo que se usa junto. Al tocarla despliega sus apartados y al elegir uno se contrae;
+   los apartados también salen como pestañas arriba de la pantalla. El Tablón y Enlaces van como íconos en la barra. */
 const LAT_MESA = [
   ['agenda', 'Agenda', 'i-cal', ['agenda', 'videollamadas']],
   ['seguimiento', 'Acuerdos y evidencias', 'i-chk', ['acuerdos', 'evidencias']],
@@ -1406,15 +1406,21 @@ function gruposLat(tabs) {
   tabs.filter(t => !usados.has(t[0])).forEach(t => gr.push({ id: 'g-' + t[0], nom: t[1], ic: t[2], items: [t] }));
   return gr;
 }
+// Una opción con varios apartados los despliega al tocarla (solo una abierta a la vez) y se contrae sola al elegir, porque la pantalla se vuelve a pintar
 function lateralHTML(tabs) {
-  return gruposLat(tabs).map(g => `<div class="lat-g"><button class="lat-c" data-tab="${g.items[0][0]}" aria-current="${g.items.some(t => t[0] === vista.tab)}">${ico(g.ic)}${esc(g.nom)}${g.items.map(t => insigniaPest(t[0])).join('')}</button></div>`).join('');
+  return gruposLat(tabs).map(g => {
+    const act = g.items.some(t => t[0] === vista.tab), ins = g.items.map(t => insigniaPest(t[0])).join('');
+    if (g.items.length === 1) return `<div class="lat-g"><button class="lat-c" data-tab="${g.items[0][0]}" aria-current="${act}">${ico(g.ic)}${esc(g.nom)}${ins}</button></div>`;
+    return `<div class="lat-g"><button class="lat-c" data-grp="${g.id}" aria-expanded="false" aria-current="${act}">${ico(g.ic)}<span>${esc(g.nom)}</span>${ins}${ico('i-der', 'cv')}</button>
+      <div class="lat-sub">${g.items.map(t => `<button data-tab="${t[0]}" aria-current="${t[0] === vista.tab}">${esc(nombreSub(t))}${insigniaPest(t[0])}</button>`).join('')}</div></div>`;
+  }).join('');
 }
 /* Membrete del menú: logo de la Supervisión y, para la dirección, el de su escuela (se reconoce por la C.C.T. de su enlace).
    La Mesa Técnica ve ISEP y Supervisión. En otras zonas se usan sus propios logos; la escuela sin logo sale solo con su nombre. */
 const LOGOS_ESC = ['02DPR0012Z', '02DPR0014Y', '02DPR0077J', '02DPR0150B', '02DPR0210Z', '02DPR0378F', '02DPR0379E', '02DPR0382S', '02DPR0425Z', '02DPR0556S', '02DPR0593W', '02DPR0684N', '02DPR0862Z', '02DPR0882N'];
 // En la zona, directores y encargados van siempre como Mtro. o Mtra., aunque el directorio traiga otro título o ninguno
 function conMtro(n) {
-  const t = String(n || '').trim(); if (!t || /^Mtr[oa]\.\s/.test(t)) return t;
+  const t = String(n || '').trim(); if (!t || /^(Mtr[oa]\.\s|Direcci)/.test(t)) return t;
   const q = (t.match(/^(Mtr[oa]|Profra|Profr|Prof|Lic|Dra|Dr|C)\.?\s+/i) || [''])[0], solo = t.slice(q.length);
   const mujer = /^(mtra|profra|dra)/i.test(q) || (!/^(mtro|profr?|dr)\b/i.test(q) && /^(\S+a|citlali|isabel|raquel|carmen|guadalupe|beatriz|luz|ruth|noem[ií])\s/i.test(solo));
   return (mujer ? 'Mtra. ' : 'Mtro. ') + solo;
@@ -1477,6 +1483,11 @@ function pintar() {
   <div><main><div class="envoltura">${subnav(tabs)}<div id="vista"></div></div></main>
   <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)} · <a href="#" onclick="window.Novedades&&Novedades.abrir({app:'tequio',nombre:'Tequio',color:'#1F3A6B'});return false" style="color:inherit">Novedades</a> · <a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></div>
   </div></div>`;
+  $$('.lateral [data-grp]').forEach(b => b.onclick = () => {
+    const ab = !b.parentElement.classList.contains('abierto');
+    $$('.lateral .lat-g.abierto').forEach(g => { g.classList.remove('abierto'); g.firstElementChild.setAttribute('aria-expanded', 'false'); });
+    if (ab) { b.parentElement.classList.add('abierto'); b.setAttribute('aria-expanded', 'true'); b.parentElement.scrollIntoView({ block: 'nearest' }); }
+  });
   $('#b-menu').onclick = () => $('#marco').classList.add('lat-abierta');
   if ($('[data-prmbanda]')) $('[data-prmbanda]').onclick = () => { vista.tab = 'permisos'; vista.prmPer = null; pintar(); window.scrollTo(0, 0); };
   $$('.disenos [data-diseno]').forEach(b => b.onclick = () => { const n = b.dataset.diseno === 'anil'; try { n ? localStorage.setItem('tequio.diseno', 'anil') : localStorage.removeItem('tequio.diseno'); } catch (e) {}
