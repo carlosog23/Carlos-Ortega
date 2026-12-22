@@ -90,6 +90,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
 .contador{font-size:12px;color:var(--gris);text-align:right}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50}
 .cargando{position:fixed;inset:0;background:rgba(244,242,237,.6);display:grid;place-items:center;z-index:40;font-weight:600;color:var(--tinta)}
+.ia-est{display:flex;gap:12px;align-items:center;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -135,7 +136,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
   <label class="campo">Resumen para los maestros
     <textarea id="eResumen" maxlength="1500" placeholder="Dos o tres oraciones con los datos concretos: qué pasó, a quién aplica, fechas o montos. Sin opiniones."></textarea></label>
   <div class="extracto oculto" id="eExtracto"><b>Lo que dice el medio (no se publica)</b><span id="eExtTxt"></span><br><button type="button" class="btn chico" id="eUsar" style="margin-top:8px">Usarlo como punto de partida</button></div>
-  <div class="ia"><small id="eCuenta" class="contador"></small><span><a class="btn chico" id="eAbrir" target="_blank" rel="noopener">Abrir la fuente ↗</a> <button type="button" class="btn chico" id="eIA">✨ Proponer resumen con IA</button></span></div>
+  <div class="ia"><small id="eCuenta" class="contador"></small><span><a class="btn chico" id="eAbrir" target="_blank" rel="noopener">Abrir la fuente ↗</a> <button type="button" class="btn chico" id="eIA">✨ Escribir el resumen con IA</button></span></div>
   <div class="fila3">
     <label class="campo">Tipo<select id="eTipo">
       <option value="noticia">Noticia</option><option value="convocatoria">Convocatoria (con fecha límite)</option>
@@ -245,10 +246,11 @@ function enlazarFiltros() {
 function pintar() {
   const v = $("#vista");
   if (TAB === "pendientes") {
-    v.innerHTML = `<div class="ayuda">Estas notas llegaron solas de los buscadores (6:00 y 14:00) o las enviaron lectores. <b>Ninguna se publica sin su aprobación.</b> Abra la fuente, escriba un resumen y toque «Publicar». Lo que no sirva, descártelo; lo no revisado se borra solo a los 10 días.</div>
+    v.innerHTML = `<div class="ayuda">Estas notas llegaron solas de los buscadores (6:00 y 14:00) o las enviaron lectores. <b>Ninguna se publica sin su aprobación.</b> ${D.ia ? "El resumen lo escribe la IA: revíselo, ajústelo si hace falta y toque «Publicar». Lo que no es del magisterio lo aparta sola en «Descartadas»." : "Abra la fuente, escriba un resumen y toque «Publicar»."} Lo que no sirva, descártelo; lo no revisado se borra solo a los 10 días.</div>${avisoIA()}
       <div class="barra">${barraFiltros()}<div class="der"><button class="btn" id="bBuscar">Buscar noticias ahora</button><button class="btn peligro" id="bDescSel" disabled>Descartar seleccionadas</button></div></div><div id="lista"></div>`;
     $("#bBuscar").onclick = async () => { cargando(true, "Buscando noticias nuevas… (puede tardar un minuto)"); try { const r = await api("recolectar"); toast(r.nuevas ? r.nuevas + " notas nuevas" : "No hay notas nuevas por ahora"); await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
     $("#bDescSel").onclick = () => descartar([...SEL]);
+    enlazarIA();
   } else if (TAB === "publicadas") {
     v.innerHTML = `<div class="ayuda">Lo que ya ven los maestros en la página. Puede corregir cualquier nota y destacarla en la portada.${YO.rol === "dueno" ? " Como dueño, también puede retirarla o eliminarla." : " Para retirar una nota publicada, pídaselo al dueño."}</div>
       <div class="barra">${barraFiltros()}<div class="der"><a class="btn" href="./" target="_blank" rel="noopener">Ver la página ↗</a></div></div><div id="lista"></div>`;
@@ -258,6 +260,28 @@ function pintar() {
   else if (TAB === "equipo") return pintarEquipo();
   else if (TAB === "bitacora") return pintarBitacora();
   enlazarFiltros(); pintarLista();
+}
+
+/* ---------- Resúmenes con IA ---------- */
+function avisoIA() {
+  if (D.ia) return D.porResumir ? `<div class="ayuda ia-est"><span>✨ La IA está escribiendo los resúmenes: <b>faltan ${D.porResumir}</b>. ${D.iaAviso ? esc(D.iaAviso) + " " : ""}Puede seguir trabajando; al abrir una nota sin resumen, se hace en ese momento.</span><button class="btn chico" id="iaVer">Actualizar</button></div>` : "";
+  return YO.rol === "dueno" ? cajaIA() : "";
+}
+function cajaIA() {
+  return `<div class="caja" id="iaCaja"><h2>✨ Que la IA escriba los resúmenes</h2>
+    <p style="margin:0 0 8px">Falta un paso, una sola vez: pegar su clave gratuita de Gemini.</p>
+    <ol style="margin:0 0 10px;padding-left:20px"><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio ↗</a> con su cuenta de Gmail.</li><li>Toque <b>Crear clave de API</b> (Create API key) y cópiela.</li><li>Péguela aquí y toque «Activar».</li></ol>
+    <div class="barra" style="margin:0"><input id="iaK" type="password" autocomplete="off" placeholder="Pegue aquí la clave" aria-label="Clave de Gemini"><button class="btn prim" id="iaOk">Activar</button></div>
+    <p class="msg" id="iaMsg" role="status"></p><p style="color:var(--gris);font-size:13px;margin:0">Se guarda solo en su servidor. No la mande por chat ni por correo.</p></div>`;
+}
+function enlazarIA() {
+  if ($("#iaVer")) $("#iaVer").onclick = async () => { cargando(true, "Actualizando…"); try { await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
+  if ($("#iaOk")) $("#iaOk").onclick = async () => {
+    const b = $("#iaOk"), k = $("#iaK").value.trim(); if (!k) return $("#iaK").focus();
+    b.disabled = true; b.textContent = "Probando…"; $("#iaMsg").textContent = "";
+    try { await api("iaClave", { clave: k }); toast("Listo: en un par de minutos empiezan a salir los resúmenes"); TAB = "pendientes"; await refrescar(); }
+    catch (e) { if ($("#iaMsg")) { $("#iaMsg").textContent = e.message; $("#iaMsg").className = "msg err"; b.disabled = false; b.textContent = "Activar"; } }
+  };
 }
 
 function pintarLista() {
@@ -320,6 +344,7 @@ function abrirEditor(n) {
   $("#eGuardar").classList.toggle("oculto", EDIT.estado === "publicada");
   $("#eExtracto").classList.toggle("oculto", !EDIT.extracto); $("#eExtTxt").textContent = EDIT.extracto || "";
   campos(); cuenta(); prev(); $("#dEd").showModal();
+  if (D.ia && EDIT.id && EDIT.estado === "pendiente" && EDIT.tipo !== "sugerencia" && !$("#eResumen").value) proponer(true);
 }
 function campos() { const t = $("#eTipo").value; $("#cLimite").classList.toggle("oculto", t !== "convocatoria"); $("#cVeredicto").classList.toggle("oculto", t !== "verificacion"); const u = $("#eUrl").value; $("#eAbrir").classList.toggle("oculto", !u); $("#eAbrir").href = u || "#"; }
 function cuenta() { const w = $("#eResumen").value.trim().split(/\s+/).filter(Boolean).length; $("#eCuenta").textContent = w ? w + " palabras" + (w > 120 ? " · procure algo más breve" : "") : ""; }
@@ -342,13 +367,21 @@ async function enviar(publicar) {
 }
 $("#ePublicar").onclick = () => enviar(true);
 $("#eGuardar").onclick = () => enviar(false);
-$("#eIA").onclick = async () => {
-  const b = $("#eIA"); b.disabled = true; b.textContent = "Buscando la nota…";
-  try { const r = await api("resumenIA", { titulo: $("#eTitulo").value, fuente: $("#eFuente").value, fecha: $("#eFecha").value, url: $("#eUrl").value });
-    $("#eResumen").value = r.resumen; cuenta(); toast("Revise el resumen antes de publicar"); }
-  catch (e) { toast(e.message); }
-  b.disabled = false; b.textContent = "✨ Proponer resumen con IA";
-};
+async function proponer(solo) {
+  const b = $("#eIA"), t = $("#eResumen"), nota = EDIT, ph = t.placeholder; b.disabled = true; b.textContent = "Escribiendo…";
+  if (solo) t.placeholder = "La IA está leyendo la nota y escribiendo el resumen…";
+  try {
+    const r = await api("resumenIA", { titulo: $("#eTitulo").value, fuente: $("#eFuente").value, fecha: $("#eFecha").value, url: $("#eUrl").value, extracto: nota.extracto || "" });
+    if (EDIT === nota && !(solo && t.value.trim())) {   // no se encima a lo que usted ya escribió ni a otra nota
+      t.value = r.resumen; cuenta();
+      if (r.url && /news\.google\./.test($("#eUrl").value)) { $("#eUrl").value = r.url; campos(); }
+      if (r.imagen && !$("#eImagen").value) { $("#eImagen").value = r.imagen; prev(); }
+      toast("Revise el resumen antes de publicar");
+    }
+  } catch (e) { if (EDIT === nota) toast(e.message); }
+  t.placeholder = ph; b.disabled = false; b.textContent = "✨ Escribir el resumen con IA";
+}
+$("#eIA").onclick = () => proponer(false);
 
 /* ---------- Nueva nota ---------- */
 function pintarNueva() {
@@ -377,6 +410,8 @@ async function pintarEquipo() {
       <table class="tabla"><thead><tr><th>Nombre</th><th>Correo</th><th>Papel</th><th>Estado</th><th></th></tr></thead><tbody>${r.admins.map(a => `<tr>
         <td>${esc(a.nombre || "—")}</td><td>${esc(a.correo)}</td><td>${a.rol === "dueno" ? "Dueño" : "Administrador"}</td><td>${a.activo ? "Activo" : "De baja"}</td>
         <td>${a.rol === "dueno" ? "" : a.activo ? `<button class="btn chico peligro" data-baja="${esc(a.correo)}">Dar de baja</button>` : `<button class="btn chico" data-alta="${esc(a.correo)}" data-nom="${esc(a.nombre)}">Reactivar</button>`}</td></tr>`).join("")}</tbody></table>`;
+    v.insertAdjacentHTML("beforeend", D.ia ? `<div class="caja" style="margin-top:16px"><h2>✨ Resúmenes con IA</h2><p style="margin:0 0 10px">Activados. Si cambia su clave de Gemini, quite la anterior y pegue la nueva.</p><button class="btn chico peligro" id="iaQuitar">Quitar la clave</button></div>` : `<div style="margin-top:16px">${cajaIA()}</div>`);
+    enlazarIA(); if ($("#iaQuitar")) $("#iaQuitar").onclick = async () => { if (!confirm("¿Quitar la clave? Los resúmenes tendrán que escribirse a mano.")) return; try { await api("iaClave", { clave: "" }); await refrescar(); } catch (e) { toast(e.message); } };
     $("#qAlta").onclick = async () => { try { await api("adminAlta", { correo: $("#qCor").value, nombre: $("#qNom").value, avisar: $("#qAv").checked }); toast("Administrador dado de alta"); pintarEquipo(); } catch (e) { toast(e.message); } };
     v.querySelectorAll("[data-baja]").forEach(b => b.onclick = async () => { if (!confirm("¿Dar de baja a " + b.dataset.baja + "? Ya no podrá entrar al panel.")) return; try { await api("adminBaja", { correo: b.dataset.baja }); toast("Dado de baja"); pintarEquipo(); } catch (e) { toast(e.message); } });
     v.querySelectorAll("[data-alta]").forEach(b => b.onclick = async () => { try { await api("adminAlta", { correo: b.dataset.alta, nombre: b.dataset.nom }); toast("Reactivado"); pintarEquipo(); } catch (e) { toast(e.message); } });
