@@ -1,7 +1,7 @@
 {
   "activo": true,
   "generacion": 1,
-  "actualizado": "2026-12-07",
+  "actualizado": "2026-12-22",
   "demoVence": "nunca",
   "enlaces": [
     {
@@ -581,6 +581,19 @@
       "vence": "2027-07-06",
       "nota": "Solicitud de Apps para docentes",
       "creado": "2026-12-08T00:26:06.908Z",
+      "gen": 1,
+      "por": "generador"
+    },
+    {
+      "h": "ebd7789d646da2cd80e180734416c102d7fd5215e8441683640c3728bdf52e72",
+      "tipo": "persona",
+      "rol": "maestro",
+      "nombre": "Mtro. Miguel Vladimir Arcadio Zavala Miranda",
+      "escuela": "Rosarito · Zona 041",
+      "correo": "miguelzavalam@bcedu.mx",
+      "vence": "2027-07-06",
+      "nota": "Solicitud de Apps para docentes",
+      "creado": "2026-12-22T17:17:19.430Z",
       "gen": 1,
       "por": "generador"
     }
