@@ -1,6 +1,13 @@
 {
   "tlamatini": [
     {
+      "id": "2026-12-21",
+      "fecha": "2026-12-21",
+      "titulo": "El chat, más a la vista",
+      "texto": "Ahora es un botón amarillo que dice «Chat». Ahí puede platicar con sus compañeros de la zona; entrar es voluntario. Cuando haya mensajes nuevos, verá un número rojo.",
+      "donde": "Arriba a la derecha · botón «Chat»"
+    },
+    {
       "id": "2026-12-15",
       "fecha": "2026-12-15",
       "titulo": "Complete su Programa Analítico por trimestres",
@@ -71,6 +78,13 @@
     }
   ],
   "tequio": [
+    {
+      "id": "2026-12-21d",
+      "fecha": "2026-12-21",
+      "titulo": "El chat, más a la vista",
+      "texto": "Ahora es un botón amarillo que dice «Chat». Ahí puede platicar con las direcciones y la Mesa Técnica. Cuando haya mensajes nuevos, verá un número rojo y el icono se moverá.",
+      "donde": "Arriba a la derecha · botón «Chat»"
+    },
     {
       "id": "2026-12-21c",
       "fecha": "2026-12-21",
