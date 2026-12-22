@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel del equipo · Profesores en servicio BC</title>
+<link rel="manifest" href="panel.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel Profes BC">
+<link rel="apple-touch-icon" href="img/panel-192.png">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#13294b">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -90,6 +94,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
 .contador{font-size:12px;color:var(--gris);text-align:right}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50}
 .cargando{position:fixed;inset:0;background:rgba(244,242,237,.6);display:grid;place-items:center;z-index:40;font-weight:600;color:var(--tinta)}
+.inst{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px;margin-bottom:16px}.inst.oculto{display:none}.inst img{width:46px;height:46px;border-radius:11px;flex:none}.inst div{flex:1;min-width:0}.inst b{display:block;color:var(--tinta)}.inst span{font-size:13.5px;color:var(--gris)}.inst .btn{width:auto;flex:none}.inst-x{border:0;background:none;color:var(--gris);font-size:17px;width:40px;height:40px;flex:none;cursor:pointer}
 .ia-est{display:flex;gap:12px;align-items:center;justify-content:space-between}
 </style>
 </head>
@@ -101,6 +106,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
 </div></header>
 
 <main>
+  <div class="inst oculto" id="inst"><img src="img/panel-192.png" alt=""><div><b>Instale el panel en este dispositivo</b><span id="instTxt">Quedará con su icono, como cualquier app.</span></div><button class="btn prim" id="instOk">Instalar</button><button class="inst-x" id="instNo" aria-label="Ahora no">✕</button></div>
   <!-- Acceso -->
   <section class="acceso oculto" id="vAcceso">
     <h2>Entrar al panel</h2>
@@ -424,6 +430,22 @@ async function pintarBitacora() {
     v.innerHTML = `<div class="ayuda">Quién hizo qué en el panel (últimos 200 movimientos).</div><table class="tabla"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th><th>Nota</th></tr></thead><tbody>${r.bitacora.map(b => `<tr><td>${fechaHora(b.fecha)}</td><td>${esc(b.correo)}</td><td>${esc(b.accion)}</td><td>${esc(b.detalle)}</td></tr>`).join("") || `<tr><td colspan="4">Sin movimientos.</td></tr>`}</tbody></table>`;
   } catch (e) { v.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
 }
+
+/* ---------- Instalar como app ---------- */
+(function () {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("panel-sw.js", { scope: "./admin.html" }).catch(() => {});
+  const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let ev = null, luego = 0; try { luego = +localStorage.getItem("psbc.inst") || 0; } catch (e) {}
+  if (app) return;
+  const ver = () => { if (Date.now() > luego) $("#inst").classList.remove("oculto"); };
+  const pasos = ios ? "En Safari: toque Compartir (el cuadro con la flecha) y luego «Agregar a inicio»." : "En Chrome: toque los tres puntos ⋮ y luego «Agregar a la pantalla principal» o «Instalar app».";
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; ver(); });
+  addEventListener("appinstalled", () => { $("#inst").classList.add("oculto"); toast("Listo: busque «Panel Profes BC» entre sus apps"); });
+  $("#instOk").onclick = async () => { if (!ev) { $("#instTxt").textContent = pasos; return; } ev.prompt(); const r = await ev.userChoice; ev = null; if (r.outcome === "accepted") $("#inst").classList.add("oculto"); };
+  $("#instNo").onclick = () => { $("#inst").classList.add("oculto"); try { localStorage.setItem("psbc.inst", Date.now() + 15 * 864e5); } catch (e) {} };
+  setTimeout(ver, 2500);
+})();
 
 /* ---------- Inicio ---------- */
 if (!SRV) $("#vSinServidor").classList.remove("oculto");
