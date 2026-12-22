@@ -172,6 +172,13 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
   </div>
 </form></dialog>
 
+<dialog id="dGr"><div class="ed">
+  <h2>Llevarla al grupo de Facebook</h2>
+  <p style="margin:0 0 4px;color:var(--gris)">El texto ya está listo; puede ajustarlo. Al tocar el botón se copia y se abre el grupo: toque «Escribe algo…», péguelo y publique.</p>
+  <label class="campo">Publicación<textarea id="gTxt" style="min-height:230px"></textarea></label>
+  <div class="pie"><button type="button" class="btn" id="gNo">Ahora no</button><button type="button" class="btn ok" id="gOk">Copiar y abrir el grupo</button></div>
+</div></dialog>
+
 <script src="config.js?v=2026-12-21b"></script>
 <script>
 "use strict";
@@ -313,7 +320,7 @@ function pintarLista() {
 }
 function botones(n) {
   if (TAB === "pendientes") return `<button class="btn ok chico" data-a="editar">Revisar y publicar</button><button class="btn chico" data-a="descartar">Descartar</button>`;
-  if (TAB === "publicadas") return `<button class="btn chico" data-a="editar">Corregir</button><button class="btn chico" data-a="destacar">${n.destacada ? "Quitar de portada" : "Destacar"}</button>` +
+  if (TAB === "publicadas") return `<button class="btn ok chico" data-a="grupo">Llevar al grupo</button><button class="btn chico" data-a="editar">Corregir</button><button class="btn chico" data-a="destacar">${n.destacada ? "Quitar de portada" : "Destacar"}</button>` +
     (YO.rol === "dueno" ? `<button class="btn chico peligro" data-a="retirar">Retirar</button><button class="btn chico peligro" data-a="eliminar">Eliminar</button>` : "");
   if (TAB === "descartadas") return `<button class="btn chico" data-a="recuperar">Regresar a revisión</button>`;
   return "";
@@ -321,6 +328,7 @@ function botones(n) {
 async function accion(a, n) {
   try {
     if (a === "editar") return abrirEditor(n);
+    if (a === "grupo") return alGrupo(n);
     if (a === "descartar") return descartar([n.id]);
     if (a === "destacar") { await api("destacar", { id: n.id }); toast(n.destacada ? "Quitada de la portada" : "Destacada en la portada"); }
     if (a === "retirar") { if (!confirm("¿Retirar esta nota de la página? Volverá a «Por revisar».")) return; await api("pendiente", { id: n.id }); toast("Nota retirada"); }
@@ -334,6 +342,20 @@ async function descartar(ids) {
   try { cargando(true); await api("descartar", { ids }); toast(ids.length > 1 ? ids.length + " notas descartadas" : "Nota descartada"); await refrescar(); } catch (e) { toast(e.message); }
   cargando(false);
 }
+
+/* ---------- Llevar la nota al grupo de Facebook (Facebook ya no deja que un programa publique en grupos) ---------- */
+function alGrupo(n) {
+  const url = new URL("./?n=" + encodeURIComponent(n.id), location.href).href;
+  $("#gTxt").value = (n.tipo === "verificacion" ? "¿ES CIERTO? " + (n.veredicto ? "· " + n.veredicto.toUpperCase() : "") + "\n" : n.ambito === "bc" ? "📍 Baja California\n" : "") + n.titulo + "\n\n" + n.resumen +
+    (n.tipo === "convocatoria" && n.limite ? "\n\n📅 Fecha límite: " + fecha(n.limite) : "") + (n.fuente ? "\n\nFuente: " + n.fuente : "") + "\n\nLea la nota aquí:\n" + url;
+  $("#dGr").showModal();
+}
+$("#gNo").onclick = () => $("#dGr").close();
+$("#gOk").onclick = () => {
+  const t = $("#gTxt"); let ok = false; t.select(); try { ok = document.execCommand("copy"); } catch (e) {}
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {});
+  toast("Texto copiado. En el grupo, péguelo y publique"); open(PSBC.grupo, "_blank", "noopener"); $("#dGr").close();
+};
 
 /* ---------- Editor ---------- */
 const dia = d => d ? new Date(d).toISOString().slice(0, 10) : "";
@@ -367,7 +389,7 @@ function leerEditor() {
 }
 async function enviar(publicar) {
   const b = publicar ? $("#ePublicar") : $("#eGuardar"); b.disabled = true;
-  try { await api(publicar ? "publicar" : "guardar", { nota: leerEditor() }); $("#dEd").close(); toast(publicar ? (EDIT.estado === "publicada" ? "Cambios guardados" : "¡Publicada!") : "Guardada en «Por revisar»"); if (TAB === "nueva") TAB = publicar ? "publicadas" : "pendientes"; await refrescar(); }
+  try { const nueva = publicar && EDIT.estado !== "publicada", res = await api(publicar ? "publicar" : "guardar", { nota: leerEditor() }); $("#dEd").close(); toast(publicar ? (EDIT.estado === "publicada" ? "Cambios guardados" : "¡Publicada!") : "Guardada en «Por revisar»"); if (TAB === "nueva") TAB = publicar ? "publicadas" : "pendientes"; await refrescar(); const p = nueva && D.publicadas.find(x => x.id === res.id); if (p) alGrupo(p); }
   catch (e) { $("#edMsg").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; $("#dEd").querySelector(".ed").scrollTop = 0; }
   b.disabled = false;
 }
