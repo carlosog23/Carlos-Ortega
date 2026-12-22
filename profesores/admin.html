@@ -180,6 +180,7 @@ dialog::backdrop{background:rgba(12,22,40,.55)}
 </div></dialog>
 
 <script src="config.js?v=2026-12-21b"></script>
+<script src="vistas.js?v=2026-12-22"></script>
 <script>
 "use strict";
 const SRV = (window.PSBC || {}).servidor || localStorage.getItem("psbc.servidor") || "";
@@ -220,10 +221,19 @@ $("#bOtro").onclick = () => { $("#fCodigo").classList.add("oculto"); $("#fCorreo
 function msgA(t, c) { const m = $("#aMsg"); m.textContent = t; m.className = "msg " + c; }
 
 /* ---------- Panel ---------- */
+/* «Nuevas»: lo que no ha visto en este dispositivo. Lo visto y no publicado pasa a «Ya vistas». Las consultas de lectores se quedan hasta atenderlas. */
+const VISTO = Vistas("psbc.panel.vistas");
+const PORREV = () => TAB === "pendientes" || TAB === "vistas";
+function partir() { const t = D.pendientes.concat(D.vistas || []), v = n => n.tipo !== "sugerencia" && VISTO.vista(n.id); D.vistas = t.filter(v); D.pendientes = t.filter(n => !v(n)); }
+let OCULTO = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { OCULTO = Date.now(); return; }
+  if (D && TOKEN && OCULTO && Date.now() - OCULTO > 30 * 60000 && !document.querySelector("dialog[open]")) { VISTO.corte(); refrescar().catch(() => {}); }
+});
 async function abrirPanel() {
   cargando(true, "Cargando el panel…");
   try {
-    D = await api("panel"); YO = D.yo;
+    D = await api("panel"); YO = D.yo; partir();
     $("#vAcceso").classList.add("oculto"); $("#vPanel").classList.remove("oculto");
     $("#yo").classList.remove("oculto");
     $("#yo").innerHTML = `${esc(YO.nombre || YO.correo)}<br><span style="opacity:.8">${YO.rol === "dueno" ? "Dueño" : "Administrador"}</span><button id="bSalir">Salir</button>`;
@@ -232,10 +242,10 @@ async function abrirPanel() {
   } catch (err) { if (TOKEN) toast(err.message); }
   cargando(false);
 }
-async function refrescar() { D = await api("panel"); SEL.clear(); pintarTabs(); pintar(); }
+async function refrescar() { D = await api("panel"); partir(); SEL.clear(); pintarTabs(); pintar(); }
 
 function pintarTabs() {
-  const t = [["pendientes", "Por revisar", D.pendientes.length], ["publicadas", "Publicadas", D.publicadas.length], ["descartadas", "Descartadas", D.descartadas.length], ["nueva", "Agregar nota"]];
+  const t = [["pendientes", "Nuevas", D.pendientes.length], ["vistas", "Ya vistas", D.vistas.length], ["publicadas", "Publicadas", D.publicadas.length], ["descartadas", "Descartadas", D.descartadas.length], ["nueva", "Agregar nota"]];
   if (YO.rol === "dueno") t.push(["equipo", "Equipo"], ["bitacora", "Bitácora"]);
   $("#tabs").innerHTML = t.map(([id, n, c]) => `<button role="tab" data-t="${id}" aria-selected="${TAB === id}">${n}${c != null ? `<span class="n">${c}</span>` : ""}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.t; SEL.clear(); pintarTabs(); pintar(); });
@@ -259,11 +269,16 @@ function enlazarFiltros() {
 function pintar() {
   const v = $("#vista");
   if (TAB === "pendientes") {
-    v.innerHTML = `<div class="ayuda">Estas notas llegaron solas de los buscadores (6:00 y 14:00) o las enviaron lectores. <b>Ninguna se publica sin su aprobación.</b> ${D.ia ? "El resumen lo escribe la IA: revíselo, ajústelo si hace falta y toque «Publicar». Lo que no es del magisterio lo aparta sola en «Descartadas»." : "Abra la fuente, escriba un resumen y toque «Publicar»."} Lo que no sirva, descártelo; lo no revisado se borra solo a los 10 días.</div>${avisoIA()}
-      <div class="barra">${barraFiltros()}<div class="der"><button class="btn" id="bBuscar">Buscar noticias ahora</button><button class="btn peligro" id="bDescSel" disabled>Descartar seleccionadas</button></div></div><div id="lista"></div>`;
-    $("#bBuscar").onclick = async () => { cargando(true, "Buscando noticias nuevas… (puede tardar un minuto)"); try { const r = await api("recolectar"); toast(r.nuevas ? r.nuevas + " notas nuevas" : "No hay notas nuevas por ahora"); await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
+    v.innerHTML = `<div class="ayuda">Estas notas llegaron solas de los buscadores (6:00 y 14:00) o las enviaron lectores. <b>Ninguna se publica sin su aprobación.</b> ${D.ia ? "El resumen lo escribe la IA: revíselo, ajústelo si hace falta y toque «Publicar». Lo que no es del magisterio lo aparta sola en «Descartadas»." : "Abra la fuente, escriba un resumen y toque «Publicar»."} Lo que ya vio pasa a <b>«Ya vistas»</b> la próxima vez que abra el panel. Lo que no publique se borra solo a los 10 días.</div>${avisoIA()}
+      <div class="barra">${barraFiltros()}<div class="der"><button class="btn" id="bBuscar">Buscar noticias ahora</button><button class="btn" id="bVistas">Marcar todas como vistas</button><button class="btn peligro" id="bDescSel" disabled>Descartar seleccionadas</button></div></div><div id="lista"></div>`;
+    $("#bBuscar").onclick = async () => { cargando(true, "Buscando noticias nuevas… (puede tardar un minuto)"); try { const r = await api("recolectar"); VISTO.corte(); toast(r.nuevas ? r.nuevas + " notas nuevas" : "No hay notas nuevas por ahora"); await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
     $("#bDescSel").onclick = () => descartar([...SEL]);
+    $("#bVistas").onclick = () => { VISTO.marcarTodas(D.pendientes.filter(n => n.tipo !== "sugerencia").map(n => n.id)); SEL.clear(); partir(); pintarTabs(); pintar(); toast("Pasaron a «Ya vistas»"); };
     enlazarIA();
+  } else if (TAB === "vistas") {
+    v.innerHTML = `<div class="ayuda">Notas que ya vio y no ha publicado. Aquí puede buscarlas y publicarlas. Se borran solas a los 10 días de haber llegado.</div>
+      <div class="barra">${barraFiltros()}<div class="der"><button class="btn peligro" id="bDescSel" disabled>Descartar seleccionadas</button></div></div><div id="lista"></div>`;
+    $("#bDescSel").onclick = () => descartar([...SEL]);
   } else if (TAB === "publicadas") {
     v.innerHTML = `<div class="ayuda">Lo que ya ven los maestros en la página. Puede corregir cualquier nota y destacarla en la portada.${YO.rol === "dueno" ? " Como dueño, también puede retirarla o eliminarla." : " Para retirar una nota publicada, pídaselo al dueño."}</div>
       <div class="barra">${barraFiltros()}<div class="der"><a class="btn" href="./" target="_blank" rel="noopener">Ver la página ↗</a></div></div><div id="lista"></div>`;
@@ -300,18 +315,19 @@ function enlazarIA() {
 function pintarLista() {
   const l = filtrar(D[TAB] || []);
   const c = $("#lista");
-  if (!l.length) { c.innerHTML = `<div class="vacio">${TAB === "pendientes" ? "No hay notas por revisar. ¡Todo al día!" : "No hay notas aquí."}</div>`; return; }
+  if (!l.length) { c.innerHTML = `<div class="vacio">${TAB === "pendientes" ? "No hay notas nuevas. ¡Está al día!" : "No hay notas aquí."}</div>`; return; }
   c.innerHTML = l.map(n => `<article class="item ${n.tipo === "sugerencia" ? "lector" : ""}" data-id="${esc(n.id)}">
-      <input type="checkbox" class="sel" aria-label="Seleccionar" ${TAB !== "pendientes" ? "style='visibility:hidden'" : ""} ${SEL.has(n.id) ? "checked" : ""}>
+      <input type="checkbox" class="sel" aria-label="Seleccionar" ${!PORREV() ? "style='visibility:hidden'" : ""} ${SEL.has(n.id) ? "checked" : ""}>
       <div class="mini" ${n.imagen ? `style="background-image:url('${esc(n.imagen)}')"` : ""}></div>
       <div>
         <div class="meta"><span class="chip ${n.ambito}">${n.ambito === "bc" ? "BC" : "Nacional"}</span><span class="chip sec">${esc(SEC[n.seccion] || "General")}</span>
           ${n.tipo === "sugerencia" ? `<span class="chip lec">Consulta de lector</span>` : ""}${n.tipo === "verificacion" ? `<span class="chip sec">¿Es cierto? · ${esc(n.veredicto || "sin veredicto")}</span>` : ""}${n.tipo === "convocatoria" ? `<span class="chip sec">Vence ${n.limite ? fecha(n.limite) : "— sin fecha"}</span>` : ""}${n.destacada ? `<span class="chip dest">Destacada</span>` : ""}</div>
         <h3>${esc(n.titulo)}</h3>
         ${n.resumen ? `<p>${esc(n.resumen.length > 260 ? n.resumen.slice(0, 260) + "…" : n.resumen)}</p>` : n.extracto ? `<p style="color:var(--gris)"><i>${esc(n.extracto.slice(0, 200))}</i></p>` : ""}
-        <div class="meta" style="margin-top:6px"><b>${esc(n.fuente)}</b><span>${fecha(n.fecha)}</span>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir fuente ↗</a>` : ""}${n.revisor && TAB !== "pendientes" ? `<span>· ${TAB === "publicadas" ? "Publicó" : "Descartó"} ${esc(n.revisor)}</span>` : ""}</div>
+        <div class="meta" style="margin-top:6px"><b>${esc(n.fuente)}</b><span>${fecha(n.fecha)}</span>${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir fuente ↗</a>` : ""}${n.revisor && !PORREV() ? `<span>· ${TAB === "publicadas" ? "Publicó" : "Descartó"} ${esc(n.revisor)}</span>` : ""}</div>
       </div>
       <div class="acc">${botones(n)}</div></article>`).join("");
+  if (TAB === "pendientes") VISTO.observar(c);
   c.querySelectorAll(".item").forEach(el => {
     const id = el.dataset.id, n = (D[TAB] || []).find(x => x.id === id);
     el.querySelector(".sel").onchange = e => { e.target.checked ? SEL.add(id) : SEL.delete(id); const b = $("#bDescSel"); if (b) { b.disabled = !SEL.size; b.textContent = SEL.size ? `Descartar seleccionadas (${SEL.size})` : "Descartar seleccionadas"; } };
@@ -319,7 +335,7 @@ function pintarLista() {
   });
 }
 function botones(n) {
-  if (TAB === "pendientes") return `<button class="btn ok chico" data-a="editar">Revisar y publicar</button><button class="btn chico" data-a="descartar">Descartar</button>`;
+  if (PORREV()) return `<button class="btn ok chico" data-a="editar">Revisar y publicar</button><button class="btn chico" data-a="descartar">Descartar</button>`;
   if (TAB === "publicadas") return `<button class="btn ok chico" data-a="grupo">Llevar al grupo</button><button class="btn chico" data-a="editar">Corregir</button><button class="btn chico" data-a="destacar">${n.destacada ? "Quitar de portada" : "Destacar"}</button>` +
     (YO.rol === "dueno" ? `<button class="btn chico peligro" data-a="retirar">Retirar</button><button class="btn chico peligro" data-a="eliminar">Eliminar</button>` : "");
   if (TAB === "descartadas") return `<button class="btn chico" data-a="recuperar">Regresar a revisión</button>`;
@@ -331,9 +347,9 @@ async function accion(a, n) {
     if (a === "grupo") return alGrupo(n);
     if (a === "descartar") return descartar([n.id]);
     if (a === "destacar") { await api("destacar", { id: n.id }); toast(n.destacada ? "Quitada de la portada" : "Destacada en la portada"); }
-    if (a === "retirar") { if (!confirm("¿Retirar esta nota de la página? Volverá a «Por revisar».")) return; await api("pendiente", { id: n.id }); toast("Nota retirada"); }
+    if (a === "retirar") { if (!confirm("¿Retirar esta nota de la página? Volverá a «Nuevas».")) return; await api("pendiente", { id: n.id }); VISTO.olvidar(n.id); toast("Nota retirada"); }
     if (a === "eliminar") { if (!confirm("¿Eliminar esta nota para siempre? No se puede deshacer.")) return; await api("eliminar", { id: n.id }); toast("Nota eliminada"); }
-    if (a === "recuperar") { await api("pendiente", { id: n.id }); toast("Regresó a «Por revisar»"); }
+    if (a === "recuperar") { await api("pendiente", { id: n.id }); VISTO.olvidar(n.id); toast("Regresó a «Nuevas»"); }
     await refrescar();
   } catch (e) { toast(e.message); }
 }
@@ -389,7 +405,7 @@ function leerEditor() {
 }
 async function enviar(publicar) {
   const b = publicar ? $("#ePublicar") : $("#eGuardar"); b.disabled = true;
-  try { const nueva = publicar && EDIT.estado !== "publicada", res = await api(publicar ? "publicar" : "guardar", { nota: leerEditor() }); $("#dEd").close(); toast(publicar ? (EDIT.estado === "publicada" ? "Cambios guardados" : "¡Publicada!") : "Guardada en «Por revisar»"); if (TAB === "nueva") TAB = publicar ? "publicadas" : "pendientes"; await refrescar(); const p = nueva && D.publicadas.find(x => x.id === res.id); if (p) alGrupo(p); }
+  try { const nueva = publicar && EDIT.estado !== "publicada", res = await api(publicar ? "publicar" : "guardar", { nota: leerEditor() }); $("#dEd").close(); toast(publicar ? (EDIT.estado === "publicada" ? "Cambios guardados" : "¡Publicada!") : "Guardada en «Nuevas»"); if (TAB === "nueva") TAB = publicar ? "publicadas" : "pendientes"; await refrescar(); const p = nueva && D.publicadas.find(x => x.id === res.id); if (p) alGrupo(p); }
   catch (e) { $("#edMsg").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; $("#dEd").querySelector(".ed").scrollTop = 0; }
   b.disabled = false;
 }

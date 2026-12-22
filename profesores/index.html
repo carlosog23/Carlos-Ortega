@@ -388,6 +388,7 @@ footer .base img{height:30px;opacity:.8}
 <dialog class="leer" id="dNota" aria-labelledby="nTitulo"><div class="leer-int" id="nInt"></div></dialog>
 
 <script src="config.js?v=2026-12-21b"></script>
+<script src="vistas.js?v=2026-12-22"></script>
 <script>
 "use strict";
 const CFG = window.PSBC || {};
@@ -404,7 +405,7 @@ const SEC = {
   bc: ["Baja California", "Lo que pasa en las escuelas, el sindicato y la Secretaría de Educación del estado."],
   nacional: ["Nacional", "SEP, USICAMM, ISSSTE y las decisiones federales que llegan a nuestras aulas."]
 };
-const NAV = [["", "Portada"], ["bc", "Baja California"], ["nacional", "Nacional"], ["s/sep", "SEP"], ["s/usicamm", "USICAMM"], ["s/salario", "Salario"], ["s/issste", "ISSSTE"], ["s/sindical", "Sindical"], ["s/convocatorias", "Convocatorias"], ["s/politica", "Política"], ["verifica", "¿Es cierto?"]];
+const NAV = [["", "Portada"], ["historial", "Historial"], ["bc", "Baja California"], ["nacional", "Nacional"], ["s/sep", "SEP"], ["s/usicamm", "USICAMM"], ["s/salario", "Salario"], ["s/issste", "ISSSTE"], ["s/sindical", "Sindical"], ["s/convocatorias", "Convocatorias"], ["s/politica", "Política"], ["verifica", "¿Es cierto?"]];
 const ACCESOS = [
   ["SEP", "Secretaría de Educación Pública", "https://www.gob.mx/sep"],
   ["USICAMM", "Carrera de las maestras y los maestros", "https://usicamm.sep.gob.mx/"],
@@ -425,7 +426,11 @@ const hace = d => {
   return dd === 1 ? "Ayer" : dd < 7 ? "Hace " + dd + " días" : fmt(d, { day: "numeric", month: "short" });
 };
 const EJEMPLO = /[?&]ejemplo\b/.test(location.search);
-let NOTAS = [], LIMITE = 12, Q = "";
+let NOTAS = [], LIMITE = 12, Q = "", CARGADO = false;
+/* Lo nuevo para esta persona: lo que no ha visto. A quien ya nos visitó no se le ofrece como nuevo lo de hace más de 7 días. */
+const VISTO = Vistas("psbc.vistas");
+const esNueva = n => !VISTO.vista(n.id) && (VISTO.primera() || Date.now() - new Date(n.publicada || n.fecha) < 7 * 864e5);
+const porFecha = l => l.slice().sort((a, b) => new Date(b.publicada || b.fecha) - new Date(a.publicada || a.fecha));
 
 $("#hoy").textContent = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
 $("#anio").textContent = new Date().getFullYear();
@@ -433,7 +438,7 @@ $("#anio").textContent = new Date().getFullYear();
 $("#nav").innerHTML = NAV.map(([h, t]) => `<a href="#${h}" data-h="${h}">${t}</a>`).join("");
 $("#accesos").innerHTML = ACCESOS.map(([n, d, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${n}<small>${d}</small></span><span class="f">↗</span></a>`).join("");
 $("#q").addEventListener("input", e => { Q = e.target.value.trim(); LIMITE = 12; pintar(); });
-window.addEventListener("hashchange", () => { LIMITE = 12; pintar(); window.scrollTo({ top: 0 }); });
+window.addEventListener("hashchange", () => { LIMITE = 12; ANTERIORES = ""; pintar(); window.scrollTo({ top: 0 }); });
 
 /* ---------- Piezas ---------- */
 const nomSec = n => n.tipo === "verificacion" ? "¿Es cierto?" : (SEC[n.seccion] || SEC.general)[0];
@@ -448,30 +453,33 @@ const filtrar = l => !Q ? l : l.filter(n => sin(n.titulo + " " + n.resumen + " "
 const enc = (t, sub, enlace) => `<div class="enc"><h2>${t}</h2><span class="sub">${esc(sub || "")}</span>${enlace ? `<a href="${enlace}">Ver todo →</a>` : ""}</div>`;
 
 /* ---------- Vistas ---------- */
-function pintar() {
+function pintar() { pintarVista(); VISTO.observar($("#contenido")); }
+function pintarVista() {
   const r = location.hash.slice(1);
   document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.dataset.h === r && !Q ? "page" : "false"));
   cinta();
   const c = $("#contenido");
+  if (!NOTAS.length && !CARGADO) { c.innerHTML = `<div class="env"><div class="vacio"><h2>Cargando las noticias…</h2><p>Un momento, por favor.</p></div></div>`; return; }
   if (!NOTAS.length) { c.innerHTML = `<div class="env"><div class="vacio"><h2>Muy pronto, las primeras notas</h2><p>El equipo está revisando las noticias del día. En cuanto se aprueben aparecerán aquí, cada una con su fuente.</p></div></div>`; return; }
+  if (r === "historial" && !Q) return lista(porFecha(NOTAS.filter(n => !esNueva(n))), "Historial", "Las notas que ya vio y las anteriores. Para encontrar una, escriba una palabra en el buscador de arriba.");
   if (Q) return lista(filtrar(NOTAS), "Resultados de búsqueda", `«${Q}» · ${filtrar(NOTAS).length} notas`);
-  if (r === "bc") return lista(notasN().filter(n => n.ambito === "bc"), SEC.bc[0], SEC.bc[1]);
-  if (r === "nacional") return lista(notasN().filter(n => n.ambito !== "bc"), SEC.nacional[0], SEC.nacional[1]);
-  if (r === "verifica") return lista(NOTAS.filter(n => n.tipo === "verificacion"), SEC.verifica[0], SEC.verifica[1]);
-  if (r.startsWith("s/") && SEC[r.slice(2)]) { const s = r.slice(2); return lista(notasN().filter(n => n.seccion === s || (s === "convocatorias" && n.tipo === "convocatoria")), SEC[s][0], SEC[s][1]); }
+  if (r === "bc") return seccion(notasN().filter(n => n.ambito === "bc"), SEC.bc[0], SEC.bc[1]);
+  if (r === "nacional") return seccion(notasN().filter(n => n.ambito !== "bc"), SEC.nacional[0], SEC.nacional[1]);
+  if (r === "verifica") return seccion(NOTAS.filter(n => n.tipo === "verificacion"), SEC.verifica[0], SEC.verifica[1]);
+  if (r.startsWith("s/") && SEC[r.slice(2)]) { const s = r.slice(2); return seccion(notasN().filter(n => n.seccion === s || (s === "convocatorias" && n.tipo === "convocatoria")), SEC[s][0], SEC[s][1]); }
   inicio();
 }
 
 function inicio() {
-  const ns = notasN();
+  const nuevas = porFecha(NOTAS.filter(esNueva));
+  if (nuevas.length < 6) return pocas(nuevas);
+  const ns = notasN().filter(esNueva);
   const usados = new Set(), toma = (l, k) => { const r = []; for (const n of l) { if (r.length >= k) break; if (!usados.has(n.id)) { usados.add(n.id); r.push(n); } } return r; };
   const lider = toma(ns.filter(n => n.destacada && n.imagen).concat(ns.filter(n => n.destacada), ns.filter(n => n.imagen), ns), 1)[0];
   const izq = toma(ns.filter(n => n.destacada).concat(ns), 2);
   const recientes = toma(ns.slice().sort((a, b) => new Date(b.publicada || b.fecha) - new Date(a.publicada || a.fecha)), 5);
-  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  const conv = NOTAS.filter(n => n.tipo === "convocatoria" && n.limite && new Date(n.limite) >= hoy).sort((a, b) => new Date(a.limite) - new Date(b.limite)).slice(0, 4);
   const bc = toma(ns.filter(n => n.ambito === "bc"), 4), nac = toma(ns.filter(n => n.ambito !== "bc"), 4);
-  const ver = NOTAS.filter(n => n.tipo === "verificacion").slice(0, 4);
+  const ver = NOTAS.filter(n => n.tipo === "verificacion" && esNueva(n)).slice(0, 4);
   const temas = ["sep", "usicamm", "salario", "issste", "sindical", "politica"].map(s => [s, ns.filter(n => n.seccion === s).slice(0, 3)]).filter(([, l]) => l.length);
 
   const bloque = (l, k) => !l.length ? "" : `<section class="seccion env">${enc(SEC[k][0], SEC[k][1], "#" + k)}<div class="bloque">
@@ -484,26 +492,52 @@ function inicio() {
       <div class="centro">${lider ? `<article class="nota lider" data-id="${esc(lider.id)}">${foto(lider)}${kicker(lider)}<h2>${esc(lider.titulo)}</h2><p>${esc(lider.resumen)}</p>${byline(lider)}</article>` : ""}</div>
       <div class="mas-rec"><h2>Lo más reciente</h2><ol>${recientes.map(n => `<li data-id="${esc(n.id)}"><div><h3>${esc(n.titulo)}</h3>${byline(n)}</div></li>`).join("") || "<li><div>Sin más notas por ahora.</div></li>"}</ol></div>
     </div></section>
-    ${conv.length ? `<section class="seccion env">${enc("Fechas que no puede dejar pasar", "Convocatorias y trámites con fecha límite", "#s/convocatorias")}<div class="fechas">${conv.map(n => {
-      const d = Math.round((new Date(n.limite) - hoy) / 864e5), f = new Date(n.limite);
-      return `<article class="cal" data-id="${esc(n.id)}"><div class="hoja"><span>${f.toLocaleDateString("es-MX", { month: "short" }).replace(".", "").toUpperCase()}</span><b>${f.getDate()}</b></div><div><h3>${esc(n.titulo)}</h3><div class="faltan ${d <= 5 ? "urge" : ""}">${d === 0 ? "Vence hoy" : d === 1 ? "Falta 1 día" : "Faltan " + d + " días"}</div></div></article>`; }).join("")}</div></section>` : ""}
+    ${fechasLimite()}
     ${bloque(bc, "bc")}
     ${ver.length ? `<section class="verifica"><div class="env">${enc("¿Es cierto?", "Verificamos lo que circula entre maestros", "#verifica")}<div class="vgrid">${ver.map(n => `<article class="vcard" data-id="${esc(n.id)}"><span class="sello ${esc(n.veredicto)}">${esc(n.veredicto || "En revisión")}</span><h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p></article>`).join("")}</div></div></section>` : ""}
     ${bloque(nac, "nacional")}
     ${temas.length ? `<section class="seccion env">${enc("Por tema", "")}<div class="temas">${temas.map(([s, l]) => `<div class="tema"><h3 class="t">${SEC[s][0]}<a href="#s/${s}">Ver →</a></h3>${l.map(n => `<article class="nota" data-id="${esc(n.id)}"><h4>${esc(n.titulo)}</h4>${byline(n)}</article>`).join("")}</div>`).join("")}</div></section>` : ""}`;
 }
 
+/* Las convocatorias vigentes se quedan a la vista aunque ya se hayan visto, para que no se pase la fecha. */
+function fechasLimite() {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const conv = NOTAS.filter(n => n.tipo === "convocatoria" && n.limite && new Date(n.limite) >= hoy).sort((a, b) => new Date(a.limite) - new Date(b.limite)).slice(0, 4);
+  return conv.length ? `<section class="seccion env">${enc("Fechas que no puede dejar pasar", "Convocatorias y trámites con fecha límite", "#s/convocatorias")}<div class="fechas">${conv.map(n => {
+      const d = Math.round((new Date(n.limite) - hoy) / 864e5), f = new Date(n.limite);
+      return `<article class="cal" data-id="${esc(n.id)}"><div class="hoja"><span>${f.toLocaleDateString("es-MX", { month: "short" }).replace(".", "").toUpperCase()}</span><b>${f.getDate()}</b></div><div><h3>${esc(n.titulo)}</h3><div class="faltan ${d <= 5 ? "urge" : ""}">${d === 0 ? "Vence hoy" : d === 1 ? "Falta 1 día" : "Faltan " + d + " días"}</div></div></article>`; }).join("")}</div></section>` : "";
+}
+const tarjeta = n => `<article class="nota ${tieneFoto(n) ? "" : "sinfoto"}" data-id="${esc(n.id)}">${foto(n)}<div>${n.tipo === "verificacion" ? `<span class="sello ${esc(n.veredicto)}">${esc(n.veredicto || "En revisión")}</span>` : kicker(n)}<h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p>${byline(n)}</div></article>`;
+const alDia = `<div class="vacio"><h2>Está al día</h2><p>Ya vio todo lo nuevo. Aquí aparecerán las próximas notas; las anteriores están en el historial.</p></div>`;
+
+/* Portada cuando hay pocas notas nuevas, o ninguna */
+function pocas(l) {
+  $("#contenido").innerHTML = `<section class="env">${l.length ? `<div class="cab-lista"><div class="kicker">Lo que no ha visto</div><h2>${l.length === 1 ? "1 nota nueva" : l.length + " notas nuevas"}</h2></div><div class="lista-larga claro">${l.map(tarjeta).join("")}</div>` : alDia}
+    <a class="btn mas" style="width:max-content" href="#historial">Ver el historial</a></section>${fechasLimite()}`;
+}
+
+/* Secciones: primero lo nuevo; lo ya visto, al tocar el botón */
+let ANTERIORES = "";
+function seccion(arr, titulo, desc) {
+  const nuevas = arr.filter(esNueva), viejas = arr.length - nuevas.length;
+  if (!viejas || ANTERIORES === location.hash) return lista(arr, titulo, desc);
+  lista(nuevas, titulo, desc);
+  if (!nuevas.length) $("#contenido .lista-larga").innerHTML = `<div class="vacio"><h2>Está al día</h2><p>No hay notas nuevas en esta sección.</p></div>`;
+  $("#contenido section").insertAdjacentHTML("beforeend", `<button class="btn mas" id="bAnt">Ver las anteriores (${viejas})</button>`);
+  $("#bAnt").onclick = () => { ANTERIORES = location.hash; pintar(); };
+}
+
 function lista(arr, titulo, desc) {
   const v = arr.slice(0, LIMITE);
   $("#contenido").innerHTML = `<section class="env">
     <div class="cab-lista"><div class="kicker">Profesores en servicio BC</div><h2>${esc(titulo)}</h2><p>${esc(desc)}</p></div>
-    <div class="lista-larga claro">${v.map(n => `<article class="nota ${tieneFoto(n) ? "" : "sinfoto"}" data-id="${esc(n.id)}">${foto(n)}<div>${n.tipo === "verificacion" ? `<span class="sello ${esc(n.veredicto)}">${esc(n.veredicto || "En revisión")}</span>` : kicker(n)}<h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p>${byline(n)}</div></article>`).join("") || `<div class="vacio"><h2>Nada por aquí todavía</h2><p>Cuando el equipo publique notas de esta sección, aparecerán aquí.</p></div>`}</div>
+    <div class="lista-larga claro">${v.map(tarjeta).join("") || `<div class="vacio"><h2>Nada por aquí todavía</h2><p>Cuando el equipo publique notas de esta sección, aparecerán aquí.</p></div>`}</div>
     ${arr.length > LIMITE ? `<button class="btn mas" id="bMas">Ver más notas</button>` : ""}</section>`;
   const b = $("#bMas"); if (b) b.onclick = () => { LIMITE += 12; pintar(); };
 }
 
 function cinta() {
-  const l = notasN().slice().sort((a, b) => new Date(b.publicada || b.fecha) - new Date(a.publicada || a.fecha)).slice(0, 8);
+  const l = porFecha(notasN().filter(esNueva)).slice(0, 8);
   $("#cinta").classList.toggle("oculto", l.length < 2);
   if (l.length < 2) return;
   const items = l.map(n => `<a data-id="${esc(n.id)}">${esc(n.titulo)}</a>`).join("");
@@ -515,6 +549,7 @@ document.addEventListener("click", e => { const a = e.target.closest("[data-id]"
 function abrirNota(id) {
   const n = NOTAS.find(x => x.id === id);
   if (!n) return;
+  VISTO.marcar(n.id);
   const url = location.origin + location.pathname + "?n=" + encodeURIComponent(n.id);
   $("#nInt").innerHTML = `<div class="leer-bar"><span class="np">Profesores en servicio<span>BC</span></span><button class="cerrar" id="nCerrar" aria-label="Cerrar">×</button></div>
     <article class="art claro">
@@ -572,6 +607,7 @@ async function cargar() {
       } catch (e) {}
     }
   }
+  CARGADO = true;
   if (NOTAS.length) $("#actualizado").textContent = "Actualizado: " + hace(NOTAS.map(n => n.publicada || n.fecha).sort().pop()).toLowerCase();
   pintar();
   if (q) abrirNota(q);
