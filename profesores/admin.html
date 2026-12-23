@@ -48,6 +48,12 @@ label.campo textarea{min-height:120px;resize:vertical;line-height:1.5}
 .msg{font-size:14px;margin:12px 0 0}.msg.err{color:var(--rojo)}.msg.ok{color:var(--verde)}
 .acceso .btn{width:100%;margin-top:16px;padding:11px}
 
+.vcifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:14px}
+.vcifras .caja{margin:0}.vcifras b{display:block;font:700 30px/1.15 var(--serif);color:var(--tinta)}.vcifras span{color:var(--gris);font-size:13.5px}
+.vbarras{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--linea);margin-top:12px}
+.vbarras i{flex:1;background:var(--tinta);border-radius:3px 3px 0 0}
+.veje{display:flex;justify-content:space-between;gap:8px;color:var(--gris);font-size:12.5px;margin:6px 0 0}
+
 /* Pestañas */
 .pestanas{display:flex;gap:4px;border-bottom:1px solid var(--linea);margin-bottom:16px;overflow-x:auto}
 .pestanas button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:600;color:var(--gris);white-space:nowrap}
@@ -245,7 +251,7 @@ async function abrirPanel() {
 async function refrescar() { D = await api("panel"); partir(); SEL.clear(); pintarTabs(); pintar(); }
 
 function pintarTabs() {
-  const t = [["pendientes", "Nuevas", D.pendientes.length], ["vistas", "Ya vistas", D.vistas.length], ["publicadas", "Publicadas", D.publicadas.length], ["descartadas", "Descartadas", D.descartadas.length], ["nueva", "Agregar nota"]];
+  const t = [["pendientes", "Nuevas", D.pendientes.length], ["vistas", "Ya vistas", D.vistas.length], ["publicadas", "Publicadas", D.publicadas.length], ["descartadas", "Descartadas", D.descartadas.length], ["nueva", "Agregar nota"], ["visitas", "Visitas"]];
   if (YO.rol === "dueno") t.push(["equipo", "Equipo"], ["bitacora", "Bitácora"]);
   $("#tabs").innerHTML = t.map(([id, n, c]) => `<button role="tab" data-t="${id}" aria-selected="${TAB === id}">${n}${c != null ? `<span class="n">${c}</span>` : ""}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.t; SEL.clear(); pintarTabs(); pintar(); });
@@ -285,6 +291,7 @@ function pintar() {
   } else if (TAB === "descartadas") {
     v.innerHTML = `<div class="ayuda">Descartadas en los últimos 7 días, por si alguna se descartó por error.</div><div class="barra">${barraFiltros()}</div><div id="lista"></div>`;
   } else if (TAB === "nueva") return pintarNueva();
+  else if (TAB === "visitas") return pintarVisitas();
   else if (TAB === "equipo") return pintarEquipo();
   else if (TAB === "bitacora") return pintarBitacora();
   enlazarFiltros(); pintarLista();
@@ -440,6 +447,20 @@ function pintarNueva() {
   };
   $("#nCero").onclick = () => abrirEditor({ tipo: "noticia", ambito: "bc", seccion: "general" });
   $("#nVer").onclick = () => abrirEditor({ tipo: "verificacion", ambito: "bc", seccion: "general" });
+}
+
+/* ---------- Visitas ---------- */
+function pintarVisitas() {
+  const V = D.visitas, v = $("#vista"), num = n => Number(n || 0).toLocaleString("es-MX");
+  if (!V) { v.innerHTML = `<div class="caja"><h2>Falta un paso para encender el contador</h2><p style="margin:0 0 10px">Hay que actualizar una vez el código del servidor. ${YO.rol === "dueno" ? "Los pasos están al final de la guía, en «Cuando haya una versión nueva del código»." : "Lo hace el dueño de la página."}</p>${YO.rol === "dueno" ? `<a class="btn prim" href="instalacion.html#actualizar">Abrir la guía</a>` : ""}</div>`; return; }
+  const suma = n => V.dias.slice(-n).reduce((s, d) => s + d[1], 0), max = Math.max(1, ...V.dias.map(d => d[1]));
+  const dia = k => new Date(k + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  v.innerHTML = `<div class="vcifras">${[["Hoy", suma(1)], ["Últimos 7 días", suma(7)], ["Últimos 30 días", suma(30)], ["Total", V.total]].map(([t, n]) => `<div class="caja"><b>${num(n)}</b><span>${t}</span></div>`).join("")}</div>
+    <div class="caja"><h2>Entradas por día</h2><div class="vbarras" role="img" aria-label="Entradas por día en los últimos 30 días">${V.dias.map(([k, n]) => `<i title="${dia(k)}: ${num(n)}" style="height:${n ? Math.max(3, n / max * 100) : 0}%"></i>`).join("")}</div>
+      <div class="veje"><span>${dia(V.dias[0][0])}</span><span>Día con más entradas: ${num(V.dias.reduce((m, d) => Math.max(m, d[1]), 0))}</span><span>Hoy</span></div></div>
+    <div class="ayuda">Han entrado desde <b>${num(V.equipos)}</b> ${V.equipos === 1 ? "celular o computadora" : "celulares o computadoras distintos"}${V.total ? `, contando desde el ${fecha(V.desde)}` : ""}. Si alguien vuelve antes de media hora, no se cuenta otra vez, y las visitas del equipo tampoco se cuentan. Solo se guardan cantidades, no quién entró.</div>
+    <button class="btn" id="vAct">Actualizar</button>`;
+  $("#vAct").onclick = async () => { cargando(true, "Actualizando…"); try { await refrescar(); } catch (e) { toast(e.message); } cargando(false); };
 }
 
 /* ---------- Equipo (solo dueño) ---------- */

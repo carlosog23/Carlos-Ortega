@@ -1,5 +1,5 @@
 /* Panel de Profesores en servicio BC: permite instalarlo. Siempre pide la versión más nueva; sin internet abre la última guardada. */
-const VERSION = "panel-2026-12-22";
+const VERSION = "panel-2026-12-22b";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(["admin.html", "vistas.js", "logo.svg", "img/panel-192.png"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("panel-") && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

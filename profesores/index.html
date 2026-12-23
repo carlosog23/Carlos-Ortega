@@ -611,6 +611,17 @@ async function cargar() {
   if (NOTAS.length) $("#actualizado").textContent = "Actualizado: " + hace(NOTAS.map(n => n.publicada || n.fecha).sort().pop()).toLowerCase();
   pintar();
   if (q) abrirNota(q);
+  contarVisita();
+}
+
+/* Contador de visitas: cuenta una entrada por equipo cada media hora. No manda ningún dato de la persona; las del equipo no cuentan. */
+function contarVisita() {
+  if (EJEMPLO || !CFG.servidor || !/github\.io$/.test(location.hostname)) return;
+  let u;
+  try { if (localStorage.getItem("psbc.token")) return; u = +localStorage.getItem("psbc.visita") || 0; } catch (e) { return; }
+  if (Date.now() - u < 30 * 60000) return;
+  fetch(CFG.servidor, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "visita", nuevo: !u }) })
+    .then(r => r.json()).then(r => { if (r.ok) localStorage.setItem("psbc.visita", Date.now()); }).catch(() => {});
 }
 
 /* Vista de ejemplo (?ejemplo): notas ficticias solo para mostrar el diseño. */

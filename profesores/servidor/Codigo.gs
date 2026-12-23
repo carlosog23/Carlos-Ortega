@@ -18,7 +18,7 @@
 
 const NOMBRE = 'Profesores en servicio BC';
 const PAGINA = 'https://carlosog23.github.io/Carlos-Ortega/profesores/';
-const VERSION_SERVIDOR = 4;
+const VERSION_SERVIDOR = 5;
 const P = PropertiesService.getScriptProperties();
 const CACHE = CacheService.getScriptCache();
 
@@ -357,6 +357,38 @@ function sugerir_(d) {
   return { ok: true };
 }
 
+/* ==================== Contador de visitas ==================== */
+
+/** Solo cantidades: ni nombres, ni correos, ni dirección de internet. Cuántas entradas y cuántos celulares o computadoras distintos. */
+function visitas_() {
+  let v = null;
+  try { v = JSON.parse(P.getProperty('VISITAS') || 'null'); } catch (e) {}
+  return v && v.dias ? v : { total: 0, equipos: 0, desde: new Date().toISOString(), dias: {} };
+}
+function visita_(d) {
+  // Candado propio: no espera a la búsqueda de noticias, que usa el del script.
+  const lock = LockService.getUserLock();
+  if (!lock.tryLock(8000)) return { ok: false };
+  try {
+    const v = visitas_(), hoy = Utilities.formatDate(new Date(), 'America/Tijuana', 'yyyy-MM-dd');
+    v.total++;
+    if (d.nuevo === true) v.equipos++;
+    v.dias[hoy] = (v.dias[hoy] || 0) + 1;
+    Object.keys(v.dias).sort().slice(0, -60).forEach(function (k) { delete v.dias[k]; });
+    P.setProperty('VISITAS', JSON.stringify(v));
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function resumenVisitas_() {
+  const v = visitas_(), dias = [];
+  const hoy = Utilities.formatDate(new Date(), 'America/Tijuana', 'yyyy-MM-dd');
+  for (let i = 29; i >= 0; i--) {
+    const k = new Date(new Date(hoy + 'T12:00:00Z').getTime() - i * 864e5).toISOString().slice(0, 10);
+    dias.push([k, v.dias[k] || 0]);
+  }
+  return { total: v.total, equipos: v.equipos, desde: v.desde, dias: dias };
+}
+
 /* ==================== Panel ==================== */
 
 function panel_(yo) {
@@ -374,6 +406,7 @@ function panel_(yo) {
   r.publicadas.sort(function (a, b) { return new Date(b.publicada) - new Date(a.publicada); });
   r.publicadas = r.publicadas.slice(0, 150);
   r.yo = yo;
+  r.visitas = resumenVisitas_();
   r.ia = !!P.getProperty('GEMINI_KEY');
   if (r.ia) r.porResumir = notas.filter(faltaResumen_).length;
   r.iaAviso = P.getProperty('IA_AVISO') || '';
@@ -751,7 +784,8 @@ function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const a = d.accion;
-    if (a === 'sugerir') r = sugerir_(d);
+    if (a === 'visita') r = visita_(d);
+    else if (a === 'sugerir') r = sugerir_(d);
     else if (a === 'pedirCodigo') r = pedirCodigo_(d);
     else if (a === 'entrar') r = entrar_(d);
     else {
