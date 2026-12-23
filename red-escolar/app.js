@@ -7,7 +7,7 @@ const ESC=[['02DPR0210Z','Belisario Domínguez'],['02DPR0150B','Josefa Ortiz de 
 const SERVIDOR='https://script.google.com/macros/s/AKfycbzAgEGtZ_2M04N6sTMJC58vQy2Jz9n5a5uFD5VYNJLIoFeSZ-uYH1E7Sj6Y8EG-DKQkBA/exec'; // servicio de IA de la Supervisión (Gemini); la clave vive en el servidor
 const lugar=(nom,x={})=>({id:id(),nom,edif:1,eq:0,eqw:0,mov:0,cam:0,dist:0,enl:'auto',wifi:false,...x});
 const nuevo=()=>({dev:[],lug:[lugar('Dirección',{eq:1,wifi:true})],net:{fuente:'compania',modo:'auto',propio:'',gw:'',ssid:'',mbps:'',prom:'',filtro:true,sep:false},hecho:{}});
-let S=nuevo(),esc='',nombre='',fotos=[],P=null,listo=false,ejemplo=false,clave='',ctl=null,qfoto=null;
+let reloj=0,S=nuevo(),esc='',nombre='',fotos=[],P=null,listo=false,ejemplo=false,clave='',ctl=null,qfoto=null;
 const NET=['modem','router','ap','switch','malla','repetidor'];
 
 /* ---------- guardar (en el dispositivo) ---------- */
@@ -64,9 +64,9 @@ ${ya.length?'Ya reconocidos antes (si una foto muestra uno de estos, devuélvelo
 const ent=(v,m)=>Math.min(m,Math.max(0,num(v))),tx=(v,n)=>String(v??'').slice(0,n);
 $('rec').onclick=async()=>{if(ejemplo){S=nuevo();ejemplo=false}
   const pen=fotos.filter(f=>f.nueva),t=3;ctl=new AbortController();$('stop').hidden=false;pintarFotos();let tot=0;const era=esc;
-  try{for(let i=0;i<pen.length;i+=t){const lote=pen.slice(i,i+t);msg(`Mirando las fotos ${i+1} a ${i+lote.length} de ${pen.length}. Puede tardar un minuto.`);
+  try{for(let i=0;i<pen.length;i+=t){const lote=pen.slice(i,i+t);const ini=Date.now(),av=()=>{const g=Math.round((Date.now()-ini)/1000);msg(`Mirando ${lote.length>1?`las fotos ${i+1} a ${i+lote.length}`:`la foto ${i+1}`} de ${pen.length}. Tarda uno o dos minutos; deja la app abierta. Van ${g} segundos.`)};av();clearInterval(reloj);reloj=setInterval(av,5000);
       const r=await ia(PROMPT(lote.length,S.dev.map(d=>({id:d.id,tipo:d.tipo,modelo:d.modelo,cant:d.cant}))),lote.map(f=>f.b),ctl.signal);
-      if(era!==esc)throw{name:'AbortError'};
+      clearInterval(reloj);if(era!==esc)throw{name:'AbortError'};
       for(const a of Array.isArray(r&&r.aparatos)?r.aparatos:[]){const f=lote[num((a.fotos||[])[0],1)-1]||lote[0],n={tipo:TIPOS[a.tipo]?a.tipo:'otro',modelo:tx(a.modelo,90),cant:a.tipo==='cable'||a.tipo==='conector'?ent(a.cant,5000):Math.max(1,ent(a.cant,200)),puertos:ent(a.puertos,96)||'',vel:[100,1000].includes(+a.vel)?+a.vel:0,poe:a.poe===true,wifi:a.tipo==='switch'?false:a.wifi!==false,con:['red','wifi','usb'].includes(a.con)?a.con:'red',ok:a.ok!==false,duda:tx(a.duda,80),nota:tx(a.nota,200),foto:f.u};
         const v=S.dev.find(d=>d.id&&d.id===a.id);if(v)Object.assign(v,n,{foto:v.foto||n.foto});else S.dev.push({id:id(),...n});tot++;
         if(n.tipo==='modem'&&!S.net.gw&&esPrivada(a.ip))S.net.gw=a.ip}
@@ -74,8 +74,8 @@ $('rec').onclick=async()=>{if(ejemplo){S=nuevo();ejemplo=false}
       else repartir();
       lote.forEach(f=>f.nueva=false);todo();cambio()}
     msg(tot?`Listo: ${tot} aparato${tot>1?'s':''}. Abajo está la configuración; revisa el material marcado con «Confirma».`:'No encontré aparatos de red en las fotos. Prueba con tomas más cercanas y con luz.',!tot);if(tot)$('plan').scrollIntoView()}
-  catch(e){const x=e&&e.name==='AbortError';msg(x?'Se detuvo. Lo reconocido hasta ahora se conserva.':falla(e),!x)}
-  ctl=null;$('stop').hidden=true;pintarFotos()};
+  catch(e){clearInterval(reloj);const x=e&&e.name==='AbortError';msg(x?'Se detuvo. Lo reconocido hasta ahora se conserva.':falla(e),!x)}
+  clearInterval(reloj);ctl=null;$('stop').hidden=true;pintarFotos()};
 $('stop').onclick=()=>ctl&&ctl.abort();
 const falla=e=>e&&e.message||'Hubo un problema. Intenta otra vez.';
 function repartir(){if(S.lugEd)return;const c=(...t)=>S.dev.filter(d=>t.includes(d.tipo)&&d.ok!==false).reduce((a,d)=>a+num(d.cant),0),in_=S.net.modo==='inalambrica';
