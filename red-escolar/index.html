@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red de mi escuela</title>
+<meta name="description" content="Sube fotos del material de una escuela y obtén la red completa: por cable, inalámbrica o mixta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#009dff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a22);--ink:light-dark(#14212b,#e9f1f6);--sky:light-dark(#dff1ff,#1b3444);--line:light-dark(#8494a0,#5b7180);--blue:#009dff;--wire:light-dark(#c9440f,#ff8a55);--warn:light-dark(#ffe1d3,#4a2413);--link:light-dark(#0062a8,#7cc8ff);--field:light-dark(#fff,#14242f);--k:#14212b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;font-weight:800;margin:0;text-wrap:balance}h2{font-size:30px}h3{font-size:21px;margin:26px 0 8px}
+p{margin:8px 0}a{color:var(--link)}.w{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}section{padding-block:36px}
+button,.btn{font:700 17px Barlow,Arial,sans-serif;min-height:46px;padding:9px 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.main,.btn.main{background:var(--k);color:#fff;border-color:var(--k)}:root button.go{background:var(--blue);color:var(--k);border-color:var(--k)}button:disabled{opacity:.55;cursor:default}
+button.mini{min-height:44px;padding:6px 12px;font-size:15px;border-width:1.5px}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+input,select,textarea{font:500 16px Barlow,Arial,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:5px;background:var(--field);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#0072bd;flex:none;margin:0}
+label{font-weight:600;font-size:15px;display:block}.ck{display:flex;gap:9px;align-items:center;min-height:44px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:var(--k)}header .top{display:flex;gap:14px;align-items:center;padding-block:14px}
+.logo{background:#fff;border-radius:6px;padding:5px;height:58px;width:70px;object-fit:contain}
+header h1{font-size:clamp(32px,6vw,50px);max-width:15ch}.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding-block:14px 34px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}}
+header p{font-size:19px;max-width:44ch}.drop{background:#fff;border:3px solid var(--k);border-radius:10px;padding:20px;text-align:center}.drop.over{background:#dff1ff}
+.drop svg{width:100%;height:auto;display:block;margin-bottom:12px}.drop .btn{display:inline-flex;align-items:center;justify-content:center}
+.drop .row{justify-content:center}.drop p{font-size:16px;margin:12px auto 0}.vh{position:absolute;width:1px;height:1px;opacity:0;min-height:0;overflow:hidden}
+.btn:focus-within{outline:3px solid #c9440f;outline-offset:2px}
+header select{max-width:420px;background:#fff;color:var(--k);border:2px solid var(--k)}
+.nav{position:sticky;top:0;z-index:5;background:var(--k);color:#fff}.nav .scroll{display:flex;gap:22px}.nav a{flex:none;color:#fff;font-weight:700;text-decoration:none;padding:12px 0;white-space:nowrap}
+</style>
+<header><div class="w"><div class="top"><img class="logo" src="../zona050/img/isep.png" alt="ISEP"><img class="logo" src="../zona050/img/zona050.png" alt="Zona Escolar 050"><b style="flex:1">Supervisión Escolar Zona No. 050</b><button type="button" id="inst" class="mini" hidden>Instalar</button></div>
+<div class="hero"><div><h1>Red de mi escuela</h1><p>Sube fotos del material y recibe la red ya resuelta: por cable, inalámbrica o mixta, con o sin internet.</p>
+<label for="esc">Escuela</label><select id="esc"></select><div id="otraBox" hidden style="margin-top:8px"><label for="otra">Nombre de la escuela</label><input id="otra" style="max-width:420px"></div>
+<div id="conf" hidden style="margin-top:10px"></div><p id="guard" role="status" style="font-size:15px;min-height:22px"></p></div>
+<div class="drop" id="drop"><svg viewBox="0 0 460 150" aria-hidden="true"><g stroke="#14212b" stroke-width="3" fill="#dff1ff"><rect x="14" y="26" width="130" height="80" rx="6"/><rect x="165" y="26" width="130" height="80" rx="6"/><rect x="316" y="26" width="130" height="80" rx="6"/></g><g stroke="#14212b" stroke-width="3" fill="#fff"><path d="M56 58 50 38M102 58 108 38"/><rect x="44" y="58" width="70" height="26" rx="4"/><rect x="180" y="50" width="100" height="32" rx="4" fill="#14212b"/><rect x="336" y="42" width="90" height="48" rx="3"/></g><g fill="#fff"><path d="M190 59h13v13h-13zM209 59h13v13h-13zM228 59h13v13h-13zM247 59h13v13h-13z"/></g><g stroke="#14212b" stroke-width="3"><path d="M346 54h48M346 64h36M346 78v-6M352 78v-6M360 78v-6M366 78v-6M376 78v-6M384 78v-6"/></g><g font-family="Barlow,Arial" font-weight="700" font-size="19" fill="#14212b" text-anchor="middle"><text x="79" y="134">De frente</text><text x="230" y="134">Los puertos</text><text x="381" y="134">La etiqueta</text></g></svg>
+<div class="row"><label class="btn main">Tomar foto<input class="vh" type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn">Elegir fotos<input class="vh" type="file" id="fil" accept="image/*" multiple></label></div><p>Tapa la clave del WiFi antes de fotografiar la etiqueta. Las fotos se mandan a la IA de Google (Gemini) solo para reconocer los aparatos.</p></div></div></div></header>
+<nav class="nav" aria-label="Partes"><div class="w scroll"><a href="#fotos">Fotos</a><a href="#material">Material</a><a href="#escuela">Escuela</a><a href="#plan">Configuración</a><a href="#ayuda">Fallas</a></div></nav>
+<style>
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:14px 0}.th figure{margin:0;position:relative}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;border:1.5px solid var(--line)}
+.th button{position:absolute;right:4px;top:4px;min-height:44px;width:44px;padding:0;font-size:22px;line-height:1}.th b{position:absolute;left:6px;bottom:6px;background:var(--k);color:#fff;padding:1px 8px;border-radius:4px}
+.msg{padding:12px 16px;background:var(--sky);margin:12px 0}.msg.bad,.warn{background:var(--warn)}
+.dev{border-top:2px solid var(--ink);padding:14px 0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px}.dev img,.dev .ph{width:72px;height:72px;object-fit:cover;border-radius:6px;background:var(--sky)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.f .big{grid-column:span 2}.dev.no{opacity:.6}.dev .n{font-size:15px;margin:8px 0 0}
+.dev summary{cursor:pointer;min-height:44px;font-size:18px;line-height:1.25;padding:2px 0 8px}.dev summary b{margin-right:10px}.dev summary span{font-size:15px}.dev .ph{height:44px}
+@media(max-width:560px){.dev:not(:has(>img)){grid-template-columns:minmax(0,1fr)}.dev .ph{display:none}.dev:has(>img){grid-template-columns:56px minmax(0,1fr)}.dev img{width:56px;height:56px}.f{grid-template-columns:1fr 1fr}}
+.lug{border-top:2px solid var(--ink);padding:14px 0}
+.g3{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.mas summary,.lug summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}.lug .f{align-items:end}
+@media(max-width:560px){.g3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="fotos" class="w"><h2>Fotos</h2><p id="fvac">Todavía no hay fotos. Una toma de cada aparato basta; con la de los puertos y la etiqueta sale más exacto. También sirve la foto de un croquis de la escuela.</p><div class="th" id="th"></div>
+<div class="row"><button class="go" id="rec" disabled>Reconocer y configurar</button><button id="stop" hidden>Detener</button><button id="ej">Ver un ejemplo</button></div><div id="rmsg" role="status"></div></section>
+<section id="material" style="background:var(--sky)"><div class="w"><h2>Material</h2><p>Revisa lo que se reconoció y corrige lo que haga falta: toca un aparato para abrirlo. La configuración cambia al momento.</p><div id="devs"></div><button id="addd" style="margin-top:12px">Agregar aparato a mano</button></div></section>
+<section id="escuela" class="w"><h2>Escuela</h2>
+<div class="f g3"><div><label for="fuente">De dónde llega el internet</label><select id="fuente"></select></div><div><label for="modo">Tipo de red</label><select id="modo"><option value="auto">La más viable</option><option value="cable">Todo por cable</option><option value="inalambrica">Inalámbrica</option></select></div><div><label for="propio">Quién reparte la red</label><select id="propio"><option value="">Lo más conveniente</option><option value="no">El módem del proveedor</option><option value="si">Un router propio de la escuela</option></select></div><div><label for="ssid">Nombre del WiFi</label><input id="ssid" autocomplete="off"></div></div>
+<details class="mas"><summary>Más ajustes</summary><div class="f g3"><div><label for="gw">Dirección del módem o router principal</label><input id="gw" inputmode="decimal" autocomplete="off"></div><div><label for="mbps">Velocidad del internet (Mbps)</label><input id="mbps" type="number" min="1"></div><div><label for="prom">Metros de cable por computadora</label><input id="prom" type="number" min="1" max="100" placeholder="8"></div><label class="ck"><input type="checkbox" id="filtro">Filtrar páginas para adultos</label><label class="ck"><input type="checkbox" id="sep">WiFi aparte para alumnos y visitas</label></div></details>
+<h3>Lugares que se conectan</h3><p>El primero es donde está el módem. Anota cuántos equipos hay en cada uno.</p><div id="lugs"></div><button id="addl" style="margin-top:12px">Agregar lugar</button></section>
+<style>
+#plan{background:var(--blue);color:var(--k);padding-block:36px 0}#plan>.w:first-child{padding-bottom:26px}.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:18px}.res b{display:block;font-size:clamp(25px,6.4vw,34px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+#pb{background:var(--bg);color:var(--ink);padding-block:26px 40px}table{border-collapse:collapse;width:100%}th{background:var(--k);color:#fff;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#hoja{display:none}
+@page{margin:12mm}
+@media print{body>*:not(main):not(#hoja),main>*:not(#plan),.nop{display:none!important}#hoja{display:block!important;position:static}body{display:flex;flex-direction:column;font-size:12pt}#hoja{order:-1;padding:0 3vw}#hoja .row{justify-content:space-between}#hoja img{height:74px;max-width:150px;object-fit:contain}#plan{background:none;padding-top:6px}#pb{padding-top:8px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paso,.sw,tr,.map,.msg{break-inside:avoid}h3{break-after:avoid}pre{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible}.res b{font-size:17pt!important}.map svg{max-width:100%;height:auto}.w{max-width:none}}
+.map{background:var(--sky);padding:12px 0}.map svg{display:block;margin:auto}
+.paso{border-top:2px solid var(--ink);padding:16px 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}.paso>.ck{align-items:start;padding-top:2px}.paso h4{font-size:20px;line-height:1.2;margin:0 0 6px}.paso ol{margin:0;padding-left:22px}.paso li{margin:4px 0}.paso.ya h4{text-decoration:line-through}
+pre{background:var(--k);color:#fff;padding:14px;border-radius:6px;font:14px/1.5 Consolas,Menlo,monospace;margin:10px 0 6px;white-space:pre}.ia{white-space:pre-wrap;background:var(--sky);padding:14px 16px;margin-top:10px;overflow-wrap:anywhere}.ia:empty{display:none}
+.paso b{display:inline-block;margin-top:12px}ul{padding-left:22px;margin:8px 0}
+.sw{margin:12px 0 20px}.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin-top:8px}.pts div{border:1.5px solid var(--line);padding:6px 9px;font-size:15px;line-height:1.25;border-radius:4px}.pts b{display:block;font-size:18px}.pts .up{background:var(--warn)}.pts .fx{background:var(--sky)}.pts .li{opacity:.7}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8em minmax(0,1fr);border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}}
+</style>
+<section id="plan"><div class="w"><h2 id="ptit">Configuración</h2><div id="pres"></div></div><div id="pb"><div class="w" id="pbody"></div></div></section>
+<section id="ayuda" class="w"><h2>Algo no funciona</h2><p>Describe la falla. La IA responde con el plan de esta escuela a la vista.</p><label for="q">Qué pasa</label><textarea id="q" rows="3" placeholder="Ejemplo: el aula de medios no tiene internet, pero la dirección sí"></textarea><div class="row" style="margin-top:10px"><button class="go" id="ask">Preguntar</button><label class="btn">Agregar foto<input class="vh" type="file" id="qf" accept="image/*"></label><span id="qfn"></span></div><div class="ia" id="ans" role="status"></div></section>
+<section class="w" id="resp" style="border-top:2px solid var(--ink)"><h2>Respaldo</h2><p>Los planes se guardan en este dispositivo. Haz un respaldo para pasarlos a otro celular o computadora.</p><div class="row"><button type="button" id="rexp">Guardar respaldo</button><label class="btn">Abrir respaldo<input class="vh" type="file" id="rimp" accept=".json,application/json"></label></div><p id="rm" role="status"></p></section>
+</main>
+<footer class="firma-autor" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px 30px"><span style="font:600 13px Barlow,Arial,sans-serif">Desarrollada por</span><img src="firma-autor.svg" alt="Maestro Carlos Ortega" width="200" height="65" style="width:200px;height:auto"></footer>
+<div id="hoja" aria-hidden="true"></div>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body></html>
