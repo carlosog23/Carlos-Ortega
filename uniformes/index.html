@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Uniformes Molineytors</title>
+<meta property="og:title" content="Uniformes Molineytors"><meta property="og:description" content="Anote su nombre, número y tallas.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f4f6;color:#17181c;font:20px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.15;margin:4px 0 18px}h2{font-size:23px;margin:32px 0 10px}
+.caja{background:#fff;border:1px solid #d5d8de;border-radius:14px;padding:18px 16px}
+label,.et{display:block;font-weight:700;margin:20px 0 8px}label:first-child{margin-top:0}
+input{width:100%;font:inherit;font-size:24px;padding:12px 14px;border:2px solid #868c98;border-radius:10px;background:#fff;color:inherit}
+#nombre{text-transform:uppercase}#numero{width:120px}
+.tallas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:54px;color:inherit}
+.tallas button{background:#fff;border:2px solid #868c98;font-weight:700}
+.tallas button[aria-pressed=true]{background:#17181c;border-color:#17181c;color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid #6ea0ff;outline-offset:1px}
+.guardar{width:100%;margin-top:26px;background:#12703a;color:#fff;border:0;font-size:24px;font-weight:800;min-height:64px}
+.guardar:disabled{opacity:.6}
+.otro{width:100%;margin-top:12px;background:#fff;border:2px solid #868c98;font-weight:700}
+.aviso{margin:16px 0 0;padding:12px 14px;border-radius:10px;font-weight:700;background:#fde4e1;color:#8d1a10}
+.bien{background:#dcf3e3;color:#0d5229}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d5d8de}
+th,td{padding:11px 6px;text-align:center;border-bottom:1px solid #e2e4e9}th{font-size:15px;background:#17181c;color:#fff}
+td:first-child,th:first-child{text-align:left;padding-left:12px;overflow-wrap:anywhere}td:nth-child(2){font-weight:800}
+.mio td{background:#fff6d6}.acc td{padding:0 12px 12px!important;text-align:left}.acc button{min-height:46px;padding:0 16px;margin-right:8px;background:#fff;border:2px solid #868c98;font-size:18px}
+.nota{color:#535966;font-size:17px}
+</style></head><body><main>
+<h1>🏀 Uniformes Molineytors</h1>
+<div id="listo" class="caja" hidden><p class="aviso bien" style="margin:0">✔ Ya quedó anotado.</p><button class="otro" id="otro">Anotar a otro compañero</button></div>
+<form id="f" class="caja" novalidate>
+<label for="nombre">Nombre que va atrás</label><input id="nombre" maxlength="14" autocomplete="off">
+<label for="numero">Número</label><input id="numero" inputmode="numeric" maxlength="2" autocomplete="off">
+<div class="et" id="ec">Talla de camiseta</div><div class="tallas" id="camiseta" role="group" aria-labelledby="ec"></div>
+<div class="et" id="es">Talla de short</div><div class="tallas" id="short" role="group" aria-labelledby="es"></div>
+<p class="aviso" id="err" role="alert" hidden></p>
+<button class="guardar" id="g">Guardar</button>
+<button type="button" class="otro" id="cancelar" hidden>Cancelar</button>
+</form>
+<h2 id="tit">Así va la lista</h2><div id="lista"><p class="nota">Cargando la lista…</p></div>
+</main>
+<script src="config.js?v=1"></script>
+<script>
+const $=i=>document.getElementById(i),T=['CH','M','G','XG','2XG','3XG'];
+let mem={};const lee=()=>{try{return JSON.parse(localStorage.getItem('molineytors'))||mem}catch(e){return mem}},pon=o=>{mem=o;try{localStorage.setItem('molineytors',JSON.stringify(o))}catch(e){}};
+const azar=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>(x%36).toString(36)).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clave=new URLSearchParams(location.hash.slice(1)).get('admin')||'';
+let sel={},lista=[],edita=null,nuevo=null,ocupado=false;
+for(const c of ['camiseta','short']){$(c).innerHTML=T.map(t=>`<button type="button" aria-pressed="false" data-t="${t}">${t}</button>`).join('');
+ $(c).onclick=e=>{const b=e.target.closest('button');if(b)marca(c,b.dataset.t)}}
+function marca(c,t){sel[c]=t;for(const b of $(c).children)b.setAttribute('aria-pressed',b.dataset.t===t)}
+function error(t){$('err').textContent=t||'';$('err').hidden=!t}
+function limpia(){$('nombre').value=$('numero').value='';marca('camiseta','');marca('short','');error();edita=nuevo=null}
+function forma(ver){$('f').hidden=!ver;$('listo').hidden=ver;$('cancelar').hidden=!Object.keys(lee()).length&&!edita}
+function pinta(){const m=lee();
+ $('tit').textContent='Así va la lista'+(lista.length?` (${lista.length})`:'');
+ $('lista').innerHTML=lista.length?'<table><thead><tr><th>Nombre</th><th>Núm.</th><th>Camiseta</th><th>Short</th></tr></thead><tbody>'+lista.map(j=>{const mio=m[j.id];
+ return `<tr class="${mio?'mio':''}"><td>${esc(j.nombre)}</td><td>${esc(j.numero)}</td><td>${esc(j.camiseta)}</td><td>${esc(j.short)}</td></tr>`+(mio||clave?`<tr class="acc ${mio?'mio':''}"><td colspan="4"><button data-e="${j.id}">Corregir</button><button data-b="${j.id}">Borrar</button></td></tr>`:'')}).join('')+'</tbody></table>':'<p class="nota">Todavía no se anota nadie. Sea el primero.</p>'}
+async function pide(d){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(SERVIDOR,d?{method:'POST',body:JSON.stringify(d),signal:c.signal}:{signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+async function carga(){if(!SERVIDOR){$('lista').innerHTML='<p class="nota">La lista se abre muy pronto.</p>';$('g').disabled=true;return}
+ if(ocupado||document.hidden)return;try{const r=await pide();if(!ocupado&&r.ok){lista=r.lista;pinta()}}catch(e){if(!lista.length)$('lista').innerHTML='<p class="nota">No hay buena señal. Se vuelve a intentar solo.</p>'}}
+async function manda(d){ocupado=true;try{const r=await pide({...d,clave});lista=r.lista||lista;return r}catch(e){return{ok:false,error:'No hay buena señal. Toque Guardar otra vez.'}}finally{ocupado=false}}
+$('f').onsubmit=async e=>{e.preventDefault();if(ocupado)return;error();
+ const nombre=$('nombre').value.trim(),numero=$('numero').value.trim();
+ if(!nombre)return error('Falta el nombre que va atrás.');if(!/^\d{1,2}$/.test(numero))return error('Falta el número, del 0 al 99.');
+ if(!sel.camiseta)return error('Toque su talla de camiseta.');if(!sel.short)return error('Toque su talla de short.');
+ const m=lee();nuevo=nuevo||{id:azar(12),llave:azar(20)};const id=edita||nuevo.id,llave=edita?(m[id]||''):nuevo.llave;
+ $('g').disabled=true;$('g').textContent='Guardando…';const r=await manda({accion:'guardar',id,llave,nombre,numero,camiseta:sel.camiseta,short:sel.short});
+ $('g').disabled=false;$('g').textContent='Guardar';if(r.ok){if(llave){m[id]=llave;pon(m)}limpia();forma(false);scrollTo({top:0})}else error(r.error);pinta()};
+$('otro').onclick=()=>{limpia();forma(true);$('nombre').focus()};$('cancelar').onclick=()=>{limpia();forma(false)};
+$('lista').onclick=async e=>{const b=e.target.closest('button');if(!b||ocupado)return;const id=b.dataset.e||b.dataset.b,j=lista.find(x=>x.id===id);if(!j)return;
+ if(b.dataset.e){limpia();edita=id;$('nombre').value=j.nombre;$('numero').value=j.numero;marca('camiseta',j.camiseta);marca('short',j.short);forma(true);scrollTo({top:0})}
+ else if(confirm(`¿Borrar a ${j.nombre} de la lista?`)){const r=await manda({accion:'borrar',id,llave:lee()[id]||''});if(r.ok){const m=lee();delete m[id];pon(m);if(edita===id)limpia();if(!Object.keys(m).length)forma(true)}else alert(r.error);pinta()}};
+forma(!Object.keys(lee()).length);carga();setInterval(carga,12000);document.addEventListener('visibilitychange',carga);
+</script></body></html>

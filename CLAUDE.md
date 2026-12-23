@@ -59,7 +59,7 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 | `tlamatini-juego/` | Videojuego educativo de Tlamatini (en pausa). |
 | `windows/` | Personalización de Windows 11 con la imagen de la zona. |
 
-**Personales del Mtro. Carlos** (no tocar salvo que él lo pida): `cherry-nails/`, `poker/`, `fuerza/`, `tarjeta/`, `tarjeta-gasolina/`.
+**Personales del Mtro. Carlos** (no tocar salvo que él lo pida): `cherry-nails/`, `poker/`, `uniformes/` (lista de uniformes de su equipo Molineytors; servidor propio en carlosog23@gmail.com), `fuerza/`, `tarjeta/`, `tarjeta-gasolina/`.
 
 ## La Zona 050
 
