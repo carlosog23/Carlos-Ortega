@@ -1,4 +1,4 @@
-/* Red de mi escuela · pantalla. © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez */
+/* Mátlatl · pantalla. © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez */
 {
 const $=i=>document.getElementById(i);
 const E=(t,a={},...h)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='class')e.className=v;else if(k in e&&k!=='list'&&typeof v!=='string')e[k]=v;else e.setAttribute(k,v)}for(const c of h.flat())if(c!=null&&c!==false)e.append(c);return e};

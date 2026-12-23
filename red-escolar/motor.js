@@ -1,4 +1,4 @@
-/* Red de mi escuela · motor de cálculo. © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez.
+/* Mátlatl · motor de cálculo. © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez.
    Recibe el material y los lugares y calcula la red (por cable, inalámbrica o mixta). Con los mismos datos da siempre lo mismo: aquí no interviene la IA. */
 const TIPOS={modem:'Módem de la compañía',router:'Router o módem viejo',ap:'Punto de acceso WiFi',malla:'Nodo de malla WiFi',repetidor:'Repetidor WiFi',switch:'Switch',antena:'Antena punto a punto',fibra:'Convertidor de fibra óptica',plc:'Adaptador de red por corriente',servidor:'Servidor',pc:'Computadora de escritorio',terminal:'Terminal ligera',laptop:'Laptop',tablet:'Tablet o celular',impresora:'Impresora',camara:'Cámara de red',usbwifi:'Adaptador WiFi USB',cable:'Cable de red (metros)',conector:'Conector RJ45',herramienta:'Herramienta',regulador:'Regulador o multicontacto',otro:'Otro'};
 const FUENTES={compania:'Compañía (fibra o teléfono)',satelital:'Satelital (Starlink u otro)',antena:'Antena de un proveedor local',celular:'Router con chip (4G o 5G)',ninguna:'No hay internet'};
