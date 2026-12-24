@@ -616,6 +616,11 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 .pen-banda{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--tinta);background:var(--aviso-f);border:1px solid #F0D7A7;border-radius:10px;padding:10px 14px;margin-bottom:14px;cursor:pointer}
 .pen-banda.urg{background:var(--alerta-f);border-color:#F2C1BC}
 .pen-banda svg{width:20px;height:20px;flex:none;color:var(--terra-d)}.pen-banda.urg svg{color:var(--alerta)}
+.tq-av{max-width:1100px;margin:12px auto 0;padding:0 16px}.tq-av[hidden],.tq-av [hidden]{display:none!important}
+#tq-av-l{display:grid;gap:8px}#tq-av-l .pen-banda{margin:0;min-height:50px}#tq-av-l .vid-banda{margin:0;max-width:none;box-shadow:none;border-width:1px;padding:10px 14px}
+.tq-av-m{display:block;margin:4px 0 0 auto;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--indigo);text-decoration:underline;padding:6px 4px;min-height:36px;cursor:pointer}
+#ppie-banda svg{color:#fff!important}#ppie-banda .chip{margin-left:auto}
+@media print{.tq-av{display:none!important}}
 .pen-banda .pen-ver{margin-left:auto;font-weight:700;color:var(--indigo);white-space:nowrap}
 /* Permisos y facilidades */
 .prm-sol{border-left:4px solid var(--aviso,#E0B24C)}.prm-sol.pre{border-left-color:var(--terra)}
@@ -1530,8 +1535,7 @@ function pintar() {
   </div></header>
   ${ZONA.aviso && ZONA.aviso.texto ? `<div class="aviso-caja" style="max-width:1100px;margin:12px auto 0"><b>Aviso del administrador de Tequio:</b> ${esc(ZONA.aviso.texto)}</div>` : ''}
   <div id="vid-caja"></div>
-  <div id="asi-caja"></div>
-  ${prmBanda()}
+  <div class="tq-av" id="tq-av" hidden><div id="tq-av-l"><div id="asi-caja"></div>${prmBanda()}</div><button type="button" class="tq-av-m" id="tq-av-m" hidden></button></div>
   <div class="marco" id="marco">
   <aside class="lateral" id="lateral" aria-label="Secciones">${membrete()}${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
@@ -1556,7 +1560,21 @@ function pintar() {
   ({ inicio: vInicio, estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, bitacora: vBitacora, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi(); Comunidad.repintar();
   if (vista.tab === tabInicio()) ppieBanda();
-  if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#vista').insertAdjacentHTML('afterbegin', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
+  if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#tq-av-l').insertAdjacentHTML('beforeend', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
+  avisosJuntar();
+}
+/* Avisos en un solo lugar (dic 2026): bajo el encabezado se ve el más importante y los demás se abren con «Ver más».
+   En rojo solo los protocolos del PPIE. La videollamada en curso se queda aparte, porque tiene hora. */
+const AVISOS_ORDEN = ['ppie-banda', 'asi-caja', 'pn-banda', ''];
+let avisosAbiertos = false;
+function avisosJuntar() {
+  const c = $('#tq-av'), l = $('#tq-av-l'), m = $('#tq-av-m'); if (!c || !l || !m) return;
+  const pos = e => { const i = AVISOS_ORDEN.indexOf(e.id); return i < 0 ? 9 : i; };
+  const L = [...l.children].filter(e => e.id !== 'asi-caja' || e.innerHTML.trim()).sort((a, b) => pos(a) - pos(b));
+  L.forEach((e, i) => { if (l.children[i] !== e) l.insertBefore(e, l.children[i] || null); e.hidden = i > 0 && !avisosAbiertos; });
+  c.hidden = !L.length; m.hidden = L.length < 2;
+  m.setAttribute('aria-expanded', avisosAbiertos); m.textContent = avisosAbiertos ? 'Ver menos' : L.length === 2 ? 'Ver 1 aviso más' : 'Ver ' + (L.length - 1) + ' avisos más';
+  m.onclick = () => { avisosAbiertos = !avisosAbiertos; avisosJuntar(); };
 }
 // Número junto a la pestaña del tablón: pendientes sin ver (Supervisión) o urgentes abiertos (Mesa Técnica)
 // v138: en Permisos, la Supervisión ve cuántas solicitudes esperan respuesta; la ATP o dirección, cuántos preaprobados debe entregar en físico
@@ -1576,7 +1594,7 @@ function prmBanda() {
     if (nuevas) t = `<b>La Supervisión respondió ${nuevas === 1 ? 'su solicitud' : nuevas + ' de sus solicitudes'} de permiso o facilidad.</b>`;
     else if (pre) t = `<b>Tiene ${pre === 1 ? 'un permiso preaprobado' : pre + ' permisos preaprobados'}:</b> aún no surte efecto hasta que lo entregue en físico en la Supervisión Escolar y se firme de autorizado.`;
   }
-  return t ? `<div style="max-width:1100px;margin:12px auto 0;padding:0 12px"><button class="pen-banda" data-prmbanda style="margin:0">${ico('i-reloj')}<span>${t}</span><span class="pen-ver">Ver ›</span></button></div>` : '';
+  return t ? `<button class="pen-banda" data-prmbanda>${ico('i-reloj')}<span>${t}</span><span class="pen-ver">Ver ›</span></button>` : '';
 }
 function insigniaPest(tab) {
   if (tab === 'permisos') { const n = prmPorAtender(); return n ? ` <span class="pest-n" aria-label="${n} ${esAdmin() ? 'por atender' : 'por entregar en físico'}">${n}</span>` : ''; }
@@ -7532,10 +7550,11 @@ const ppieReciente = o => Date.now() - new Date(o.inicio).getTime() < 72 * 3600e
 function ppieBanda() {
   const z = $('#ppie-banda'); if (z) z.remove();
   if (!PPC || (PPC.f && Date.now() - PPC.f > 120000)) { const ya = PPC; ppieCargar(true); if (!ya) return; }
-  const l = (PPC.lista || []).filter(o => ppieAbierto(o) && ppieReciente(o) && !o.visto); if (!l.length || !$('#vista')) return;
+  const l = (PPC.lista || []).filter(o => ppieAbierto(o) && ppieReciente(o) && !o.visto); if (!l.length || !$('#tq-av-l')) { avisosJuntar(); return; }
   const u = l.filter(o => o.emergencia).length;
-  $('#vista').insertAdjacentHTML('afterbegin', `<button class="pen-banda urg" id="ppie-banda" style="background:#B91C1C;border-color:#B91C1C;color:#fff">${ico('i-pend')}<span><b>${l.length === 1 ? 'Se activó un protocolo del PPIE' : 'Se activaron ' + l.length + ' protocolos del PPIE'}</b> · ${esc(l[0].protT)} en ${esc(l[0].escuela || l[0].cct)}${u ? ' · emergencia' : ''}</span><span class="chip" style="background:#fff;color:#B91C1C">Ver</span></button>`);
+  $('#tq-av-l').insertAdjacentHTML('afterbegin', `<button class="pen-banda urg" id="ppie-banda" style="background:#B91C1C;border-color:#B91C1C;color:#fff">${ico('i-pend')}<span><b>${l.length === 1 ? 'Se activó un protocolo del PPIE' : 'Se activaron ' + l.length + ' protocolos del PPIE'}</b> · ${esc(l[0].protT)} en ${esc(l[0].escuela || l[0].cct)}${u ? ' · emergencia' : ''}</span><span class="chip" style="background:#fff;color:#B91C1C">Ver</span></button>`);
   $('#ppie-banda').onclick = () => { vista.tab = 'ppie'; pintar(); window.scrollTo(0, 0); };
+  avisosJuntar();
 }
 function vPpie() {
   const cab = `<div class="titulo-vista"><h1>Protocolos PPIE</h1><div class="acciones"><button class="boton sec" id="pp-act">${ico('i-reloj')}Actualizar</button></div></div>`;
@@ -9040,6 +9059,7 @@ function pintarBandaAsi() {
     c.dataset.h = h; c.innerHTML = h;
     $$('[data-asicap]', c).forEach(b => b.onclick = () => asiAbrirCaptura(b.dataset.asicap, b.dataset.asicct));
     $$('[data-asiver]', c).forEach(b => b.onclick = () => { vista.tab = 'asistencia'; pintar(); window.scrollTo(0, 0); });
+    avisosJuntar();
   }
   // la dirección ve la alerta abierta al entrar (una vez por visita)
   if (esDirector() && h && !asiAutoAbierto && !$('#velo')) {
@@ -19797,7 +19817,7 @@ window.NOTAS_CFG = {
   const bi = document.querySelector('.barra-ico'); if (bi && !document.getElementById('b-libreta')) bi.insertAdjacentHTML('afterbegin', boton());
 })();
 </script>
-<script src="../novedades/novedades.js?v=2026-12-04a" defer></script>
+<script src="../novedades/novedades.js?v=2026-12-23a" defer></script>
 <script>/* Novedades: se avisa lo nuevo una sola vez, cuando la persona ya está dentro de la app */
 (function(){let n=0;const t=setInterval(()=>{n++;if(window.Novedades&&document.querySelector(".pie, .firma-autor")){clearInterval(t);Novedades.iniciar({app:"tequio",nombre:"Tequio",color:"#1F3A6B"})}else if(n>120)clearInterval(t)},1000)})();</script>
 </body>

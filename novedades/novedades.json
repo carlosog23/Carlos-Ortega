@@ -79,6 +79,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-23",
+      "fecha": "2026-12-23",
+      "titulo": "Sus avisos, en un solo lugar",
+      "texto": "Arriba verá solo el aviso más importante; los demás se abren con «Ver más». En rojo quedan únicamente los protocolos del PPIE, y ya no se abren dos ventanas al mismo tiempo.",
+      "donde": "Tequio · Arriba, bajo el encabezado"
+    },
+    {
       "id": "2026-12-21d",
       "fecha": "2026-12-21",
       "titulo": "El chat, más a la vista",
