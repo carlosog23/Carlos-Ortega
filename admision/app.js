@@ -1,11 +1,12 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani. Pantallas. */
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Pantallas. */
 "use strict";
 const $ = s => document.querySelector(s), V = $("#v"), LET = ["A", "B", "C"], EXAMEN = new Date(2027, 4, 15);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const faltan = () => Math.ceil((EXAMEN - Date.now()) / DIA), pct = (a, b) => b ? Math.round(a / b * 100) : 0, s1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 let vista = "inicio", P = null, reloj = 0, filtro = { a: "", f: "", n: 10 };
-const pinta = (h, foco) => { V.innerHTML = h; document.body.classList.toggle("examen", vista === "examen"); $("#top").hidden = vista === "examen"; document.querySelectorAll("#tabs button").forEach(b => b.dataset.ir === vista ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); if (foco !== false) V.focus({ preventScroll: true }); };
-function ir(d, x) { clearInterval(reloj); if (!E.nivel) { vista = "inicio"; return nivel(); } vista = d; ({ inicio, estudiar, practicar, simulacro, tema, examenInfo, avanceSim })[d](x); }
+const pinta = (h, foco) => { V.innerHTML = h; document.body.classList.toggle("examen", vista === "examen"); $("#top").hidden = vista === "examen"; document.querySelectorAll("#tabs button").forEach(b => b.dataset.ir === (({ individual: "practicar", grupo: "practicar", sala: "practicar" })[vista] || vista) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); if (foco !== false) V.focus({ preventScroll: true }); };
+function ir(d, x) { clearInterval(reloj); if (!E.nivel) { vista = "inicio"; return nivel(); } vista = d; PANT[d](x); }
+const PANT = { inicio, estudiar, practicar, individual, simulacro, tema, examenInfo, avanceSim };
 /* ---------- Inicio ---------- */
 function nivel() {
   pinta(`<h1>Prepárate para tu plaza</h1><p>Temas, reactivos de práctica y simulacros para el examen de admisión en educación básica.</p>
@@ -16,12 +17,14 @@ const hojaDe = a => delNivel().filter(q => q.a === a).map(q => { const x = E.r[q
 function inicio() {
   const d = faltan(), er = errores().length, re = porRepasar().length, h = E.d[hoy()] || 0, u = E.s[E.s.length - 1];
   pinta(`${DEMO ? '<p class="nota s"><b>Demostración.</b> El avance es inventado y nada se guarda.</p>' : ""}
-  ${E.sim ? `<div class="nota"><b>Tienes un simulacro en curso.</b><p>El reloj sigue corriendo, igual que en el examen.</p><button type="button" class="p" data-a="seguir">Continuar</button></div>` : ""}
+  ${avisoSala()}${E.sim ? `<div class="nota"><b>Tienes un simulacro en curso.</b><p>El reloj sigue corriendo, igual que en el examen.</p><button type="button" class="p" data-a="seguir">Continuar</button></div>` : ""}
   ${d > 1 ? `<div class="dias"><strong>${d}</strong><span>días para el examen<br><span class="s mut">15 y 16 de mayo de 2027</span></span></div>` : ""}
   <section class="hoy" style="margin-top:22px"><h2>Tu práctica de hoy</h2><p>${er + re ? `Diez reactivos: ${s1(Math.min(4, er + re), "que toca repasar", "que toca repasar")} y otros de los temas que llevas más bajos.` : "Diez reactivos de los temas que llevas más bajos."}${h ? ` Hoy llevas ${h}.` : ""}</p><button type="button" class="y" data-a="hoy">Empezar</button>${er ? `<button type="button" data-a="errores">Repasar mis errores (${er})</button>` : ""}</section>
+  <section><h2>¿Cómo quieres estudiar?</h2>${tarjetasModo()}</section>
   <section><h2>Tu hoja de respuestas</h2><p class="s mut">Cada círculo es un reactivo. Relleno: lo contestaste bien dos veces seguidas. Amarillo: una vez. A la mitad: lo fallaste.</p>
   ${SUB.map(a => { const x = dominio(a); return `<div class="fila"><h3>${TEMAS[a].t}</h3><div class="hoja" role="img" aria-label="${x.dos} dominados, ${x.ok} correctos y ${x.v} vistos de ${x.n}">${hojaDe(a)}</div><div class="row"><span class="s mut">${x.v ? `${x.dos} de ${x.n} dominados` : "Sin empezar"}</span><button type="button" class="l" data-tema="${a}">Estudiar</button></div></div>`; }).join("")}</section>
   ${u ? `<section><h2>Tus simulacros</h2><table><tr><th>Fecha</th><th>Tipo</th><th>Aciertos</th></tr>${E.s.slice(-6).reverse().map(x => `<tr><td>${x.d.split("-").reverse().join("/")}</td><td>${SIMS[x.tipo].t}</td><td>${x.ok} de ${x.n}</td></tr>`).join("")}</table></section>` : ""}
+  ${(E.g || []).length ? `<section><h2>Tus sesiones con otras personas</h2><table><tr><th>Fecha</th><th>Con quién</th><th>Aciertos</th></tr>${E.g.slice(-6).reverse().map(x => `<tr><td>${x.d.split("-").reverse().join("/")}</td><td style="white-space:normal">${x.mo === "b" ? "Bina" : "Equipo"}${x.con ? ": " + esc(x.con) : ""}</td><td>${x.ok} de ${x.n}</td></tr>`).join("")}</table></section>` : ""}
   <section><h2>Conoce el examen</h2><p>Cuántas preguntas trae, cómo se aplica y cuánto vale.</p><button type="button" data-a="info">Ver cómo es</button></section>
   <section><h3>Nivel</h3><div class="ch">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" data-niv="${k}" aria-pressed="${E.nivel === k}">${t}</button>`).join("")}</div>${E.nivel === "otr" ? '<p class="s mut">Practicas con los reactivos comunes a todos los niveles. En tu guía revisa la bibliografía propia de tu función.</p>' : ""}</section>${pie()}`);
 }
@@ -63,8 +66,11 @@ const caso = p => p.split("\n").map((l, i, t) => { const m = l.match(/^(\d\.|[a-
 const opciones = (q, o, r, ver) => `<div class="op" role="group" aria-label="Opciones">${o.map((k, i) => { const c = ver ? k === 0 ? "bien" : k === r ? "mal" : "" : ""; const ex = ver ? k === 0 ? `<small><b>${r === 0 ? "Correcta." : "Esta es la correcta."}</b> ${esc(q.e)}</small>` : `<small>${k === r ? "<b>No es.</b> " : ""}${esc(q.no[k - 1])}</small>` : ""; return `<button type="button" class="${c}" ${ver ? "disabled" : `data-op="${k}" aria-pressed="${r === k}"`}><span class="b">${LET[i]}</span><span>${esc(q.o[k])}${ex}</span></button>`; }).join("")}</div>`;
 /* ---------- Practicar ---------- */
 function practicar() {
+  pinta(`<h1>Practicar</h1><p>Elige con quién vas a estudiar hoy.</p>${avisoSala()}${tarjetasModo()}<section><h2>Cómo funciona en binas y equipos</h2><ol><li>Una persona crea la sala y comparte el código o el enlace.</li><li>Cada quien contesta la misma pregunta en su dispositivo.</li><li>Si no coinciden, la app les pide platicarlo y ponerse de acuerdo.</li><li>Ven la respuesta, la explicación y dónde leerlo.</li></ol><p class="s mut">Lo que contestas por tu cuenta también cuenta en tu avance personal.</p></section>`);
+}
+function individual() {
   const er = errores().length, re = porRepasar().length;
-  pinta(`<h1>Practicar</h1><p>Contestas uno por uno y ves enseguida por qué acertaste o fallaste.</p>
+  pinta(`<button type="button" class="l" data-ir="practicar">Volver</button><h1>Práctica individual</h1><p>Contestas uno por uno y ves enseguida por qué acertaste o fallaste.</p>
   ${er ? `<div class="nota"><b>${s1(er, "error por corregir", "errores por corregir")}</b><p>Salen de aquí cuando los contestas bien.</p><button type="button" class="y" data-a="errores">Repasar mis errores</button></div>` : ""}${re ? `<div class="nota"><b>${s1(re, "reactivo que conviene repasar", "reactivos que conviene repasar")} hoy</b><p>Ya los sabías; repásalos antes de que se olviden.</p><button type="button" data-a="repasar">Repasar</button></div>` : ""}
   <section><h2>Arma tu práctica</h2><h3 style="margin-top:14px">Tema</h3><div class="ch"><button type="button" data-fa="" aria-pressed="${!filtro.a}">Todos</button>${SUB.map(a => `<button type="button" data-fa="${a}" aria-pressed="${filtro.a === a}">${TEMAS[a].t}</button>`).join("")}</div>
   <h3>Formato</h3><div class="ch"><button type="button" data-ff="" aria-pressed="${!filtro.f}">Todos</button>${Object.entries(FORMATOS).map(([k, x]) => `<button type="button" data-ff="${k}" aria-pressed="${filtro.f === k}">${x[0]}</button>`).join("")}</div>
@@ -76,7 +82,7 @@ function reactivo() {
   vista = "practicar"; const x = P.l[P.i];
   if (!x) { const mal = P.l.filter(y => y.r !== 0).length; return pinta(`<h1>${P.ok} de ${P.l.length}</h1><p>${mal ? `${s1(mal, "quedó guardado", "quedaron guardados")} en «Mis errores» para que lo intentes de nuevo.` : "Todos correctos. Volverán a salir en unos días para que no se te olviden."}</p><div class="row">${mal ? '<button type="button" class="y" data-a="errores">Repasar mis errores</button>' : ""}<button type="button" class="p" data-a="hoy">Otros diez</button><button type="button" data-ir="inicio">Ir al inicio</button></div>`); }
   const ver = x.r !== null, q = x.q;
-  pinta(`<div class="row" style="justify-content:space-between"><button type="button" class="l" data-ir="practicar">Salir</button><span class="s mut">${P.i + 1} de ${P.l.length}</span></div><p class="s mut">${TEMAS[q.a].t} · ${FORMATOS[q.f][0]}</p><div class="caso">${caso(q.p)}</div>${opciones(q, x.o, x.r, ver)}${ver ? `<p class="s"><b>Dónde leerlo:</b> ${esc(q.fu)}</p><button type="button" class="p" style="width:100%" data-a="sig">${P.i + 1 < P.l.length ? "Siguiente" : "Ver resultado"}</button>` : ""}`, false);
+  pinta(`<div class="row" style="justify-content:space-between"><button type="button" class="l" data-ir="individual">Salir</button><span class="s mut">${P.i + 1} de ${P.l.length}</span></div><p class="s mut">${TEMAS[q.a].t} · ${FORMATOS[q.f][0]}</p><div class="caso">${caso(q.p)}</div>${opciones(q, x.o, x.r, ver)}${ver ? `<p class="s"><b>Dónde leerlo:</b> ${esc(q.fu)}</p><button type="button" class="p" style="width:100%" data-a="sig">${P.i + 1 < P.l.length ? "Siguiente" : "Ver resultado"}</button>` : ""}`, false);
 }
 /* ---------- Simulacro ---------- */
 function simulacro() {
@@ -113,10 +119,10 @@ const ACC = {
 function sigTar(ok) { anotar(T.l[T.i][0], ok, E.t); if (ok) T.ok++; T.i++; T.ver = false; tarjeta(); }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
-  if (d.ir) ir(d.ir); else if (d.niv) { const y = scrollY, ya = E.nivel; if (E.sim && ya !== d.niv && !confirm("Tienes un simulacro en curso y se va a cancelar. ¿Cambiar de nivel?")) return; if (ya !== d.niv) E.sim = null; E.nivel = d.niv; guardar(); ir("inicio"); if (ya) scrollTo(0, y); }
+  if (d.ir) ir(d.ir); else if (d.niv) { const y = scrollY, ya = E.nivel; if (E.sim && ya !== d.niv && !confirm("Tienes un simulacro en curso y se va a cancelar. ¿Cambiar de nivel?")) return; if (ya !== d.niv) E.sim = null; E.nivel = d.niv; guardar(); ir(!ya && invitado ? "grupo" : "inicio"); if (ya) scrollTo(0, y); }
   else if (d.tema) ir("tema", d.tema); else if (d.sub) empezar(escoger(delNivel().filter(q => q.a === d.sub), 10)); else if (d.tar) tarjetas(d.tar);
   else if (d.fmt) empezar(escoger(delNivel().filter(q => q.f === d.fmt), 10));
-  else if ("fa" in d || "ff" in d || "fn" in d) { const y = scrollY; if ("fa" in d) filtro.a = d.fa; if ("ff" in d) filtro.f = d.ff; if ("fn" in d) filtro.n = +d.fn; practicar(); scrollTo(0, y); }
+  else if ("fa" in d || "ff" in d || "fn" in d) { const y = scrollY; if ("fa" in d) filtro.a = d.fa; if ("ff" in d) filtro.f = d.ff; if ("fn" in d) filtro.n = +d.fn; individual(); scrollTo(0, y); }
   else if (d.sim) { E.sim = armarSim(d.sim); guardar(); examen(); }
   else if (d.op) { const k = +d.op; if (vista === "examen") { elegida = k; V.querySelectorAll("[data-op]").forEach(x => x.setAttribute("aria-pressed", x === b)); V.querySelector("[data-a=avanzar]").disabled = false; } else { const x = P.l[P.i], y = scrollY; x.r = k; if (k === 0) P.ok++; anotar(x.q.id, k === 0); reactivo(); scrollTo(0, y); } }
   else if (d.a) ACC[d.a]();
@@ -125,4 +131,3 @@ let pedir = null; addEventListener("beforeinstallprompt", e => { e.preventDefaul
 $("#inst").onclick = async () => { if (!pedir) return; pedir.prompt(); await pedir.userChoice; pedir = null; $("#inst").hidden = true; };
 if (DEMO) { E.nivel = "pri"; const r = azar(7); delNivel().forEach(q => { const z = r(); if (z < .62) E.r[q.id] = z < .34 ? [3, 3, Date.now() + 5 * DIA, 1] : z < .5 ? [1, 1, Date.now() + DIA, 1] : [0, 1, 0, 0]; }); E.s = [{ tipo: "b", d: "2026-12-12", n: 18, ok: 10, min: 31, l: [] }, { tipo: "m", d: "2026-12-19", n: 45, ok: 31, min: 88, l: [] }]; }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
-ir("inicio");

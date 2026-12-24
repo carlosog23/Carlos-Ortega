@@ -1,4 +1,4 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani. Reactivos originales de práctica · Área 2, Intervención docente. */
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Reactivos originales de práctica · Área 2, Intervención docente. */
 "use strict";
 /* ===== 2.1 Bases para el trabajo con las alumnas y los alumnos ===== */
 BANCO.push(

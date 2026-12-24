@@ -1,4 +1,4 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani.
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli.
    Reactivos ORIGINALES de práctica, escritos con la estructura y los cuatro formatos que describe la guía oficial de admisión.
    No son reactivos reales del examen. Orden: [subárea, formato, nivel ("" = todos), planteamiento, [correcta, distractor, distractor],
    por qué es correcta, [por qué falla el 1.er distractor, por qué falla el 2.º], fuente]. Las opciones se revuelven al mostrarse. */

@@ -1,4 +1,4 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani. Reactivos originales de práctica · Área 3, Escuela y comunidad. */
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Reactivos originales de práctica · Área 3, Escuela y comunidad. */
 "use strict";
 /* ===== 3.1 Trabajo colegiado para la mejora continua ===== */
 BANCO.push(

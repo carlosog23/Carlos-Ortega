@@ -1,4 +1,4 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani. Estructura del examen, ideas clave y bibliografía por subárea.
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Estructura del examen, ideas clave y bibliografía por subárea.
    Fuente: guías oficiales de admisión 2026-2027 (USICAMM). La guía no reparte la bibliografía por subárea: ese acomodo es de esta app. */
 "use strict";
 const NIVELES = { pre: "Inicial y preescolar", pri: "Primaria", sec: "Secundaria y telesecundaria", otr: "Otro (especial, física, inglés…)" };

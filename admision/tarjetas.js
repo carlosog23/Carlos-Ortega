@@ -1,4 +1,4 @@
-/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Temachtiani. Tarjetas de repaso, tomadas del estudio de Tlamatini Aula (solo lo que corresponde a docentes).
+/* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Tarjetas de repaso, tomadas del estudio de Tlamatini Aula (solo lo que corresponde a docentes).
    [id, subárea, pregunta, respuesta, explicación, fuente] */
 "use strict";
 const TARJETAS = [

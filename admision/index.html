@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Temachtiani · Examen de admisión docente</title>
-<meta name="description" content="Estudia para el examen de admisión en educación básica: temas, reactivos de práctica y simulacros.">
+<title>Ohtli · Examen de admisión docente</title>
+<meta name="description" content="Estudia para el examen de admisión en educación básica: individual, en binas o en equipos, con reactivos de práctica y simulacros.">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#12493d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
@@ -42,10 +42,15 @@ table{border-collapse:collapse;width:100%;margin:12px 0}td,th{text-align:left;pa
 .nota{border-radius:12px;background:var(--soft);padding:14px 16px;margin:14px 0}details summary{cursor:pointer;min-height:46px;padding:10px 0;font-weight:700}
 .niv button{display:block;width:100%;text-align:left;margin:10px 0;min-height:58px;font-size:18px}.firma{display:block;height:72px;background:#fff;border-radius:10px;padding:6px 10px;margin-top:26px;max-width:100%}
 .pie{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
-@media(min-width:700px){.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}h1{font-size:42px}}
+.modos{display:grid;gap:10px;margin-top:14px}.modos button{display:flex;align-items:center;gap:16px;text-align:left;padding:14px 16px;border-color:var(--line)}.modos svg{width:46px;height:46px;flex:none;fill:none;stroke:var(--gt);stroke-width:3;stroke-linecap:round}.modos b{font:700 20px var(--t);display:block}.modos small{font-size:15px;font-weight:400;color:var(--mut)}
+input{font:400 18px "Atkinson Hyperlegible",Arial,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--mut);border-radius:10px;min-height:50px;padding:10px 14px;width:100%}.cam{display:block;margin:18px 0 12px}.cam b{display:block;margin-bottom:6px}.cod{flex-wrap:nowrap}.cod input{text-transform:uppercase;letter-spacing:.18em;font-weight:700}.hoy .cod button{width:auto;margin:0;flex:none}h2+.fila{margin-top:14px}
+.clave{display:flex;gap:18px;align-items:center;justify-content:space-between;background:#12493d;color:#fff;border-radius:16px;padding:18px 20px;margin:16px 0}.clave strong{display:block;font:800 clamp(38px,12vw,60px)/1 var(--t);letter-spacing:.06em;color:var(--y)}.qr{background:#fff;border-radius:10px;width:118px;flex:none}.qr svg{display:block;width:100%;height:auto}
+.bt{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none;background:var(--y);color:#15231f}.pers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.per{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:15px;color:var(--ink)}.per.aus{opacity:.6}
+.pl{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;line-height:1.4}.op small b.tu{color:var(--gt)}.nota.si{background:var(--okb)}.nota.no{background:var(--nob)}.nota.acu{border-left:5px solid var(--y);border-radius:4px 12px 12px 4px}.raz p{margin:8px 0;padding:8px 12px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere}.reloj.poco{color:var(--no)}tr.mio{background:var(--soft)}
+@media(min-width:700px){.modos{grid-template-columns:repeat(3,1fr)}.modos button{flex-direction:column;align-items:flex-start}.clave .qr{width:170px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header id="top"><div class="in"><img src="icono-192.png" alt=""><b>Temachtiani</b><button type="button" id="inst" hidden>Instalar</button></div></header>
+<header id="top"><div class="in"><img src="icono-192.png" alt=""><b>Ohtli</b><button type="button" id="inst" hidden>Instalar</button></div></header>
 <main id="v" tabindex="-1" style="outline:0"></main>
 <nav id="tabs" aria-label="Secciones">
 <button type="button" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
@@ -53,5 +58,5 @@ table{border-collapse:collapse;width:100%;margin:12px 0}td,th{text-align:left;pa
 <button type="button" data-ir="practicar"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Practicar</button>
 <button type="button" data-ir="simulacro"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Simulacro</button>
 </nav>
-<script src="banco1.js"></script><script src="banco2.js"></script><script src="banco3.js"></script><script src="tarjetas.js"></script><script src="temas.js"></script><script src="motor.js"></script><script src="app.js"></script>
+<script src="banco1.js"></script><script src="banco2.js"></script><script src="banco3.js"></script><script src="banco4.js"></script><script src="banco5.js"></script><script src="banco6.js"></script><script src="banco7.js"></script><script src="tarjetas.js"></script><script src="temas.js"></script><script src="motor.js"></script><script src="qrcode.min.js"></script><script src="app.js"></script><script src="grupo.js"></script>
 </body></html>
