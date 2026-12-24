@@ -41,7 +41,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", mjAp
 function mjGuardarPref(k, v) { const p = mjPref(); p[k] = v; try { localStorage.setItem("aula-pref", JSON.stringify(p)); } catch (e) {} mjAplicarPref(); }
 
 /* ---------------- preguntas de USICAMM: carga diferida ---------------- */
-const MJ_EST = ["estudio-banco.js", "estudio-banco2.js", "estudio-banco3.js", "estudio-banco4.js", "estudio-banco5.js", "estudio-gen.js", "estudio-docs.js", "estudio.js"].map(f => f + "?v=2026-12-04a");
+const MJ_EST = ["estudio-banco.js", "estudio-banco2.js", "estudio-banco3.js", "estudio-banco4.js", "estudio-banco5.js", "estudio-gen.js", "estudio-docs.js", "estudio.js"].map(f => f + (/banco2?\.js/.test(f) ? "?v=2026-12-24a" : "?v=2026-12-04a"));
 let mjEstP = null;
 function mjEstCargar() { return mjEstP || (mjEstP = MJ_EST.reduce((p, f) => p.then(() => cargarJS(f)), Promise.resolve()).catch(e => { mjEstP = null; throw e; })); }
 if (!VISTAS.estudio) {
