@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temachtiani · Examen de admisión docente</title>
+<meta name="description" content="Estudia para el examen de admisión en educación básica: temas, reactivos de práctica y simulacros.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#12493d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1b18);--ink:light-dark(#15231f,#eaf3ef);--soft:light-dark(#eef4f1,#172b26);--mut:light-dark(#4d615a,#a3b8b0);--line:light-dark(#c5d3cd,#34504a);--g:light-dark(#12493d,#1c6655);--gt:light-dark(#12493d,#8fdcc4);--y:#ffc53d;--ok:light-dark(#0f6b3f,#7fdca6);--okb:light-dark(#e0f4e8,#143a27);--no:light-dark(#a32a1c,#ffab9f);--nob:light-dark(#fde9e5,#42201b);--t:"Bricolage Grotesque",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+body.examen{padding-bottom:0}body.examen #tabs{display:none}
+h1,h2,h3{font-family:var(--t);line-height:1.12;margin:0;text-wrap:balance}h1{font-size:34px;font-weight:800}h2{font-size:27px;font-weight:700}h3{font-size:20px;font-weight:700}
+p{margin:8px 0}a{color:var(--gt)}main,.in{max-width:760px;margin:auto;padding-inline:18px}main{padding-block:22px 30px}
+button,select{font:700 17px "Atkinson Hyperlegible",Arial,sans-serif;color:var(--ink)}
+button{min-height:48px;padding:10px 18px;border:1.5px solid var(--gt);background:transparent;border-radius:10px;cursor:pointer}
+button.p{background:var(--g);border-color:var(--g);color:#fff}button.y{background:var(--y);border-color:var(--y);color:#15231f}button:disabled{opacity:.45;cursor:default}
+button.l{border:0;padding:8px 0;color:var(--gt);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#v:focus-visible{box-shadow:none}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut)}.s{font-size:15px}[hidden]{display:none!important}section{margin-top:34px}
+#top{background:#12493d;color:#fff}#top .in{display:flex;align-items:center;gap:12px;padding-block:12px}#top img{width:38px;height:38px;border-radius:9px}#top b{font:800 21px var(--t);flex:1}#top button{color:#fff;border-color:#ffffff80;min-height:44px;padding:6px 14px;font-size:15px}
+#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#tabs button{flex:1;max-width:170px;border:0;border-radius:0;min-height:64px;padding:6px 2px;font-size:14px;color:var(--mut);display:grid;justify-items:center;gap:2px}#tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current=page]{color:var(--gt);box-shadow:inset 0 3px 0 var(--gt)}
+.op{display:grid;gap:10px;margin:18px 0}.op button{display:grid;grid-template-columns:34px 1fr;gap:12px;text-align:left;align-items:start;font-weight:400;padding:12px 14px;border-color:var(--line);line-height:1.4;width:100%}
+.b{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 16px var(--t);flex:none}
+.op [aria-pressed=true]{border-color:var(--gt);background:var(--soft)}.op [aria-pressed=true] .b{background:var(--ink);color:var(--bg)}
+.op .bien{border-color:var(--ok);background:var(--okb)}.op .bien .b{background:var(--ok);border-color:var(--ok);color:var(--bg)}.op .mal{border-color:var(--no);background:var(--nob)}.op .mal .b{background:var(--no);border-color:var(--no);color:var(--bg)}
+.op button:disabled{opacity:1}.op small{display:block;font-size:15px;margin-top:6px}.op small b{color:var(--no)}.op .bien small b{color:var(--ok)}
+.caso{font-size:18.5px}.caso .cab{font:700 16px var(--t);margin:14px 0 2px}.caso .it{padding-left:28px;text-indent:-28px;margin:5px 0}.caso .it b{display:inline-block;width:28px;text-indent:0}
+.hoja{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 6px}.hoja i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--mut)}.hoja .v{border-color:var(--no);background:linear-gradient(90deg,var(--no) 50%,transparent 50%)}.hoja .u{background:var(--y);border-color:#a87500}.hoja .x{background:var(--gt);border-color:var(--gt)}
+.fila{border-top:1px solid var(--line);padding:16px 0}.fila:last-child{border-bottom:1px solid var(--line)}.fila .row{justify-content:space-between;flex-wrap:nowrap}
+.hoy{background:var(--soft);border-radius:16px;padding:20px}.hoy h2{margin-bottom:6px}.hoy button{width:100%;margin-top:12px}
+.dias{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.dias strong{font:800 64px/1 var(--t);color:var(--gt);font-variant-numeric:tabular-nums}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.ch button{font-weight:400;min-height:44px;padding:8px 14px;border-color:var(--line);border-radius:22px;font-size:16px}.ch [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+dl{margin:10px 0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0}ul,ol{padding-left:22px}li{margin:8px 0}
+.barra{position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--line)}.barra .in{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:8px;min-height:60px}.reloj{font:700 21px var(--t);font-variant-numeric:tabular-nums}
+.av{height:6px;background:var(--line)}.av i{display:block;height:100%;background:var(--y)}
+.tar{background:var(--soft);border-radius:16px;padding:22px;min-height:230px;margin:16px 0;display:flex;flex-direction:column;justify-content:center;font-size:19px}.tar .r{font:700 21px/1.3 var(--t);border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nota{border-radius:12px;background:var(--soft);padding:14px 16px;margin:14px 0}details summary{cursor:pointer;min-height:46px;padding:10px 0;font-weight:700}
+.niv button{display:block;width:100%;text-align:left;margin:10px 0;min-height:58px;font-size:18px}.firma{display:block;height:72px;background:#fff;border-radius:10px;padding:6px 10px;margin-top:26px;max-width:100%}
+.pie{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+@media(min-width:700px){.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header id="top"><div class="in"><img src="icono-192.png" alt=""><b>Temachtiani</b><button type="button" id="inst" hidden>Instalar</button></div></header>
+<main id="v" tabindex="-1" style="outline:0"></main>
+<nav id="tabs" aria-label="Secciones">
+<button type="button" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
+<button type="button" data-ir="estudiar"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.600-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.400 12 6zM12 6v13"/></svg>Estudiar</button>
+<button type="button" data-ir="practicar"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Practicar</button>
+<button type="button" data-ir="simulacro"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Simulacro</button>
+</nav>
+<script src="banco1.js"></script><script src="banco2.js"></script><script src="banco3.js"></script><script src="tarjetas.js"></script><script src="temas.js"></script><script src="motor.js"></script><script src="app.js"></script>
+</body></html>
