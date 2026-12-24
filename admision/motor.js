@@ -20,16 +20,28 @@ function rotular(q) {
 const REACTIVOS = BANCO.map(x => rotular({ id: "t" + huella(x[3]).toString(36), a: x[0], f: x[1], n: x[2], p: x[3], o: x[4], e: x[5], no: x[6], fu: x[7] }));
 const porId = Object.fromEntries(REACTIVOS.map(q => [q.id, q]));
 const SUB = Object.keys(TEMAS);
-/* ---- Avance (solo en este dispositivo) ---- */
+/* ---- Avance: se guarda en el dispositivo y, si hay cuenta, cuenta.js lo une con los demás dispositivos ---- */
 const LLAVE = "ohtli-v1", DEMO = location.hash.includes("demo");
-const VACIO = () => ({ nivel: "", r: {}, t: {}, s: [], sim: null, d: {} });
+const clave = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const VACIO = () => ({ nivel: "", r: {}, t: {}, s: [], sim: null, d: {}, h: [], g: [], pt: {}, dev: clave().slice(-7) });
 let E = VACIO();
 try { if (!DEMO) E = Object.assign(E, JSON.parse(localStorage.getItem(LLAVE) || localStorage.getItem("temachtiani-v1") || "{}")); } catch (e) { }
-const guardar = () => { if (!DEMO) try { localStorage.setItem(LLAVE, JSON.stringify(E)); } catch (e) { } };
+/* Avance de versiones anteriores: se completa con lo que ahora se necesita para unirlo */
+for (const c of [E.r, E.t]) for (const k in c) if (c[k].length < 5) c[k][4] = 0;
+for (const f in E.d) if (typeof E.d[f] === "number") E.d[f] = { [E.dev]: E.d[f] };
+for (const l of [E.s, E.g]) for (const x of l) if (!x.i) { x.i = clave(); x.t = 0; const [a, m, d] = x.d.split("-").map(Number); x.t = new Date(a, m - 1, d, 12).getTime(); }
+for (const k of ["nivel", "nom"]) if (E[k] && !E.pt[k]) E.pt[k] = 1;
+const escribir = () => { if (!DEMO) try { localStorage.setItem(LLAVE, JSON.stringify(E)); } catch (e) { } };
+escribir();
+/* Las preferencias (nivel, nombre, simulacro en curso) llevan la hora en que cambiaron */
+let antes = JSON.stringify([E.nivel, E.nom, E.sim]);
+const guardar = () => { const n = JSON.stringify([E.nivel, E.nom, E.sim]); if (n !== antes) { const v = JSON.parse(antes); [E.nivel, E.nom, E.sim].forEach((x, i) => { if (JSON.stringify(x ?? null) !== JSON.stringify(v[i] ?? null)) E.pt[["nivel", "nom", "sim"][i]] = Date.now(); }); antes = n; } escribir(); if (typeof alGuardar === "function") alGuardar(); };
 const hoy = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
 const DIA = 864e5, ESPERA = [0, 1, 3, 7, 16, 35];
-/* r[id] = [aciertos seguidos, veces vista, próxima fecha, última correcta] */
-function anotar(id, ok, caja = E.r) { const x = caja[id] || [0, 0, 0, 0]; x[0] = ok ? Math.min(x[0] + 1, 5) : 0; x[1]++; x[2] = Date.now() + (ok ? ESPERA[x[0]] * DIA - 4 * 36e5 : 0); x[3] = ok ? 1 : 0; caja[id] = x; E.d[hoy()] = (E.d[hoy()] || 0) + 1; guardar(); }
+/* r[id] = [aciertos seguidos, veces vista, próxima fecha, última correcta, cuándo] */
+function anotar(id, ok, caja = E.r) { const x = caja[id] || [0, 0, 0, 0]; x[0] = ok ? Math.min(x[0] + 1, 5) : 0; x[1]++; x[2] = Date.now() + (ok ? ESPERA[x[0]] * DIA - 4 * 36e5 : 0); x[3] = ok ? 1 : 0; x[4] = Date.now(); caja[id] = x; const d = E.d[hoy()] = E.d[hoy()] || {}; d[E.dev] = (d[E.dev] || 0) + 1; guardar(); }
+/* Una sesión de práctica (k = p) o de tarjetas (k = t) en el historial; se actualiza con cada respuesta */
+function sesion(o, k, a, ok) { if (!o.h) { o.h = { i: clave(), t: Date.now(), d: hoy(), k, n: 0, ok: 0, m: 0 }; if (a) o.h.a = a; E.h.push(o.h); } let h = E.h.find(x => x.i === o.h.i); if (!h) E.h.push(h = o.h); h.n++; if (ok) h.ok++; h.m = Math.round((Date.now() - h.t) / 6e4); o.h = h; }
 const delNivel = () => REACTIVOS.filter(q => !q.n || q.n === E.nivel);
 const errores = () => delNivel().filter(q => E.r[q.id] && !E.r[q.id][3]);
 const porRepasar = () => delNivel().filter(q => E.r[q.id] && E.r[q.id][3] && E.r[q.id][0] < 5 && E.r[q.id][2] <= Date.now());

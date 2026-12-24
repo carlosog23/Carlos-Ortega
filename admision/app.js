@@ -4,29 +4,28 @@ const $ = s => document.querySelector(s), V = $("#v"), LET = ["A", "B", "C"], EX
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const faltan = () => Math.ceil((EXAMEN - Date.now()) / DIA), pct = (a, b) => b ? Math.round(a / b * 100) : 0, s1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 let vista = "inicio", P = null, reloj = 0, filtro = { a: "", f: "", n: 10 };
-const pinta = (h, foco) => { V.innerHTML = h; document.body.classList.toggle("examen", vista === "examen"); $("#top").hidden = vista === "examen"; document.querySelectorAll("#tabs button").forEach(b => b.dataset.ir === (({ individual: "practicar", grupo: "practicar", sala: "practicar" })[vista] || vista) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); if (foco !== false) V.focus({ preventScroll: true }); };
-function ir(d, x) { clearInterval(reloj); if (!E.nivel) { vista = "inicio"; return nivel(); } vista = d; PANT[d](x); }
+const pinta = (h, foco) => { V.innerHTML = h; V.dataset.p = ""; document.body.classList.toggle("examen", vista === "examen"); $("#top").hidden = vista === "examen"; document.querySelectorAll("#tabs button").forEach(b => b.dataset.ir === (({ individual: "practicar", grupo: "practicar", sala: "practicar" })[vista] || vista) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); if (foco !== false) V.focus({ preventScroll: true }); };
+function ir(d, x) { clearInterval(reloj); P = null; if (!E.nivel && d !== "cuenta") { vista = "inicio"; return nivel(); } vista = d; PANT[d](x); }
 const PANT = { inicio, estudiar, practicar, individual, simulacro, tema, examenInfo, avanceSim };
 /* ---------- Inicio ---------- */
 function nivel() {
   pinta(`<h1>Prepárate para tu plaza</h1><p>Temas, reactivos de práctica y simulacros para el examen de admisión en educación básica.</p>
   <h3 style="margin-top:26px">¿Para qué nivel vas a presentar?</h3><div class="niv">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" data-niv="${k}">${t}</button>`).join("")}</div>
-  <p class="s mut">Lo puedes cambiar después. Tu avance se queda solo en este dispositivo.</p>${pie()}`);
+  <p class="s mut">Lo puedes cambiar después.</p>${DEMO || E.u ? "" : '<p>¿Ya estudiabas en otro dispositivo?</p><button type="button" data-a="yaTengo">Entrar a mi cuenta</button>'}${pie()}`);
 }
 const hojaDe = a => delNivel().filter(q => q.a === a).map(q => { const x = E.r[q.id]; return `<i class="${!x ? "" : !x[3] ? "v" : x[0] >= 2 ? "x" : "u"}"></i>`; }).join("");
 function inicio() {
-  const d = faltan(), er = errores().length, re = porRepasar().length, h = E.d[hoy()] || 0, u = E.s[E.s.length - 1];
+  const d = faltan(), er = errores().length, re = porRepasar().length, h = totalDia(hoy()), ses = E.h.length + E.s.length + E.g.length;
   pinta(`${DEMO ? '<p class="nota s"><b>Demostración.</b> El avance es inventado y nada se guarda.</p>' : ""}
-  ${avisoSala()}${E.sim ? `<div class="nota"><b>Tienes un simulacro en curso.</b><p>El reloj sigue corriendo, igual que en el examen.</p><button type="button" class="p" data-a="seguir">Continuar</button></div>` : ""}
+  ${avisoCuenta()}${avisoSala()}${E.sim ? `<div class="nota"><b>Tienes un simulacro en curso.</b><p>El reloj sigue corriendo, igual que en el examen.</p><button type="button" class="p" data-a="seguir">Continuar</button></div>` : ""}
   ${d > 1 ? `<div class="dias"><strong>${d}</strong><span>días para el examen<br><span class="s mut">15 y 16 de mayo de 2027</span></span></div>` : ""}
   <section class="hoy" style="margin-top:22px"><h2>Tu práctica de hoy</h2><p>${er + re ? `Diez reactivos: ${s1(Math.min(4, er + re), "que toca repasar", "que toca repasar")} y otros de los temas que llevas más bajos.` : "Diez reactivos de los temas que llevas más bajos."}${h ? ` Hoy llevas ${h}.` : ""}</p><button type="button" class="y" data-a="hoy">Empezar</button>${er ? `<button type="button" data-a="errores">Repasar mis errores (${er})</button>` : ""}</section>
   <section><h2>¿Cómo quieres estudiar?</h2>${tarjetasModo()}</section>
   <section><h2>Tu hoja de respuestas</h2><p class="s mut">Cada círculo es un reactivo. Relleno: lo contestaste bien dos veces seguidas. Amarillo: una vez. A la mitad: lo fallaste.</p>
   ${SUB.map(a => { const x = dominio(a); return `<div class="fila"><h3>${TEMAS[a].t}</h3><div class="hoja" role="img" aria-label="${x.dos} dominados, ${x.ok} correctos y ${x.v} vistos de ${x.n}">${hojaDe(a)}</div><div class="row"><span class="s mut">${x.v ? `${x.dos} de ${x.n} dominados` : "Sin empezar"}</span><button type="button" class="l" data-tema="${a}">Estudiar</button></div></div>`; }).join("")}</section>
-  ${u ? `<section><h2>Tus simulacros</h2><table><tr><th>Fecha</th><th>Tipo</th><th>Aciertos</th></tr>${E.s.slice(-6).reverse().map(x => `<tr><td>${x.d.split("-").reverse().join("/")}</td><td>${SIMS[x.tipo].t}</td><td>${x.ok} de ${x.n}</td></tr>`).join("")}</table></section>` : ""}
-  ${(E.g || []).length ? `<section><h2>Tus sesiones con otras personas</h2><table><tr><th>Fecha</th><th>Con quién</th><th>Aciertos</th></tr>${E.g.slice(-6).reverse().map(x => `<tr><td>${x.d.split("-").reverse().join("/")}</td><td style="white-space:normal">${x.mo === "b" ? "Bina" : "Equipo"}${x.con ? ": " + esc(x.con) : ""}</td><td>${x.ok} de ${x.n}</td></tr>`).join("")}</table></section>` : ""}
+  ${ses ? `<section><h2>Tu historial</h2><p>${s1(Object.keys(E.d).filter(totalDia).length, "día de estudio", "días de estudio")} y ${s1(ses, "sesión", "sesiones")}. Revisa tus simulacros y cómo vas por tema.</p><button type="button" data-ir="historial">Ver mi historial</button></section>` : ""}
   <section><h2>Conoce el examen</h2><p>Cuántas preguntas trae, cómo se aplica y cuánto vale.</p><button type="button" data-a="info">Ver cómo es</button></section>
-  <section><h3>Nivel</h3><div class="ch">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" data-niv="${k}" aria-pressed="${E.nivel === k}">${t}</button>`).join("")}</div>${E.nivel === "otr" ? '<p class="s mut">Practicas con los reactivos comunes a todos los niveles. En tu guía revisa la bibliografía propia de tu función.</p>' : ""}</section>${pie()}`);
+  <section><h3>Nivel</h3><div class="ch">${Object.entries(NIVELES).map(([k, t]) => `<button type="button" data-niv="${k}" aria-pressed="${E.nivel === k}">${t}</button>`).join("")}</div>${E.nivel === "otr" ? '<p class="s mut">Practicas con los reactivos comunes a todos los niveles. En tu guía revisa la bibliografía propia de tu función.</p>' : ""}</section>${pie()}`); V.dataset.p = "inicio";
 }
 const pie = () => `<div class="pie s mut"><p>Los reactivos son originales, escritos para practicar con la estructura de la guía oficial. No son preguntas reales del examen, y esta app no es de la USICAMM.</p><img class="firma" src="firma-autor.svg" alt="Mtro. Carlos Gabriel Ortega Gutiérrez"></div>`;
 /* ---------- El examen ---------- */
@@ -77,7 +76,7 @@ function individual() {
   <h3>Cuántos</h3><div class="ch">${[5, 10, 20].map(n => `<button type="button" data-fn="${n}" aria-pressed="${filtro.n === n}">${n}</button>`).join("")}</div>
   <button type="button" class="p" style="width:100%" data-a="practicar">Empezar</button></section>`);
 }
-function empezar(l, t) { if (!l.length) return ir("practicar"); P = { l: l.map(q => ({ q, o: mezcla([0, 1, 2]), r: null })), i: 0, t, ok: 0 }; reactivo(); }
+function empezar(l, t) { if (!l.length) return ir("practicar"); P = { a: l.every(q => q.a === l[0].a) ? l[0].a : "", l: l.map(q => ({ q, o: mezcla([0, 1, 2]), r: null })), i: 0, t, ok: 0 }; reactivo(); }
 function reactivo() {
   vista = "practicar"; const x = P.l[P.i];
   if (!x) { const mal = P.l.filter(y => y.r !== 0).length; return pinta(`<h1>${P.ok} de ${P.l.length}</h1><p>${mal ? `${s1(mal, "quedó guardado", "quedaron guardados")} en «Mis errores» para que lo intentes de nuevo.` : "Todos correctos. Volverán a salir en unos días para que no se te olviden."}</p><div class="row">${mal ? '<button type="button" class="y" data-a="errores">Repasar mis errores</button>' : ""}<button type="button" class="p" data-a="hoy">Otros diez</button><button type="button" data-ir="inicio">Ir al inicio</button></div>`); }
@@ -99,7 +98,7 @@ function examen() {
 function terminar() {
   clearInterval(reloj); const s = E.sim, u = calificar(s), min = Math.round((Math.min(Date.now(), s.fin) - s.ini) / 6e4);
   for (const x of s.l) if (x.r !== null && porId[x.id]) anotar(x.id, x.r === 0);
-  E.s.push({ d: hoy(), tipo: s.tipo, n: u.n, ok: u.ok, min, l: s.l.map(x => [x.id, x.r, x.o.join("")]) }); E.s = E.s.slice(-12); E.sim = null; guardar(); vista = "simulacro"; avanceSim(E.s[E.s.length - 1]);
+  E.s.push({ i: clave(), t: s.ini, d: hoy(), tipo: s.tipo, n: u.n, ok: u.ok, min, l: s.l.map(x => [x.id, x.r, x.o.join("")]) }); E.sim = null; guardar(); vista = "simulacro"; avanceSim(E.s[E.s.length - 1]);
 }
 function avanceSim(x) {
   vista = "simulacro"; const u = calificar({ l: x.l.map(y => ({ id: y[0], r: y[1] })) }), mal = x.l.filter(y => y[1] !== 0 && porId[y[0]]);
@@ -116,7 +115,7 @@ const ACC = {
   seguir: () => examen(), soltar: () => terminar(), pausa: () => { clearInterval(reloj); vista = "simulacro"; simulacro(); },
   avanzar: () => { if (elegida === null) return; const s = E.sim; s.l[s.i].r = elegida; s.i++; guardar(); examen(); }
 };
-function sigTar(ok) { anotar(T.l[T.i][0], ok, E.t); if (ok) T.ok++; T.i++; T.ver = false; tarjeta(); }
+function sigTar(ok) { sesion(T, "t", T.a, ok); anotar(T.l[T.i][0], ok, E.t); if (ok) T.ok++; T.i++; T.ver = false; tarjeta(); }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.ir) ir(d.ir); else if (d.niv) { const y = scrollY, ya = E.nivel; if (E.sim && ya !== d.niv && !confirm("Tienes un simulacro en curso y se va a cancelar. ¿Cambiar de nivel?")) return; if (ya !== d.niv) E.sim = null; E.nivel = d.niv; guardar(); ir(!ya && invitado ? "grupo" : "inicio"); if (ya) scrollTo(0, y); }
@@ -124,10 +123,10 @@ document.addEventListener("click", e => {
   else if (d.fmt) empezar(escoger(delNivel().filter(q => q.f === d.fmt), 10));
   else if ("fa" in d || "ff" in d || "fn" in d) { const y = scrollY; if ("fa" in d) filtro.a = d.fa; if ("ff" in d) filtro.f = d.ff; if ("fn" in d) filtro.n = +d.fn; individual(); scrollTo(0, y); }
   else if (d.sim) { E.sim = armarSim(d.sim); guardar(); examen(); }
-  else if (d.op) { const k = +d.op; if (vista === "examen") { elegida = k; V.querySelectorAll("[data-op]").forEach(x => x.setAttribute("aria-pressed", x === b)); V.querySelector("[data-a=avanzar]").disabled = false; } else { const x = P.l[P.i], y = scrollY; x.r = k; if (k === 0) P.ok++; anotar(x.q.id, k === 0); reactivo(); scrollTo(0, y); } }
+  else if (d.op) { const k = +d.op; if (vista === "examen") { elegida = k; V.querySelectorAll("[data-op]").forEach(x => x.setAttribute("aria-pressed", x === b)); V.querySelector("[data-a=avanzar]").disabled = false; } else { const x = P.l[P.i], y = scrollY; x.r = k; if (k === 0) P.ok++; sesion(P, "p", P.a, k === 0); anotar(x.q.id, k === 0); reactivo(); scrollTo(0, y); } }
   else if (d.a) ACC[d.a]();
 });
 let pedir = null; addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedir = e; $("#inst").hidden = false; });
 $("#inst").onclick = async () => { if (!pedir) return; pedir.prompt(); await pedir.userChoice; pedir = null; $("#inst").hidden = true; };
-if (DEMO) { E.nivel = "pri"; const r = azar(7); delNivel().forEach(q => { const z = r(); if (z < .62) E.r[q.id] = z < .34 ? [3, 3, Date.now() + 5 * DIA, 1] : z < .5 ? [1, 1, Date.now() + DIA, 1] : [0, 1, 0, 0]; }); E.s = [{ tipo: "b", d: "2026-12-12", n: 18, ok: 10, min: 31, l: [] }, { tipo: "m", d: "2026-12-19", n: 45, ok: 31, min: 88, l: [] }]; }
+if (DEMO) { E.nivel = "pri"; const r = azar(7); delNivel().forEach(q => { const z = r(); if (z < .62) E.r[q.id] = z < .34 ? [3, 3, Date.now() + 5 * DIA, 1] : z < .5 ? [1, 1, Date.now() + DIA, 1] : [0, 1, 0, 0]; }); const D = k => { const d = new Date(Date.now() - k * DIA); d.setHours(18, 20); return { i: "x" + k, t: d.getTime(), d: [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-") }; }; for (const k of [1, 2, 3, 5, 8, 9, 12, 15, 16, 20, 23]) E.d[D(k).d] = { x: 6 + k * 7 % 40 }; E.s = [{ ...D(12), tipo: "b", n: 18, ok: 10, min: 31, l: [] }, { ...D(5), tipo: "m", n: 45, ok: 31, min: 88, l: [] }]; E.g = [{ ...D(3), mo: "b", n: 10, ok: 8, con: "Laura" }]; E.h = [{ ...D(8), k: "p", n: 10, ok: 6, m: 9, a: "1.1" }, { ...D(2), k: "t", n: 15, ok: 12, m: 6, a: "2.2" }, { ...D(1), k: "p", n: 10, ok: 8, m: 8 }]; }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

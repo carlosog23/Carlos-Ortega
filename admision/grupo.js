@@ -1,17 +1,12 @@
 /* © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Ohtli. Estudio en binas y equipos: cada quien desde su dispositivo, en vivo.
-   Salas en Firebase (proyecto gratuito aparte, cuenta del Mtro. Carlos). La clave de abajo identifica al proyecto y es pública por diseño:
-   lo que protege los datos son las reglas (reglas-sala.json). Solo se guarda el nombre que escribe cada quien, sus respuestas y sus razones.
+   Salas en Firebase (configuración y reglas: ver cuenta.js y reglas.json). Solo se guarda el nombre que escribe cada quien, sus respuestas y sus razones.
    Fases: l = sala de espera, a = cada quien contesta, b = el equipo no coincide y se pone de acuerdo, c = respuesta y explicación, z = final. */
 "use strict";
-const FB = { apiKey: "AIzaSyAS1rVJHiIJ1jAM2GdjahWZap3QPmEx-_c", authDomain: "temachtiani-792a0.firebaseapp.com", databaseURL: "https://temachtiani-792a0-default-rtdb.firebaseio.com", projectId: "temachtiani-792a0", appId: "1:784425006808:web:c67962b2c1639381a289ad" };
 const RED = window.RED_PRUEBA || (() => {
-  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/firebase-"; let db, dif = 0;
-  const js = u => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("red")); }; document.head.append(s); });
+  let db, dif = 0;
   return {
     async entrar() {
-      if (!window.firebase || !firebase.database) for (const m of ["app", "auth", "database"]) await js(SDK + m + "-compat.js");
-      if (!firebase.apps.length) firebase.initializeApp(FB);
-      const a = firebase.auth(), ya = await new Promise(ok => { const f = a.onAuthStateChanged(x => { f(); ok(x); }); }), u = ya || (await a.signInAnonymously()).user;
+      const a = await acceso(); await js(SDK + "database-compat.js"); const u = a.currentUser || (await a.signInAnonymously()).user;
       if (!db) { db = firebase.database(); db.ref(".info/serverTimeOffset").on("value", s => dif = s.val() || 0); } else db.goOnline();
       return u.uid;
     },
@@ -56,7 +51,7 @@ async function abrir(c, u, dirige) {
   await RED.poner(`salas/${c}/p/${u}`, { n: E.nom, g: ya ? ya.g : dirige ? -1 : lugar(p, d.m), x: true, t: ya ? ya.t : Math.round(RED.ahora()) });
   if (!d.e) await RED.poner(`salas/${c}/e`, { f: "l", i: 0, d: 0 });
   S = { c, u, d: null, red: true, vio: new Set(E.sala && E.sala.c === c ? E.sala.v : []) }; E.sala = { c, v: [...S.vio] }; guardar(); llaveG = "";
-  const o = [RED.presencia(`salas/${c}/p/${u}/x`, k => { if (S) { S.red = k; pintaSala(); } }), RED.oir("salas/" + c, v => { if (!S) return; if (!v || !v.m || !v.e || !(v.p || {})[u]) { if (S.d) { cerrarSala(); avisoG = "La sala se cerró."; ir("grupo"); } return; } S.d = v; cuenta(); avanza(); pintaSala(); }, () => {})];
+  const o = [RED.presencia(`salas/${c}/p/${u}/x`, k => { if (S) { S.red = k; pintaSala(); } }), RED.oir("salas/" + c, v => { if (!S) return; if (!v || !v.m || !v.e || !(v.p || {})[u]) { if (S.d) { cerrarSala(); avisoG = "La sala se cerró."; ir("grupo"); } return; } S.d = v; contarMio(); avanza(); pintaSala(); }, () => {})];
   const t = setInterval(() => { avanza(); relojG(); }, 1000); S.off = () => { o.forEach(f => f()); clearInterval(t); }; ir("sala");
 }
 const crear = () => conSala(async () => {
@@ -76,10 +71,10 @@ function surtir(fuera = []) { const as = CF.a.length ? CF.a : SUB, f = new Set(f
 function cerrarSala() { if (S && S.off) S.off(); S = null; E.sala = null; guardar(); setTimeout(() => { if (!S) RED.soltar(); }, 1500); }
 function salir() { const s = S; if (!s) return; const enEspera = s.d && s.d.e.f === "l"; s.off(); RED.poner(enEspera ? `salas/${s.c}/p/${s.u}` : `salas/${s.c}/p/${s.u}/x`, enEspera ? null : false).catch(() => {}); s.off = null; cerrarSala(); avisoG = ""; ir("grupo"); }
 /* Lo que contesté yo, antes de platicarlo, cuenta en mi avance personal */
-function cuenta() {
+function contarMio() {
   const e = S.d.e; if (e.f !== "c" && e.f !== "z") return; const v = voto(e.i, S.u).a, q = preg(e.i);
   if (!S.vio.has(e.i)) { S.vio.add(e.i); if (q && v !== undefined) anotar(q.id, v === 0); E.sala = { c: S.c, v: [...S.vio] }; guardar(); }
-  if (e.f === "z" && yoG() >= 0 && !S.vio.has("z" + S.d.m.ini)) { S.vio.add("z" + S.d.m.ini); const t = tabla().find(x => x.g === yoG()); E.g = [...(E.g || []), { d: hoy(), mo: S.d.m.mo, n: t.n, ok: t.ok, con: del(yoG()).filter(x => x.u !== S.u).map(x => x.n).join(", ").slice(0, 80) }].slice(-12); E.sala = { c: S.c, v: [...S.vio] }; guardar(); }
+  if (e.f === "z" && yoG() >= 0 && !S.vio.has("z" + S.d.m.ini)) { S.vio.add("z" + S.d.m.ini); const t = tabla().find(x => x.g === yoG()); const gi = `${S.c}-${S.d.m.ini}`; if (!E.g.some(x => x.i === gi)) E.g = [...E.g, { i: gi, t: S.d.m.t, d: hoy(), mo: S.d.m.mo, n: t.n, ok: t.ok, con: del(yoG()).filter(x => x.u !== S.u).map(x => x.n).join(", ").slice(0, 80) }]; E.sala = { c: S.c, v: [...S.vio] }; guardar(); }
 }
 /* ---------- Pantallas ---------- */
 const chips = (k, l, v) => `<div class="ch">${l.map(([x, t]) => `<button type="button" data-cf="${k}:${x}" aria-pressed="${String(v) === String(x)}">${t}</button>`).join("")}</div>`;
