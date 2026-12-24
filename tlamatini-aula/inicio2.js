@@ -53,7 +53,7 @@ function in2Inicio() { const main = $("#app main.wrap"), por = main && main.quer
   if (hoyC) { const h3 = hoyC.querySelector("h3"), d = new Date(); h3 && (h3.innerHTML = `<span class="in2-dia"><i>${MES[d.getMonth()].slice(0, 3)}</i><b>${d.getDate()}</b></span>Hoy`); de.append(hoyC); } const cl = $("#clima"); cl && de.append(cl);
   if (cand.length) { const b = document.createElement("section"); b.className = "in2-av"; let i = 0; try { i = +(sessionStorage.getItem("in2-i") || 0) % cand.length; } catch (e) {}
     b.innerHTML = `<div class="mj-avh"><h2>Para usted</h2>${cand.length > 1 ? `<button class="btn s" id="in2As"><span id="in2An">${i + 1} de ${cand.length}</span> ${ic("sig", 14)}</button>` : ""}</div>`;
-    cand.forEach((el, j) => { el.classList.remove("mt"); el.hidden = j !== i; b.appendChild(el); }); de.append(b);
+    cand.forEach((el, j) => { el.classList.remove("mt"); el.hidden = j !== i; b.appendChild(el); }); iz.append(b);
     $$("#in2As").forEach(x => x.onclick = () => { cand[i].hidden = true; i = (i + 1) % cand.length; cand[i].hidden = false; $("#in2An").textContent = `${i + 1} de ${cand.length}`; try { sessionStorage.setItem("in2-i", i); } catch (e) {} }); }
   (ofi.length ? ofi[0] : por).after(cols);
   $$("[data-in2]").forEach(b => b.onclick = () => ir("in2", { h: b.dataset.in2 })); $("#in2Pf") && ($("#in2Pf").onclick = () => ir("perfil")); }
@@ -77,7 +77,7 @@ if (IN2) { const st = document.createElement("style"); st.textContent = `
 .in2 .portada .marca{margin-bottom:10px}.in2 .portada .marca img{width:38px;height:38px}.in2 .portada h1{font-size:clamp(28px,4.6vw,42px);text-shadow:0 2px 14px rgba(10,20,50,.45)}.in2 .portada p{color:#fff;text-shadow:0 1px 8px rgba(10,20,50,.6)}
 .in2 .portada .chip.osc{background:rgba(13,26,58,.55);backdrop-filter:blur(6px)}.in2 .portada .chip.osc[aria-pressed="true"]{background:#fff;color:#1F3A6B;border-color:#fff}
 .in2 .portada .btn.m{box-shadow:0 12px 24px -10px rgba(0,0,0,.55)}.in2 .portada .btn.sec{background:#fff;color:#1F3A6B;border-color:#fff;box-shadow:0 12px 24px -10px rgba(0,0,0,.55)}
-.in2-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}.in2-iz,.in2-de{display:grid;gap:16px;min-width:0}.in2-de>*{margin:0!important}
+.in2-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}.in2-iz,.in2-de{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}.in2-de>*{min-width:0;max-width:100%}.in2 #clima{overflow:hidden;border-radius:24px}.in2 #clima>div{scrollbar-width:none}.in2 #clima>div::-webkit-scrollbar{display:none}.in2-de>*{margin:0!important}
 .in2-cla h2.sec-t{margin-top:0}
 .in2-ac{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .in2-a{position:relative;overflow:hidden;text-align:left;border:0;border-radius:24px;padding:18px 18px 0;min-height:186px;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:0 18px 32px -20px var(--so),inset 0 1px 0 rgba(255,255,255,.22);background:radial-gradient(150px 120px at 92% 92%,rgba(255,255,255,.2),transparent 72%),linear-gradient(155deg,var(--c1),var(--c2));transition:transform .18s,box-shadow .18s}
