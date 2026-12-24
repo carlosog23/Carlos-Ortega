@@ -11,7 +11,7 @@ const RED = window.RED_PRUEBA || (() => {
     async entrar() {
       if (!window.firebase || !firebase.database) for (const m of ["app", "auth", "database"]) await js(SDK + m + "-compat.js");
       if (!firebase.apps.length) firebase.initializeApp(FB);
-      const a = firebase.auth(); await a.authStateReady(); const u = a.currentUser || (await a.signInAnonymously()).user;
+      const a = firebase.auth(), ya = await new Promise(ok => { const f = a.onAuthStateChanged(x => { f(); ok(x); }); }), u = ya || (await a.signInAnonymously()).user;
       if (!db) { db = firebase.database(); db.ref(".info/serverTimeOffset").on("value", s => dif = s.val() || 0); } else db.goOnline();
       return u.uid;
     },

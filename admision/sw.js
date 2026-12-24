@@ -1,5 +1,5 @@
 /* Ohtli: usa la red cuando hay y guarda copia para estudiar sin internet */
-const VERSION = "ohtli-2026-12-24d";
+const VERSION = "ohtli-2026-12-24e";
 const BASE = ["./", "banco1.js", "banco2.js", "banco3.js", "banco4.js", "banco5.js", "banco6.js", "banco7.js", "grupo.js", "qrcode.min.js", "tarjetas.js", "temas.js", "motor.js", "app.js", "manifest.webmanifest", "icono-192.png", "icono-512.png", "firma-autor.svg"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(ohtli|temachtiani)-/.test(k) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
