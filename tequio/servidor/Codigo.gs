@@ -296,7 +296,7 @@ const NOMBRES = { vdl: 'Visita · Documentos leídos', bin: 'Bitácora de incide
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 160;   // v160: Tlami lee también las fotos pegadas en un Word de la visita a distancia. v159: el perfil vivo del grupo, la lectura de la realidad y el programa analítico llegan a todo lo que prepara Tlami en Aula, y las sesiones se planean viendo las anteriores. v158: «Pedir ayuda»: conversación privada de cada persona con la Supervisión y la Mesa Técnica, con captura de pantalla. v157: chat con respuestas, reacciones y stickers; las reglas de Firebase se publican solas al cambiar COM_REGLAS_V. v156: para activar el chat basta subir el archivo .json. v155: enlaces propios para subdirecciones y ATP de escuela, foto de quien usa la cuenta, y entrada a «Comunidad» (en línea y chat con Firebase). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 161;   // v161: entrada más rápida: cada hoja se lee una sola vez y de un golpe, sin esperar a las cuentas de correo. v160: Tlami lee también las fotos pegadas en un Word de la visita a distancia. v159: el perfil vivo del grupo, la lectura de la realidad y el programa analítico llegan a todo lo que prepara Tlami en Aula, y las sesiones se planean viendo las anteriores. v158: «Pedir ayuda»: conversación privada de cada persona con la Supervisión y la Mesa Técnica, con captura de pantalla. v157: chat con respuestas, reacciones y stickers; las reglas de Firebase se publican solas al cambiar COM_REGLAS_V. v156: para activar el chat basta subir el archivo .json. v155: enlaces propios para subdirecciones y ATP de escuela, foto de quien usa la cuenta, y entrada a «Comunidad» (en línea y chat con Firebase). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -440,7 +440,7 @@ function latido_() {
 }
 function contarEntrada_() {
   try { const p = PropertiesService.getScriptProperties(), k = 'ENTRADAS_' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
-    p.setProperty(k, String(+(p.getProperty(k) || 0) + 1)); p.setProperty('ULTIMO_USO', ahora_()); } catch (e) {}
+    p.setProperties({ [k]: String(+(p.getProperty(k) || 0) + 1), ULTIMO_USO: ahora_() }); } catch (e) {}
 }
 function avisoAdmin_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AVISO_ADMIN') || 'null'); } catch (e) { return null; } }
 
@@ -1198,7 +1198,7 @@ const ACCIONES_CPE_ = {
     guardar_('rel', o);
     return { rel: relPublica_(o) };
   },
-  datos: (yo) => (contarEntrada_(), yo.rol === 'director' ? datosDirector_(yo) : ({
+  datos: (yo, d) => { contarEntrada_(); return rapido_(yo, d, () => yo.rol === 'director' ? datosDirector_(yo) : ({
     zona: zonaPublica_(),
     yo: publico_(yo),
     act: leer_('act').filter(a => visible_(yo, a)),
@@ -1234,8 +1234,8 @@ const ACCIONES_CPE_ = {
     bin: yo.rol === 'admin' || yo.rol === 'atp' ? leer_('bin').filter(x => x.activo && visible_(yo, x)) : undefined,
     iaDirectorio: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'),
     version: VERSION,
-    cuota: Envio.getRemainingDailyQuota()
-  })),
+    cuota: Envio.cuotaRapida()
+  })); },
 
   /* ---- SisAT (Sistema de Alerta Temprana): resultados por grupo y observaciones ---- */
 
@@ -4166,7 +4166,7 @@ function ayudante_(yo, d) {
 function usoTequio_(yo, accion) {
   try {
     if (yo.rol === 'admin' || accion === 'vidEstado' || accion === 'medallero') return;
-    const lock = LockService.getScriptLock(); lock.waitLock(8000);
+    const lock = LockService.getScriptLock(); lock.waitLock(accion === 'datos' ? 1500 : 8000);   // al entrar no se hace fila larga solo para contar
     try {
       const hoy = hoy_(), mes = hoy.slice(0, 7), entra = accion === 'datos';
       let o = leer_('ust').find(x => x.id === yo.id);
@@ -4519,6 +4519,15 @@ const Envio = {
   blob_(b) { const x = typeof b.getBytes === 'function' ? b : b.getBlob(); return { n: x.getName() || 'archivo', t: x.getContentType(), d: Utilities.base64Encode(x.getBytes()) }; },
   /** Correos que quedan hoy sumando la Supervisión y todas las cuentas de relevo. */
   getRemainingDailyQuota() { return this.local_() + this.relevos_().reduce((s, r) => s + (r.cuota || 0), 0); },
+  /** La misma cuenta, pero sin preguntar a los relevos: usa lo último que contestaron (null si no se sabe). Para no demorar la entrada. */
+  cuotaRapida() {
+    try { const p = PropertiesService.getScriptProperties(), cfg = typeof RELEVOS_CFG !== 'undefined' ? RELEVOS_CFG : {};
+      if (!(p.getProperty('RELEVO_CLAVE') || cfg.clave)) return this.local_();
+      const ks = String(p.getProperty('RELEVOS') || cfg.urls || '').split(/[\s,]+/).filter(u => /\/exec$/.test(u)).map(u => 'relevo:' + u.split('/s/')[1].slice(0, 120));
+      const g = ks.length ? CacheService.getScriptCache().getAll(ks) : {};
+      return ks.every(k => g[k] != null) ? this.local_() + ks.reduce((s, k) => s + (+g[k] || 0), 0) : null;
+    } catch (e) { return null; }
+  },
   /** Igual que MailApp.sendEmail({...}), pero sale primero por los relevos y al final por la Supervisión. */
   sendEmail(op) {
     const rel = this.relevos_();
@@ -6866,11 +6875,28 @@ function hoja_(k) {
   return sh;
 }
 
+/* Lectura rápida (v161), solo mientras se arma la acción «datos», que no escribe en las hojas: cada hoja se pide una vez y completa
+   (antes eran cuatro consultas por hoja, y algunas hojas se leían varias veces). Los objetos se arman de nuevo en cada lectura. */
+let RAPIDO_ = null;
+function rapido_(yo, d, fn) {
+  const t = Date.now(), medir = yo.rol === 'admin' && d && d.medir;
+  RAPIDO_ = medir === 'antes' ? null : { v: {}, ms: {}, hojas: null };
+  try { const r = fn(); if (medir) r.medida = { ms: Date.now() - t, hojas: RAPIDO_ && RAPIDO_.ms }; return r; } finally { RAPIDO_ = null; }
+}
+function filasRapidas_(k) {
+  if (RAPIDO_.v[k]) return RAPIDO_.v[k];
+  const t = Date.now(), cols = HOJAS[k];
+  if (!RAPIDO_.hojas) { RAPIDO_.hojas = {}; libroDatos_().getSheets().forEach(s => { RAPIDO_.hojas[s.getName()] = s; }); }
+  const sh = RAPIDO_.hojas[NOMBRES[k]], v = sh ? sh.getDataRange().getValues() : null;
+  if (!v || v[0].length < cols.length) return null;   // hoja nueva o con columnas por agregar: la prepara hoja_()
+  RAPIDO_.ms[k] = Date.now() - t;
+  return (RAPIDO_.v[k] = v.slice(1));
+}
 function leer_(k) {
-  const sh = hoja_(k), n = sh.getLastRow();
-  if (n < 2) return [];
-  const cols = HOJAS[k];
-  return sh.getRange(2, 1, n - 1, cols.length).getValues().filter(r => r[0] !== '').map(r => {
+  const cols = HOJAS[k], rap = RAPIDO_ ? filasRapidas_(k) : null;
+  let filas = rap;
+  if (!rap) { const sh = hoja_(k), n = sh.getLastRow(); if (n < 2) return []; filas = sh.getRange(2, 1, n - 1, cols.length).getValues(); }
+  return filas.filter(r => r[0] !== '').map(r => {
     const o = {};
     cols.forEach((c, i) => {
       let v = r[i];

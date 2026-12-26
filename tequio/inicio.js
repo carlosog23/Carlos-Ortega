@@ -58,12 +58,13 @@ function iniDetalle(id) {
 let iniSupPidio = false, iniSupFalta = false;
 async function iniSupCargar() {
   if (iniSupPidio) return; iniSupPidio = true;
+  if (!cfg) return;
   const real = !cfg.demo && !cfg.lectura, hay = t => pestanas().some(x => x[0] === t), ps = [];
   if (hay('distancia') && !VDD) ps.push(vdCargar());
   if (real && hay('herramientas') && !SOL) ps.push(api('solicitudes').then(r => { SOL = r.solicitudes || []; }).catch(() => {}));
   if (!ps.length) return;
   iniSupFalta = true; await Promise.all(ps); iniSupFalta = false;
-  if (vista.tab === 'inicio' && !$('#velo')) { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
+  if (S && vista.tab === 'inicio' && !$('#velo')) { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
 }
 function iniAtencion() {
   const l = [], hay = t => pestanas().some(x => x[0] === t), pon = (n, t, s, tab, b, mas) => { if (hay(tab)) l.push({ n, t, s, tab, b: b || 'Ver', mas }); };

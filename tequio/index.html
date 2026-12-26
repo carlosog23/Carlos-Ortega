@@ -27,8 +27,8 @@ if(/[?&]campo\b/.test(location.search)){document.getElementById('l-manifest').hr
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='94' fill='%23F4E1C1'/%3E%3Cg fill='none' stroke-width='13' stroke-linecap='round'%3E%3Cpath d='M79.7 56.5 A48 48 0 0 1 120.3 56.5' stroke='%2324427A'/%3E%3Cpath d='M127.5 60.7 A48 48 0 0 1 147.8 95.8' stroke='%23C2603A'/%3E%3Cpath d='M147.8 104.2 A48 48 0 0 1 127.5 139.3' stroke='%2324427A'/%3E%3Cpath d='M120.3 143.5 A48 48 0 0 1 79.7 143.5' stroke='%23C2603A'/%3E%3Cpath d='M72.5 139.3 A48 48 0 0 1 52.2 104.2' stroke='%2324427A'/%3E%3Cpath d='M52.2 95.8 A48 48 0 0 1 72.5 60.7' stroke='%23C2603A'/%3E%3C/g%3E%3Ccircle cx='100' cy='30' r='11' fill='%2324427A'/%3E%3Ccircle cx='160.6' cy='65' r='11' fill='%23C2603A'/%3E%3Ccircle cx='160.6' cy='135' r='11' fill='%2324427A'/%3E%3Ccircle cx='100' cy='170' r='11' fill='%23C2603A'/%3E%3Ccircle cx='39.4' cy='135' r='11' fill='%2324427A'/%3E%3Ccircle cx='39.4' cy='65' r='11' fill='%23C2603A'/%3E%3Ccircle cx='100' cy='100' r='13' fill='%23E8A33D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Source+Sans+3:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Source+Sans+3:wght@400;600;700&display=swap" media="print" onload="this.media=\'all\'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">
 <script>try{if(/[#&]diseno-anil\b/.test(location.hash))localStorage.setItem("tequio.diseno","anil");if(/[#&]diseno-clasico\b/.test(location.hash))localStorage.removeItem("tequio.diseno");if(localStorage.getItem("tequio.diseno")==="anil")document.documentElement.dataset.diseno="anil"}catch(e){}</script>
 <style>
 :root{
@@ -817,6 +817,7 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 @media (max-width:760px){.cmu-yo-c{margin-left:auto}.barra-ico{margin-left:0!important}.barra .cmu-pila,.barra #b-instalar{display:none}.barra .envoltura{gap:4px;padding:0 10px}.barra .marca small{display:none}}
 @media (max-width:385px){.barra-ico{gap:0}.barra-ico button{width:36px}.barra .envoltura{gap:2px;padding:0 6px}}
 @media (max-width:430px){.barra .marca div{display:none}}
+#prov-f{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:8980;width:max-content;max-width:calc(100vw - 24px);background:#1E2A40;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 16px rgba(0,0,0,.22)}#prov-f i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;border-top-color:transparent;animation:prov 1s linear infinite;flex:none}#prov-f button{background:none;border:0;color:#FFD48A;font:inherit;font-weight:700;text-decoration:underline;padding:4px;cursor:pointer}@keyframes prov{to{transform:rotate(360deg)}}@media (max-width:1099px){#prov-f{bottom:58px}}@media (prefers-reduced-motion:reduce){#prov-f i{animation-duration:4s}}@media print{#prov-f{display:none}}
 .barra-ico .b-ayu{display:none}@media (min-width:1100px){.barra-ico .b-ayu{display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;font:inherit;font-weight:700;font-size:14.5px;white-space:nowrap}}
 .ini-cho{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px}.ini-cho span{background:var(--arena-2);border-radius:999px;padding:5px 11px;font-size:14px}
 .ini-carga{font-size:14px;color:var(--gris);border-top:1px solid var(--borde);padding:11px 0 4px 12px;margin:0}
@@ -963,12 +964,12 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
   <symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
 </svg>
 
-<div id="app"></div>
+<div id="app"><div style="min-height:92vh;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:#1F3A6B;font-family:Georgia,serif"><svg width="92" height="92" aria-hidden="true"><use href="#logo"/></svg><b style="font-size:28px">Tequio</b><span style="font:16px system-ui,sans-serif;color:#6A5C4C">Abriendo…</span></div></div>
 <div id="avisos" role="status" aria-live="polite"></div>
 
-<script src="consulta-demo.js"></script>
+<script src="consulta-demo.js?v=2026-12-26a"></script>
 <script src="comite.js?v=2026-12-02a"></script>
-<script src="inicio.js?v=2026-12-26b"></script>
+<script src="inicio.js?v=2026-12-26c"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
 'use strict';
@@ -1173,6 +1174,7 @@ async function api(accion, datos) {
 }
 async function apiUna(accion, datos) {
   if (cfg.demo) return Demo.llamar(accion, datos || {});
+  if (!/^(datos|estado|solicitudes|medallero|ppieLista|cnsMias|ayudante|comEntrar)|(Datos|Estado|Lista|Ver|Mini)$/.test(accion)) RAP_TOCADO = true;
   let r, res, txt;
   try {
     res = await fetch(cfg.s, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: cfg.k, accion, datos: datos || {} }) });
@@ -1195,6 +1197,7 @@ async function apiUna(accion, datos) {
 }
 
 async function accion(nombre, datos, despues) {
+  if (S && S.prov && !cfg.demo) { aviso('Un momento: Tequio está trayendo lo más reciente. En unos segundos podrá guardarlo.', '', 4000); return null; }
   cargando(true);
   try {
     const r = await api(nombre, datos);
@@ -1209,8 +1212,14 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-21-1900';
+const PUBLICACION = '2026-12-26-1500';
+/* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
+const preguntarSW = () => new Promise(ok => {
+  const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
+  const c = new MessageChannel(), t = setTimeout(() => ok(null), 20000); c.port1.onmessage = e => { clearTimeout(t); ok(e.data || null); }; w.postMessage({ t: 'revisar' }, [c.port2]);
+});
 async function hayVersionNueva() {
+  const q = await preguntarSW(); if (q && q.rapido) return !!(q.publicacion && q.publicacion !== PUBLICACION);
   try {
     const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
     const m = t.match(/const PUBLICACION = '([^']+)'/);
@@ -1224,10 +1233,74 @@ async function revisarVersion() {
   return true;
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !document.querySelector('#velo')) revisarVersion(); });
+/* ---------------- Abrir al instante ----------------
+   Tequio guarda en este dispositivo lo último que se vio y lo muestra de inmediato mientras el servidor manda lo nuevo.
+   En ese momento (S.prov) se puede ver y cambiar de sección, pero no editar, para que nadie guarde sobre información atrasada.
+   Se borra al salir, si el enlace se anula o a los 7 días. No se usa en demostraciones ni en enlaces de consulta. */
+const RAP = (() => {
+  const abrir = () => new Promise((ok, no) => { const r = indexedDB.open('tequio-rapido', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('ocupado')); });
+  const tx = async (modo, fn) => { const d = await abrir(); try { return await new Promise((ok, no) => { const t = d.transaction('kv', modo), q = fn(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
+  const si = () => !!(cfg && cfg.k && !cfg.demo && !cfg.lectura && !cfg.invitado && !cfg.docente && !MODO_CAMPO && window.indexedDB);
+  return { si,
+    leer: async () => { if (!si()) return null; try { const g = await tx('readonly', s => s.get('datos')); return g && g.k === cfg.k && g.p === 1 && Date.now() - g.t < 7 * 864e5 ? g : null; } catch (e) { return null; } },
+    guardar: r => { if (si()) tx('readwrite', s => s.put({ k: cfg.k, p: 1, t: Date.now(), r }, 'datos')).catch(() => {}); },
+    borrar: () => { try { tx('readwrite', s => s.delete('datos')).catch(() => {}); } catch (e) {} } };
+})();
+let RAP_TOCADO = false;   // si algo se guardó mientras llegaban los datos, se piden otra vez
+function provFranja(t) {
+  let f = $('#prov-f'); if (!t) { if (f) f.remove(); return; }
+  if (!f) { f = document.createElement('div'); f.id = 'prov-f'; f.setAttribute('role', 'status'); document.body.appendChild(f); }
+  f.innerHTML = t;
+}
+const provHora = t => { const d = new Date(t), h = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' h'; return d.toDateString() === new Date().toDateString() ? 'de hoy, ' + h : 'del ' + d.getDate() + ' de ' + MESES[d.getMonth()].toLowerCase() + ', ' + h; };
+/* Mientras S.prov: dentro de la sección solo funciona lo que navega o despliega */
+['click', 'change'].forEach(ev => document.addEventListener(ev, e => {
+  if (!S || !S.prov || !e.target.closest) return;
+  const v = e.target.closest('#vista'), b = e.target.closest('button,a,input,select,textarea,label,[role=button]');
+  if (!v || !b || (ev === 'click' && (b.matches('[data-iir],[data-iesc],[data-tab],.plg-b') || /^(SELECT|TEXTAREA)$/.test(b.tagName) || (b.tagName === 'INPUT' && !/checkbox|radio|file|button|submit/.test(b.type)) || (b.tagName === 'A' && b.getAttribute('href') && b.getAttribute('href') !== '#')))) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  aviso(S.sinRed ? 'Sin conexión: puede consultar, pero no guardar cambios.' : 'Un momento: Tequio está trayendo lo más reciente. En unos segundos podrá hacerlo.', '', 3500);
+}, true));
+function repintarSuave(n) {
+  const a = document.activeElement, ocupado = $('#velo') || ($('#ayuPan') && !$('#ayuPan').hidden) || (a && a.closest && a.closest('#vista') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  if (ocupado && (n || 0) < 120) return setTimeout(() => repintarSuave((n || 0) + 1), 1000);
+  const y = window.scrollY; pintar(); window.scrollTo(0, y);
+}
 async function cargar() {
-  cargando(true);
+  if (!S) {
+    const g = await RAP.leer();
+    if (g && !S) { try { aplicarDatos(g.r); S.prov = g.t; pintar(); provFranja('<i></i>Actualizando · datos ' + provHora(g.t)); } catch (e) { S = null; RAP.borrar(); } }
+  }
+  const prov = !!(S && S.prov);
+  if (!prov) cargando(true);
   try {
-    const r = await api('datos');
+    RAP_TOCADO = false;
+    let r = await api('datos');
+    if (RAP_TOCADO && prov) r = await api('datos');
+    const antes = S; aplicarDatos(r);
+    // lo que otras secciones ya habían traído aparte se conserva
+    if (prov && antes) Object.keys(antes).forEach(k => { if (!(k in S) && k !== 'prov' && k !== 'sinRed') S[k] = antes[k]; });
+    RAP.guardar(r); provFranja('');
+    prov ? repintarSuave() : pintar();
+    comIniciar();
+    // el semáforo de la carpeta CTEs (Evidencias, informes) sale del apartado CTE: se carga en segundo plano
+    if (S.evi && pestanas().some(t => t[0] === 'cte') && !S.cteD) cteCargar();
+    setTimeout(tlaAuto, 25000);   // resultados nuevos (SisAT, EIA): se publican solos para Tlamatini Aula
+  } catch (e) {
+    if (prov && S && S.prov) {   // ya se ve lo guardado: se dice y se conserva
+      const sin = e.sinConexion || navigator.onLine === false;
+      if (sin) { const x = S; S = null; if (await cmpIntentarSinConexion().catch(() => false)) { provFranja(''); return; } S = x; S.sinRed = true; }
+      provFranja((sin ? 'Sin conexión.' : 'No se pudo actualizar.') + ' Se muestra la información ' + provHora(S.prov) + '. <button type="button" id="prov-r">Reintentar</button>');
+      $('#prov-r').onclick = () => { S.sinRed = false; provFranja('<i></i>Actualizando…'); cargar(); };
+      if (!sin) aviso(esc(e.message), 'mal', 9000);
+      return;
+    }
+    // sin conexión: si el dispositivo guardó los datos de la revisión en campo, se abre ahí
+    // solo si de verdad no hay internet se abre lo guardado para la revisión en campo; cualquier otro error se muestra tal cual
+    if (!S) { if (cfg && !cfg.demo && (e.sinConexion || navigator.onLine === false) && await cmpIntentarSinConexion()) return; portada(e.message); } else aviso(esc(e.message), 'mal', 9000);
+  } finally { cargando(false); }
+}
+function aplicarDatos(r) {
     if (r.zona) { zonaAplicar(r.zona); document.title = 'Tequio · Zona ' + ZONA.numero; }
     S = { yo: r.yo, act: r.act || [], seg: r.seg || [], dir: r.dir || [], usr: r.usr || [], cuota: r.cuota,
       reu: Array.isArray(r.reu) ? r.reu : null, acu: Array.isArray(r.acu) ? r.acu : null, cum: Array.isArray(r.cum) ? r.cum : null,
@@ -1237,15 +1310,6 @@ async function cargar() {
     if ((esDirector() || (esAdmin() && !RSP_COMPARTIDO)) && !vista.entro) vista.tab = 'inicio';   // la dirección y la Supervisión siempre entran a su Inicio
     vista.entro = true;
     if (vista.atp === null) vista.atp = S.yo.rol === 'atp' && escuelasDeAtp(S.yo).length ? S.yo.id : '';
-    pintar(); comIniciar();
-    // el semáforo de la carpeta CTEs (Evidencias, informes) sale del apartado CTE: se carga en segundo plano
-    if (S.evi && pestanas().some(t => t[0] === 'cte') && !S.cteD) cteCargar();
-    setTimeout(tlaAuto, 25000);   // resultados nuevos (SisAT, EIA): se publican solos para Tlamatini Aula
-  } catch (e) {
-    // sin conexión: si el dispositivo guardó los datos de la revisión en campo, se abre ahí
-    // solo si de verdad no hay internet se abre lo guardado para la revisión en campo; cualquier otro error se muestra tal cual
-    if (!S) { if (cfg && !cfg.demo && (e.sinConexion || navigator.onLine === false) && await cmpIntentarSinConexion()) return; portada(e.message); } else aviso(esc(e.message), 'mal', 9000);
-  } finally { cargando(false); }
 }
 
 /* ---------------- Comunidad: foto de quien usa la cuenta, en línea y chat (../comunidad/comunidad.js) ---------------- */
@@ -1295,6 +1359,7 @@ async function comTarjeta() {
 
 function salir(invalido) {
   try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+  RAP.borrar(); provFranja('');
   cfg = null; S = null;
   portada(invalido ? 'Su enlace ya no es válido o fue anulado. Solicite uno nuevo a la Supervisión.' : '');
 }
