@@ -79,6 +79,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-26b",
+      "fecha": "2026-12-26",
+      "titulo": "Un buscador para todo y una barra a la mano",
+      "texto": "Escriba una escuela, un nombre, un acuerdo o lo que necesita hacer, y llegue directo. En el celular, abajo tiene siempre Inicio, sus pendientes, Buscar, Ayuda y el Menú completo.",
+      "donde": "Tequio · Celular: barra de abajo · Computadora: arriba del menú"
+    },
+    {
       "id": "2026-12-26",
       "fecha": "2026-12-26",
       "titulo": "Pendientes más claros y la ayuda en su lugar",

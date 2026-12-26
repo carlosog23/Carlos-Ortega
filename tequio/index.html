@@ -817,6 +817,18 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 @media (max-width:760px){.cmu-yo-c{margin-left:auto}.barra-ico{margin-left:0!important}.barra .cmu-pila,.barra #b-instalar{display:none}.barra .envoltura{gap:4px;padding:0 10px}.barra .marca small{display:none}}
 @media (max-width:385px){.barra-ico{gap:0}.barra-ico button{width:36px}.barra .envoltura{gap:2px;padding:0 6px}}
 @media (max-width:430px){.barra .marca div{display:none}}
+/* Barra de abajo y buscador general (buscador.js) */
+.tq-pie{display:none}
+@media (max-width:1099px){.tq-pie{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--papel);border-top:1px solid var(--borde);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px rgba(0,0,0,.07);justify-content:center}.tq-pie button{flex:1 1 0;max-width:150px;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;border-radius:10px;font:inherit;font-size:13px;font-weight:600;color:var(--tinta);cursor:pointer;padding:3px 2px}.tq-pie svg{width:23px;height:23px;color:var(--indigo)}.tq-pie [aria-current]{background:var(--arena);color:var(--terra-d)}.tq-pie [aria-current] svg{color:var(--terra-d)}.pie{padding-bottom:78px!important}#avisos{bottom:76px!important}#prov-f{bottom:70px!important}}
+@media (min-width:761px){.tq-pie .pm{display:none}}@media (max-width:760px){.b-menu{display:none!important}}
+.lat-bus{width:100%;display:flex;align-items:center;gap:9px;min-height:44px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--crema);color:var(--gris);font:inherit;font-size:15px;cursor:pointer;text-align:left}.lat-bus svg{width:18px;height:18px;color:var(--indigo);flex:none}.lat-bus:hover{border-color:var(--indigo)}
+#busPan{position:fixed;inset:0;z-index:70;background:rgba(30,42,64,.45);display:flex;justify-content:center;align-items:flex-start;padding:7vh 16px 16px}.bus-c{width:min(660px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--papel);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.bus-e{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--borde)}.bus-e svg{width:21px;height:21px;color:var(--indigo);flex:none}.bus-e>:not(svg):not(button){flex:1 1 0;min-width:0}.bus-e input{flex:1;width:100%!important;min-width:0;border:0;background:none;font-size:18px;min-height:44px;outline:none}.bus-e:focus-within{box-shadow:inset 0 -2px 0 var(--indigo)}.bus-e button{border:0;background:none;color:var(--indigo);font:inherit;font-weight:700;min-height:44px;padding:0 6px;cursor:pointer}
+#busR{overflow-y:auto;padding:6px 14px 18px;overscroll-behavior:contain}#busR h3{font:700 14px/1.3 'Source Sans 3',system-ui,sans-serif;color:var(--gris);margin:16px 0 2px}.bus-f{border-bottom:1px solid var(--borde)}.bus-i{width:100%;display:flex;gap:12px;align-items:center;min-height:52px;padding:9px 4px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--tinta)}.bus-i svg{width:19px;height:19px;color:var(--terra-d);flex:none}.bus-i span{min-width:0}.bus-i b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.bus-i small{display:block;color:var(--gris);font-size:14px;overflow-wrap:anywhere}.bus-i:hover,.bus-i:focus-visible{background:var(--arena-2)}
+.bus-a{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 11px 35px}.bus-a button,.bus-ch button{border:1px solid var(--borde);background:var(--crema);border-radius:999px;font:inherit;font-size:14px;min-height:38px;padding:5px 14px;color:var(--indigo);font-weight:600;cursor:pointer}.bus-ch{display:flex;flex-wrap:wrap;gap:8px}.bus-m{border:0;background:none;color:var(--indigo);font:inherit;font-weight:700;min-height:44px;cursor:pointer;padding:0 4px}.bus-n{color:var(--gris);font-size:15px;margin:12px 0}
+@media (max-width:430px){.ini-cab{align-items:flex-start}.ini-cab h1{font-size:26px;white-space:nowrap}}
+@media (max-width:600px){#busPan{padding:0}.bus-c{width:100%;height:100dvh;max-height:none;border-radius:0}}
+@media print{.tq-pie,#busPan,.lat-bus{display:none!important}}
 #prov-f{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:8980;width:max-content;max-width:calc(100vw - 24px);background:#1E2A40;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 16px rgba(0,0,0,.22)}#prov-f i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;border-top-color:transparent;animation:prov 1s linear infinite;flex:none}#prov-f button{background:none;border:0;color:#FFD48A;font:inherit;font-weight:700;text-decoration:underline;padding:4px;cursor:pointer}@keyframes prov{to{transform:rotate(360deg)}}@media (max-width:1099px){#prov-f{bottom:58px}}@media (prefers-reduced-motion:reduce){#prov-f i{animation-duration:4s}}@media print{#prov-f{display:none}}
 .barra-ico .b-ayu{display:none}@media (min-width:1100px){.barra-ico .b-ayu{display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;font:inherit;font-weight:700;font-size:14.5px;white-space:nowrap}}
 .ini-cho{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px}.ini-cho span{background:var(--arena-2);border-radius:999px;padding:5px 11px;font-size:14px}
@@ -961,6 +973,8 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
   <symbol id="i-pend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.9 5.6 3.9 3.9H6l3.9-3.9z"/><path d="M12 13v7.5"/></symbol>
   <symbol id="i-tlm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h3v-3h3v-3h3v-3h2a5 5 0 0 0 0-10 3.5 3.5 0 0 0 0 7 2 2 0 0 0 0-4"/></symbol>
   <symbol id="i-instalar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-ayuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.6c-.9.5-1.3 1-1.3 2M12 17h.01"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
 </svg>
 
@@ -970,6 +984,7 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 <script src="consulta-demo.js?v=2026-12-26a"></script>
 <script src="comite.js?v=2026-12-02a"></script>
 <script src="inicio.js?v=2026-12-26c"></script>
+<script src="buscador.js?v=2026-12-26a"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
 'use strict';
@@ -1212,7 +1227,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-26-1500';
+const PUBLICACION = '2026-12-26-1700';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -1608,8 +1623,9 @@ function pintar() {
   <div id="vid-caja"></div>
   <div class="tq-av" id="tq-av" hidden><div id="tq-av-l"><div id="asi-caja"></div>${prmBanda()}</div><button type="button" class="tq-av-m" id="tq-av-m" hidden></button></div>
   <div class="marco" id="marco">
-  <aside class="lateral" id="lateral" aria-label="Secciones">${membrete()}${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
+  <aside class="lateral" id="lateral" aria-label="Secciones">${membrete()}${busBoton()}${lateralHTML(tabs)}<p class="disenos-t">Diseño</p><div class="disenos" role="group" aria-label="Diseño de Tequio"><button type="button" data-diseno="clasico" aria-pressed="${document.documentElement.dataset.diseno !== 'anil'}">Clásico</button><button type="button" data-diseno="anil" aria-pressed="${document.documentElement.dataset.diseno === 'anil'}">Añil</button></div></aside>
   <div class="velo-lat" id="velo-lat"></div>
+  ${pieBarra()}
   <div><main><div class="envoltura">${subnav(tabs)}<div id="vista"></div></div></main>
   <div class="pie">${esc(ZONA.nombreNo)} · ${esc(ZONA.nivelSost)} · ${esc(ZONA.inst)}${esc(ZONA.lemaTxt)} · <a href="#" onclick="window.Novedades&&Novedades.abrir({app:'tequio',nombre:'Tequio',color:'#1F3A6B'});return false" style="color:inherit">Novedades</a> · <a href="../privacidad/" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></div>
   </div></div>`;
@@ -19645,7 +19661,7 @@ function ayuMontar() {
 @media (max-width:520px){#ayuPan{right:0;bottom:0;width:100vw;height:min(88dvh,700px);border-radius:18px 18px 0 0}}
 /* El ayudante no tapa nada: en pantallas anchas va en el encabezado; en celular y tableta, en una franja propia al pie */
 @media (min-width:1100px){body:not(.cmp-app) #ayuBtn{display:none}}
-@media (max-width:1099px){body:not(.cmp-app) #ayuBtn:not([hidden]){left:0;right:0;bottom:0;justify-content:center;border-radius:0;border-width:1px 0 0;padding:4px 12px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px rgba(0,0,0,.09)}body:not(.cmp-app) #ayuBtn .ayu-av{width:34px;height:34px}body:not(.cmp-app) #ayuBtn .ayu-av svg{width:26px;height:26px}body:not(.cmp-app) .pie{padding-bottom:64px}}
+@media (max-width:1099px){body:not(.cmp-app) #ayuBtn{display:none}}
 @media print{#ayuBtn,#ayuPan{display:none!important}}`; document.head.appendChild(st);
   const b = document.createElement('button'); b.type = 'button'; b.id = 'ayuBtn'; b.hidden = true; b.setAttribute('aria-label', 'Ayudante de Tequio: pregunte cómo hacer algo');
   b.innerHTML = '<span class="ayu-av"><svg aria-hidden="true"><use href="#logo"/></svg></span><span class="tx">¿Le ayudo?</span>'; b.onclick = ayuAbrir; document.body.appendChild(b);
