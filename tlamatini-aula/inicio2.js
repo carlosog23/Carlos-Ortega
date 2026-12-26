@@ -1,7 +1,6 @@
-/* Tlamatini Aula · Inicio nuevo (en muestra, dic 2026): «Hoy» primero, un solo aviso a la vez, cuatro accesos y una barra fija abajo.
-   Se enciende con #nuevo (…/tlamatini-aula/#demo&nuevo) y dura mientras esté abierta la pestaña; a los demás no les cambia nada.
-   Para darlo a todos: IN2_TODOS = true. No duplica nada: toma las tarjetas y puertas del inicio de siempre y las acomoda. */
-const IN2_TODOS = false;
+/* Tlamatini Aula · Inicio nuevo (para todos desde el 26/dic/2026): «Hoy» primero, un solo aviso a la vez, cuatro accesos y una barra fija abajo.
+   Para regresar al inicio anterior: IN2_TODOS = false (entonces solo se ve con #demo&nuevo). No duplica nada: toma las tarjetas y puertas del inicio de siempre y las acomoda. */
+const IN2_TODOS = true;
 const IN2 = !APP_PRE && !APP_ESP && (() => { try { if (/[#&]nuevo\b/.test(location.hash)) { sessionStorage.setItem("aula-in2", "1"); history.replaceState(null, "", location.pathname); } return IN2_TODOS || sessionStorage.getItem("aula-in2") === "1"; } catch (e) { return IN2_TODOS; } })();
 const IN2_G = {
   planear: ["Planear", "Proyectos, dinámicas y materiales para su clase", "plan", "#24427A", "#E6ECF6", ["planes", "perfil", "documentos", "dinamicas", "herramientasT", "libros", "cuadernos", "avance", "mjHorario"]],
