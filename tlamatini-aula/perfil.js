@@ -3,7 +3,7 @@
    exámenes, toma de lectura, asistencia, proyectos y bitácora) y se lo da a Tlami en TODO lo que prepara, no solo en la planeación.
    A la IA solo se mandan resúmenes y cantidades: nunca nombres de alumnos. El docente decide aquí qué se usa (D.cfg.perf[grupo]).
    La bitácora es personal: viene apagada y solo se usa si el docente la enciende. */
-const PERF_MOD = ["sesion", "contexto", "guia", "dinamica", "examen", "lluvia", "lecturas", "retosMate", "ajustes"];
+const PERF_MOD = ["proyectos", "sesion", "contexto", "guia", "dinamica", "examen", "lluvia", "lecturas", "retosMate", "ajustes"];
 const PERF_LEC = ["dinamica", "examen", "lluvia", "lecturas", "retosMate", "ajustes"];   // antes no recibían la lectura de la realidad
 const PERF_PROG = ["lluvia", "lecturas", "retosMate", "ajustes"];                          // antes no recibían el programa analítico
 const perfAplica = g => !!g && !APP_ESP && !APP_PRE;
@@ -24,7 +24,7 @@ function perfLecturas(g) { if (typeof mjLecUlt !== "function") return ""; const 
   return t ? `de ${perfPl(t, "alumno evaluado", "alumnos evaluados")}: ${[n[1] && `${n[1]} ${n[1] === 1 ? "requiere" : "requieren"} apoyo`, n[2] && `${n[2]} se ${n[2] === 1 ? "acerca" : "acercan"} al estándar`, n[3] + n[4] && `${n[3] + n[4]} en el estándar o arriba`].filter(Boolean).join(", ")}` : ""; }
 function perfAsistencia(g) { const A = D.asis[g.id] || {}, d = new Date(); d.setDate(d.getDate() - 30); const de = iso(d), al = activos(g), ks = Object.keys(A).filter(k => k >= de && k <= hoy() && listaTomada(A[k])); if (ks.length < 3 || !al.length) return "";
   const si = ks.reduce((s, k) => s + al.filter(a => marcaDe(A[k], a.id) !== "F").length, 0), f = typeof mjAusencias === "function" ? mjAusencias(g).length : 0; return `asistencia del ${Math.round(100 * si / (ks.length * al.length))}% en los últimos 30 días${f ? `; ${perfPl(f, "alumno", "alumnos")} con faltas frecuentes` : ""}`; }
-function perfProyectos(g, salvo) { return D.planes.filter(p => p.gid === g.id && !(salvo && p.titulo === salvo)).sort((a, b) => String(b.ini).localeCompare(String(a.ini))).slice(0, 4).map(p => { const h = p.sesiones.filter(s => s.hecho).length; return `«${perfCorta(p.titulo, 70)}» (${p.disc || p.campo}${h ? `, ${h} de ${p.sesiones.length} sesiones dadas` : ""})`; }).join("; "); }
+function perfProyectos(g, salvo) { return D.planes.filter(p => p.gid === g.id && !(salvo && p.titulo === salvo)).sort((a, b) => String(b.ini).localeCompare(String(a.ini))).slice(0, 4).map(p => { const h = p.sesiones.filter(s => s.hecho).length; return `«${perfCorta(p.titulo, 70)}» (${p.disc || p.campo}${h ? `, ${h} de ${p.sesiones.length} sesiones dadas` : ""}${typeof prNota === "function" && prNota(g, p) ? `; ${prNota(g, p)}` : ""})`; }).join("; "); }
 function perfBitacora(g) { return (D.mjBit || []).filter(b => b.gid === g.id && (b.bien || b.cambio)).sort((a, b) => b.f.localeCompare(a.f)).slice(0, 4).map(b => [b.bien && "Funcionó: " + perfCorta(perfSinNombres(g, b.bien), 130), b.cambio && "Por retomar: " + perfCorta(perfSinNombres(g, b.cambio), 130)].filter(Boolean).join(". ")).join(" | "); }
 
 /* ---------- la ficha completa: [clave, nombre, qué dice, a dónde ir, qué hacer si falta] ---------- */
@@ -42,9 +42,9 @@ function perfFicha(g, salvo) { if (!perfAplica(g)) return []; const lec = (g.lec
     ["bitacora", "Bitácora de clase", perfBitacora(g), "mjBitacora", "Qué funcionó y qué retomaría, en dos minutos."]]; }
 const PERF_PROPIO = { avance: "Avance", proyectos: "Proyectos recientes (dar continuidad, no repetir)", examenes: "Exámenes", ppm: "Lectura en voz alta (palabras por minuto)", asistencia: "Asistencia", bitacora: "Bitácora del docente" };
 /* lo que se manda a Tlami además de la lectura, los resultados y el programa: breve y sin nombres */
-function perfilTxt(g, salvo) { if (!perfAplica(g)) return ""; return perfFicha(g, salvo).filter(x => PERF_PROPIO[x[0]] && x[2] && perfOn(g, x[0])).map(x => `${PERF_PROPIO[x[0]]}: ${perfCorta(x[2], 520)}`).join("\n").slice(0, 1800); }
+function perfilTxt(g, salvo) { if (!perfAplica(g)) return ""; return perfFicha(g, salvo).filter(x => PERF_PROPIO[x[0]] && x[2] && perfOn(g, x[0])).map(x => `${PERF_PROPIO[x[0]]}: ${perfCorta(x[2], x[0] === "proyectos" ? 1000 : 520)}`).join("\n").slice(0, 2400); }
 /* ¿hay en el perfil algo que cambie la planeación? (exámenes, lectura o bitácora; el avance y la asistencia solo acompañan) */
-const perfilPesa = g => perfAplica(g) && perfFicha(g).some(x => ["examenes", "ppm", "bitacora"].includes(x[0]) && x[2] && perfOn(g, x[0]));
+const perfilPesa = g => perfAplica(g) && perfFicha(g).some(x => ["examenes", "ppm", "bitacora"].includes(x[0]) && x[2] && perfOn(g, x[0])) || perfAplica(g) && perfOn(g, "proyectos") && typeof prAnoto === "function" && D.planes.some(p => p.gid === g.id && prAnoto(p));
 
 /* aulaPost (aula.js) llama a esto: completa el contexto en lo que no lo recibía */
 function perfParaIA(d) { const g = gAct(); if (!d || !PERF_MOD.includes(d.modo) || !perfAplica(g) || d.perfil != null) return null; const o = {}, p = perfilTxt(g, d.titulo); if (p) o.perfil = p;

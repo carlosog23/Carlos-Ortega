@@ -7,7 +7,7 @@
 const DOC_T = { lectura: ["Lectura de la realidad", "Su grupo, las familias y la comunidad: de aquí salen los problemas y los ejemplos.", ["lectura"]],
   analitico: ["Programa analítico", "Las problemáticas priorizadas y los contenidos contextualizados de su escuela.", ["analitico"]],
   planeacion: ["Planeaciones", "Su forma de planear: Tlami la respeta, sin repetir los temas que ya trabajó.", ["plan1", "plan2"]] };
-const DOC_MOD = ["sesion", "contexto", "guia", "dinamica", "examen"];
+const DOC_MOD = ["proyectos", "sesion", "contexto", "guia", "dinamica", "examen"];
 const DOC_OCUPA = {};
 const docAplica = g => !!g && !APP_PRE && !APP_ESP && !esSec(g) && !esPre(g);
 const docLlave = g => "aula-vis-" + [String(g.cct || "").toUpperCase(), nrm(g.turno)].join("|");
