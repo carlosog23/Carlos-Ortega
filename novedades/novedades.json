@@ -79,6 +79,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-26c",
+      "fecha": "2026-12-26",
+      "titulo": "Menos botones y letra más grande",
+      "texto": "En las secciones con muchos botones queda a la vista el principal, y los demás están en «Más opciones». En el celular, los filtros se abren con «Filtrar», y el botón dice qué está filtrado. También creció la letra, sobre todo en Evidencias.",
+      "donde": "Resultados, Evidencias, Personal, Oficios y Revisión en campo"
+    },
+    {
       "id": "2026-12-26b",
       "fecha": "2026-12-26",
       "titulo": "Un buscador para todo y una barra a la mano",
