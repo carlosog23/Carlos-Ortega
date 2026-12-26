@@ -1,4 +1,4 @@
-/* ---------------- Inicio de la dirección y secciones plegables ----------------
+/* ---------------- Inicio de la dirección, Inicio de la Supervisión y secciones plegables ----------------
    Lo primero que ve cada director(a): lo que sigue por hacer, accesos directos y las próximas fechas de su escuela.
    Usa los datos que Tequio ya trae; no pide nada nuevo al servidor (salvo las consultas que le tocan). */
 const INI_TOPE = 5;          // pendientes a la vista; los demás, en «Ver los otros…»
@@ -11,10 +11,10 @@ function iniPendientes(cct) {
     const v = limiteVencido(x), e = x.evidencia && S.evi ? eviDe(cct, x.evidencia) : null, r = e ? eveDe(cct, x.evidencia) : null;
     if (x.evidencia) rutas.push(normRuta(x.evidencia));
     const espera = e && nArch(e) > 0 && (!r || r.estado === 'cumple' || eviNuevo(cct, x.evidencia, e));   // ya subió: falta que la Mesa Técnica lo revise y lo palomee
-    l.push({ n: espera ? 3 : v ? 0 : 1, f: x.limite, t: x.texto, s: espera ? 'Ya subió archivos · falta la revisión de su ATP' : (v ? 'Venció el ' : 'Vence el ') + fechaCorta(x.limite), obs: r && r.estado !== 'cumple' && !espera ? r.nota : '', carp: e && !espera ? e.carpetaId : '', tab: 'acuerdos' });
+    l.push({ n: espera ? 3 : v ? 0 : 1, f: x.limite, t: cortoAcu(x.texto), id: x.id, cns: /^Contestar la consulta/i.test(x.texto), s: espera ? 'Ya subió archivos · falta la revisión de su ATP' : (v ? 'Venció el ' : 'Vence el ') + fechaCorta(x.limite), obs: r && r.estado !== 'cumple' && !espera ? r.nota : '', carp: e && !espera ? e.carpetaId : '', tab: 'acuerdos' });
   });
   acuerdosDe(cct).filter(x => x.estado === 'pendiente' && x.revision && x.revision <= hasta).forEach(x =>
-    l.push({ n: vencido(x) ? 0 : 1, f: x.revision, t: x.texto, s: 'Acuerdo de visita · revisión ' + fechaCorta(x.revision), tab: 'acuerdos' }));
+    l.push({ n: vencido(x) ? 0 : 1, f: x.revision, t: cortoAcu(x.texto), s: 'Acuerdo de visita · revisión ' + fechaCorta(x.revision), tab: 'acuerdos' }));
   if (S.evi) columnasEvi().forEach(c => {
     const e = eviDe(cct, c.ruta), r = e && eveDe(cct, c.ruta), k = normRuta(c.ruta);
     if (!r || r.estado === 'cumple' || rutas.some(q => q === k || q.startsWith(k + '/'))) return;
@@ -26,6 +26,95 @@ function iniPendientes(cct) {
   const ok = pestanas().map(t => t[0]);
   return l.filter(x => x.url || ok.includes(x.tab)).sort((a, b) => a.n - b.n || String(a.f).localeCompare(String(b.f)));
 }
+/* Nombre corto de un acuerdo: quita el verbo inicial y corta donde empieza la explicación. El texto completo se ve con «Ver». */
+function cortoAcu(t) {
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  const q = t.match(/^Contestar la consulta «([^»]+)»/i); if (q) return 'Consulta: ' + q[1];
+  let c = t.replace(/^Mes de \S+:\s*/i, '');
+  const h = c.match(/^([^:]{8,52}):\s/), base = c;
+  c = h ? h[1] : c;
+  const v = c.match(/^(?:(?:subir|entregar|remitir|realizar|enviar|elaborar|integrar|conformar|tomar|contar con|tener|asegurar|conocer|utilizar|dominar|desarrollar|considerar|analizar|aplicar|compartir|llevar|dar|hacer|presentar|registrar|participar en|asistir a)(?: y | |$))+/i);
+  if (v) { const r = c.slice(v[0].length).replace(/^a cada \S+ /i, '').replace(/^con el colectivo /i, '').replace(/^(el|la|los|las|un|una)\s+/i, ''); if (r.length >= 8 && !/^(que|en|de|a|por|seguimiento|a conocer)\b/i.test(r)) c = r; }
+  const m = c.slice(12).search(/[,;:.(]| (?:y subir|y elaborar|y responder|y llenar|a partir de|para|generad[oa]s?|con los|con las|con corte|en que|uno por|una por|que|a madres|como guía|a la plataforma)\b/i);
+  if (m >= 0) c = c.slice(0, m + 12);
+  if (c.length > 58) c = c.slice(0, 58).replace(/\s+\S*$/, '').replace(/(\s+(de|del|la|el|los|las|y|a|en|con|por|para|al|un|una|que|su))+$/i, '') + '…';
+  c = c.trim().replace(/[.;,]+$/, ''); if (c.length < 6) c = base.slice(0, 58);
+  return c.charAt(0).toUpperCase() + c.slice(1);
+}
+/* El acuerdo completo, con lo que se puede hacer desde ahí */
+function iniDetalle(id) {
+  const x = (S.acu || []).find(a => a.id === id); if (!x) return;
+  const r = (S.reu || []).find(y => y.id === x.reunionId), hayE = pestanas().some(t => t[0] === 'evidencias') && S.evi, atp = atpDe(miCct());
+  modal(esc(cortoAcu(x.texto)), `<p style="margin-top:0">${esc(x.texto)}</p>${x.nota ? `<p class="peq">${esc(x.nota)}</p>` : ''}
+    <p class="peq mudo">${r ? esc(reuTitulo(r)) + ' · ' : ''}${limiteVencido(x) ? 'Venció' : 'Vence'} el ${fechaCorta(x.limite)}.</p>
+    <p class="peq">Cuando ya esté hecho, ${atp ? 'su ATP, ' + esc(nombreCorto(atp.nombre)) + ',' : 'la Mesa Técnica'} lo palomea.${hayE ? ' Si tiene fotos o documentos, puede subirlos aquí.' : ''}</p>`,
+    `<button class="boton sec" id="id-m">Ver todos mis pendientes</button>${hayE ? '<button class="boton terra" id="id-s">Subir evidencia</button>' : ''}`);
+  $('#id-m').onclick = () => { cerrarModal(); vista.tab = 'acuerdos'; pintar(); window.scrollTo(0, 0); };
+  if ($('#id-s')) $('#id-s').onclick = () => { cerrarModal(); formSubir(miCct()); };
+}
+/* ---------------- Inicio de la Supervisión ----------------
+   Lo que requiere su atención, cómo van las escuelas, accesos y fechas. La visita a distancia y las solicitudes a Tlami se piden
+   en segundo plano, después de pintar; si no hay conexión, lo demás se ve igual. */
+let iniSupPidio = false, iniSupFalta = false;
+async function iniSupCargar() {
+  if (iniSupPidio) return; iniSupPidio = true;
+  const real = !cfg.demo && !cfg.lectura, hay = t => pestanas().some(x => x[0] === t), ps = [];
+  if (hay('distancia') && !VDD) ps.push(vdCargar());
+  if (real && hay('herramientas') && !SOL) ps.push(api('solicitudes').then(r => { SOL = r.solicitudes || []; }).catch(() => {}));
+  if (!ps.length) return;
+  iniSupFalta = true; await Promise.all(ps); iniSupFalta = false;
+  if (vista.tab === 'inicio' && !$('#velo')) { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
+}
+function iniAtencion() {
+  const l = [], hay = t => pestanas().some(x => x[0] === t), pon = (n, t, s, tab, b, mas) => { if (hay(tab)) l.push({ n, t, s, tab, b: b || 'Ver', mas }); };
+  const prm = (S.prm || []).filter(p => p.activo !== false && p.activo !== 'false'), nom = L => { const u = [...new Set(L.map(p => nombreCorto(p.nombre)))]; return u.slice(0, 3).join(', ') + (u.length > 3 ? ' y ' + (u.length - 3) + ' más' : ''); };
+  const sol = prm.filter(p => p.estado === 'solicitado'), pre = prm.filter(p => p.estado === 'preaprobado');
+  if (sol.length) pon(0, plural(sol.length, 'permiso o facilidad por responder', 'permisos o facilidades por responder'), nom(sol), 'permisos', 'Responder');
+  const pen = penNuevos(), urg = pen.filter(p => p.prioridad === 'urgente').length;
+  if (pen.length) pon(urg ? 0 : 1, plural(pen.length, 'mensaje sin ver en el Tablón', 'mensajes sin ver en el Tablón'), urg ? plural(urg, 'urgente', 'urgentes') : 'De la Mesa Técnica', 'pendientes');
+  if (VDD && Array.isArray(VDD.lista)) {
+    const env = VDD.lista.filter(vdCompleta), rg = env.filter(p => p.estado !== 'revisado' && (vdAl(p, 'seg') || vdAl(p, 'ppie'))), rt = env.filter(p => !((p.rub || {}).retro || {}).enviada), nr = rt.filter(p => p.tipo === 'director').length;
+    if (rg.length) pon(0, plural(rg.length, 'visita con una situación de seguridad o PPIE', 'visitas con situaciones de seguridad o PPIE'), 'Visita a distancia · sin marcar como revisadas', 'distancia');
+    if (rt.length) pon(1, plural(rt.length, 'retroalimentación por enviar', 'retroalimentaciones por enviar'), 'Visita a distancia · ' + [nr ? plural(nr, 'directivo', 'directivos') : '', rt.length - nr ? plural(rt.length - nr, 'docente', 'docentes') : ''].filter(Boolean).join(' y '), 'distancia');
+  }
+  if (pre.length) pon(1, plural(pre.length, 'permiso preaprobado espera la entrega en físico', 'permisos preaprobados esperan la entrega en físico'), nom(pre), 'permisos');
+  if (SOL) { const n = SOL.filter(x => x.estado === 'nueva'); if (n.length) pon(1, plural(n.length, 'solicitud del personal sin atender', 'solicitudes del personal sin atender'), nom(n) + ' · Solicitudes a Tlami', 'herramientas', 'Ver', 'sol'); }
+  if (S.evi && S.eve) {
+    const n = directores().reduce((k, c) => k + columnasEvi().filter(o => { const e = eviDe(c.cct, o.ruta); return e && (eviNuevo(c.cct, o.ruta, e) || (nArch(e) && !eveDe(c.cct, o.ruta) && !cteCol(c.cct, o.ruta))); }).length, 0);
+    if (n) pon(2, plural(n, 'carpeta de evidencias por calificar', 'carpetas de evidencias por calificar'), 'Con archivos nuevos o sin semáforo', 'evidencias');
+  }
+  return l.sort((a, b) => a.n - b.n);
+}
+function vInicioSup() {
+  const hay = t => pestanas().some(x => x[0] === t), h = new Date().getHours(), at = iniAtencion(), dirs = directores().filter(c => c.cct && c.activo !== false);
+  const todos = S.acu ? reuniones().flatMap(r => acuerdosReu(r.id)) : [], z = S.acu ? avance(todos, dirs.map(c => c.cct)) : null;
+  const esc1 = S.acu ? dirs.map(c => ({ c, a: avance(todos, [c.cct]) })).sort((p, q) => q.a.vencidos - p.a.vencidos || p.a.pct - q.a.pct) : [], mal = esc1.filter(x => x.a.vencidos), bien = esc1.filter(x => !x.a.vencidos);
+  const fechas = S.act.filter(x => x.estado === 'programada' && x.fecha >= hoy()).map(x => ({ f: x.fecha, h: x.horaInicio || '', t: x.titulo, m: horario(x) + (x.lugar ? ' · ' + x.lugar : ''), id: x.id }))
+    .concat(vidProximas().map(v => ({ f: v.fecha, h: v.horaInicio || '', t: v.titulo, m: vidHorario(v) + ' · Videollamada' })))
+    .sort((x, y) => (x.f + (x.h || '00')).localeCompare(y.f + (y.h || '00'))).slice(0, 4);
+  const acc = [['agenda', 'i-cal', 'Agenda', 'Actividades y visitas'], ['evidencias', 'i-carpeta', 'Evidencias', 'Revisar y calificar'], ['oficios', 'i-lapiz', 'Hacer un oficio', 'Con número y firma'], ['distancia', 'i-seg', 'Visita a distancia', 'Revisar y retroalimentar'],
+    ['sisat', 'i-graf', 'SisAT y EIA', 'Resultados de la zona'], ['personal', 'i-dir', 'Personal', 'Plantilla y expedientes'], ['responder', 'i-wa', 'Responder mensajes', 'Con ayuda de la IA'], ['cte', 'i-cte', 'CTE', 'Sesiones y productos']].filter(a => hay(a[0]));
+  $('#vista').innerHTML = `<div class="ini-cab"><div><h1>${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}</h1><div class="mudo">${esc(miNombre())} · ${esc(ZONA.nombreNo)}</div></div>
+    ${z && hay('acuerdos') ? `<button class="ini-av" data-iir="acuerdos" aria-label="Avance de la zona: ${z.pct} por ciento a la fecha. Ver el detalle"><b>${z.pct}%</b><span>avance de la<br>zona a la fecha</span></button>` : ''}</div>
+  <section class="tarjeta ini-hacer"><h2>${at.length || iniSupFalta ? 'Lo que requiere su atención' : 'Está al corriente'}</h2>
+    ${at.length || iniSupFalta ? '' : '<p class="peq mudo">No hay nada esperando su respuesta.</p>'}
+    ${at.map(x => `<div class="ini-p n${x.n}"><div class="ini-tx"><div class="ini-t">${esc(x.t)}</div><div class="ini-s">${esc(x.s)}</div></div><button class="boton ${x.n ? 'sec' : ''}" data-iir="${x.tab}" ${x.mas ? `data-ia="${x.mas}"` : ''} aria-label="${esc(x.b + ': ' + x.t)}">${x.b}</button></div>`).join('')}
+    ${iniSupFalta ? '<p class="ini-carga" role="status">Revisando la visita a distancia…</p>' : VDD && VDD.error ? '<p class="ini-carga">No se pudo consultar la visita a distancia. Lo demás está completo.</p>' : ''}</section>
+  ${S.acu && hay('acuerdos') ? `<section class="tarjeta ini-hacer" style="margin-top:18px"><h2>Cómo van sus escuelas</h2>
+    <p class="peq mudo">${mal.length ? plural(z.vencidos, 'tarea vencida', 'tareas vencidas') + ' en ' + plural(mal.length, 'escuela', 'escuelas') + (bien.length ? ' · ' + bien.length + ' al corriente' : '') : 'Todas al corriente a la fecha.'}</p>
+    ${mal.slice(0, 4).map(iniEsc).join('')}${mal.length > 4 ? `<details class="ini-mas"><summary>Ver ${mal.length === 5 ? 'la otra' : 'las otras ' + (mal.length - 4)}</summary>${mal.slice(4).map(iniEsc).join('')}</details>` : ''}
+    ${bien.length ? `<details class="ini-mas"><summary>Al corriente: ${plural(bien.length, 'escuela', 'escuelas')}</summary><div class="ini-cho">${bien.map(x => `<span>${esc(x.c.escuela)}</span>`).join('')}</div></details>` : ''}</section>` : ''}
+  <h2 class="ini-h">Accesos directos</h2>
+  <div class="ini-acc">${acc.map(([k, i, t, s]) => `<button data-iir="${k}">${ico(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>
+  <section class="tarjeta" style="margin-top:18px"><div class="ini-fcab"><h2>Próximas fechas</h2><button class="boton sec chico" data-iir="agenda">Ver la agenda</button></div>
+    <div class="lista-act">${iniFechas(fechas, 'No hay fechas programadas.')}</div></section>`;
+  $$('#vista [data-iir]').forEach(b => b.onclick = () => { const a = b.dataset.ia; vista.tab = b.dataset.iir; vista.escuela = null; vista.acuEsc = null; pintar(); const d = a && document.getElementById(a); d ? d.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); });
+  $$('#vista [data-iesc]').forEach(b => b.onclick = () => { vista.tab = 'acuerdos'; vista.acuEsc = b.dataset.iesc; vista.escuela = null; pintar(); window.scrollTo(0, 0); });
+  $$('#vista [data-act]').forEach(b => b.onclick = () => detalleActividad(b.dataset.act));
+  iniSupCargar();
+}
+const iniEsc = x => `<div class="ini-p n0"><div class="ini-tx"><div class="ini-t">${esc(x.c.escuela)}</div><div class="ini-s">${plural(x.a.vencidos, 'vencida', 'vencidas')}: ${esc(x.a.lv.slice(0, 2).map(o => cortoAcu(o.x.texto)).join(' · '))}${x.a.lv.length > 2 ? ' y ' + (x.a.lv.length - 2) + ' más' : ''}</div></div><button class="boton sec" data-iesc="${esc(x.c.cct)}" aria-label="Ver ${esc(x.c.escuela)}">Ver</button></div>`;
+const iniFechas = (l, nada) => l.length ? l.map(x => { const d = deIso(x.f), cu = `<div class="fecha"><b>${d.getDate()}</b><span>${MESES[d.getMonth()].slice(0, 3)}</span></div><div class="cuerpo"><div class="t">${esc(x.t)}</div><div class="m"><span>${esc(x.m)}</span></div></div>`; return x.id ? `<button class="act" data-act="${esc(x.id)}">${cu}</button>` : `<div class="act" style="cursor:default">${cu}</div>`; }).join('') : `<div class="vacio peq">${nada}</div>`;
 let iniPidio = false;
 async function iniConsultas() {
   if (iniPidio || CNSD || cfg.demo || (S.version || 0) < CNSD_VER || !pestanas().some(t => t[0] === 'consultas')) return;
@@ -34,6 +123,7 @@ async function iniConsultas() {
   if (vista.tab === 'inicio' && !$('#velo')) pintar();
 }
 function vInicio() {
+  if (esAdmin()) return vInicioSup();
   const cct = miCct(), c = escuelaDe(cct);
   if (!esDirector() || !c) { vista.tab = 'agenda'; return pintar(); }
   const tabs = pestanas().map(t => t[0]), hay = t => tabs.includes(t), h = new Date().getHours();
@@ -41,7 +131,7 @@ function vInicio() {
   const a = S.acu ? avance(reuniones().flatMap(r => acuerdosReu(r.id)).filter(x => aplicaA(x, cct)), [cct]) : null;
   const vacias = S.evi ? columnasEvi().filter(o => { const e = eviDe(cct, o.ruta); return e && !nArch(e) && !eveDe(cct, o.ruta) && !segmentosEvi(cct, o.ruta).length; }).length : 0;
   const fila = x => `<div class="ini-p n${x.n}"><div class="ini-tx"><div class="ini-t">${esc(x.t)}</div><div class="ini-s">${esc(x.s)}</div>${x.obs ? `<div class="ini-o"><b>Lo que falta:</b> ${esc(x.obs)}</div>` : ''}</div>
-    ${x.url ? `<a class="boton" href="${esc(x.url)}" target="_blank" rel="noopener">Contestar</a>` : x.carp ? `<button class="boton" data-isub="${esc(x.carp)}">Subir</button>` : `<button class="boton sec" data-iir="${x.tab}">Ver</button>`}</div>`;
+    ${x.url ? `<a class="boton" href="${esc(x.url)}" target="_blank" rel="noopener">Contestar</a>` : x.carp ? `<button class="boton" data-isub="${esc(x.carp)}">Subir</button>` : x.cns && hay('consultas') ? '<button class="boton" data-iir="consultas">Contestar</button>' : x.id ? `<button class="boton sec" data-idet="${esc(x.id)}">Ver</button>` : `<button class="boton sec" data-iir="${x.tab}">Ver</button>`}</div>`;
   const fechas = S.act.filter(x => x.estado === 'programada' && x.fecha >= hoy() && (!(x.escuelas || []).length || x.escuelas.includes(cct))).map(x => ({ f: x.fecha, h: x.horaInicio || '', t: x.titulo, m: horario(x) + (x.lugar ? ' · ' + x.lugar : ''), id: x.id }))
     .concat(vidProximas().filter(v => vidInvitadas(v).includes(cct)).map(v => ({ f: v.fecha, h: v.horaInicio || '', t: v.titulo, m: vidHorario(v) + ' · Videollamada' })))
     .sort((x, y) => (x.f + (x.h || '00')).localeCompare(y.f + (y.h || '00'))).slice(0, 4);
@@ -68,10 +158,11 @@ function vInicio() {
   <h2 class="ini-h">¿Qué necesita hacer?</h2>
   <div class="ini-acc">${acc.map(([k, i, t, s]) => `<button data-iacc="${k}">${ico(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>
   <section class="tarjeta" style="margin-top:18px"><div class="ini-fcab"><h2>Próximas fechas</h2><button class="boton sec chico" data-iir="agenda">Ver la agenda</button></div>
-    <div class="lista-act">${fechas.length ? fechas.map(x => { const d = deIso(x.f), cu = `<div class="fecha"><b>${d.getDate()}</b><span>${MESES[d.getMonth()].slice(0, 3)}</span></div><div class="cuerpo"><div class="t">${esc(x.t)}</div><div class="m"><span>${esc(x.m)}</span></div></div>`; return x.id ? `<button class="act" data-act="${esc(x.id)}">${cu}</button>` : `<div class="act" style="cursor:default">${cu}</div>`; }).join('') : '<div class="vacio peq">No hay fechas programadas para su escuela.</div>'}</div></section>
+    <div class="lista-act">${iniFechas(fechas, 'No hay fechas programadas para su escuela.')}</div></section>
   <div style="margin-top:16px">${tqInstalarAgendaHTML()}</div>`;
   const ir = t => { vista.tab = t; pintar(); window.scrollTo(0, 0); };
   $$('[data-iir]').forEach(b => b.onclick = () => ir(b.dataset.iir));
+  $$('[data-idet]').forEach(b => b.onclick = () => iniDetalle(b.dataset.idet));
   $$('[data-isub]').forEach(b => b.onclick = () => formSubir(cct, b.dataset.isub));
   $$('[data-iacc]').forEach(b => b.onclick = () => b.dataset.iacc === 'subir' ? formSubir(cct) : b.dataset.iacc === 'ayuda' ? Comunidad.ayuda() : ir(b.dataset.iacc));
   $$('#vista [data-act]').forEach(b => b.onclick = () => detalleActividad(b.dataset.act));

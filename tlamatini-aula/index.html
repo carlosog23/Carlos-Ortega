@@ -424,6 +424,12 @@ html[data-tema="oscuro"] #app [style*="background:#F"],html[data-tema="oscuro"] 
 html[data-tema="oscuro"] #app [style*="color:#0"],html[data-tema="oscuro"] #app [style*="color:#1"],html[data-tema="oscuro"] #app [style*="color:#2"],html[data-tema="oscuro"] #app [style*="color:#3"],html[data-tema="oscuro"] #app [style*="color:#4"]{color:var(--tinta)!important}
 html[data-tema="oscuro"] .rev-qr,html[data-tema="oscuro"] .firma-c{background:#fff;color:#111}
 @media print{html[data-letra] #app,html[data-letra] .dlg{zoom:1}html[data-tema="oscuro"]{color-scheme:light}html[data-tema="oscuro"] body{background:#fff}}
+
+/* Encabezado en celular: el título nunca se encima con los botones · Pase de lista en un renglón (dic 2026) */
+.lis-f{display:flex;gap:8px}.lis-f input{flex:1 1 0;min-width:0;max-width:220px;min-height:44px;border:1px solid var(--hilo);border-radius:12px;padding:0 10px;font:inherit;background:var(--hoja);color:inherit}.lis-f .btn{flex:none}
+.lis-k{display:grid;grid-template-columns:repeat(4,1fr);background:var(--hoja);border:1px solid var(--hilo);border-radius:14px;overflow:hidden}.lis-k>div{display:grid;grid-template-columns:auto 1fr;gap:1px 7px;align-items:center;padding:7px 8px;min-width:0}.lis-k>div+div{border-left:1px solid var(--hilo)}
+.lis-k i{font-style:normal;font-weight:800;font-size:13px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#EDE6DA;color:#5B5245}.lis-k .k-P{background:#1E8E5A;color:#fff}.lis-k .k-R{background:#8F6206;color:#fff}.lis-k .k-J{background:#4A6AA3;color:#fff}.lis-k b{font-size:18px;grid-row:1;grid-column:2}.lis-k span{grid-column:1/-1;font-size:13px;color:var(--gris);font-weight:600;white-space:nowrap}
+@media(max-width:560px){.top-in{gap:8px;padding:8px 12px}.top .tt{flex:1 1 0}.top .eb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top h1{font-size:18px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.top .der{flex:none;gap:6px}.top .der .btn:has(svg){font-size:0;gap:0;width:44px;min-height:44px;padding:0;justify-content:center;flex:none}.top .der .btn:has(svg) svg{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -432,7 +438,7 @@ html[data-tema="oscuro"] .rev-qr,html[data-tema="oscuro"] .firma-c{background:#f
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="dinamicas.js?v=2026-12-04a"></script>
 <script src="dinamicas-sec.js?v=2026-12-04a"></script>
-<script src="aula.js?v=2026-12-23a"></script>
+<script src="aula.js?v=2026-12-26b"></script>
 <script src="examenes.js?v=2026-12-07a"></script>
 <!-- Las preguntas de USICAMM (estudio-*.js, ≈400 KB) ya no se cargan al abrir: las carga mejoras.js cuando se usan. -->
 <script src="expediente.js?v=2026-12-04a"></script>

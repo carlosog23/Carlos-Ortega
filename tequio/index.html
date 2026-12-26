@@ -817,6 +817,9 @@ button.fila-av:hover,a.fila-av:hover{background:var(--arena-2)}
 @media (max-width:760px){.cmu-yo-c{margin-left:auto}.barra-ico{margin-left:0!important}.barra .cmu-pila,.barra #b-instalar{display:none}.barra .envoltura{gap:4px;padding:0 10px}.barra .marca small{display:none}}
 @media (max-width:385px){.barra-ico{gap:0}.barra-ico button{width:36px}.barra .envoltura{gap:2px;padding:0 6px}}
 @media (max-width:430px){.barra .marca div{display:none}}
+.barra-ico .b-ayu{display:none}@media (min-width:1100px){.barra-ico .b-ayu{display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;font:inherit;font-weight:700;font-size:14.5px;white-space:nowrap}}
+.ini-cho{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px}.ini-cho span{background:var(--arena-2);border-radius:999px;padding:5px 11px;font-size:14px}
+.ini-carga{font-size:14px;color:var(--gris);border-top:1px solid var(--borde);padding:11px 0 4px 12px;margin:0}
 @media (max-width:760px){.ini-acc{grid-template-columns:repeat(2,minmax(0,1fr))}.vis-sub{width:auto}.vis-sub button{flex:1 1 auto;justify-content:center;padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){.plg-b svg{transition:none}}
 .tla-intro p{line-height:1.55}.tla-pasos{margin:10px 0 0;padding-left:22px;line-height:1.6}
@@ -965,7 +968,7 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js"></script>
 <script src="comite.js?v=2026-12-02a"></script>
-<script src="inicio.js?v=2026-12-21c"></script>
+<script src="inicio.js?v=2026-12-26a"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
 'use strict';
@@ -1231,7 +1234,7 @@ async function cargar() {
       evi: Array.isArray(r.evi) ? r.evi : null, eve: Array.isArray(r.eve) ? r.eve : null, eviRevisado: r.eviRevisado || '',
       ofi: Array.isArray(r.ofi) ? r.ofi : null, ofiCfg: r.ofiCfg || null,
       sis: Array.isArray(r.sis) ? r.sis : null, sic: Array.isArray(r.sic) ? r.sic : [], sisCfg: r.sisCfg || null, eig: Array.isArray(r.eig) ? r.eig : null, per: Array.isArray(r.per) ? r.per : null, dep: Array.isArray(r.dep) ? r.dep : null, vis: Array.isArray(r.vis) ? r.vis : null, inf: Array.isArray(r.inf) ? r.inf : null, acl: Array.isArray(r.acl) ? r.acl : null, pen: Array.isArray(r.pen) ? r.pen : null, cue: Array.isArray(r.cue) ? r.cue : null, rev: Array.isArray(r.rev) ? r.rev : null, ate: Array.isArray(r.ate) ? r.ate : null, zonaRaw: r.zona || null, vid: Array.isArray(r.vid) ? r.vid : null, asi: r.asi || null, vidSala: r.vidSala || '', prm: Array.isArray(r.prm) ? r.prm : null, iaDirectorio: !!r.iaDirectorio, version: +r.version || 0 };
-    if (esDirector() && !vista.entro) vista.tab = 'inicio';   // la dirección siempre entra a su Inicio
+    if ((esDirector() || (esAdmin() && !RSP_COMPARTIDO)) && !vista.entro) vista.tab = 'inicio';   // la dirección y la Supervisión siempre entran a su Inicio
     vista.entro = true;
     if (vista.atp === null) vista.atp = S.yo.rol === 'atp' && escuelasDeAtp(S.yo).length ? S.yo.id : '';
     pintar(); comIniciar();
@@ -1398,6 +1401,7 @@ function pestanas() {
 function pestanasTodas() {
   if (esDirector()) return [['inicio', 'Inicio', 'i-inicio'], ['agenda', 'Agenda', 'i-cal'], ['consultas', 'Consultas', 'i-chk'], ['acuerdos', 'Mi escuela', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['visitas', 'Visitas', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['ppie', 'Protocolos PPIE', 'i-pend'], ['lluvias', 'Censo por lluvias', 'i-pend'], ['personal', 'Personal', 'i-dir'], ['permisos', 'Mis permisos', 'i-reloj'], ['oficios', 'Oficios', 'i-lapiz'], ['finanzas', 'Recursos financieros', 'i-pesos'], ['herramientas', 'Herramientas', 'i-tlm'], ['asistencia', 'Asistencia', 'i-chk']];
   const l = [['agenda', 'Agenda', 'i-cal'], ['videollamadas', 'Videollamadas', 'i-video'], ['pendientes', 'Tablón', 'i-pend'], ['acuerdos', 'Acuerdos', 'i-chk'], ['evidencias', 'Evidencias', 'i-carpeta'], ['sisat', 'SisAT', 'i-graf'], ['eia', 'EIA', 'i-eia'], ['insumos', 'Insumos para Tlamatini', 'i-tlm'], ['cte', 'CTE', 'i-cte'], ['minutas', 'Minutas', 'i-lapiz'], ['seguimiento', 'Seguimiento', 'i-seg'], ['comite', 'Comité del PMC', 'i-chk'], ['asistencia', 'Asistencia', 'i-chk'], ['campo', 'Revisión en campo', 'i-cam'], ['directorio', 'Directorio', 'i-dir']];
+  if (esAdmin()) l.unshift(['inicio', 'Inicio', 'i-inicio']);   // «Lo que requiere su atención» (dic 2026)
   if (esMesa()) l.push(['distancia', 'Visita a distancia', 'i-seg']);
   l.push(['personal', 'Personal', 'i-dir']);
   l.push(['oficios', 'Oficios', 'i-lapiz']);
@@ -1419,6 +1423,7 @@ function pestanasTodas() {
    Una sola lista corta: cada opción reúne lo que se usa junto. Al tocarla despliega sus apartados y al elegir uno se contrae;
    los apartados también salen como pestañas arriba de la pantalla. El Tablón y Enlaces van como íconos en la barra. */
 const LAT_MESA = [
+  ['inicio', 'Inicio', 'i-inicio', ['inicio']],
   ['agenda', 'Agenda', 'i-cal', ['agenda', 'videollamadas']],
   ['seguimiento', 'Acuerdos y evidencias', 'i-chk', ['acuerdos', 'evidencias']],
   ['visitas', 'Visitas y seguimiento', 'i-seg', ['seguimiento', 'campo', 'distancia']],
@@ -1443,7 +1448,7 @@ const LAT_DIR = [
   ['emergencias', 'Contingencias y PPIE', 'i-pend', ['ppie', 'asistencia']],
   ['consulta', 'Tlamatini', 'i-tlm', ['herramientas']]
 ];
-const tabInicio = () => esDirector() ? 'inicio' : 'agenda';
+const tabInicio = () => esDirector() || esAdmin() ? 'inicio' : 'agenda';
 const LAT_ARRIBA = ['pendientes', 'enlaces'];
 function nombreLat(t) {
   return ({ agenda: 'Agenda de la zona', acuerdos: esDirector() ? t[1] : 'Acuerdos y programas', seguimiento: 'Visitas de supervisión', herramientas: 'Tlamatini', permisos: esAdmin() ? 'Permisos y facilidades' : 'Mis permisos y facilidades', relweb: 'Claves de la RELweb', asistencia: 'Asistencia en contingencias', comite: 'Comité de Planeación y Evaluación (PMC)', minutas: 'Minutas de CTE y CTZ', correos: 'Correo de la Supervisión', personal: esDirector() ? t[1] : 'Base del personal' })[t[0]] || t[1];
@@ -1499,8 +1504,9 @@ function membrete(movil) {
 function barraIconos(tabs) {
   const tit = { pendientes: 'Tablón', enlaces: 'Enlaces' };
   const b = LAT_ARRIBA.map(id => tabs.find(t => t[0] === id)).filter(Boolean);
+  const ayu = `<button type="button" class="b-ayu" onclick="ayuAbrir()">${ico('i-tlm')}<span>¿Le ayudo?</span></button>`;
   const inst = tqInstalada() ? '' : `<button id="b-instalar" title="Instalar Tequio en este dispositivo" aria-label="Instalar Tequio en este dispositivo">${ico('i-instalar')}</button>`;
-  return b.length || inst ? `<div class="barra-ico">${inst}${b.map(t => `<button data-tab="${t[0]}" aria-current="${vista.tab === t[0]}" title="${tit[t[0]] || t[1]}" aria-label="${tit[t[0]] || t[1]}">${ico(t[2])}${insigniaPest(t[0])}</button>`).join('')}</div>` : '';
+  return `<div class="barra-ico">${ayu}${inst}${b.map(t => `<button data-tab="${t[0]}" aria-current="${vista.tab === t[0]}" title="${tit[t[0]] || t[1]}" aria-label="${tit[t[0]] || t[1]}">${ico(t[2])}${insigniaPest(t[0])}</button>`).join('')}</div>`;
 }
 /* ---------------- App de visitas ----------------
    La misma Tequio, abierta con «?campo»: solo la revisión en campo y las visitas de atención, con botones grandes,
@@ -1559,7 +1565,7 @@ function pintar() {
   if ($('#b-salir-demo')) $('#b-salir-demo').onclick = () => { cfg = null; S = null; portada(''); };
   ({ inicio: vInicio, estrategias: vEstrategias, herramientas: vHerramientas, agenda: vAgenda, pendientes: vTablon, acuerdos: vAcuerdos, evidencias: vEvidencias, seguimiento: vSeguimiento, directorio: vDirectorio, oficios: vOficios, enlaces: vEnlaces, sisat: vSisat, eia: vEia, cte: vCte, visitas: vVisitasDir, personal: vPersonal, permisos: vPermisos, finanzas: vFinanzas, asistencia: vAsistencia, videollamadas: vVideollamadas, campo: vCampo, distancia: vDistancia, correos: vCorreos, insumos: vInsumos, relweb: vRelweb, minutas: vMinutas, consultas: vConsultas, lluvias: vLluvias, ppie: vPpie, comite: vComite, responder: vResponder, informe: vInforme, tramites: vTramites, bitacora: vBitacora, norma: vNorma })[vista.tab]();
   pintarBandaVid(); vidVigilar(); pintarBandaAsi(); Comunidad.repintar();
-  if (vista.tab === tabInicio()) ppieBanda();
+  ppieBanda();   // en todas las secciones, hasta que se abra
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#tq-av-l').insertAdjacentHTML('beforeend', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
   avisosJuntar();
 }
@@ -1584,7 +1590,7 @@ function prmPorAtender() {
 }
 // Aviso arriba (fuera de la sección de permisos): solicitudes por responder, o la respuesta de la Supervisión a quien solicitó
 function prmBanda() {
-  if (!S || esEquipo() || !Array.isArray(S.prm) || vista.tab === 'permisos' || !['admin', 'atp', 'director'].includes(S.yo.rol)) return '';
+  if (!S || esEquipo() || !Array.isArray(S.prm) || vista.tab === 'permisos' || (esAdmin() && vista.tab === 'inicio') || !['admin', 'atp', 'director'].includes(S.yo.rol)) return '';
   const vivos = S.prm.filter(p => p.activo !== false && p.activo !== 'false');
   let t = '';
   if (esAdmin()) { const n = vivos.filter(p => p.estado === 'solicitado').length; if (n) t = `<b>${n} ${n === 1 ? 'solicitud de permiso o facilidad espera' : 'solicitudes de permiso o facilidad esperan'} su respuesta.</b>`; }
@@ -7538,9 +7544,9 @@ let PPC = null;
 async function ppieCargar(silencio) {
   if ((S.version || 0) < PPIE_VER && !(cfg && cfg.demo)) { PPC = { lista: [], viejo: true }; return; }
   try { const r = cfg && cfg.demo ? { ppie: ppieDemo() } : await api('ppieLista', {}); PPC = { lista: r.ppie || [], f: Date.now() }; }
-  catch (e) { PPC = { lista: [], error: e.message }; }
+  catch (e) { PPC = { lista: (PPC && PPC.lista) || [], error: e.message, f: Date.now() }; }
   if (vista.tab === 'ppie' && !silencio) vPpie();
-  if (vista.tab === tabInicio()) ppieBanda();
+  ppieBanda();
 }
 function ppieDemo() { const h = new Date(Date.now() - 25 * 60000).toISOString(), d = ((S && S.dir) || []).find(x => x.tipo === 'director') || {};
   return [{ id: 'ppie-demo1', cct: d.cct || '', escuela: d.escuela || 'Escuela de ejemplo', grupo: '4.° A', prot: 'violencia', protT: 'Violencia entre alumnos', casoT: '', maestro: 'Mtra. Laura Ejemplo Ruiz', inicio: h, recibido: h, hechos: 3, total: 9, cerrado: '', visto: '', avisados: 'Dirección y Supervisión' }]; }
@@ -7549,6 +7555,7 @@ const ppieAbierto = o => !o.cerrado;
 const ppieReciente = o => Date.now() - new Date(o.inicio).getTime() < 72 * 3600e3;
 function ppieBanda() {
   const z = $('#ppie-banda'); if (z) z.remove();
+  if (vista.tab === 'ppie') { avisosJuntar(); return; }
   if (!PPC || (PPC.f && Date.now() - PPC.f > 120000)) { const ya = PPC; ppieCargar(true); if (!ya) return; }
   const l = (PPC.lista || []).filter(o => ppieAbierto(o) && ppieReciente(o) && !o.visto); if (!l.length || !$('#tq-av-l')) { avisosJuntar(); return; }
   const u = l.filter(o => o.emergencia).length;
@@ -19433,7 +19440,7 @@ const AYU = { msgs: [], ocupado: false, listo: false };
 function ayuDesc() {
   const d = esDirector();
   return {
-    inicio: 'Inicio: lo que su escuela tiene por hacer (vencido, por vencer, evidencias por completar y consultas por contestar), accesos directos y próximas fechas.',
+    inicio: esAdmin() ? 'Inicio: lo que requiere la atención de la Supervisión (permisos, situaciones reportadas, retroalimentaciones, tablón), cómo va cada escuela, accesos directos y próximas fechas.' : 'Inicio: lo que su escuela tiene por hacer (vencido, por vencer, evidencias por completar y consultas por contestar), accesos directos y próximas fechas.',
     agenda: d ? 'Calendario de la zona con las actividades que tocan a su escuela: visitas de la Supervisión, reuniones, CTZ, CTE y fechas clave, con hora y lugar. Toque un día para ver el detalle.'
       : 'Calendario de la Supervisión y de las escuelas: agendar actividades y visitas (con aviso por correo y Google Calendar a las escuelas), filtrar por escuela o responsable y marcar realizadas o canceladas.',
     videollamadas: 'Videollamadas (Google Meet) de la Mesa Técnica con las direcciones: agendar, iniciar, escribir el orden del día y admitir a los invitados.',
@@ -19570,7 +19577,10 @@ function ayuMontar() {
 .ayu-nota{font-size:11.5px;color:var(--gris);margin:6px 2px 0;line-height:1.35}
 .ayu-esp i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;margin-right:4px;animation:ayup 1s infinite}.ayu-esp i:nth-child(2){animation-delay:.15s}.ayu-esp i:nth-child(3){animation-delay:.3s}
 @keyframes ayup{50%{opacity:1}}@media (prefers-reduced-motion:reduce){.ayu-esp i{animation:none}}
-@media (max-width:520px){#ayuPan{right:0;bottom:0;width:100vw;height:min(88dvh,700px);border-radius:18px 18px 0 0}#ayuBtn span.tx{display:none}#ayuBtn{padding:5px}}
+@media (max-width:520px){#ayuPan{right:0;bottom:0;width:100vw;height:min(88dvh,700px);border-radius:18px 18px 0 0}}
+/* El ayudante no tapa nada: en pantallas anchas va en el encabezado; en celular y tableta, en una franja propia al pie */
+@media (min-width:1100px){body:not(.cmp-app) #ayuBtn{display:none}}
+@media (max-width:1099px){body:not(.cmp-app) #ayuBtn:not([hidden]){left:0;right:0;bottom:0;justify-content:center;border-radius:0;border-width:1px 0 0;padding:4px 12px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 14px rgba(0,0,0,.09)}body:not(.cmp-app) #ayuBtn .ayu-av{width:34px;height:34px}body:not(.cmp-app) #ayuBtn .ayu-av svg{width:26px;height:26px}body:not(.cmp-app) .pie{padding-bottom:64px}}
 @media print{#ayuBtn,#ayuPan{display:none!important}}`; document.head.appendChild(st);
   const b = document.createElement('button'); b.type = 'button'; b.id = 'ayuBtn'; b.hidden = true; b.setAttribute('aria-label', 'Ayudante de Tequio: pregunte cómo hacer algo');
   b.innerHTML = '<span class="ayu-av"><svg aria-hidden="true"><use href="#logo"/></svg></span><span class="tx">¿Le ayudo?</span>'; b.onclick = ayuAbrir; document.body.appendChild(b);

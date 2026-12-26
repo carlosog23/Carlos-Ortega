@@ -79,6 +79,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-26",
+      "fecha": "2026-12-26",
+      "titulo": "Pendientes más claros y la ayuda en su lugar",
+      "texto": "En Inicio, cada pendiente tiene ahora un nombre corto y su botón: «Subir», «Contestar» o «Ver», donde está el texto completo. El ayudante «¿Le ayudo?» ya no tapa otros botones, y el aviso de un protocolo del PPIE se ve en todas las secciones hasta que se abre.",
+      "donde": "Tequio · Inicio"
+    },
+    {
       "id": "2026-12-23",
       "fecha": "2026-12-23",
       "titulo": "Sus avisos, en un solo lugar",
