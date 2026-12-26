@@ -86,6 +86,7 @@ function iniAtencion() {
   return l.sort((a, b) => a.n - b.n);
 }
 function vInicioSup() {
+  iniSupCargar();   // antes de pintar, para avisar que falta lo de las visitas
   const hay = t => pestanas().some(x => x[0] === t), h = new Date().getHours(), at = iniAtencion(), dirs = directores().filter(c => c.cct && c.activo !== false);
   const todos = S.acu ? reuniones().flatMap(r => acuerdosReu(r.id)) : [], z = S.acu ? avance(todos, dirs.map(c => c.cct)) : null;
   const esc1 = S.acu ? dirs.map(c => ({ c, a: avance(todos, [c.cct]) })).sort((p, q) => q.a.vencidos - p.a.vencidos || p.a.pct - q.a.pct) : [], mal = esc1.filter(x => x.a.vencidos), bien = esc1.filter(x => !x.a.vencidos);
@@ -99,7 +100,7 @@ function vInicioSup() {
   <section class="tarjeta ini-hacer"><h2>${at.length || iniSupFalta ? 'Lo que requiere su atención' : 'Está al corriente'}</h2>
     ${at.length || iniSupFalta ? '' : '<p class="peq mudo">No hay nada esperando su respuesta.</p>'}
     ${at.map(x => `<div class="ini-p n${x.n}"><div class="ini-tx"><div class="ini-t">${esc(x.t)}</div><div class="ini-s">${esc(x.s)}</div></div><button class="boton ${x.n ? 'sec' : ''}" data-iir="${x.tab}" ${x.mas ? `data-ia="${x.mas}"` : ''} aria-label="${esc(x.b + ': ' + x.t)}">${x.b}</button></div>`).join('')}
-    ${iniSupFalta ? '<p class="ini-carga" role="status">Revisando la visita a distancia…</p>' : VDD && VDD.error ? '<p class="ini-carga">No se pudo consultar la visita a distancia. Lo demás está completo.</p>' : ''}</section>
+    ${iniSupFalta ? '<p class="ini-carga" role="status">Consultando la visita a distancia y las solicitudes; tarda unos segundos…</p>' : VDD && VDD.error ? '<p class="ini-carga">No se pudo consultar la visita a distancia. Lo demás está completo.</p>' : ''}</section>
   ${S.acu && hay('acuerdos') ? `<section class="tarjeta ini-hacer" style="margin-top:18px"><h2>Cómo van sus escuelas</h2>
     <p class="peq mudo">${mal.length ? plural(z.vencidos, 'tarea vencida', 'tareas vencidas') + ' en ' + plural(mal.length, 'escuela', 'escuelas') + (bien.length ? ' · ' + bien.length + ' al corriente' : '') : 'Todas al corriente a la fecha.'}</p>
     ${mal.slice(0, 4).map(iniEsc).join('')}${mal.length > 4 ? `<details class="ini-mas"><summary>Ver ${mal.length === 5 ? 'la otra' : 'las otras ' + (mal.length - 4)}</summary>${mal.slice(4).map(iniEsc).join('')}</details>` : ''}
@@ -111,7 +112,6 @@ function vInicioSup() {
   $$('#vista [data-iir]').forEach(b => b.onclick = () => { const a = b.dataset.ia; vista.tab = b.dataset.iir; vista.escuela = null; vista.acuEsc = null; pintar(); const d = a && document.getElementById(a); d ? d.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); });
   $$('#vista [data-iesc]').forEach(b => b.onclick = () => { vista.tab = 'acuerdos'; vista.acuEsc = b.dataset.iesc; vista.escuela = null; pintar(); window.scrollTo(0, 0); });
   $$('#vista [data-act]').forEach(b => b.onclick = () => detalleActividad(b.dataset.act));
-  iniSupCargar();
 }
 const iniEsc = x => `<div class="ini-p n0"><div class="ini-tx"><div class="ini-t">${esc(x.c.escuela)}</div><div class="ini-s">${plural(x.a.vencidos, 'vencida', 'vencidas')}: ${esc(x.a.lv.slice(0, 2).map(o => cortoAcu(o.x.texto)).join(' · '))}${x.a.lv.length > 2 ? ' y ' + (x.a.lv.length - 2) + ' más' : ''}</div></div><button class="boton sec" data-iesc="${esc(x.c.cct)}" aria-label="Ver ${esc(x.c.escuela)}">Ver</button></div>`;
 const iniFechas = (l, nada) => l.length ? l.map(x => { const d = deIso(x.f), cu = `<div class="fecha"><b>${d.getDate()}</b><span>${MESES[d.getMonth()].slice(0, 3)}</span></div><div class="cuerpo"><div class="t">${esc(x.t)}</div><div class="m"><span>${esc(x.m)}</span></div></div>`; return x.id ? `<button class="act" data-act="${esc(x.id)}">${cu}</button>` : `<div class="act" style="cursor:default">${cu}</div>`; }).join('') : `<div class="vacio peq">${nada}</div>`;
