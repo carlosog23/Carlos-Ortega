@@ -1014,6 +1014,7 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 <script src="inicio.js?v=2026-12-26c"></script>
 <script src="buscador.js?v=2026-12-26a"></script>
 <script src="opciones.js?v=2026-12-26a"></script>
+<script src="uso-ia.js?v=2026-12-26a"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
 'use strict';
@@ -1256,7 +1257,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-26-1900';
+const PUBLICACION = '2026-12-26-2100';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -3644,12 +3645,14 @@ function vHerramientas() {
     <div class="tlm-rejilla"><a class="tarjeta tlm-sec" href="../red-de-apoyo/" style="text-decoration:none;color:inherit"><b>Red de apoyo: ¿a quién acudo?</b><span>Teléfonos e instituciones para acoso escolar, omisión de cuidados, violencia, salud mental, adicciones y más</span>${ico('i-der', 'tlm-chev')}</a></div>
   ${TLM_FAMILIAS.map(([fam, secs]) => `<h2 class="tlm-fam">${esc(fam)}</h2>
     <div class="tlm-rejilla">${secs.map(([id, t, d]) => `<button class="tarjeta tlm-sec" data-tlm="${id}"><b>${esc(t)}</b><span>${esc(d)}</span>${ico('i-der', 'tlm-chev')}</button>`).join('')}</div>`).join('')}
+  ${esAdmin() ? '<div class="tarjeta med" id="uso-ia"><h2>Uso de la IA</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   ${esAdmin() && !cfg.demo ? '<div class="tarjeta med" id="sol"><h2>Solicitudes a Tlami</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   ${esAdmin() && !cfg.demo ? '<div class="tarjeta med" id="med"><h2>Medallero de Tlamatini</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   <p class="peq mudo" style="margin-top:18px">Para volver, use la franja «Regresar a Tequio» en la parte de arriba de Tlamatini.</p>`;
   $$('[data-tlm]').forEach(b => b.onclick = () => irTlamatini(b.dataset.tlm));
   if ($('#med')) medCargar();
   if ($('#sol')) solCargar();
+  if ($('#uso-ia')) uiaCargar();
 }
 
 /* ---------------- Solicitudes a Tlami (solo la Supervisión) ----------------
@@ -14155,7 +14158,7 @@ const Demo = (() => {
         escuelaIns: t0 ? { datos: t0.datos, actualizado: t0.actualizado } : null, grupos: t.filter(x => x.nivel === 'grupo').map(x => ({ grado: x.grado, grupo: x.grupo, datos: x.datos, actualizado: x.actualizado })) }; }
   };
   // Modo consulta (#consulta): solo se permiten las acciones que leen; todo lo que guarda o envía se bloquea.
-  const LECTURA = ['cpeDatos', 'minutaDatos', 'tlaDatos', 'tlaInsumos', 'personal', 'firmaLista', 'leerDirectorio', 'datos', 'sisatAlumnos', 'eiaAlumnos', 'sisatArchivos', 'eiaArchivos', 'sisatBajar', 'eiaBajar', 'recursosOficio', 'revisarEvidencias', 'cteDatos', 'cteVisitaFotosDatos', 'recDatos', 'corDatos', 'vidEstado', 'vidConectar', 'revTraer', 'finDatos', 'relDatos', 'verInforme', 'asiDatos'];
+  const LECTURA = ['iaUso', 'cpeDatos', 'minutaDatos', 'tlaDatos', 'tlaInsumos', 'personal', 'firmaLista', 'leerDirectorio', 'datos', 'sisatAlumnos', 'eiaAlumnos', 'sisatArchivos', 'eiaArchivos', 'sisatBajar', 'eiaBajar', 'recursosOficio', 'revisarEvidencias', 'cteDatos', 'cteVisitaFotosDatos', 'recDatos', 'corDatos', 'vidEstado', 'vidConectar', 'revTraer', 'finDatos', 'relDatos', 'verInforme', 'asiDatos'];
   /* La demostración no muestra nada de la zona real: por dentro trabaja con las claves de siempre, pero todo lo que sale
      hacia la página pasa por una tabla que cambia escuelas, claves, nombres, correos y sede por datos ficticios
      (y lo que la página manda de regreso se convierte al revés, para que todo siga cuadrando). */

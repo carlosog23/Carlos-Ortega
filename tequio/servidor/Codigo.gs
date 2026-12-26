@@ -296,7 +296,7 @@ const NOMBRES = { vdl: 'Visita · Documentos leídos', bin: 'Bitácora de incide
   reu: 'Reuniones', acu: 'Acuerdos de reuniones', cum: 'Cumplimiento por escuela', evi: 'Evidencias en Drive', eve: 'Evidencias · Revisión', trb: 'Personal de la zona', ofi: 'Oficios',
   sis: 'SisAT · Resultados', sic: 'SisAT · Observaciones', sia: 'SisAT · Alumnos',
   eig: 'EIA · Resultados por grupo', eia: 'EIA · Alumnos', per: 'Directorio de oficios', dep: 'Directorio de dependencias', vis: 'Visitas de supervisión', inf: 'Informes de seguimiento', acl: 'Aclaraciones de informes', ctr: 'CTE · Revisión y felicitaciones', pen: 'Pendientes para la Supervisión', rel: 'RELweb · Claves de acceso', prm: 'Permisos y facilidades', cte: 'CTE · Sesiones', cta: 'CTE · Archivos de las escuelas', ctv: 'CTE · Visitas de la Mesa Técnica', fin: 'Recursos financieros · Ingresos propios', rec: 'Actividades recaudatorias', vid: 'Videollamadas', cue: 'Revisión · Guías', rev: 'Revisión · Respuestas', ate: 'Visitas de atención', cor: 'Correo de la Supervisión', pmc: 'PMC de las escuelas', tla: 'Tlamatini · Insumos publicados', uso: 'Tlamatini · Uso por persona', ust: 'Tequio · Uso por usuario', sol: 'Tlamatini · Solicitudes a Tlami', agr: 'Asistencia · Grupos de las escuelas', asj: 'Asistencia · Solicitudes del día', asr: 'Asistencia · Captura por escuela', cns: 'Consultas', cnr: 'Consultas · Respuestas', dud: 'Responder mensajes' };
-const VERSION = 163;   // v163: Tlami propone tres proyectos para elegir en Tlamatini Aula, desarrolla las sesiones a partir de la idea elegida y toma en cuenta lo que el docente anotó al cerrar sus proyectos. v162: entrada más rápida: todas las hojas en una sola consulta y sin esperar a las cuentas de correo. v160: Tlami lee también las fotos pegadas en un Word de la visita a distancia. v159: el perfil vivo del grupo, la lectura de la realidad y el programa analítico llegan a todo lo que prepara Tlami en Aula, y las sesiones se planean viendo las anteriores. v158: «Pedir ayuda»: conversación privada de cada persona con la Supervisión y la Mesa Técnica, con captura de pantalla. v157: chat con respuestas, reacciones y stickers; las reglas de Firebase se publican solas al cambiar COM_REGLAS_V. v156: para activar el chat basta subir el archivo .json. v155: enlaces propios para subdirecciones y ATP de escuela, foto de quien usa la cuenta, y entrada a «Comunidad» (en línea y chat con Firebase). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
+const VERSION = 164;   // v164: Tequio ya no lee sus propios avisos como correos nuevos (se repetían cada hora); la IA usa el modelo ligero para los correos y como respaldo de Tlami, sin gastar solicitudes en probar modelos; contador de uso de la IA. v163: Tlami propone tres proyectos para elegir en Tlamatini Aula, desarrolla las sesiones a partir de la idea elegida y toma en cuenta lo que el docente anotó al cerrar sus proyectos. v162: entrada más rápida: todas las hojas en una sola consulta y sin esperar a las cuentas de correo. v160: Tlami lee también las fotos pegadas en un Word de la visita a distancia. v159: el perfil vivo del grupo, la lectura de la realidad y el programa analítico llegan a todo lo que prepara Tlami en Aula, y las sesiones se planean viendo las anteriores. v158: «Pedir ayuda»: conversación privada de cada persona con la Supervisión y la Mesa Técnica, con captura de pantalla. v157: chat con respuestas, reacciones y stickers; las reglas de Firebase se publican solas al cambiar COM_REGLAS_V. v156: para activar el chat basta subir el archivo .json. v155: enlaces propios para subdirecciones y ATP de escuela, foto de quien usa la cuenta, y entrada a «Comunidad» (en línea y chat con Firebase). v154: la lectura de noche lee en una sola consulta los documentos de cada maestro (rinde más el límite gratuito de Gemini). v153: la lectura de noche anota por qué se detiene cada vuelta (solo causas y cantidades). v152: Tlami vincula la planeación con los libros de texto que elige el docente; las páginas las pone la app desde el índice. v151: Tlami planea con los estilos de aprendizaje del grupo (cuántos alumnos de cada uno) y escribe cómo participa cada estilo en la sesión. v150: la lectura de noche insiste si la hoja está ocupada. v149: Tlami lee de noche (22:00 a 6:00), poco a poco, los documentos de las visitas a distancia; el docente los encuentra ya listos en Tlamatini Aula. v148: lo que cada docente compartió en su visita a distancia (lectura de la realidad, programa analítico, planeaciones y PMC) llega a su espacio de Tlamatini Aula, y Tlami lo toma en cuenta al planear. v147: ese aviso va con copia al ATP de cada escuela. v146: el 7 de enero de 2027 se avisa solo a cinco direcciones qué grupos hay que revisar para que su docente vea sus resultados (avisosGrupos_). v145: cada docente frente a grupo puede ver en Tlamatini Aula los nombres y niveles de los alumnos de SU grupo. v144: Tlamatini Aula recibe los resultados del grupo (SisAT y EIA, solo cantidades) con el enlace personal del docente, y Tlami los toma en cuenta al planear y preparar ejercicios. v143: Bitácora de incidencias (Supervisión y Mesa Técnica): registro con folio, formato para imprimir y fotos de las hojas firmadas en el Drive. v142: las direcciones consultan, solo para lectura, la visita a distancia que su personal ya envió (sin retroalimentación ni lo dirigido a la Supervisión). v141: Visita a distancia: puede entregar como docente quien es de la Mesa Técnica y tiene grupo por interinato (VD_MESA_CON_GRUPO). v140: menos espera cuando entran muchos a la vez: abrir Tequio, ver el tablero del Obsequio, la foto y la visita a distancia ya no forman fila; apartar número solo forma fila al guardar, y el aviso de saturación va en palabras sencillas. v139: Visita a distancia: el 15 de enero es solo para encargados de despacho, en su escuela; las direcciones entregan el miércoles 16. v138: solicitudes de permisos económicos y facilidades: las ATP y direcciones las piden; la Supervisión preaprueba (falta entregar en físico), autoriza o rechaza con observaciones, con correo a quien solicita; cada quien ve solo lo suyo. v137: aviso de cambios del Obsequio por correo (horarios, maquinita y foto de perfil), disparado desde GitHub. v136: foto de perfil del personal desde Tlamatini Aula (va al expediente; se ve en Personal y en la Visita a distancia), con un boleto adicional del Obsequio. v135: Obsequio Navideño: la maquinita de la suerte: una tirada al azar por cada boleto del día (hasta 6), hasta 10 boletos adicionales. v134: Obsequio Navideño: el registro cierra el jueves 17 a las 10:30, entrega ese día a las 12:15, el día 6 se busca del miércoles 16 a las 10:30 al jueves 17 a las 10:30. v133: la retroalimentación con IA manda archivos más ligeros y reintenta sola si Gemini pide esperar. v132: Visita a distancia: la Supervisión redacta con IA la retroalimentación escrita de cada docente, la edita y se la envía por correo. v131: Visita a distancia: el avance lo calcula el servidor y la Mesa Técnica puede regresarla a «En proceso» con correo de lo que falta. v130: Estrategias visible para todas las ATP. v129: v129: Visita a distancia: el PMC, el programa analítico y demás documentos se pueden subir en Word, Excel o PowerPoint, y el límite sube a 25 MB
   // v128: los correos salen primero por tlamatini023, luego por tequio023 y al final por la Supervisión
   // v127: cuentas de relevo para los correos (tlamatini023 y tequio023): cuando la Supervisión agota su cuota del día, los envíos siguen por ellas
   // v126: Actividades recaudatorias: solo la Supervisión puede eliminar registros y actividades
@@ -570,6 +570,7 @@ function doPost(e) {
   let r;
   try {
     const q = JSON.parse(e.postData.contents || '{}');
+    GEM_USO = /^aula/.test(q.accion) ? 'aula' : /^(vd|vdl)/.test(q.accion) ? 'visitas' : /^cor/.test(q.accion) ? 'correos' : /^(tlami|plan|minuta|dictado|pmc)/i.test(q.accion) ? 'tlamatini' : 'tequio';
     if (q.accion === 'estadoInstalacion') return json_({ ok: true, instalada: instalada_(), version: VERSION, cuenta: Session.getEffectiveUser().getEmail() });
     if (q.accion === 'instalarZona') {
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
@@ -1943,6 +1944,7 @@ const ACCIONES_CPE_ = {
   },
 
   /* ---- Correo de la Supervisión (solo la Supervisión) ---- */
+  iaUso: (yo) => { soloAdmin_(yo); return iaUso_(); },
   corDatos: (yo) => { soloAdmin_(yo); return { cor: corLista_(), corCfg: corCfg_() }; },
   // Lee ahora los correos nuevos (tarda según cuántos lleguen)
   corRevisar: (yo) => { soloAdmin_(yo); const r = revisarCorreos_({ manual: true }); return Object.assign(r, { cor: corLista_(), corCfg: corCfg_() }); },
@@ -4711,19 +4713,49 @@ function filtrarDatos_(texto, op) {
   return t;
 }
 
+/* ---------- Modelos de Gemini (v164) ----------
+   El límite gratuito es por modelo y por día: los «flash» tienen muy pocas solicitudes y los «flash-lite» muchas más. Se usa primero el modelo principal y, cuando
+   se le acaba el día, los ligeros. Lo de rutina (op.ligero) empieza por los ligeros, para dejarle el principal a los docentes.
+   El modelo agotado se recuerda hasta el día siguiente: así no se gasta tiempo ni solicitudes en volver a probarlo. */
+const GEM_LIGEROS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'], GEM_OTROS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest'];
+let GEM_USO = '';   // para qué se usa en esta solicitud (lo pone quien atiende la acción)
+function gemJson_(k) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || '{}') || {}; } catch (e) { return {}; } }
+function gemFuera_() { const x = gemJson_('GEMINI_AGOTADOS'); return x.dia === hoy_() ? x.m || {} : {}; }
+function gemSacar_(modelo, causa) { const m = gemFuera_(); m[modelo] = causa; try { PropertiesService.getScriptProperties().setProperty('GEMINI_AGOTADOS', JSON.stringify({ dia: hoy_(), m: m })); } catch (e) {} }
+function gemFila_(key, ligero) { const base = [modeloGemini_(key, false)], f = gemFuera_();
+  return (ligero ? GEM_LIGEROS.concat(base, GEM_OTROS) : base.concat(GEM_OTROS, GEM_LIGEROS)).filter((x, i, a) => a.indexOf(x) === i && !f[x]); }
+/** Contador de uso: por día, en qué y con qué modelo. Solo cantidades; se guardan 30 días. Es aproximado si dos personas la usan en el mismo instante. */
+function gemContar_(uso, modelo) {
+  try { const u = gemJson_('GEMINI_USO'), d = hoy_(), x = u[d] = u[d] || { u: {}, m: {}, x: 0 };
+    if (modelo) { x.u[uso] = (x.u[uso] || 0) + 1; x.m[modelo] = (x.m[modelo] || 0) + 1; } else x.x++;
+    Object.keys(u).sort().slice(0, -30).forEach(k => delete u[k]);
+    PropertiesService.getScriptProperties().setProperty('GEMINI_USO', JSON.stringify(u)); } catch (e) {} }
+function iaUso_() { const p = PropertiesService.getScriptProperties();
+  return { iaUso: { dias: gemJson_('GEMINI_USO'), hoy: hoy_(), activa: !!p.getProperty('GEMINI_KEY'), modelo: p.getProperty('GEMINI_MODELO') || '', ligeros: GEM_LIGEROS, agotados: gemFuera_(), limites: gemJson_('GEMINI_LIMITES') } }; }
+
 function gemini_(prompt, op) {
   op = op || {};
   prompt = filtrarDatos_(prompt, op);
-  const p = PropertiesService.getScriptProperties();
+  const p = PropertiesService.getScriptProperties(), uso = op.uso || GEM_USO || 'otros';
   const key = p.getProperty('GEMINI_KEY');
   if (!key) throw new Error('Falta configurar la clave de Gemini en Oficios → Configuración.');
-  // sinThink: sin la opción de apagar el «razonamiento»; tope: salida limitada a 8192; otroModelo: modelos de respaldo ya probados por un 400
-  let sinThink = false, tope = false, saturado = 0, cambios = 0, forzado = '';
-  const probados400 = [];
-  const RESPALDO = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
-  for (let intento = 0; intento < 2; intento++) {
-    // Si el modelo está saturado (5xx), se espera un poco y se prueba con modelos de respaldo
-    const modelo = forzado || (saturado ? RESPALDO[(saturado - 1) % RESPALDO.length] : modeloGemini_(key, false));
+  // sinThink: sin la opción de apagar el «razonamiento»; tope: salida limitada a 8192
+  let sinThink = false, tope = false, saturado = 0, espero = false, porMinuto = [], ultimo = null, probado = false;
+  let fila = gemFila_(key, op.ligero);
+  const DIA = 'Se terminó el límite gratuito de Gemini de hoy. Se renueva solo cada día (a la medianoche, hora del Pacífico); intente mañana.';
+  for (let vuelta = 0; vuelta < 24; vuelta++) {
+    if (!fila.length) {
+      if (porMinuto.length && !espero) { espero = true; Utilities.sleep(12000); fila = porMinuto; porMinuto = []; continue; }   // límite por minuto: se espera una vez
+      if (porMinuto.length) { gemContar_(uso, ''); throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espere un minuto e intente de nuevo.'); }
+      if (!ultimo) { gemContar_(uso, ''); throw new Error(DIA); }                                    // todos los modelos ya se habían agotado hoy
+      if (ultimo.c === 429) { gemContar_(uso, ''); throw new Error(DIA); }
+      if (ultimo.c === 404 && !probado) { probado = true; const otro = modeloGeminiProbar_(key, ultimo.modelo, ultimo.sug); if (otro) { fila = [otro]; continue; } }   // Google cambió los nombres: se busca uno que conteste
+      registrarErrorGemini_(ultimo.modelo, ultimo.c, ultimo.cuerpo, op); gemContar_(uso, '');
+      if (ultimo.c === 400) throw new Error('Gemini no aceptó la petición (modelo «' + ultimo.modelo + '»). Intente de nuevo en un momento; si sigue, avise a la Supervisión.' + (ultimo.msg ? ' (' + ultimo.msg + ')' : ''));
+      if (ultimo.c === 404) throw new Error('Gemini no tiene disponible el modelo «' + ultimo.modelo + '» para esta clave. Revise la clave en Oficios → Configuración.');
+      throw new Error('Gemini no respondió (' + ultimo.c + '). Intente de nuevo.');
+    }
+    const modelo = fila[0];
     const gen = { temperature: op.temperatura == null ? 0.4 : op.temperatura, maxOutputTokens: tope ? Math.min(op.max || 8192, 8192) : (op.max || 8192) };
     if (op.json) gen.responseMimeType = 'application/json';
     if (op.sinPensar && !sinThink) gen.thinkingConfig = { thinkingBudget: 0 };
@@ -4738,41 +4770,31 @@ function gemini_(prompt, op) {
     const msg = (j.error && j.error.message) || '';
     // ¿De verdad es la clave? Google lo dice con API_KEY_INVALID, «API key …» o un 403 de permisos
     const esClave = c === 403 || /API_KEY_INVALID|API key|API_KEY/i.test(cuerpo);
-    if (c === 400 && !esClave) {
-      // Petición que el modelo no acepta («Request contains an invalid argument»): se ajusta y se repite, sin contar como intento
-      if (op.sinPensar && !sinThink) { sinThink = true; intento--; continue; }        // 1) sin apagar el razonamiento
-      if (!tope && (op.max || 8192) > 8192) { tope = true; intento--; continue; }      // 2) con una salida más corta
-      probados400.push(modelo);                                                         // 3) con otro modelo
-      const sig = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(n => probados400.indexOf(n) < 0)[0];
-      if (sig && probados400.length < 4) { forzado = sig; saturado = 0; intento--; continue; }
-      registrarErrorGemini_(modelo, c, cuerpo, op);
-      throw new Error('Gemini no aceptó la petición (modelo «' + modelo + '»). Intente de nuevo en un momento; si sigue, avise a la Supervisión.' + (msg ? ' (' + msg + ')' : ''));
-    }
-    if (c === 404) {  // el modelo guardado ya no existe: se prueban los que ofrece la clave hasta dar con uno que conteste
-      const sug = (cuerpo.match(/use models\/([\w.-]+)/) || [])[1];
-      const otro = modeloGeminiProbar_(key, modelo, sug);
-      // se vuelve a intentar con el modelo que sí respondió (hasta 3 veces), sin contar como intento
-      if (otro && cambios < 3) { cambios++; saturado = 0; forzado = ''; intento--; continue; }
-      throw new Error('Gemini no tiene disponible el modelo «' + modelo + '» para esta clave. Revise la clave en Oficios → Configuración.' + ' (' + cuerpo.replace(/\s+/g, ' ').slice(0, 220) + ')');
-    }
-    if (c === 429) {   // el límite gratuito es por modelo: se prueba otro antes de rendirse
-      if (cambios < 3) { const otro = modeloGeminiProbar_(key, modelo); if (otro && otro !== modelo) { cambios++; saturado = 0; forzado = ''; intento--; continue; } }
-      registrarErrorGemini_(modelo, c, cuerpo, op);
-      if (/PerDay/i.test(cuerpo)) throw new Error('Se terminó el límite gratuito de Gemini de hoy. Se renueva solo cada día (a la medianoche, hora del Pacífico); intente mañana.');
-      throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espere un minuto e intente de nuevo.');
-    }
+    if (c !== 200) ultimo = { c: c, modelo: modelo, cuerpo: cuerpo, msg: msg, sug: (cuerpo.match(/use models\/([\w.-]+)/) || [])[1] };
     if (esClave && (c === 400 || c === 403)) { registrarErrorGemini_(modelo, c, cuerpo, op); throw new Error('Gemini rechazó la clave. Revísela en Oficios → Configuración.' + (msg ? ' (' + msg + ')' : '')); }
-    if (c >= 500 && saturado < 4) { saturado++; forzado = ''; Utilities.sleep(1500 * saturado); intento--; continue; }
-    if (c !== 200) { registrarErrorGemini_(modelo, c, cuerpo, op); throw new Error('Gemini no respondió (' + c + '). Intente de nuevo.'); }
-    // Si funcionó con un modelo de respaldo por un 400, se queda ese modelo para las siguientes veces
-    if (forzado && probados400.length) p.setProperty('GEMINI_MODELO', forzado);
+    if (c === 400) {   // petición que el modelo no acepta: se ajusta y se repite; si no, el siguiente modelo
+      if (op.sinPensar && !sinThink) { sinThink = true; continue; }        // 1) sin apagar el razonamiento
+      if (!tope && (op.max || 8192) > 8192) { tope = true; continue; }     // 2) con una salida más corta
+      fila = fila.slice(1); continue;                                      // 3) con otro modelo
+    }
+    if (c === 404) { gemSacar_(modelo, 'no-existe'); fila = fila.slice(1); continue; }
+    if (c === 429) {
+      registrarErrorGemini_(modelo, c, cuerpo, op);
+      const lim = +(cuerpo.match(/requests, limit: (\d+)/) || [])[1];
+      if (/PerDay/i.test(cuerpo)) { gemSacar_(modelo, 'dia'); if (lim) { const L = gemJson_('GEMINI_LIMITES'); if (L[modelo] !== lim) { L[modelo] = lim; p.setProperty('GEMINI_LIMITES', JSON.stringify(L)); } } }
+      else porMinuto.push(modelo);
+      fila = fila.slice(1); continue;
+    }
+    if (c >= 500 && saturado < 4) { saturado++; Utilities.sleep(1500 * saturado); fila = fila.slice(1).concat(modelo); continue; }   // saturado: se sigue con otro y este queda al final
+    if (c !== 200) { registrarErrorGemini_(modelo, c, cuerpo, op); gemContar_(uso, ''); throw new Error('Gemini no respondió (' + c + '). Intente de nuevo.'); }
+    gemContar_(uso, modelo);
     const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     const texto = partes.filter(x => !x.thought).map(x => x.text || '').join('').replace(/\*\*/g, '').trim();
     if (!texto) throw new Error('Gemini no devolvió texto. Agregue más detalles en las notas e intente de nuevo.');
     return texto;
   }
+  throw new Error('Gemini no respondió. Intente de nuevo.');
 }
-// Guarda el último error de Gemini (sin la clave ni el contenido) para poder revisarlo en Propiedades del script
 function registrarErrorGemini_(modelo, c, cuerpo, op) {
   try {
     PropertiesService.getScriptProperties().setProperty('GEMINI_ULTIMO_ERROR', JSON.stringify({
@@ -6140,9 +6162,11 @@ const COR_POR_VUELTA = 40;       // correos por revisión (el resto sigue en la 
 const COR_CONSERVAR = 120;       // días que se muestran en Tequio (las facturas pendientes siempre)
 
 const corEsFactura_ = o => !!(o && o.factura && o.factura.es);
+/** Correos que manda el propio Tequio (van firmados con REMITENTE, salgan de la cuenta que salgan). Leerlos hacía que un aviso generara otro aviso cada hora (v164). */
+const corEsPropio_ = o => String((o && o.deNombre) || '').trim() === REMITENTE;
 function corLista_() {
   const lim = sumarDias_(hoy_(), -COR_CONSERVAR);
-  return leer_('cor').filter(o => String(o.fecha).slice(0, 10) >= lim || (corEsFactura_(o) && (!o.clasif || o.clasif === 'sin')))
+  return leer_('cor').filter(o => !corEsPropio_(o)).filter(o => String(o.fecha).slice(0, 10) >= lim || (corEsFactura_(o) && (!o.clasif || o.clasif === 'sin')))
     .map(o => { const x = Object.assign({}, o); delete x.extracto; return x; })
     .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 }
@@ -6184,6 +6208,7 @@ function revisarCorreos_(op) {
     hilos.forEach(h => h.getMessages().forEach(m => {
       if (ya[m.getId()] || m.getDate().getTime() < desde || m.isInTrash()) return;
       if (String(m.getFrom()).toLowerCase().indexOf(yoCorreo) >= 0) return;   // lo que envía la propia Supervisión (y los avisos de Tequio)
+      if (corEsPropio_({ deNombre: String(m.getFrom() || '').split('<')[0].replace(/"/g, '').trim() })) return;   // avisos de Tequio que salen por las cuentas de relevo
       msgs.push(m);
     }));
     msgs.sort((a, b) => a.getDate() - b.getDate());
@@ -6250,7 +6275,7 @@ function corResumirIA_(items) {
     let r = null;
     if (hay) {
       try {
-        const txt = gemini_(corPrompt_(grupo), { json: true, temperatura: 0.2, max: 4096 });
+        const txt = gemini_(corPrompt_(grupo), { json: true, temperatura: 0.2, max: 4096, ligero: true, uso: 'correos' });
         r = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim());
         if (!Array.isArray(r)) r = r && Array.isArray(r.correos) ? r.correos : null;
       } catch (e) { r = null; }
@@ -6390,7 +6415,7 @@ function corAvisar_(urg, fac) {
 }
 // Cada mañana: lo que sigue abierto (urgentes y de esta semana sin atender, facturas sin clasificar)
 function resumenCorreos_() {
-  const l = leer_('cor'), hoy = hoy_();
+  const l = leer_('cor').filter(o => !corEsPropio_(o)), hoy = hoy_();
   const abiertos = l.filter(o => o.estado !== 'atendido' && !corEsFactura_(o) && (o.urgencia === 'urgente' || o.urgencia === 'pronto') && (!o.limite || o.limite >= hoy) && String(o.fecha).slice(0, 10) >= sumarDias_(hoy, -30))
     .sort((a, b) => (a.urgencia === 'urgente' ? 0 : 1) - (b.urgencia === 'urgente' ? 0 : 1) || String(a.limite || '9').localeCompare(String(b.limite || '9')));
   const fac = l.filter(o => corEsFactura_(o) && (!o.clasif || o.clasif === 'sin'));
@@ -7434,7 +7459,7 @@ function aulaJSON_(prompt, temp, op) {
   try { return JSON.parse(crudo.replace(/^```(json)?/i, '').replace(/```$/, '').trim()); } catch (e) { throw new Error('Tlami no pudo terminar la respuesta. Intente de nuevo.'); }
 }
 /** Tlami en el aula: detalla una sesión, propone ajustes razonables, crea una dinámica o mejora la redacción de una valoración. */
-function aulaIA_(q) { aulaQuien_(q, 25, 'aulaIA'); return aulaIAHacer_(q.datos || {}); }
+function aulaIA_(q) { aulaQuien_(q, 25, 'aulaIA'); GEM_USO = 'aula-' + ({ proyectos: 'planear', contexto: 'planear', sesion: 'planear', guia: 'planear', materiales: 'planear', examen: 'examenes', rubrica: 'examenes', fotoExamen: 'examenes', estudio: 'estudio', lectura: 'documentos', analitico: 'documentos', planeacion: 'documentos', avance: 'documentos' }[String((q.datos || {}).modo)] || 'materiales'); return aulaIAHacer_(q.datos || {}); }
 // Lo que se pide de cada documento del docente y cómo se revisa la respuesta (lo usan la lectura de uno solo y la de varios juntos, v154)
 const DOC_PIDE = {
   lectura: '{"sintesis": "de 8 a 14 renglones, con viñetas «- » agrupadas así: Grupo (cuántos, edades, cómo aprenden, intereses); Lo que más necesitan (aprendizajes y convivencia, con los datos que dé el documento); Fortalezas; Familias y comunidad (actividades económicas, costumbres, problemáticas, recursos y espacios); Lo que conviene tomar en cuenta al planear", "problemas": ["2 a 4 problemáticas del contexto que podrían trabajarse en un proyecto, cada una en una frase"]}',
@@ -8465,7 +8490,7 @@ function vdlPlan_() {
   return { total: total, listos: listos, error: error, sinGrado: sinGrado, pend: pend }; }
 function leerVisitasNoche() {
   const h = +Utilities.formatDate(new Date(), TZ, 'H'); if (h < VDL_INI && h >= VDL_FIN) return;
-  vdlAnotar_('inicio', '');   // si una vuelta queda en «inicio», Google la cortó por tiempo
+  GEM_USO = 'visitas'; vdlAnotar_('inicio', '');   // si una vuelta queda en «inicio», Google la cortó por tiempo
   try { const t = vdlTanda_(VDL_POR_VEZ); vdlAnotar_(t.leidos, t.alto || t.fallas.map(vdlCausa_).join(' + ')); }
   catch (e) { vdlAnotar_('x', vdlCausa_(e.message)); Logger.log('Lectura de visitas: ' + e.message); } }
 /* Bitácora de las vueltas (v153): las últimas 40, con hora, documentos leídos y causa si se detuvo. Sin nombres ni contenido. */
