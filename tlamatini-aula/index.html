@@ -4,7 +4,7 @@
 <!-- © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez · Supervisión Escolar Zona 050 (ISEP), Baja California.
      Todos los derechos reservados. Tlamatini Aula, de la familia Tlamatini. -->
 <meta charset="utf-8">
-<script>/* tema y tamaño de letra antes de pintar, para que no parpadee */(function(){try{var p=JSON.parse(localStorage.getItem("aula-pref")||"{}"),h=document.documentElement;h.dataset.tema=p.tema==="oscuro"||((p.tema||"auto")==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"oscuro":"claro";h.dataset.letra=p.letra||"n";}catch(e){}})();</script>
+<script>/* tema y tamaño de letra antes de pintar, para que no parpadee */(function(){try{var e=location.hash.match(/[#&]escuela=(\w{10})/);if(e)sessionStorage.setItem("aula-skin",e[1].toUpperCase())}catch(x){}try{var p=JSON.parse(localStorage.getItem("aula-pref")||"{}"),h=document.documentElement;h.dataset.tema=p.tema==="oscuro"||((p.tema||"auto")==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"oscuro":"claro";h.dataset.letra=p.letra||"n";var k=localStorage.getItem("aula-skin-css");if(k&&p.imagen!=="tlm"){var s=document.createElement("style");s.id="skV";s.textContent=k;document.head.appendChild(s);h.dataset.skin="1"}}catch(e){}})();</script>
 <script src="../formatos-ppie/vinculo.js?v=2026-11-21a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -467,8 +467,9 @@ html[data-tema="oscuro"] .rev-qr,html[data-tema="oscuro"] .firma-c{background:#f
 <script src="perfil.js?v=2026-12-26c"></script>
 <script src="proyectos.js?v=2026-12-26d"></script>
 <script src="drive.js?v=2026-12-08c"></script>
-<script src="inicio2.js?v=2026-12-26a"></script>
-<script src="../ayuda/manual.js?v=2026-12-26a"></script>
+<script src="inicio2.js?v=2026-12-26b"></script>
+<script src="escuela.js?v=2026-12-26a"></script>
+<script src="../ayuda/manual.js?v=2026-12-26b"></script>
 <script src="../ayuda/asistente.js?v=2026-12-26a"></script>
 </body>
 </html>
