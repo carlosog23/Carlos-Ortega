@@ -23,7 +23,7 @@ ${D} .lateral{scrollbar-color:${claro} transparent}${D} .lat-c svg,${D} .lat-c .
 ${D} .lat-c[aria-current="true"],${D} .lat-sub button[aria-current="true"],${D} .disenos button[aria-pressed="true"]{background:#fff;color:${c};box-shadow:none}
 ${D} h1,${D} h2,${D} h3{color:${osc}}
 ${D} .lat-c[aria-current="true"] svg{color:${c}}
-html[data-skin] .tq-pie button[aria-current="true"],${D} .tq-pie button[aria-current="true"]{background:var(--sk-s);color:${c}}
+html[data-skin] .tq-pie button[aria-current],${D} .tq-pie button[aria-current]{background:var(--sk-s);color:${c}}html[data-skin] .tq-pie button[aria-current] svg,${D} .tq-pie button[aria-current] svg{color:${c}}
 html[data-skin] .membrete{border-top-color:${a}}html[data-skin] .mb-e{color:${c};border-top-color:${a}}
 .sk-gre{background:${gre(a, c)}}`;
 }

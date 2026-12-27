@@ -1259,7 +1259,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-27-0100';
+const PUBLICACION = '2026-12-27-0115';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -19938,7 +19938,7 @@ window.NOTAS_CFG = {
 </script>
 <script src="../tlamatini-aula/notas.js?v=2026-11-27a"></script>
 <script src="img/escuelas/colores.js?v=2026-12-27a"></script>
-<script src="escuela.js?v=2026-12-27a"></script>
+<script src="escuela.js?v=2026-12-27b"></script>
 <script>
 (function () {
   if (!window.Notas) return;
