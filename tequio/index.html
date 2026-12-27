@@ -1011,10 +1011,12 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js?v=2026-12-26a"></script>
 <script src="comite.js?v=2026-12-26a"></script>
-<script src="inicio.js?v=2026-12-26c"></script>
+<script src="inicio.js?v=2026-12-26d"></script>
 <script src="buscador.js?v=2026-12-26a"></script>
 <script src="opciones.js?v=2026-12-26a"></script>
-<script src="uso-ia.js?v=2026-12-26a"></script>
+<script src="uso-ia.js?v=2026-12-26b"></script>
+<script src="../ayuda/manual.js?v=2026-12-26a"></script>
+<script src="dudas.js?v=2026-12-26a"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
 'use strict';
@@ -1257,7 +1259,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-26-2100';
+const PUBLICACION = '2026-12-26-2300';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -1678,7 +1680,7 @@ function pintar() {
   pintarBandaVid(); vidVigilar(); pintarBandaAsi(); Comunidad.repintar();
   ppieBanda();   // en todas las secciones, hasta que se abra
   if (vista.tab === 'agenda') { const b = bandaPendientes(); if (b) { $('#tq-av-l').insertAdjacentHTML('beforeend', b); $('#pn-banda').onclick = () => { vista.tab = 'pendientes'; vista.penF = { est: esAdmin() ? 'nuevo' : 'abiertos', prio: '', atp: '', cct: '' }; pintar(); window.scrollTo(0, 0); }; } }
-  avisosJuntar();
+  avisosJuntar(); setTimeout(dudRevisar, 4000);
 }
 /* Avisos en un solo lugar (dic 2026): bajo el encabezado se ve el más importante y los demás se abren con «Ver más».
    En rojo solo los protocolos del PPIE. La videollamada en curso se queda aparte, porque tiene hora. */
@@ -3645,6 +3647,7 @@ function vHerramientas() {
     <div class="tlm-rejilla"><a class="tarjeta tlm-sec" href="../red-de-apoyo/" style="text-decoration:none;color:inherit"><b>Red de apoyo: ¿a quién acudo?</b><span>Teléfonos e instituciones para acoso escolar, omisión de cuidados, violencia, salud mental, adicciones y más</span>${ico('i-der', 'tlm-chev')}</a></div>
   ${TLM_FAMILIAS.map(([fam, secs]) => `<h2 class="tlm-fam">${esc(fam)}</h2>
     <div class="tlm-rejilla">${secs.map(([id, t, d]) => `<button class="tarjeta tlm-sec" data-tlm="${id}"><b>${esc(t)}</b><span>${esc(d)}</span>${ico('i-der', 'tlm-chev')}</button>`).join('')}</div>`).join('')}
+  ${esAdmin() ? '<div class="tarjeta med" id="dud"><h2>Dudas del asistente</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   ${esAdmin() ? '<div class="tarjeta med" id="uso-ia"><h2>Uso de la IA</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   ${esAdmin() && !cfg.demo ? '<div class="tarjeta med" id="sol"><h2>Solicitudes a Tlami</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
   ${esAdmin() && !cfg.demo ? '<div class="tarjeta med" id="med"><h2>Medallero de Tlamatini</h2><p class="peq mudo" style="margin:0">Cargando…</p></div>' : ''}
@@ -3652,6 +3655,7 @@ function vHerramientas() {
   $$('[data-tlm]').forEach(b => b.onclick = () => irTlamatini(b.dataset.tlm));
   if ($('#med')) medCargar();
   if ($('#sol')) solCargar();
+  if ($('#dud')) dudCargar();
   if ($('#uso-ia')) uiaCargar();
 }
 
@@ -19728,9 +19732,9 @@ function ayuAbrir() {
     const chips = esDirector() ? ['¿Qué tengo pendiente?', '¿Cómo subo una evidencia?', 'Hacer un oficio de la escuela', 'La lista de asistencia del CTE', 'Registrar ingresos propios']
       : esAdmin() ? ['¿Qué hay pendiente en la zona?', 'Hacer un oficio de la Supervisión', 'Agendar una visita', 'Revisar evidencias']
       : ['¿Qué hay pendiente en mis escuelas?', 'Revisar evidencias', 'Agendar una visita', 'Dejarle un pendiente al Supervisor'];
-    AYU.msgs.push({ r: 't', t: `Hola${n ? ', ' + n : ''}. Soy el ayudante de Tequio. Dígame con sus palabras qué necesita hacer y le digo dónde está y cómo hacerlo. También puedo decirle qué tiene pendiente.`, chips });
+    AYU.msgs.push({ r: 't', t: `Hola${n ? ', ' + n : ''}. Soy el ayudante de Tequio. Dígame con sus palabras qué necesita hacer o qué no le sale. También puedo decirle qué tiene pendiente.${esAdmin() ? '' : ' Si yo no lo sé, le paso su duda a la Supervisión y su respuesta le llega aquí mismo.'}`, chips });
   }
-  ayuPinta(); setTimeout(() => { try { $('#ayuQ').focus(); } catch (e) {} }, 50);
+  dudVistas(); ayuPinta(); setTimeout(() => { try { $('#ayuQ').focus(); } catch (e) {} }, 50);
 }
 function ayuCerrar() { $('#ayuPan').hidden = true; ayuVer(); try { $('#ayuBtn').focus(); } catch (e) {} }
 function ayuIr(id) {
@@ -19754,11 +19758,14 @@ function ayuPinta() {
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ayu-b" data-solenv="${i}">Enviar solicitud</button><button type="button" class="ayu-b ayu-b2" data-solno="${i}">Cancelar</button></div></div>`;
       else o += `<div class="ayu-d"><button type="button" class="ayu-b" data-sol="${i}">Enviar esta solicitud a la Supervisión</button></div>`;
     }
+    if (m.paso) o += `<div class="ayu-sol"><b>Ya le pasé su duda a la Supervisión</b><span>Cuando le contesten, verá aquí la respuesta.</span></div>`;
+    else if ((m.pide && i === AYU.msgs.length - 1 && !AYU.ocupado || m.env) && !esAdmin()) o += `<div class="ayu-d"><button type="button" class="ayu-b ayu-b2" data-pasar="${i}" ${m.env ? 'disabled' : ''}>${m.env ? 'Enviando…' : 'No me sirvió: pasarla a la Supervisión'}</button>${m.err2 ? `<span role="alert" style="color:var(--alerta)">${esc(m.err2)}</span>` : ''}</div>`;
     if (m.otra && i === AYU.msgs.length - 1) o += `<div class="ayu-d"><button type="button" class="ayu-b ayu-b2" data-otra="${i}">Preguntar otra vez</button></div>`;
     return o;
   }).join('') + (AYU.ocupado ? '<div class="ayu-m ayu-t ayu-esp" aria-label="Pensando"><i></i><i></i><i></i></div>' : '');
   c.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => ayuDecir(b.dataset.chip));
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ayuIr(b.dataset.go));
+  c.querySelectorAll('[data-pasar]').forEach(b => b.onclick = () => dudPasar(+b.dataset.pasar));
   c.querySelectorAll('[data-sol]').forEach(b => b.onclick = () => { const k = +b.dataset.sol, m = AYU.msgs[k]; m.form = true;
     if (!m.texto) { const us = []; for (let j = k - 1; j >= 0 && us.length < 3; j--) { const z = AYU.msgs[j]; if (z.r === 'u') us.unshift(z.t); else if ((z.dest && z.dest.length) || z.sol || z.chips) break; } m.texto = us.join('\n'); }
     ayuPinta(); try { $('#ayuSolT').focus(); } catch (e) {} });
@@ -19774,21 +19781,21 @@ async function ayuDecir(txt) {
   AYU.msgs.push({ r: 'u', t: txt });
   const sit = (() => { try { return ayuSituacion(); } catch (e) { return null; } })();
   // «¿Qué tengo pendiente?» se contesta con los datos de Tequio, sin inteligencia artificial
-  if (ayuPendiente(txt) && sit && txt.length < 70) { AYU.msgs.push({ r: 't', t: sit.txt, dest: sit.dest }); ayuPinta(); return; }
+  if (ayuPendiente(txt) && sit && txt.length < 70 && !/sub[ií]|sigue|no (me|se|puedo|deja)|error|falla/i.test(txt)) { AYU.msgs.push({ r: 't', t: sit.txt, dest: sit.dest }); ayuPinta(); return; }
   AYU.ocupado = true; ayuPinta();
   try {
     if (cfg && !cfg.demo && S.version && S.version < AYU_VER) throw new Error('sinservidor');
-    const datos = { mensaje: txt, historial: hist, catalogo: ayuCatalogo().map(o => ({ id: o.id, t: o.t, d: o.d })), contexto: sit ? sit.txt : '' };
+    const datos = { mensaje: txt, historial: hist, catalogo: ayuCatalogo().map(o => ({ id: o.id, t: o.t, d: o.d })), contexto: sit ? sit.txt : '', manual: AyudaBuscar(hist.filter(m => m.r === 'u').slice(-2).map(m => m.t).concat(txt).join(' '), 'tequio', 7).map(x => ({ p: x.p, r: x.r })), donde: 'Sección: ' + nombreLat(pestanas().find(t => t[0] === vista.tab) || ['', '']) };
     let j = null;
     for (let n = 0; ; n++) { try { j = await ayuPost('ayudante', datos); break; } catch (e) { if (n >= 2 || !/\(5\d\d\)/.test(String(e && e.message))) throw e; await new Promise(r => setTimeout(r, 2500 * (n + 1))); } }
-    AYU.msgs.push({ r: 't', t: j.respuesta, dest: j.destinos || [], sol: j.solicitud ? j.solicitud : false });
+    AYU.msgs.push({ r: 't', t: j.respuesta, dest: j.destinos || [], sol: j.solicitud ? j.solicitud : false, paso: !!j.folio, pide: !j.folio && !j.solicitud }); if (j.folio) dudAnota(j.folio, txt);
   } catch (e) {
     const em = String(e && e.message || ''), sin = /sinservidor|desconocida|Failed to fetch|abort/i.test(em + String(e && e.name)), ocup = /\(5\d\d\)/.test(em), lim = /muchas preguntas|l[ií]mite/i.test(em);
-    const ids = ayuLocal(txt);
-    if (!ids.length && sit && ayuPendiente(txt)) AYU.msgs.push({ r: 't', t: sit.txt, dest: sit.dest });
+    const ids = ayuLocal(txt), man = AyudaBuscar(txt, 'tequio', 1)[0];
+    if (!ids.length && !(man && man.s >= .9) && sit && ayuPendiente(txt)) AYU.msgs.push({ r: 't', t: sit.txt, dest: sit.dest });
     else {
       const pre = sin ? (cfg && cfg.demo ? 'En la demostración busco por palabras. ' : 'Ahora no tengo conexión con mi parte inteligente, así que busqué por palabras. ') : ocup ? 'Mi parte inteligente está muy ocupada en este momento, así que busqué por palabras. ' : lim ? em + ' Mientras tanto busqué por palabras. ' : em + ' Mientras tanto busqué por palabras. ';
-      AYU.msgs.push({ r: 't', t: pre + (ids.length ? 'Esto es lo más parecido en Tequio:' : 'No encontré algo parecido. Pruebe con otras palabras.'), dest: ids, sol: ids.length || (cfg && cfg.demo) ? false : '', otra: sin && cfg && cfg.demo ? '' : txt });
+      AYU.msgs.push({ r: 't', t: pre + (man && man.s >= .9 ? man.r : ids.length ? 'Esto es lo más parecido en Tequio:' : 'No encontré algo parecido. Pruebe con otras palabras.'), dest: man && man.s >= .9 ? [] : ids, pide: !(cfg && cfg.demo), sol: false, otra: sin && cfg && cfg.demo ? '' : txt });
     }
   }
   AYU.ocupado = false; ayuPinta();

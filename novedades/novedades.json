@@ -79,6 +79,13 @@
   ],
   "tequio": [
     {
+      "id": "2026-12-26d",
+      "fecha": "2026-12-26",
+      "titulo": "El ayudante ya resuelve problemas",
+      "texto": "Cuando algo no le salga o le marque error, cuénteselo con sus palabras: le dice qué hacer. Si no lo sabe, le pasa su duda a la Supervisión y la respuesta le llega ahí mismo.",
+      "donde": "Celular: «Ayuda», en la barra de abajo · Computadora: «¿Le ayudo?», arriba"
+    },
+    {
       "id": "2026-12-26c",
       "fecha": "2026-12-26",
       "titulo": "Menos botones y letra más grande",

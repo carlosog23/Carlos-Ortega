@@ -62,6 +62,7 @@ async function iniSupCargar() {
   const real = !cfg.demo && !cfg.lectura, hay = t => pestanas().some(x => x[0] === t), ps = [];
   if (hay('distancia') && !VDD) ps.push(vdCargar());
   if (real && hay('herramientas') && !SOL) ps.push(api('solicitudes').then(r => { SOL = r.solicitudes || []; }).catch(() => {}));
+  if (real && hay('herramientas') && !DUD) ps.push(api('dudas', {}).then(r => { DUD = r.dudas || []; }).catch(() => {}));
   if (!ps.length) return;
   iniSupFalta = true; await Promise.all(ps); iniSupFalta = false;
   if (S && vista.tab === 'inicio' && !$('#velo')) { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
@@ -79,6 +80,7 @@ function iniAtencion() {
     if (rt.length) pon(1, plural(rt.length, 'retroalimentación por enviar', 'retroalimentaciones por enviar'), 'Visita a distancia · ' + [nr ? plural(nr, 'directivo', 'directivos') : '', rt.length - nr ? plural(rt.length - nr, 'docente', 'docentes') : ''].filter(Boolean).join(' y '), 'distancia');
   }
   if (pre.length) pon(1, plural(pre.length, 'permiso preaprobado espera la entrega en físico', 'permisos preaprobados esperan la entrega en físico'), nom(pre), 'permisos');
+  if (DUD) { const n = dudNuevas(); if (n.length) pon(0, plural(n.length, 'duda del personal por contestar', 'dudas del personal por contestar'), nom(n) + ' · El asistente no la pudo resolver', 'herramientas', 'Contestar', 'dud'); }
   if (SOL) { const n = SOL.filter(x => x.estado === 'nueva'); if (n.length) pon(1, plural(n.length, 'solicitud del personal sin atender', 'solicitudes del personal sin atender'), nom(n) + ' · Solicitudes a Tlami', 'herramientas', 'Ver', 'sol'); }
   if (S.evi && S.eve) {
     const n = directores().reduce((k, c) => k + columnasEvi().filter(o => { const e = eviDe(c.cct, o.ruta); return e && (eviNuevo(c.cct, o.ruta, e) || (nArch(e) && !eveDe(c.cct, o.ruta) && !cteCol(c.cct, o.ruta))); }).length, 0);

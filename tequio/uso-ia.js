@@ -1,6 +1,6 @@
 /* Uso de la IA (solo la Supervisión): cuántas solicitudes se hacen cada día y en qué. El servidor lleva la cuenta (acción iaUso); solo cantidades. */
 const UIA_N = { 'aula-planear': 'Docentes: planear proyectos y sesiones', 'aula-examenes': 'Docentes: exámenes y rúbricas', 'aula-documentos': 'Docentes: leer sus documentos', 'aula-estudio': 'Docentes: estudio USICAMM', 'aula-materiales': 'Docentes: dinámicas, lecturas y otros materiales', aula: 'Docentes: otros usos de Aula',
-  tlamatini: 'Tlamatini: planeación, minutas y ayuda', correos: 'Resumen del correo de la Supervisión', visitas: 'Documentos de las visitas a distancia', tequio: 'Tequio: ayudante, normativa y resultados', otros: 'Otros' };
+  tlamatini: 'Tlamatini: planeación, minutas y ayuda', ayuda: 'Asistente de ayuda', correos: 'Resumen del correo de la Supervisión', visitas: 'Documentos de las visitas a distancia', tequio: 'Tequio: ayudante, normativa y resultados', otros: 'Otros' };
 const uiaSuma = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 async function uiaCargar() { const c = $('#uso-ia'); if (!c) return; let d;
   try { d = cfg.demo ? uiaDemo() : (await api('iaUso', {})).iaUso; } catch (e) { c.innerHTML = '<h2>Uso de la IA</h2><p class="peq mudo" style="margin:6px 0 0">' + (/desconocida/i.test(e.message) ? 'El contador empieza en cuanto se actualice el servidor.' : 'No se pudo cargar: ' + esc(e.message)) + '</p>'; return; }

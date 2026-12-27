@@ -3,7 +3,7 @@
    Archivos con versión (?v=…): si ya están guardados, no se vuelven a pedir; al cambiarlos hay que subirles la versión.
    Imágenes: la guardada, y se renueva por detrás. Lo demás: primero internet y, sin conexión, la última copia.
    El servidor de Tequio (Google) nunca pasa por aquí. */
-const CACHE = 'tequio-2026-12-26f', PRINCIPAL = './index.html';
+const CACHE = 'tequio-2026-12-26g', PRINCIPAL = './index.html';
 const fresca = u => fetch(new Request(u, { cache: 'no-cache' }));   // pregunta si cambió; si no, casi no gasta datos
 const poner = (k, r) => caches.open(CACHE).then(c => c.put(k, r));
 async function renovar() { const r = await fresca(PRINCIPAL); if (r.ok) await poner(PRINCIPAL, r); return r.ok; }
