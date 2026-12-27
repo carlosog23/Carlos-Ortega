@@ -1,18 +1,13 @@
 /* Tlamatini Aula · Imagen de la escuela (dic 2026)
    Según la escuela con la que trabaja el docente (la plaza elegida o la de su grupo), la app toma sus colores y muestra su escudo junto al de la Supervisión.
    Solo para las 14 escuelas de la Zona 050; en cualquier otra la app se ve como siempre. El docente puede quitarla en Ajustes → Apariencia.
-   c = color principal (con texto blanco encima: contraste de 5 o más), a = color de acento, tomados del escudo. Escudos: ../tequio/img/escuelas/<CCT>.webp
+   Los colores están en ../tequio/img/escuelas/colores.js (los comparte con Tequio). Escudos: ../tequio/img/escuelas/<CCT>.webp
    Para verla en la demostración: #demo&escuela=02DPR0210Z */
-const SKIN = { "02DPR0210Z": ["Belisario Domínguez", "#27307A", "#F0C84B"], "02DPR0150B": ["Josefa Ortiz de Domínguez", "#175F82", "#A3D05A"], "02DPR0862Z": ["Niños Héroes", "#16244F", "#D8AE52"], "02DPR0077J": ["13 de Septiembre", "#1F5A3B", "#D3AE6A"],
-  "02DPR0379E": ["Presidente Adolfo López Mateos", "#235C8A", "#E3BC62"], "02DPR0425Z": ["Emiliano Zapata", "#2A5E2A", "#EDB65A"], "02DPR0378F": ["Margarita Maza de Juárez", "#75471F", "#F2A93F"], "02DPR0684N": ["Maximino Virgen Flores", "#1B3A60", "#D2AF66"],
-  "02DPR0014Y": ["José Vasconcelos", "#9A1717", "#F6CB2B"], "02DPR0593W": ["James S. Yglesias", "#14693A", "#A9DDB9"], "02DPR0882N": ["Luis Donaldo Colosio Murrieta", "#126B4E", "#8FDDB0"], "02DPR0012Z": ["Narciso Mendoza", "#23532B", "#E6BC45"],
-  "02DPR0556S": ["Ignacio Allende", "#17304F", "#D99A45"], "02DPR0382S": ["José Ma. Pino Suárez", "#6E1A20", "#E6A840"] };
 const SK_ZONA = "../tequio/img/zona050-menu.webp", skLogo = c => `../tequio/img/escuelas/${c}.webp`;
 const skDemo = (() => { try { return sessionStorage.getItem("aula-skin") || ""; } catch (e) { return ""; } })();   // lo guarda index.html al abrir
 /* la escuela con la que está trabajando; "" = la imagen de siempre */
 function skCct() { if (APP_PRE || APP_ESP || (!DEMO && !ACCESO_OK) || (LS("aula-pref") || {}).imagen === "tlm" || ["escuela", "bloqueo", "revisar"].includes(S.v)) return ""; if (DEMO) return SKIN[skDemo] ? skDemo : "";
   const g = gAct(), c = String((escAct() || {}).cct || (g && g.cct) || (plazasMias()[0] || {}).cct || "").toUpperCase(); return SKIN[c] ? c : ""; }
-const skMix = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 function skCss(cct) { const [, c, a] = SKIN[cct], W = "#ffffff", N = "#121821", gre = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18'%3E%3Cpath d='M0 15h6V9h6V3h6v6h-3v3h9V3h6v6h6' fill='none' stroke='%23${c.slice(1)}' stroke-width='2.4'/%3E%3C/svg%3E")`, osc = skMix(c, "#000000", .22), v = o => Object.entries(o).map(([k, x]) => `--${k}:${x}`).join(";");
   return `html[data-skin]{${v({ noche: osc, noche2: c, anil: c, "anil-s": skMix(c, W, .9), jade: c, jade2: skMix(c, W, .14), "jade-s": skMix(c, W, .9), "sk-c": c, "sk-o": osc, "sk-a": a })}}
 html[data-skin][data-tema="oscuro"]{${v({ noche: skMix(c, W, .06), noche2: skMix(c, W, .12), jade: skMix(c, W, .16), jade2: skMix(c, W, .28), "jade-s": skMix(c, N, .62), anil: skMix(c, W, .66), "anil-s": skMix(c, N, .62) })}}

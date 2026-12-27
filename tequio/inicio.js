@@ -149,10 +149,11 @@ function vInicio() {
     hay('herramientas') && ['herramientas', 'i-tlm', 'Tlamatini', 'Formatos y documentos'],
     window.Comunidad && Comunidad.estado() !== 'apagado' && ['ayuda', 'i-tel', 'Pedir ayuda', 'A la Supervisión']
   ].filter(Boolean);
-  $('#vista').innerHTML = `${membrete(true)}
-  <div class="ini-cab"><div><h1>${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}</h1>
+  const sal = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches', por = window.skPortada ? skPortada(c, sal, atp, a && hay('acuerdos') ? a : null) : '';   // con la imagen de su escuela (escuela.js)
+  $('#vista').innerHTML = `${por || `${membrete(true)}
+  <div class="ini-cab"><div><h1>${sal}</h1>
     <div class="mudo">${esc(c.escuela)}${atp ? ' · Su ATP: ' + esc(nombreCorto(atp.nombre)) : ''}</div></div>
-    ${a && hay('acuerdos') ? `<button class="ini-av" data-iir="acuerdos" aria-label="Avance de su escuela: ${a.pct} por ciento a la fecha. Ver el detalle"><b>${a.pct}%</b><span>avance<br>a la fecha</span></button>` : ''}</div>
+    ${a && hay('acuerdos') ? `<button class="ini-av" data-iir="acuerdos" aria-label="Avance de su escuela: ${a.pct} por ciento a la fecha. Ver el detalle"><b>${a.pct}%</b><span>avance<br>a la fecha</span></button>` : ''}</div>`}
   <section class="tarjeta ini-hacer"><h2>${pend.length ? 'Lo que sigue por hacer' : 'Su escuela está al corriente'}</h2>
     <p class="peq mudo">${pend.length ? [ya ? plural(ya, 'vencido o por completar', 'vencidos o por completar') : '', otros ? plural(otros, 'próximo', 'próximos') : '', enRev ? plural(enRev, 'en revisión', 'en revisión') : ''].filter(Boolean).join(' · ') : 'No tiene nada vencido ni por vencer en los próximos ' + INI_DIAS + ' días. ¡Gracias por su trabajo!'}</p>
     ${pend.slice(0, INI_TOPE).map(fila).join('')}

@@ -29,7 +29,7 @@ if(/[?&]campo\b/.test(location.search)){document.getElementById('l-manifest').hr
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Source+Sans+3:wght@400;600;700&display=swap" media="print" onload="this.media=\'all\'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">
-<script>try{if(/[#&]diseno-anil\b/.test(location.hash))localStorage.setItem("tequio.diseno","anil");if(/[#&]diseno-clasico\b/.test(location.hash))localStorage.removeItem("tequio.diseno");if(localStorage.getItem("tequio.diseno")==="anil")document.documentElement.dataset.diseno="anil"}catch(e){}</script>
+<script>try{if(/[#&]diseno-anil\b/.test(location.hash))localStorage.setItem("tequio.diseno","anil");if(/[#&]diseno-clasico\b/.test(location.hash))localStorage.removeItem("tequio.diseno");if(localStorage.getItem("tequio.diseno")==="anil")document.documentElement.dataset.diseno="anil";const e=(location.hash.match(/escuela=(\w{10})/)||[])[1];if(e&&/#demo/.test(location.hash))sessionStorage.setItem("tequio-skin",e.toUpperCase());const k=localStorage.getItem("tequio.skin");if(k&&!location.hash){const s=document.createElement("style");s.id="skT";s.textContent=k;document.head.append(s);document.documentElement.dataset.skin="1"}}catch(e){}</script>
 <style>
 :root{
   --indigo:#24427A; --indigo-d:#1F3A6B; --tinta:#1E2A40; --terra:#C2603A; --terra-d:#A9512F; --ambar:#E8A33D;
@@ -1011,11 +1011,11 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js?v=2026-12-26a"></script>
 <script src="comite.js?v=2026-12-26a"></script>
-<script src="inicio.js?v=2026-12-26d"></script>
+<script src="inicio.js?v=2026-12-27a"></script>
 <script src="buscador.js?v=2026-12-26a"></script>
 <script src="opciones.js?v=2026-12-26a"></script>
 <script src="uso-ia.js?v=2026-12-26b"></script>
-<script src="../ayuda/manual.js?v=2026-12-26b"></script>
+<script src="../ayuda/manual.js?v=2026-12-27a"></script>
 <script src="dudas.js?v=2026-12-26a"></script>
 <script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
 <script>
@@ -1200,7 +1200,7 @@ function leerCfg() {
     history.replaceState(null, '', location.pathname + location.search);
     return c;
   }
-  if (h.get('demo') !== null) { if (h.get('ver')) vista.tab = h.get('ver'); history.replaceState(null, '', location.pathname + location.search); return { demo: true }; }
+  if (h.get('demo') !== null) { if (h.get('ver')) vista.tab = h.get('ver'); history.replaceState(null, '', location.pathname + location.search); return { demo: true, dir: !!h.get('escuela') }; }
   if (h.get('consulta') !== null) return { demo: true, lectura: true, dir: h.get('consulta') === 'director' };
   try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (c && c.s && c.k) return c; } catch (e) {}
   return null;
@@ -1259,7 +1259,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-26-2330';
+const PUBLICACION = '2026-12-27-0100';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -19937,6 +19937,8 @@ window.NOTAS_CFG = {
 };
 </script>
 <script src="../tlamatini-aula/notas.js?v=2026-11-27a"></script>
+<script src="img/escuelas/colores.js?v=2026-12-27a"></script>
+<script src="escuela.js?v=2026-12-27a"></script>
 <script>
 (function () {
   if (!window.Notas) return;
