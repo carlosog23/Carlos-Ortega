@@ -1,0 +1,23 @@
+# Marca como «revisadas» en Tequio las visitas a distancia completas que ya recibieron su retroalimentación por correo.
+# No envía correos. Se puede repetir (Actions → Run workflow) cuando se manden más retroalimentaciones. Responde solo cantidades.
+name: Visitas a distancia revisadas
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: ver (solo cuenta) o marcar
+        default: ver
+jobs:
+  marcar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar o marcar
+        env:
+          CLAVE: ${{ secrets.RELEVO_CLAVE }}
+          QUE: ${{ inputs.que }}
+        run: |
+          U="https://script.google.com/macros/s/AKfycbyH4wcANu-w9zNKkVECYoRjF9DhJi6pKwLL2sK0jFxGqQwFKNs0yAJzcC0S3yX8yB4aLw/exec"
+          B=$(python3 -c "import json,os;print(json.dumps({'accion':'vdMarcarRevisadas','clave':os.environ['CLAVE'],'que':os.environ['QUE']}))")
+          R=$(curl -s -L --max-time 340 -H 'Content-Type: text/plain;charset=utf-8' -d "$B" "$U" | head -c 1500 | tr '\n' ' ')
+          echo "::notice title=Visitas revisadas ($QUE)::$R"
+          echo "$R" | grep -q '"ok":true'
