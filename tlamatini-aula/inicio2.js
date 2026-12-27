@@ -4,7 +4,7 @@ const IN2_TODOS = true;
 const IN2 = !APP_PRE && !APP_ESP && (() => { try { if (/[#&]nuevo\b/.test(location.hash)) { sessionStorage.setItem("aula-in2", "1"); history.replaceState(null, "", location.pathname); } return IN2_TODOS || sessionStorage.getItem("aula-in2") === "1"; } catch (e) { return IN2_TODOS; } })();
 const IN2_G = {
   planear: ["Planear", "Proyectos, dinámicas y materiales para su clase", "plan", "#24427A", "#E6ECF6", ["planes", "perfil", "documentos", "dinamicas", "herramientasT", "libros", "cuadernos", "avance", "mjHorario"]],
-  grupo: ["Mi grupo", "Lista, bitácora, familias y puntos", "grupo", "#1B7560", "#DBEFE8", ["grupo", "asistencia", "mjBitacora", "mjFamilias", "mjPuntos", "mjClase"]],
+  grupo: ["Mi grupo", "Lista, tarjetas, familias y puntos", "grupo", "#1B7560", "#DBEFE8", ["grupo", "asistencia", "mjTarjetas", "mjTablero", "mjPuntos", "mjClase", "mjFamilias", "mjBitacora", "mjAnio"]],
   evaluar: ["Evaluar", "Exámenes, lectura, resultados y boletas", "eval", "#A94C2A", "#F7E3D8", ["evaluacion", "evalpre", "examenes", "mjLectura", "resultados"]],
   mas: ["Más", "CTE, calendario, su formación y ajustes", "ajustes", "#6B3F7A", "#EEE3F2", ["mjCte", "mjCalendario", "estudio", "visita", "tlamatini", "ajustes"]] };
 const in2Puertas = () => { const t = document.createElement("template"); t.innerHTML = VISTAS.inicio(); const L = [...t.content.querySelectorAll(".puerta")]; t.innerHTML = typeof mjPuertasHTML === "function" ? mjPuertasHTML(gAct()) : ""; return L.concat([...t.content.querySelectorAll(".puerta")]); };
@@ -40,7 +40,7 @@ function in2Inicio() { const main = $("#app main.wrap"), por = main && main.quer
   /* 1) avisos: uno a la vez. Los oficiales (suspensión, trabajo a distancia) se quedan siempre a la vista, bajo la portada */
   const caja = main.querySelector(".mj-avq"), oficial = el => (!!el.querySelector("#llAv,#llVer") && !el.querySelector("#llDemoAv")) || /#C2410C/.test(el.getAttribute("style") || "");
   const cand = [], ofi = []; [...main.querySelectorAll(":scope > section.card, .mj-avq > section, .mj-avq > .card")].forEach(el => { if (el === hoyC || el.id === "clima") return; (oficial(el) ? ofi : cand).push(el); });
-  const peso = el => el.querySelector("#mjAA") ? 0 : el.querySelector("#grOk") ? 1 : el.id === "obsCard" ? 2 : el.id === "mjAvResp" ? 3 : el.id === "docT" ? 4 : el.classList.contains("lec-rec") ? 5 : el.id === "resT" ? 6 : el.querySelector("#estB") ? 7 : el.id === "fotoCard" ? 8 : 9;
+  const peso = el => el.querySelector("#mjAA") ? 0 : el.id === "anT" ? .5 : el.querySelector("#grOk") ? 1 : el.id === "obsCard" ? 2 : el.id === "mjAvResp" ? 3 : el.id === "docT" ? 4 : el.classList.contains("lec-rec") ? 5 : el.id === "resT" ? 6 : el.querySelector("#estB") ? 7 : el.id === "fotoCard" ? 8 : 9;
   cand.sort((a, b) => peso(a) - peso(b)); caja && caja.remove(); ofi.reverse().forEach(el => { el.hidden = false; por.after(el); });
   /* 2) lo de hoy y lo que sigue en clase; las puertas se cambian por cuatro accesos */
   const cla = div("in2-cla"); main.querySelectorAll("h2.sec-t").forEach(h => { const n = h.nextElementSibling; if (/^(Hoy en clase|Lo que sigue)/.test(h.textContent)) { cla.append(h, n); } else { n && n.matches(".puertas") && n.remove(); h.remove(); } }); main.querySelectorAll(":scope > .puertas").forEach(p => p.remove());
