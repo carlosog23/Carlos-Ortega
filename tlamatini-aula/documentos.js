@@ -36,6 +36,7 @@ function docAdoptar(g) { const v = docVis(g), L = v && v.leidos, n = []; if (!L 
 const docPmc = g => ((g.docs || {}).pmc || []).length ? g.docs.pmc : ((docVis(g) || {}).pmc || []);
 function docPrograma(g, campo) { if (!docAplica(g) || !docUsa(g)) return ""; const a = (g.docs || {}).analitico, pm = docPmc(g), L = [];
   if (a && a.sint) { const c = CAMPOS.find(x => nrm(x) === nrm(campo)); if (c && (a.campos || {})[c]) L.push(`Previsto en ${c}: ${a.campos[c]}`); L.push(a.sint.slice(0, 1300)); }
+  const es = typeof anaTexto === "function" ? anaTexto(g, campo, a && a.sint ? 900 : 1800) : ""; if (es) L.push("Programa analítico de la escuela. " + es);   // analitico.js
   if (pm.length) L.push("Acciones del PMC: " + pm.join("; ")); return L.join("\n").slice(0, 2200); }
 function docEstilo(g) { const p = docAplica(g) && docUsa(g) && (g.docs || {}).planeacion; return p && p.sint ? (p.sint.slice(0, 700) + ((p.temas || []).length ? " Ya trabajó: " + p.temas.join("; ") + "." : "")).slice(0, 900) : ""; }
 const docHayIA = (g, campo) => !!(docPrograma(g, campo) || docEstilo(g));

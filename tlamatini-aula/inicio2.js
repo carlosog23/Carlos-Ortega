@@ -3,7 +3,7 @@
 const IN2_TODOS = true;
 const IN2 = !APP_PRE && !APP_ESP && (() => { try { if (/[#&]nuevo\b/.test(location.hash)) { sessionStorage.setItem("aula-in2", "1"); history.replaceState(null, "", location.pathname); } return IN2_TODOS || sessionStorage.getItem("aula-in2") === "1"; } catch (e) { return IN2_TODOS; } })();
 const IN2_G = {
-  planear: ["Planear", "Proyectos, dinámicas y materiales para su clase", "plan", "#24427A", "#E6ECF6", ["planes", "perfil", "documentos", "dinamicas", "herramientasT", "libros", "cuadernos", "avance", "mjHorario"]],
+  planear: ["Planear", "Proyectos, dinámicas y materiales para su clase", "plan", "#24427A", "#E6ECF6", ["planes", "perfil", "analitico", "documentos", "dinamicas", "herramientasT", "libros", "cuadernos", "avance", "mjHorario"]],
   grupo: ["Mi grupo", "Lista, tarjetas, familias y puntos", "grupo", "#1B7560", "#DBEFE8", ["grupo", "asistencia", "mjTarjetas", "mjTablero", "mjPuntos", "mjClase", "mjFamilias", "mjBitacora", "mjAnio"]],
   evaluar: ["Evaluar", "Exámenes, lectura, resultados y boletas", "eval", "#A94C2A", "#F7E3D8", ["evaluacion", "evalpre", "examenes", "mjLectura", "resultados"]],
   mas: ["Más", "CTE, calendario, su formación y ajustes", "ajustes", "#6B3F7A", "#EEE3F2", ["mjCte", "mjCalendario", "estudio", "visita", "tlamatini", "ajustes"]] };

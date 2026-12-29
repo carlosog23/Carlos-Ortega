@@ -1011,7 +1011,8 @@ html[data-diseno="anil"] .disenos-t{color:#8FA5E6}
 
 <script src="consulta-demo.js?v=2026-12-26a"></script>
 <script src="comite.js?v=2026-12-26a"></script>
-<script src="analitico.js?v=2026-12-27a"></script>
+<script src="analitico.js?v=2026-12-29a"></script>
+<script src="analitico-cte.js?v=2026-12-29a"></script>
 <script src="inicio.js?v=2026-12-27a"></script>
 <script src="buscador.js?v=2026-12-26a"></script>
 <script src="opciones.js?v=2026-12-26a"></script>
@@ -1260,7 +1261,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-27-1100';
+const PUBLICACION = '2026-12-29-1200';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -19564,7 +19565,7 @@ function ayuDesc() {
   const d = esDirector();
   return {
     inicio: esAdmin() ? 'Inicio: lo que requiere la atención de la Supervisión (permisos, situaciones reportadas, retroalimentaciones, tablón), cómo va cada escuela, accesos directos y próximas fechas.' : 'Inicio: lo que su escuela tiene por hacer (vencido, por vencer, evidencias por completar y consultas por contestar), accesos directos y próximas fechas.',
-    analitico: d ? 'Programa analítico de su escuela en seis apartados: Tequio lee el documento que ya tienen, lo corrigen, eligen contenidos y PDA del programa oficial y lo descargan en Word.' : 'Programa analítico de las escuelas: qué apartados tiene cada una, leer su documento, comentar y descargar en Word.',
+    analitico: d ? 'Programa analítico de su escuela en seis apartados: Tequio lee el documento que ya tienen, lo corrigen, eligen contenidos y PDA del programa oficial y lo descargan en Word. En «Seguimiento en el CTE» registran por grado qué se trabajó, qué funcionó y qué se ajusta.' : 'Programa analítico de las escuelas: qué apartados tiene cada una, leer su documento, comentar y descargar en Word; y el seguimiento que registran en cada CTE.',
     agenda: d ? 'Calendario de la zona con las actividades que tocan a su escuela: visitas de la Supervisión, reuniones, CTZ, CTE y fechas clave, con hora y lugar. Toque un día para ver el detalle.'
       : 'Calendario de la Supervisión y de las escuelas: agendar actividades y visitas (con aviso por correo y Google Calendar a las escuelas), filtrar por escuela o responsable y marcar realizadas o canceladas.',
     videollamadas: 'Videollamadas (Google Meet) de la Mesa Técnica con las direcciones: agendar, iniciar, escribir el orden del día y admitir a los invitados.',

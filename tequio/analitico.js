@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   TEQUIO · Programa analítico de las escuelas (servidor v168)
+   TEQUIO · Programa analítico de las escuelas (servidor v169). El seguimiento en cada CTE está en analitico-cte.js
    © 2026 Mtro. Carlos Gabriel Ortega Gutiérrez.
    Seis apartados (los acordados en la 1.ª sesión del CTZ 2026-2027). La dirección lo captura; la Supervisión lo acompaña.
    - Parte del documento que la escuela ya tiene (visita a distancia o su carpeta del Drive) o de uno que suba.
@@ -8,7 +8,7 @@
    - Contenidos y PDA: se eligen del programa oficial (formatos-ppie/formatos/pda.json).
    - Lo ven las escuelas y los ATP hasta que la Supervisión lo abre (S.yo.pan). No cuenta en el avance de la escuela ni manda correos.
    ========================================================= */
-const PAN_VER = 168;
+const PAN_VER = 169;
 let PAN = null, PAN_BANCO = null;
 const PAN_S = [
   ['dx', 'Diagnóstico socioeducativo', 'Cómo es la comunidad, las familias y la escuela; qué muestran los resultados de los alumnos y qué problemáticas atenderá primero el colectivo.'],
@@ -72,12 +72,13 @@ function panZona() {
       <td>${r.acomp ? `<span class="chip aviso">Requiere acompañamiento</span>` : '—'}</td><td><button class="boton sec chico" data-pnesc="${c.cct}">Ver</button></td></tr>`; };
   $('#vista').innerHTML = panCab(esAdmin() ? `<button class="boton${PAN.abierto ? ' sec' : ''}" id="pn-abrir">${PAN.abierto ? 'Dejarlo solo para la Supervisión' : 'Abrirlo a las escuelas'}</button>` : '')
     + `<div class="aviso-caja">${PAN.abierto ? 'Cada dirección completa aquí el programa analítico de su escuela y usted puede dejarle comentarios.' : '<b>Por ahora solo lo ve la Supervisión.</b> Revíselo con calma: las direcciones y los ATP lo verán hasta que usted toque «Abrirlo a las escuelas».'} No cuenta en el porcentaje de avance.</div>
-  <div class="com-cifras"><div class="com-cif"><b>${con} de ${escs.length}</b><span>escuelas con contenido</span></div><div class="com-cif"><b>${com}</b><span>completas</span></div><div class="com-cif"><b>${ac}</b><span>requieren acompañamiento</span></div></div>
+  ${pasTabs()}${vista.panTab === 'cte' ? pasZona(escs) : `<div class="com-cifras"><div class="com-cif"><b>${con} de ${escs.length}</b><span>escuelas con contenido</span></div><div class="com-cif"><b>${com}</b><span>completas</span></div><div class="com-cif"><b>${ac}</b><span>requieren acompañamiento</span></div></div>
   <p class="ayuda" style="margin:0 0 8px">${PAN_S.map((x, i) => `<b>${i + 1}</b> ${esc(x[1])}`).join(' · ')}. En verde: listo; en amarillo: por revisar; en gris: por completar.</p>
-  <div class="tarjeta"><div class="matriz-caja"><table class="matriz"><thead><tr><th class="esc-col">Escuela</th><th>Apartados</th><th>Avance</th><th>Supervisión</th><th></th></tr></thead><tbody>${escs.map(fila).join('') || '<tr><td colspan="5" class="vacio">No hay escuelas a su cargo.</td></tr>'}</tbody></table></div></div>`;
+  <div class="tarjeta"><div class="matriz-caja"><table class="matriz"><thead><tr><th class="esc-col">Escuela</th><th>Apartados</th><th>Avance</th><th>Supervisión</th><th></th></tr></thead><tbody>${escs.map(fila).join('') || '<tr><td colspan="5" class="vacio">No hay escuelas a su cargo.</td></tr>'}</tbody></table></div></div>`}`;
+  pasTabsOn();
   $$('[data-pnesc]').forEach(b => b.onclick = e => { e.stopPropagation(); vista.panEsc = b.dataset.pnesc; vAnalitico(); window.scrollTo(0, 0); });
   if ($('#pn-abrir')) $('#pn-abrir').onclick = () => { const ab = !PAN.abierto;
-    modal(ab ? 'Abrirlo a las escuelas' : 'Dejarlo solo para la Supervisión', `<p style="margin:0">${ab ? 'Las 14 direcciones y los ATP verán «Programa analítico» en su menú, dentro de «CTE y PMC». Cada dirección verá solo el de su escuela, con los comentarios que usted le haya dejado. No se manda ningún correo.' : 'Las direcciones y los ATP dejarán de verlo. Lo que ya capturaron no se borra.'}</p>`, `<button class="boton sec" id="pn-no">Cancelar</button><button class="boton" id="pn-si">${ab ? 'Sí, abrirlo' : 'Sí, cerrarlo'}</button>`);
+    modal(ab ? 'Abrirlo a las escuelas' : 'Dejarlo solo para la Supervisión', `<p style="margin:0">${ab ? 'Las 14 direcciones y los ATP verán «Programa analítico» en su menú, dentro de «CTE y PMC». Cada dirección verá solo el de su escuela, con los comentarios que usted le haya dejado. Los docentes que usan Tlamatini Aula verán, para su grado, lo que su dirección marque como listo. No se manda ningún correo.' : 'Las direcciones, los ATP y los docentes dejarán de verlo. Lo que ya capturaron no se borra.'}</p>`, `<button class="boton sec" id="pn-no">Cancelar</button><button class="boton" id="pn-si">${ab ? 'Sí, abrirlo' : 'Sí, cerrarlo'}</button>`);
     $('#pn-no').onclick = cerrarModal; $('#pn-si').onclick = () => { cerrarModal(); accion('panAbrir', { abierto: ab }, r => { PAN = r.pan; vAnalitico(); aviso(ab ? 'Listo: ya lo ven las escuelas.' : 'Listo: ahora solo lo ve la Supervisión.', 'ok'); }); }; };
 }
 
@@ -106,8 +107,11 @@ function panEscuela(cct) {
     <p class="ayuda" style="margin:12px 0 0">También puede escribir cada apartado directamente, aquí abajo. No incluya nombres de alumnos.</p></div>`;
   const avance = `<div class="tarjeta pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1 1 200px">${r.listo} de 6 apartados listos${r.revisar ? ` · ${r.revisar} por revisar` : ''}</b><div class="pan-pts">${PAN_S.map(([k], i) => `<button class="pan-pt ${panEst(cct, k)}" style="border:0;cursor:pointer;width:34px;height:34px" data-pnir="${k}" aria-label="Ir al apartado ${i + 1}">${i + 1}</button>`).join('')}</div></div>
     ${r.revisar ? '<p class="peq mudo" style="margin:8px 0 0">Lo que está «por revisar» lo acomodó Tequio con inteligencia artificial. Léalo con su colectivo, corrija lo que haga falta y márquelo como listo.</p>' : ''}</div>`;
+  const cte = vista.panTab === 'cte', donde = `<p class="peq mudo" style="margin:-6px 0 12px"><b>${esc(nombreEscuela(cct))}</b> · Ciclo ${esc(PAN.ciclo)}</p>${pasTabs()}`;
+  if (cte) { $('#vista').innerHTML = panCab(pasCab(cct), vol) + donde + pasEscuela(cct); pasTabsOn(); pasCablear(cct); if ($('#pn-vol')) $('#pn-vol').onclick = () => { vista.panEsc = null; vAnalitico(); }; return; }
   $('#vista').innerHTML = panCab(vacio ? '' : `<button class="boton" id="pn-word">Descargar en Word</button><button class="boton sec" id="pn-pdf">Descargar en PDF</button>${ar.length ? '<button class="boton sec" id="pn-leer2">Volver a leer el documento</button>' : ''}<button class="boton sec" id="pn-sub">Subir otro documento</button>${r[''] && ins ? '<button class="boton sec" id="pn-base">Proponer lo que falta</button>' : ''}`, vol)
-    + `<p class="peq mudo" style="margin:-6px 0 12px"><b>${esc(nombreEscuela(cct))}</b> · Ciclo ${esc(PAN.ciclo)}</p>${vacio ? ini : avance}` + PAN_S.map((s, i) => panSecHTML(cct, s, i)).join('');
+    + `${donde}${vacio ? ini : avance}` + PAN_S.map((s, i) => panSecHTML(cct, s, i)).join('');
+  pasTabsOn();
   const on = (id, f) => { if ($(id)) $(id).onclick = f; }, otra = () => { const y = window.scrollY; vAnalitico(); window.scrollTo(0, y); };
   on('#pn-vol', () => { vista.panEsc = null; vAnalitico(); }); on('#pn-sub', () => panSubir(cct)); on('#pn-leer', () => panLeer(cct, {})); on('#pn-leer2', () => panLeerOtra(cct));
   on('#pn-base', () => panHacer('panBase', { cct }, 'Preparando la propuesta… puede tardar hasta dos minutos.')); on('#pn-word', () => panBajar(cct, 'word')); on('#pn-pdf', () => panBajar(cct, 'pdf'));
