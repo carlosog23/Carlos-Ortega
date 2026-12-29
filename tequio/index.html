@@ -1261,7 +1261,7 @@ function poner(lista, obj) { const i = lista.findIndex(x => x.id === obj.id); if
 
 // Cada publicación de Tequio cambia esta marca. Si alguien tiene la página abierta desde antes, se actualiza sola
 // para que nunca se envíe un informe con una versión vieja.
-const PUBLICACION = '2026-12-29-1200';
+const PUBLICACION = '2026-12-29-1300';
 /* sw.js abre la copia guardada y revisa internet por detrás; aquí se le pregunta cuál es la publicación más reciente (solo baja la página si cambió) */
 const preguntarSW = () => new Promise(ok => {
   const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return ok(null);
@@ -3576,7 +3576,7 @@ async function docentePagina() {
 const TLM_URL = '../formatos-ppie/index.html';
 const TLM_FAMILIAS = [
   ['Mi escuela y mis alumnos', [['misalumnos', 'Mis alumnos y directorio', 'Alumnos, tutores, emergencias y maestros de la escuela'], ['estadistica', 'Estadística y control escolar', 'Asistencia mensual y edades al 1 de septiembre'], ['familias', 'Comunicación con familias', 'Recados, citatorios, avisos y autorizaciones'], ['reconocimientos', 'Reconocimientos y diplomas', 'Diplomas para los alumnos, uno por uno o toda la lista']]],
-  ['Pedagógico', [['pedagogico', 'Pedagógico', 'Lectura de la realidad, PMCE, programa analítico y planeación'], ['eia', 'Ejercicios Integradores (EIA)', 'Qué son y materiales de las fases 3, 4 y 5']]],
+  ['Pedagógico', [['pedagogico', 'Pedagógico', 'Lectura de la realidad, PMC, programa analítico y planeación'], ['eia', 'Ejercicios Integradores (EIA)', 'Qué son y materiales de las fases 3, 4 y 5']]],
   ['Dirección y gestión', [['direccion', 'Dirección', 'Libros de firmas y de visitas, minuta de CTE, inventarios y pases de salida'], ['ppie', 'Protección escolar (PPIE)', 'Anexos A al I, idénticos al formato oficial'], ['consejo', 'Consejo de Participación Escolar', 'Convocatoria, minuta, comités y plan de trabajo']]],
   ['Trámites del personal', [['laboral', 'Laboral', 'Licencias, correo @bcedu.mx y CURP'], ['salario', 'Salario y declaración patrimonial', 'Ingreso anual neto desde los talones de pago'], ['becas', 'Becas', 'Formato Único de Beca de la Secretaría de Educación']]],
   ['Consulta', [['calendario', 'Calendario escolar oficial', 'El calendario de Baja California que rige el ciclo'], ['normas', 'Normatividad y libros de texto', 'Leyes, acuerdos, protocolos y libros de texto'], ['seguro', 'Seguro escolar', 'Teléfonos para reportar, aviso de accidente y red de clínicas']]]
@@ -7221,7 +7221,7 @@ const MIN_CLS = { Cumplido: 'c', 'En proceso': 'p', Pendiente: 'n' };
 const MIN_AMB = ['Aprovechamiento académico y asistencia de los alumnos', 'Prácticas docentes y directivas', 'Formación docente', 'Avance de los planes y programas educativos', 'Participación de la comunidad', 'Desempeño de la autoridad escolar', 'Infraestructura y equipamiento', 'Carga administrativa'];
 const MIN_ORDEN = {
   ctz: ['Bienvenida y registro de asistencia', 'Lectura y aprobación del orden del día', 'Seguimiento de los acuerdos de la sesión anterior', 'Análisis de la guía de la sesión', 'Resultados y avances de las escuelas de la zona', 'Estrategias y acciones de la zona', 'Asuntos generales', 'Acuerdos y compromisos', 'Cierre de la sesión'],
-  agrupado: ['Bienvenida y registro de asistencia', 'Lectura y aprobación del orden del día', 'Seguimiento de los acuerdos de la sesión anterior', 'Actividades de la guía de la sesión', 'Avance del Programa Escolar de Mejora Continua (PEMC) de cada escuela', 'Asuntos generales', 'Acuerdos y compromisos', 'Cierre de la sesión']
+  agrupado: ['Bienvenida y registro de asistencia', 'Lectura y aprobación del orden del día', 'Seguimiento de los acuerdos de la sesión anterior', 'Actividades de la guía de la sesión', 'Avance del Programa de Mejora Continua (PMC) de cada escuela', 'Asuntos generales', 'Acuerdos y compromisos', 'Cierre de la sesión']
 };
 const MIN_IA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 const minId = () => uid('ma');
@@ -7358,7 +7358,7 @@ function minDetalle(m) {
     <div class="tarjeta min-sec"><h2>Acuerdos y compromisos <small>${acus.length ? minConteo(acus).Cumplido + ' de ' + acus.length + ' cumplidos' : ''}</small></h2>
       ${acus.map(a => { const venc = a.est !== 'Cumplido' && /^\d{4}-\d{2}-\d{2}$/.test(a.f || '') && a.f < hoy();
         return `<div class="min-acu ${MIN_CLS[a.est]}"><p>${esc(a.a)}</p>
-        <div class="meta">${a.r ? `<span>Responsable: ${esc(a.r)}</span>` : ''}${a.f ? `<span${venc ? ' style="color:var(--alerta);font-weight:600"' : ''}>Fecha: ${esc(/^\d{4}-\d{2}-\d{2}$/.test(a.f) ? fechaCorta(a.f) : a.f)}${venc ? ' · vencida' : ''}</span>` : ''}${a.ev ? `<span>Evidencia: ${esc(a.ev)}</span>` : ''}${a.pm ? `<span>PEMC: ${esc(a.pm)}</span>` : ''}${m.tipo !== 'cte' && !esDirector() ? `<span>${(a.esc || []).length ? a.esc.map(nombreEscuela).map(esc).join(', ') : 'Todas las escuelas'}</span>` : ''}</div>
+        <div class="meta">${a.r ? `<span>Responsable: ${esc(a.r)}</span>` : ''}${a.f ? `<span${venc ? ' style="color:var(--alerta);font-weight:600"' : ''}>Fecha: ${esc(/^\d{4}-\d{2}-\d{2}$/.test(a.f) ? fechaCorta(a.f) : a.f)}${venc ? ' · vencida' : ''}</span>` : ''}${a.ev ? `<span>Evidencia: ${esc(a.ev)}</span>` : ''}${a.pm ? `<span>PMC: ${esc(a.pm)}</span>` : ''}${m.tipo !== 'cte' && !esDirector() ? `<span>${(a.esc || []).length ? a.esc.map(nombreEscuela).map(esc).join(', ') : 'Todas las escuelas'}</span>` : ''}</div>
         ${a.nota ? `<div class="peq" style="margin-top:4px"><b>Avance:</b> ${esc(a.nota)}</div>` : ''}
         ${avance && (m.tipo === 'cte' || esMesa()) ? `<div class="min-sem" role="group" aria-label="Estado del acuerdo">${MIN_EST.map(e => `<button class="${MIN_CLS[e]}" data-mnest="${a.id}" data-e="${e}" aria-pressed="${a.est === e}"><i></i>${e}</button>`).join('')}<button class="boton sec chico" data-mnnota="${a.id}">Anotar avance</button></div>` : `<div class="peq mudo" style="margin-top:4px">Estado: ${esc(a.est)}</div>`}</div>`; }).join('') || '<p class="mudo" style="margin:0">Esta minuta no tiene acuerdos.</p>'}</div>
     ${(D.seg || []).length ? `<div class="tarjeta min-sec"><h2>Seguimiento de acuerdos anteriores</h2>${D.seg.map(x => `<div class="min-acu ${MIN_CLS[x.estado] || ''}"><p>${esc(x.a)}</p><div class="meta">${x.r ? `<span>${esc(x.r)}</span>` : ''}<span>${esc(x.estado)}</span>${x.obs ? `<span>${esc(x.obs)}</span>` : ''}</div></div>`).join('')}</div>` : ''}
@@ -7563,7 +7563,7 @@ function minHtml(m, firma) {
       ${D.seg.map(s => `<tr><td>${x(s.a)}</td><td><span class="mn-e" style="background:${col[s.estado] || '#999'}"></span>${x(s.estado)}</td><td>${x(s.obs || '—')}</td></tr>`).join('')}</table>` : ''}
     <div class="mn-h">ACUERDOS Y COMPROMISOS</div>
     ${acus.length ? `<table class="mn-dat"><tr><th style="width:5%">No.</th><th>ACUERDO</th><th style="width:19%">RESPONSABLE(S)</th><th style="width:14%">FECHA</th>${conEv ? '<th style="width:17%">EVIDENCIA</th>' : ''}${conEsc ? '<th style="width:16%">APLICA A</th>' : ''}</tr>
-      ${acus.map((a, i) => `<tr><td>${i + 1}</td><td>${x(a.a)}${a.pm ? `<br><i style="color:#555">Ámbito del PEMC: ${x(a.pm)}</i>` : ''}</td><td>${x(a.r || '—')}</td><td>${x(/^\d{4}-\d{2}-\d{2}$/.test(a.f || '') ? fechaCorta(a.f) : a.f || '—')}</td>${conEv ? `<td>${x(a.ev || '—')}</td>` : ''}${conEsc ? `<td>${(a.esc || []).length ? a.esc.map(nombreEscuela).map(x).join(', ') : 'Todas'}</td>` : ''}</tr>`).join('')}</table>` : '<p>Sin acuerdos registrados.</p>'}
+      ${acus.map((a, i) => `<tr><td>${i + 1}</td><td>${x(a.a)}${a.pm ? `<br><i style="color:#555">Ámbito del PMC: ${x(a.pm)}</i>` : ''}</td><td>${x(a.r || '—')}</td><td>${x(/^\d{4}-\d{2}-\d{2}$/.test(a.f || '') ? fechaCorta(a.f) : a.f || '—')}</td>${conEv ? `<td>${x(a.ev || '—')}</td>` : ''}${conEsc ? `<td>${(a.esc || []).length ? a.esc.map(nombreEscuela).map(x).join(', ') : 'Todas'}</td>` : ''}</tr>`).join('')}</table>` : '<p>Sin acuerdos registrados.</p>'}
     ${D.asuntos ? `<div class="mn-h">ASUNTOS GENERALES</div><p>${nl(D.asuntos)}</p>` : ''}
     ${D.acomp ? `<div class="mn-h">${cte ? 'ACOMPAÑAMIENTO' : 'OBSERVACIONES'}</div><p>${nl(D.acomp)}</p>` : ''}
     ${D.proxima ? `<p><b>Próxima sesión:</b> ${x(D.proxima)}.</p>` : ''}

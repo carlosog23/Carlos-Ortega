@@ -6,7 +6,7 @@
    · Apariencia: tema oscuro y tamaño de letra (se guardan en «aula-pref», fuera de los datos del docente).
    · Las preguntas de USICAMM (≈400 KB) se cargan solo al abrir «Mi actualización profesional» o si tiene activas las preguntas diarias.
    · Nuevas: calendario escolar, toma de lectura, alerta de faltas frecuentes, mensajes a familias, herramientas para proyectar,
-     rúbricas específicas con Tlami, bitácora de clase, CTE y PEMC, horario semanal.
+     rúbricas específicas con Tlami, bitácora de clase, CTE y PMC, horario semanal.
    Todo se guarda en el dispositivo, dentro de D (mjLec, mjBit, mjHor, mjCte), y viaja en el respaldo. */
 "use strict";
 
@@ -41,7 +41,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", mjAp
 function mjGuardarPref(k, v) { const p = mjPref(); p[k] = v; try { localStorage.setItem("aula-pref", JSON.stringify(p)); } catch (e) {} mjAplicarPref(); }
 
 /* ---------------- preguntas de USICAMM: carga diferida ---------------- */
-const MJ_EST = ["estudio-banco.js", "estudio-banco2.js", "estudio-banco3.js", "estudio-banco4.js", "estudio-banco5.js", "estudio-gen.js", "estudio-docs.js", "estudio.js"].map(f => f + (/banco2?\.js/.test(f) ? "?v=2026-12-24a" : "?v=2026-12-04a"));
+const MJ_EST = ["estudio-banco.js", "estudio-banco2.js", "estudio-banco3.js", "estudio-banco4.js", "estudio-banco5.js", "estudio-gen.js", "estudio-docs.js", "estudio.js"].map(f => f + (/banco\.js/.test(f) ? "?v=2026-12-29a" : /banco2\.js/.test(f) ? "?v=2026-12-24a" : "?v=2026-12-04a"));
 let mjEstP = null;
 function mjEstCargar() { return mjEstP || (mjEstP = MJ_EST.reduce((p, f) => p.then(() => cargarJS(f)), Promise.resolve()).catch(e => { mjEstP = null; throw e; })); }
 if (!VISTAS.estudio) {
@@ -309,7 +309,7 @@ VISTAS.mjClase = () => barra("Para el día", "Herramientas para la clase") + `<m
     .map(([f, i, t, s, c]) => `<button class="puerta" data-pr="${f}" style="--c:${c};--c-s:color-mix(in srgb,${c} 14%,white)"><span class="ic">${ic(i)}</span><b>${t}</b><span>${s}</span></button>`).join("")}</div></main>`;
 ENLAZAR.mjClase = () => $$("[data-pr]").forEach(b => b.onclick = () => ({ mjRuleta, mjTempo, mjRuido, mjEquipos })[b.dataset.pr]());
 
-/* ---------------- CTE y PEMC ---------------- */
+/* ---------------- CTE y PMC ---------------- */
 const MJ_AMB = ["Aprovechamiento académico y asistencia de los alumnos", "Prácticas docentes y directivas", "Formación docente", "Avance de los planes y programas", "Participación de la comunidad", "Desempeño de la autoridad escolar", "Infraestructura y equipamiento", "Carga administrativa", "Otro"];
 const MJ_EST_P = [["p", "Pendiente", "#6A5C4C"], ["e", "En proceso", "#C98A0B"], ["c", "Cumplida", "#1E8E5A"]];
 const mjCte = () => { const x = D.mjCte = D.mjCte || {}; x.ses = x.ses || {}; x.pemc = x.pemc || []; return x; };
@@ -321,7 +321,7 @@ function mjDatosCte(g) { const T = mjTrimHoy(), out = { T, n: activos(g).length 
     out.lec = activos(g).map(a => { const x = mjLecUlt(g, a); return x ? (mjNivPPM(x.ppm, mjGrado(g, a)) || [0])[0] : 0; }); out.bit = mjBits(g).filter(b => b.f >= T.ini && b.f <= T.fin).length;
   } catch (e) {} return out; }
 VISTAS.mjCte = () => { const g = gAct(), C = mjCte(), tab = S.ct || "ses", k = hoy(), todas = mjEventos().filter(e => e.tipo === "cte"), ses = todas.filter(e => e.b >= k).concat(todas.filter(e => e.b < k).reverse());
-  const tabs = `<div class="chips mt">${[["ses", "Sesiones y acuerdos"], ["datos", "Mis datos para el CTE"], ["pemc", "PEMC"]].map(([t, n]) => `<button class="chip" data-ct="${t}" aria-pressed="${t === tab}">${n}</button>`).join("")}</div>`;
+  const tabs = `<div class="chips mt">${[["ses", "Sesiones y acuerdos"], ["datos", "Mis datos para el CTE"], ["pemc", "PMC"]].map(([t, n]) => `<button class="chip" data-ct="${t}" aria-pressed="${t === tab}">${n}</button>`).join("")}</div>`;
   let cuerpo = "";
   if (tab === "ses") cuerpo = ses.length ? `<div class="lista mt">${ses.map(e => { const n = C.ses[e.a] || {}, prox = e.a >= k; return `<button class="it btnit" data-cs="${e.a}"><span class="av" style="background:${prox ? "#EEE3F2" : "var(--hilo2)"};color:${prox ? "#6B3F7A" : "var(--gris)"}">${ic("cte", 18)}</span><span class="tx"><b>${esc(e.t)}</b><small>${e.b !== e.a ? fCorta(e.a) + " al " + fCorta(e.b) : mjFLarga(e.a)}${prox ? " · " + mjEnDias(mjDias(k, e.a)) : " · ya pasó"}${n.acu ? " · acuerdos anotados" : ""}${n.com ? " · " + esc(n.com.slice(0, 60)) : ""}</small></span>${prox && !n.acu ? `<span class="tag m">Próxima</span>` : n.acu ? `<span class="tag">Con notas</span>` : ""}</button>`; }).join("")}</div>` : `<div class="vacio mt">El calendario escolar no trae sesiones de Consejo Técnico.</div>`;
   if (tab === "datos") { if (!g) cuerpo = `<div class="vacio mt">Registre su grupo para ver sus datos.</div>`; else { const d = mjDatosCte(g), lv = d.lec || [], cuenta = n => lv.filter(x => x === n).length;
@@ -333,12 +333,12 @@ VISTAS.mjCte = () => { const g = gAct(), C = mjCte(), tab = S.ct || "ses", k = h
       <p class="small mt"><b>Lectura (última toma):</b> ${lv.some(Boolean) ? `${cuenta(1)} requieren apoyo · ${cuenta(2)} se acercan al estándar · ${cuenta(3)} en el estándar · ${cuenta(4)} avanzados · ${cuenta(0)} sin tomar` : "aún sin tomas de lectura"}</p>
       <p class="small mt"><b>Bitácora:</b> ${pl(d.bit || 0, "entrada", "entradas")} en el trimestre.</p></section>
      <div class="fila mt"><button class="btn" id="ctI">${ic("impr", 16)} Imprimir mis datos</button></div>`; } }
-  if (tab === "pemc") cuerpo = `<p class="small muted mt">El Programa Escolar de Mejora Continua lo acuerda el colectivo. Anote aquí los objetivos y acciones que le tocan, y marque su avance para llevarlo a cada sesión.</p>
+  if (tab === "pemc") cuerpo = `<p class="small muted mt">El Programa de Mejora Continua lo acuerda el colectivo. Anote aquí los objetivos y acciones que le tocan, y marque su avance para llevarlo a cada sesión.</p>
     <div class="fila mt"><button class="btn p" id="pmN">${ic("mas", 16)} Agregar objetivo o acción</button>${C.pemc.length ? `<button class="btn" id="pmI">${ic("impr", 16)} Imprimir</button>` : ""}</div>
-    ${MJ_AMB.filter(am => C.pemc.some(x => x.amb === am)).map(am => `<h2 class="sec-t">${esc(am)}</h2><div class="lista">${C.pemc.filter(x => x.amb === am).map(x => { const e = MJ_EST_P.find(z => z[0] === x.est) || MJ_EST_P[0]; return `<div class="it"><span class="tx"><b>${esc(x.obj)}</b><small>${esc([x.meta && "Meta: " + x.meta, x.acc && "Acciones: " + x.acc, x.resp && "Responsable: " + x.resp, x.plazo && "Para: " + fCorta(x.plazo)].filter(Boolean).join(" · "))}</small></span><button class="chip" data-pe="${x.id}" style="border-color:${e[2]};color:${e[2]}">${e[1]}</button><button class="obs-b" data-pd="${x.id}" aria-label="Editar">${ic("lapiz", 16)}</button></div>`; }).join("")}</div>`).join("") || `<div class="vacio mt">Aún no hay objetivos del PEMC.</div>`}`;
-  return barra("Escuela", "CTE y PEMC") + `<main class="wrap">${tabs}${cuerpo}</main>`; };
+    ${MJ_AMB.filter(am => C.pemc.some(x => x.amb === am)).map(am => `<h2 class="sec-t">${esc(am)}</h2><div class="lista">${C.pemc.filter(x => x.amb === am).map(x => { const e = MJ_EST_P.find(z => z[0] === x.est) || MJ_EST_P[0]; return `<div class="it"><span class="tx"><b>${esc(x.obj)}</b><small>${esc([x.meta && "Meta: " + x.meta, x.acc && "Acciones: " + x.acc, x.resp && "Responsable: " + x.resp, x.plazo && "Para: " + fCorta(x.plazo)].filter(Boolean).join(" · "))}</small></span><button class="chip" data-pe="${x.id}" style="border-color:${e[2]};color:${e[2]}">${e[1]}</button><button class="obs-b" data-pd="${x.id}" aria-label="Editar">${ic("lapiz", 16)}</button></div>`; }).join("")}</div>`).join("") || `<div class="vacio mt">Aún no hay objetivos del PMC.</div>`}`;
+  return barra("Escuela", "CTE y PMC") + `<main class="wrap">${tabs}${cuerpo}</main>`; };
 function mjPemcForm(x) { const C = mjCte(), nuevo = !x; x = x || { id: uid(), amb: MJ_AMB[0], obj: "", meta: "", acc: "", resp: yo().nombre, plazo: "", est: "p" };
-  dlg(`<h3>${nuevo ? "Objetivo del PEMC" : "Editar"}</h3><label class="campo"><span>Ámbito</span><select id="pmA">${MJ_AMB.map(a => `<option ${a === x.amb ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+  dlg(`<h3>${nuevo ? "Objetivo del PMC" : "Editar"}</h3><label class="campo"><span>Ámbito</span><select id="pmA">${MJ_AMB.map(a => `<option ${a === x.amb ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
    <label class="campo"><span>Objetivo</span><textarea class="area" id="pmO" style="min-height:70px">${esc(x.obj)}</textarea></label><label class="campo"><span>Meta</span><input id="pmM" value="${esc(x.meta)}" placeholder="Ej. 90 % de los alumnos lee en el estándar de su grado"></label>
    <label class="campo"><span>Acciones</span><textarea class="area" id="pmC" style="min-height:70px">${esc(x.acc)}</textarea></label><div class="dos"><label class="campo"><span>Responsable</span><input id="pmR" value="${esc(x.resp)}"></label><label class="campo"><span>Fecha compromiso</span><input type="date" id="pmP" value="${x.plazo}"></label></div>
    <div class="fila fin">${nuevo ? "" : `<button class="btn r" id="pmX" style="margin-right:auto">${ic("basura", 16)}</button>`}<button class="btn" id="pmNo">Cancelar</button><button class="btn p" id="pmOk">Guardar</button></div>`, v => {
@@ -351,7 +351,7 @@ ENLAZAR.mjCte = () => { const C = mjCte(), g = gAct(); if (!CAL || !CAL.inicio) 
       v.querySelector("#csNo").onclick = cerrarDlg; v.querySelector("#csOk").onclick = () => { n.acu = v.querySelector("#csA").value.trim(); n.com = v.querySelector("#csC").value.trim(); guardar(); cerrarDlg(); re(); toast("Notas guardadas."); }; }); });
   $("#pmN") && ($("#pmN").onclick = () => mjPemcForm(null)); $$("[data-pd]").forEach(b => b.onclick = () => mjPemcForm(C.pemc.find(x => x.id === b.dataset.pd)));
   $$("[data-pe]").forEach(b => b.onclick = () => { const x = C.pemc.find(z => z.id === b.dataset.pe), i = MJ_EST_P.findIndex(z => z[0] === x.est); x.est = MJ_EST_P[(i + 1) % 3][0]; guardar(); re(); });
-  $("#pmI") && ($("#pmI").onclick = () => imprimir(`<div class="doc">${encabezado(g, "Seguimiento del PEMC")}<div class="datos"><span><b>Docente:</b> ${esc(yo().nombre)}</span><span><b>Fecha:</b> ${fCorta(hoy())}</span></div><table><thead><tr><th>Ámbito</th><th>Objetivo</th><th>Meta</th><th>Acciones</th><th>Responsable</th><th>Fecha</th><th>Avance</th></tr></thead><tbody>${C.pemc.map(x => `<tr><td>${esc(x.amb)}</td><td>${esc(x.obj)}</td><td>${esc(x.meta)}</td><td>${esc(x.acc)}</td><td>${esc(x.resp)}</td><td>${x.plazo ? fCorta(x.plazo) : ""}</td><td>${(MJ_EST_P.find(z => z[0] === x.est) || MJ_EST_P[0])[1]}</td></tr>`).join("")}</tbody></table></div>`, true));
+  $("#pmI") && ($("#pmI").onclick = () => imprimir(`<div class="doc">${encabezado(g, "Seguimiento del PMC")}<div class="datos"><span><b>Docente:</b> ${esc(yo().nombre)}</span><span><b>Fecha:</b> ${fCorta(hoy())}</span></div><table><thead><tr><th>Ámbito</th><th>Objetivo</th><th>Meta</th><th>Acciones</th><th>Responsable</th><th>Fecha</th><th>Avance</th></tr></thead><tbody>${C.pemc.map(x => `<tr><td>${esc(x.amb)}</td><td>${esc(x.obj)}</td><td>${esc(x.meta)}</td><td>${esc(x.acc)}</td><td>${esc(x.resp)}</td><td>${x.plazo ? fCorta(x.plazo) : ""}</td><td>${(MJ_EST_P.find(z => z[0] === x.est) || MJ_EST_P[0])[1]}</td></tr>`).join("")}</tbody></table></div>`, true));
   $("#ctI") && ($("#ctI").onclick = () => { const d = mjDatosCte(g), lv = d.lec || [], cu = n => lv.filter(x => x === n).length;
     imprimir(`<div class="doc">${encabezado(g, "Datos del grupo para el Consejo Técnico")}<div class="datos"><span><b>Grupo:</b> ${esc(grNom(g))}</span><span><b>Periodo:</b> ${esc(d.T.n)}</span><span><b>Docente:</b> ${esc(yo().nombre)}</span></div>
      <table><tbody><tr><th>Alumnos</th><td>${d.n}</td></tr><tr><th>Asistencia</th><td>${d.asis == null ? "Sin registros" : d.asis + "% (" + d.listas + " días con lista)"}</td></tr><tr><th>Promedio del grupo</th><td>${d.prom == null ? "Sin evaluaciones" : d.prom.toFixed(1)}</td></tr><tr><th>Avance del programa</th><td>${d.av ? `${d.av.pct}% (${d.av.ok} de ${d.av.n} contenidos)` : "—"}</td></tr>
@@ -408,7 +408,7 @@ function mjPuertasHTML(g) { const nb = mjBits(g).length, pc = mjProximos(30).fin
     ["mjBitacora", "Bitácora de clase", nb ? `${nb} ${nb === 1 ? "entrada" : "entradas"} · qué funcionó y quién necesita apoyo` : "Qué funcionó y quién necesita apoyo, en dos minutos", "bita", "#6B3F7A", "#EEE3F2"],
     ["mjHorario", "Horario semanal", mjHorTiene(g) ? "Su horario de la semana" : "Arme el horario de su grupo", "horario", "#24427A", "#E6ECF6"],
     ["mjLectura", "Toma de lectura", "Palabras por minuto, fluidez y comprensión de cada alumno", "lect", "#A94C2A", "#F7E3D8"],
-    ["mjCte", "CTE y PEMC", pc ? `Próxima sesión: ${fCorta(pc.a)} · sus datos, acuerdos y PEMC` : "Sus datos para el Consejo Técnico, acuerdos y PEMC", "cte", "#6B3F7A", "#EEE3F2"],
+    ["mjCte", "CTE y PMC", pc ? `Próxima sesión: ${fCorta(pc.a)} · sus datos, acuerdos y PMC` : "Sus datos para el Consejo Técnico, acuerdos y PMC", "cte", "#6B3F7A", "#EEE3F2"],
     ["mjCalendario", "Calendario escolar", pv ? `${esc(pv.t)} · ${fCorta(pv.a)}` : "Días sin clases, Consejo Técnico y evaluación", "agenda", "#1F6F8B", "#DCEEF3"]];
   return P.map(([v, t, s, i, c, cs]) => `<button class="puerta" data-v="${v}" data-mj="1" style="--c:${c};--c-s:${cs}"><span class="ic">${ic(i)}</span><b>${t}</b><span>${s}</span></button>`).join(""); }
 function mjInicio() { const main = $("#app main.wrap"), g = gAct(); if (!main || !main.querySelector(".portada")) return;

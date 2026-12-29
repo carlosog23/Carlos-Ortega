@@ -26,6 +26,8 @@ Este repositorio reúne las apps y páginas que desarrollan el **Mtro. Carlos Ga
 - Firma de autor («Camino de la costa», leyenda «Maestro») en las apps: archivos `firma-autor.svg` / `firma-autor-blanca.svg`. No va en Misioneros del Inglés, Control de Poker ni Red de apoyo.
 - Diseño: claro, profesional, cuidado en los detalles.
 
+- Se dice **PMC** (Programa de Mejora Continua), no «PEMC» ni «Programa Escolar de Mejora Continua», salvo en el título de un documento de la SEP que así se llame.
+
 ## Reglas de privacidad y de tono
 
 - En informes de zona: cantidades, no nombres de alumnos. Los nombres solo por escuela (director, ATP, maestro).
