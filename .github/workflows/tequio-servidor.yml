@@ -3,9 +3,11 @@
 # Requiere el secreto CLASPRC_JSON (credencial de clasp de la cuenta dueña de Tequio).
 name: Publicar servidor de Tequio
 on:
-  push:
-    branches: [main]
-    paths: ['tequio/servidor/**']
+  # EN PAUSA (30/dic/2026) por la mudanza a carlosog23@gmail.com: con la credencial de la cuenta anterior, publicar regresaría
+  # el servidor a supervision050sep. No ejecutarlo hasta renovar CLASPRC_JSON con la cuenta nueva; entonces se repone «push».
+  # push:
+  #   branches: [main]
+  #   paths: ['tequio/servidor/**']
   workflow_dispatch:
 concurrency: tequio-servidor
 env:
