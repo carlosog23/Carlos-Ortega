@@ -5,7 +5,7 @@
    en el padrón, no se guardan aquí y nunca se mandan a Tlami (IA). */
 "use strict";
 const RES_H = [["lec", "Lectura"], ["tex", "Producción de textos"], ["cal", "Cálculo mental"]];
-const RES_MOD = ["sesion", "contexto", "guia", "dinamica", "examen", "lluvia", "lecturas", "retosMate"];   // en qué los usa Tlami
+const RES_MOD = ["proyectos", "sesion", "contexto", "guia", "dinamica", "examen", "lluvia", "lecturas", "retosMate"];   // en qué los usa Tlami
 const RES_OCUPA = {};
 const resAplica = g => !!g && !APP_PRE && !APP_ESP && !esSec(g) && !esPre(g) && !!(DEMO || g.cct);
 const resClave = g => "aula-res-" + [String(g.cct || "").toUpperCase(), (g.grados || []).join(""), nrm(g.grupo)].join("|");

@@ -79,11 +79,11 @@ function comCuando(a) {
 .com-barra i{display:block;height:100%}.com-barra .v{background:#1E7A46}.com-barra .a{background:#E0A526}.com-barra .r{background:#B3261E}.com-barra .s{background:#D9CFBF}
 .com-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
 .com-cif{background:var(--arena-2);border-radius:10px;padding:10px 12px;text-align:center;border:0;font:inherit;color:inherit}
-.com-cif b{display:block;font-size:24px;line-height:1.1}.com-cif span{font-size:12.5px;color:var(--gris)}
+.com-cif b{display:block;font-size:24px;line-height:1.1}.com-cif span{font-size:13.5px;color:var(--gris)}
 button.com-cif{cursor:pointer}button.com-cif:hover,button.com-cif[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--indigo)}
 .com-int{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .com-int .p{display:flex;align-items:center;gap:8px;background:var(--arena-2);border-radius:12px;padding:6px 10px;font-size:14px}
-.com-int .p small{display:block;color:var(--gris);font-size:12px}
+.com-int .p small{display:block;color:var(--gris);font-size:13px}
 .com-subs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
 .com-subs button{font:inherit;font-weight:600;font-size:14.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--borde);background:var(--papel);cursor:pointer;color:inherit}
 .com-subs button[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
@@ -96,7 +96,7 @@ button.com-cif{cursor:pointer}button.com-cif:hover,button.com-cif[aria-pressed=t
 .com-ev{border-left:3px solid var(--borde);padding:4px 0 4px 10px;margin:6px 0;font-size:13.5px}
 .com-semsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .com-semsel button{font:inherit;border:2px solid var(--borde);border-radius:12px;background:#fff;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:inherit}
-.com-semsel button span{font-size:12.5px;color:var(--gris);text-align:center;line-height:1.25}
+.com-semsel button span{font-size:13.5px;color:var(--gris);text-align:center;line-height:1.25}
 .com-semsel button[aria-pressed=true]{border-color:var(--indigo);background:#EEF2F9}
 .com-fila-int{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:start;padding:10px 0;border-top:1px solid var(--borde)}
 .com-fila-int .sub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center}

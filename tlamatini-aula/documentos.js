@@ -7,7 +7,7 @@
 const DOC_T = { lectura: ["Lectura de la realidad", "Su grupo, las familias y la comunidad: de aquí salen los problemas y los ejemplos.", ["lectura"]],
   analitico: ["Programa analítico", "Las problemáticas priorizadas y los contenidos contextualizados de su escuela.", ["analitico"]],
   planeacion: ["Planeaciones", "Su forma de planear: Tlami la respeta, sin repetir los temas que ya trabajó.", ["plan1", "plan2"]] };
-const DOC_MOD = ["sesion", "contexto", "guia", "dinamica", "examen"];
+const DOC_MOD = ["proyectos", "sesion", "contexto", "guia", "dinamica", "examen"];
 const DOC_OCUPA = {};
 const docAplica = g => !!g && !APP_PRE && !APP_ESP && !esSec(g) && !esPre(g);
 const docLlave = g => "aula-vis-" + [String(g.cct || "").toUpperCase(), nrm(g.turno)].join("|");
@@ -36,6 +36,7 @@ function docAdoptar(g) { const v = docVis(g), L = v && v.leidos, n = []; if (!L 
 const docPmc = g => ((g.docs || {}).pmc || []).length ? g.docs.pmc : ((docVis(g) || {}).pmc || []);
 function docPrograma(g, campo) { if (!docAplica(g) || !docUsa(g)) return ""; const a = (g.docs || {}).analitico, pm = docPmc(g), L = [];
   if (a && a.sint) { const c = CAMPOS.find(x => nrm(x) === nrm(campo)); if (c && (a.campos || {})[c]) L.push(`Previsto en ${c}: ${a.campos[c]}`); L.push(a.sint.slice(0, 1300)); }
+  const es = typeof anaTexto === "function" ? anaTexto(g, campo, a && a.sint ? 900 : 1800) : ""; if (es) L.push("Programa analítico de la escuela. " + es);   // analitico.js
   if (pm.length) L.push("Acciones del PMC: " + pm.join("; ")); return L.join("\n").slice(0, 2200); }
 function docEstilo(g) { const p = docAplica(g) && docUsa(g) && (g.docs || {}).planeacion; return p && p.sint ? (p.sint.slice(0, 700) + ((p.temas || []).length ? " Ya trabajó: " + p.temas.join("; ") + "." : "")).slice(0, 900) : ""; }
 const docHayIA = (g, campo) => !!(docPrograma(g, campo) || docEstilo(g));

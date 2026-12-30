@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Instalar el servidor · Uniformes</title>
+<style>body{margin:0;background:#f3f4f6;color:#17181c;font:19px/1.5 system-ui,Roboto,sans-serif}main{max-width:620px;margin:auto;padding:20px 16px 60px}h1{font-size:26px;line-height:1.2}li{margin:0 0 18px;padding-left:4px}button,.b{display:inline-block;font:inherit;font-weight:700;min-height:52px;padding:12px 18px;border:0;border-radius:10px;background:#12703a;color:#fff;text-decoration:none;cursor:pointer;margin-top:6px}textarea{width:100%;height:110px;font:13px monospace;margin-top:8px}.c{background:#fff;border:1px solid #d5d8de;border-radius:12px;padding:14px 16px;overflow-wrap:anywhere}</style></head><body><main>
+<h1>Activar la lista de uniformes</h1><p>Se hace una sola vez, de preferencia en computadora, con su cuenta <b>carlosog23@gmail.com</b>.</p>
+<ol>
+<li>Copie el código:<br><button id="c">Copiar el código</button><textarea id="t" readonly aria-label="Código">Cargando…</textarea></li>
+<li>Abra un proyecto nuevo:<br><a class="b" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Abrir Apps Script</a><br>Arriba a la derecha revise que la cuenta sea carlosog23@gmail.com.</li>
+<li>Borre lo que aparece escrito, pegue el código y toque el disquito de <b>Guardar</b>.</li>
+<li>Toque <b>Implementar › Nueva implementación</b>. En el engrane escoja <b>Aplicación web</b>.</li>
+<li>En «Ejecutar como» deje <b>Yo</b>. En «Quién tiene acceso» escoja <b>Cualquier usuario</b> (no «Cualquier usuario con una cuenta de Google»).</li>
+<li>Toque <b>Implementar</b>. Si pide autorizar el acceso, hágalo con su cuenta.</li>
+<li>Copie la dirección que termina en <b>/exec</b> y péguesela a Claude en el chat.</li></ol>
+<div class="c"><b>Su enlace de administrador</b> (para corregir o borrar a cualquiera). Guárdelo y no lo mande al grupo:<p id="a"></p></div>
+</main><script>
+let k='';try{k=localStorage.getItem('uniformes-clave')||''}catch(e){}
+if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');try{localStorage.setItem('uniformes-clave',k)}catch(e){}}
+const t=document.getElementById('t'),c=document.getElementById('c');document.getElementById('a').textContent=new URL('./',location.href).href+'#admin='+k;
+fetch('servidor/Codigo.gs').then(r=>{if(!r.ok)throw 0;return r.text()}).then(s=>t.value=s.replace("CLAVE = 'PON_AQUI_LA_CLAVE'","CLAVE = '"+k+"'")).catch(()=>t.value='No cargó. Vuelva a abrir la página.');
+c.onclick=async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}c.textContent='✔ Copiado'};
+</script></body></html>

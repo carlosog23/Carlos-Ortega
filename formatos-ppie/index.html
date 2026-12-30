@@ -1665,7 +1665,7 @@ ANEXOS.T={name:"Formato para la autorización de salida escolar",pref:"Salida es
     {id:"fecha",label:"Fecha de la salida",type:"date",noToday:true,fmt:"corta",to:"Fecha",help:"Recuerde: el formato se tramita con 15 días de anticipación."},
     {id:"hsal",label:"Hora de salida",type:"time",fmt:"ampm",to:"Hora de salida",half:true},{id:"hlle",label:"Hora de llegada",type:"time",fmt:"ampm",to:"Hora de llegada",half:true},
     {id:"proposito",label:"Propósito de la salida",type:"box",to:"Propósito",help:"Qué aprenderán o harán los alumnos. Que sea breve: debe caber en el recuadro."},
-    {id:"pmc",label:"¿La actividad se encuentra en el Programa Escolar de Mejora Continua?",type:"choice",options:[{label:"Sí",to:"PMC: sí"},{label:"No",to:"PMC: no"}]}]},
+    {id:"pmc",label:"¿La actividad se encuentra en el Programa de Mejora Continua?",type:"choice",options:[{label:"Sí",to:"PMC: sí"},{label:"No",to:"PMC: no"}]}]},
   {title:"Datos sobre asistentes",fields:[
     {id:"alumnos",label:"Número de alumnos",type:"number",to:"Alumnos",half:true},{id:"docentes",label:"Número de docentes",type:"number",to:"Docentes",half:true},
     {id:"otros",label:"Número de otros (padres de familia, apoyo…)",type:"number",opt:true,to:"Otros"},
@@ -1947,7 +1947,7 @@ function goBack(){if(S.sec)sectionView(S.sec);else home()}
 /* ---------- Inicio (diseño 2): saludo, buscador, próximo en el calendario, continuar, lo más usado y secciones por familia ---------- */
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const FAMILIAS=[
- ["En el aula",[["pedagogico","Planeación y diagnóstico","Lectura de la realidad, PMCE, programa analítico y planeación"],["eia","Ejercicios Integradores (EIA)","Qué son y materiales de las fases 3, 4 y 5"],["familias","","Recados, citatorios, avisos y autorizaciones"],["reconocimientos","","Diplomas para sus alumnos, toda la lista de una vez"],["banxico","El dinero en México (Banxico)","Educación financiera de 6.°: libro, guía e impresión de hojas"]],"book","Lo que usa el docente con su grupo","aula"],
+ ["En el aula",[["pedagogico","Planeación y diagnóstico","Lectura de la realidad, PMC, programa analítico y planeación"],["eia","Ejercicios Integradores (EIA)","Qué son y materiales de las fases 3, 4 y 5"],["familias","","Recados, citatorios, avisos y autorizaciones"],["reconocimientos","","Diplomas para sus alumnos, toda la lista de una vez"],["banxico","El dinero en México (Banxico)","Educación financiera de 6.°: libro, guía e impresión de hojas"]],"book","Lo que usa el docente con su grupo","aula"],
  ["Alumnos y control escolar",[["misalumnos","Mis alumnos y directorio","Alumnos, tutores, emergencias y maestros de la escuela"],["estadistica","","Asistencia mensual y edades al 1 de septiembre"],["becas","","Formato Único de Beca de la Secretaría de Educación"]],"people","Datos de los alumnos, asistencia, estadística y becas","alumnos"],
  ["Dirección y gestión",[["direccion","","Libros, minuta de CTE, inventarios y datos de alumnos"],["ppie","","Anexos A al I, idénticos al formato oficial"],["croquis","Croquis de evacuación y riesgos","Atlas de riesgo: mapa satelital, rutas y señalética"],["consejo","","Convocatoria, minuta, comités y plan de trabajo"]],"school","Documentos de la escuela, protección escolar y consejo","direccion"],
  ["Trámites del personal",[["laboral","","Licencias, actualización de datos, correo @bcedu.mx y CURP"],["riesgo","Riesgo de trabajo (ISSSTE)","Accidente en la escuela, en trayecto o en comisión: qué hacer paso a paso"],["salario","","Ingreso anual neto desde sus talones de pago"]],"work","Trámites laborales y declaración patrimonial","personal"],
@@ -6293,7 +6293,7 @@ function cpView(){S.view="consejo";S.letra=null;setBar("");if(!CP)CP=cpNuevo();c
      ${cpIn("ab.supervisor","Vo. Bo. Supervisor(a)",A.supervisor)}</section>`}
   else{
     cuerpo=`<section class="card"><h3>Requisitos de validación de actas</h3>
-     <p><b>Sesión de instalación</b> (Art. 43): dar a conocer la incorporación de la escuela a programas federales, estatales y municipales; el Programa Escolar de Mejora Continua, sus metas y objetivos; las acciones para atender la normalidad mínima; la plantilla del personal y el plan de trabajo; y conformar los comités. Todas las escuelas deben integrar como mínimo 5 comités (siempre y cuando aplique): protección civil y emergencia escolar; salud escolar y prevención del consumo de sustancias nocivas; contraloría social; infraestructura escolar; y convivencia escolar y desaliento de las prácticas que generan violencia. El formato específico de Contraloría Social es solo para escuelas con programa federal.</p>
+     <p><b>Sesión de instalación</b> (Art. 43): dar a conocer la incorporación de la escuela a programas federales, estatales y municipales; el Programa de Mejora Continua, sus metas y objetivos; las acciones para atender la normalidad mínima; la plantilla del personal y el plan de trabajo; y conformar los comités. Todas las escuelas deben integrar como mínimo 5 comités (siempre y cuando aplique): protección civil y emergencia escolar; salud escolar y prevención del consumo de sustancias nocivas; contraloría social; infraestructura escolar; y convivencia escolar y desaliento de las prácticas que generan violencia. El formato específico de Contraloría Social es solo para escuelas con programa federal.</p>
      <p class="help">Documentos: convocatoria, minuta de instalación, plantilla de personal, lista de asistencia, formato de integración de comités, plan de trabajo y evidencia de la reunión (fotos, capturas de pantalla, correos). En la plataforma REPASE se captura el acta de instalación.</p>
      <p><b>Sesión de seguimiento</b> (Art. 44): compartir avances de las actividades, proponer actividades deportivas y recreativas que fortalezcan el logro de los aprendizajes, y proponer estímulos y reconocimientos de carácter social.</p>
      <p class="help">Documentos: convocatoria, lista de asistencia y evidencia de la reunión. En REPASE se captura el acta de sesión de seguimiento; para registrarla, el acta de instalación debe estar registrada y cerrada.</p>
@@ -6576,7 +6576,7 @@ async function asPDF(btn){const t0=btn.textContent;
    Las notas se pueden dictar; con conexión a Tequio, la IA redacta el desarrollo y separa los acuerdos (siempre se revisan antes de usarlos).
    La minuta terminada se puede enviar a Tequio: sus acuerdos quedan en «Minutas» para darles seguimiento. */
 const CTE_KEY="ppie-cte";let CTE=null,CTE_PROP=null,CTE_IA="";
-const CTE_ORDEN=["Bienvenida y registro de asistencia","Lectura y aprobación del orden del día","Seguimiento de los acuerdos de la sesión anterior","Actividades de la guía de la sesión","Avance del Programa Escolar de Mejora Continua (PEMC)","Asuntos generales","Acuerdos y compromisos","Cierre de la sesión"];
+const CTE_ORDEN=["Bienvenida y registro de asistencia","Lectura y aprobación del orden del día","Seguimiento de los acuerdos de la sesión anterior","Actividades de la guía de la sesión","Avance del Programa de Mejora Continua (PMC)","Asuntos generales","Acuerdos y compromisos","Cierre de la sesión"];
 const CTE_EST=["Cumplido","En proceso","Pendiente"];
 const CTE_TIPOS=[["ordinaria","Ordinaria","Sesión mensual de la fase ordinaria"],["intensiva","Fase intensiva","Antes de iniciar el ciclo escolar"],["extraordinaria","Extraordinaria","Convocada fuera del calendario"],["agrupado","CTE agrupado","Escuelas multigrado con menos de 4 docentes, presidido por la Supervisión"]];
 const CTE_AMBITOS=["Aprovechamiento académico y asistencia de los alumnos","Prácticas docentes y directivas","Formación docente","Avance de los planes y programas educativos","Participación de la comunidad","Desempeño de la autoridad escolar","Infraestructura y equipamiento","Carga administrativa"];
@@ -6687,7 +6687,7 @@ function cteView(){S.view="cte";S.letra=null;setBar("");if(!CTE)cteInit();cteEle
     ${C.acuerdos.map((x,i)=>`<div class="invit"><div class="invit_h"><b>Acuerdo ${i+1}</b><button type="button" class="btn link" data-adel="${i}">Quitar</button></div>
       <textarea data-f="ses.acuerdos.${i}.a" rows="2" placeholder="¿Qué se acordó? Ej. Aplicar la estrategia de lectura diaria de 20 minutos en todos los grupos.">${esc(x.a)}</textarea>
       <div class="row2" style="margin-top:6px">${cpIn(`ses.acuerdos.${i}.r`,"Responsable(s)",x.r,{list:"cte_resp"})}${cpIn(`ses.acuerdos.${i}.f`,"Fecha de cumplimiento",x.f,{ph:"Ej. 27 de noviembre"})}</div>
-      <div class="row2">${cpIn(`ses.acuerdos.${i}.ev`,"Evidencia o producto",x.ev,{ph:"Ej. Registro de lectura por grupo",opt:1})}<div class="field"><label>Ámbito del PEMC <span class="muted" style="font-weight:400">(opcional)</span></label><select data-f="ses.acuerdos.${i}.pm">${ambOpt(x.pm)}</select></div></div></div>`).join("")}
+      <div class="row2">${cpIn(`ses.acuerdos.${i}.ev`,"Evidencia o producto",x.ev,{ph:"Ej. Registro de lectura por grupo",opt:1})}<div class="field"><label>Ámbito del PMC <span class="muted" style="font-weight:400">(opcional)</span></label><select data-f="ses.acuerdos.${i}.pm">${ambOpt(x.pm)}</select></div></div></div>`).join("")}
     <datalist id="cte_resp"><option value="Colectivo docente"><option value="Dirección">${CTE.personal.map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist>
     <div class="acts"><button type="button" class="btn ghost act" id="cte_aadd">+ Agregar acuerdo</button></div></section>
    <section class="card"><h3>7 · Asuntos generales y acompañamiento</h3>
@@ -6820,7 +6820,7 @@ async function ctePDF(btn){const t0=btn.textContent;btn.disabled=true;btn.textCo
     sec("Acuerdos y compromisos");
     if(M.acuerdos.length){const conEv=M.acuerdos.some(x=>x.ev&&x.ev.trim());
       tabla(conEv?[["No.",.06],["Acuerdo",.4],["Responsable(s)",.19],["Fecha",.14],["Evidencia",.21]]:[["No.",.07],["Acuerdo",.53],["Responsable(s)",.22],["Fecha",.18]],
-        M.acuerdos.map((x,i)=>{const a=x.a+(x.pm?`\nÁmbito del PEMC: ${x.pm}`:"");return conEv?[String(i+1),a,x.r||"—",x.f||"—",x.ev||"—"]:[String(i+1),a,x.r||"—",x.f||"—"]}))}
+        M.acuerdos.map((x,i)=>{const a=x.a+(x.pm?`\nÁmbito del PMC: ${x.pm}`:"");return conEv?[String(i+1),a,x.r||"—",x.f||"—",x.ev||"—"]:[String(i+1),a,x.r||"—",x.f||"—"]}))}
     else par("Sin acuerdos registrados.",10);
     if(M.asuntos){sec("Asuntos generales");par(M.asuntos,10)}
     if(M.acomp){sec("Acompañamiento");par(M.acomp,10)}
@@ -6861,8 +6861,8 @@ async function cteWord(){const M=cteModelo(),e2=t=>esc(t).replace(/\n/g,"<br>");
    ${M.proposito?h3("Propósito de la sesión")+`<p style="text-align:justify">${e2(M.proposito)}</p>`:""}
    ${h3("Desarrollo de la sesión")}${M.orden.some(o=>o.nota&&o.nota.trim())?M.orden.map((o,i)=>o.nota&&o.nota.trim()?`<p style="text-align:justify"><b>${i+1}. ${esc(o.t)}</b><br>${e2(o.nota)}</p>`:"").join(""):"<p>Se desahogaron los puntos del orden del día conforme a la guía de la sesión.</p>"}
    ${M.seg.length?h3("Seguimiento de acuerdos anteriores")+tabla(["Acuerdo","Responsable(s)","Estado","Observación"],M.seg.map(x=>[x.a,x.r||"—",x.estado,x.obs||"—"]),[44,20,16,20]).replace(/<td style="([^"]*)">(Cumplido|En proceso|Pendiente)<\/td>/g,(m,s,e)=>`<td style="${s};color:${sem[e]};font-weight:bold">● ${e}</td>`):""}
-   ${h3("Acuerdos y compromisos")}${M.acuerdos.length?(conEv?tabla(["No.","Acuerdo","Responsable(s)","Fecha","Evidencia"],M.acuerdos.map((x,i)=>[String(i+1),x.a+(x.pm?`\nÁmbito del PEMC: ${x.pm}`:""),x.r||"—",x.f||"—",x.ev||"—"]),[6,40,19,14,21])
-      :tabla(["No.","Acuerdo","Responsable(s)","Fecha"],M.acuerdos.map((x,i)=>[String(i+1),x.a+(x.pm?`\nÁmbito del PEMC: ${x.pm}`:""),x.r||"—",x.f||"—"]),[7,53,22,18])):"<p>Sin acuerdos registrados.</p>"}
+   ${h3("Acuerdos y compromisos")}${M.acuerdos.length?(conEv?tabla(["No.","Acuerdo","Responsable(s)","Fecha","Evidencia"],M.acuerdos.map((x,i)=>[String(i+1),x.a+(x.pm?`\nÁmbito del PMC: ${x.pm}`:""),x.r||"—",x.f||"—",x.ev||"—"]),[6,40,19,14,21])
+      :tabla(["No.","Acuerdo","Responsable(s)","Fecha"],M.acuerdos.map((x,i)=>[String(i+1),x.a+(x.pm?`\nÁmbito del PMC: ${x.pm}`:""),x.r||"—",x.f||"—"]),[7,53,22,18])):"<p>Sin acuerdos registrados.</p>"}
    ${M.asuntos?h3("Asuntos generales")+`<p>${e2(M.asuntos)}</p>`:""}${M.acomp?h3("Acompañamiento")+`<p>${e2(M.acomp)}</p>`:""}
    ${ausJ.length?h3("Inasistencias justificadas")+`<p>${ausJ.map(a=>`${esc(a.n)}: ${esc(a.m)}`).join("<br>")}</p>`:""}
    ${M.proxima?`<p><b>Próxima sesión:</b> ${esc(M.proxima)}.</p>`:""}
@@ -8359,7 +8359,9 @@ if(USO.activo){window.goatcounter={no_onload:true,endpoint:`https://${USO_CODIGO
 </script>
 
 <script>window.DICT_CAMPOS=false;</script><script src="dictado.js?v=2026-11-25a"></script>
-<script src="../novedades/novedades.js?v=2026-12-04a" defer></script>
+<script src="../comunidad/comunidad.js?v=2026-12-21f"></script>
+<script src="comunidad-tlm.js?v=2026-12-21a"></script>
+<script src="../novedades/novedades.js?v=2026-12-23a" defer></script>
 <script>/* Novedades: se avisa lo nuevo una sola vez, cuando la persona ya está dentro de la app */
 (function(){let n=0;const t=setInterval(()=>{n++;if(window.Novedades&&document.querySelector(".ini-pie")){clearInterval(t);Novedades.iniciar({app:"tlamatini",nombre:"Tlamatini",color:"#1F3A6B"})}else if(n>120)clearInterval(t)},1000)})();</script>
 </body></html>

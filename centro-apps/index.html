@@ -287,8 +287,11 @@ const ICONO={
  mesa:["../mesa-tecnica/img/icono-192.png","full"],
  juego:["../tlamatini-juego/img/icono-192.png","full"],
  lector:["../lector/icono-192.png","full"],
+ red:["../red-escolar/icono-192.png","full"],
+ admision:["../admision/icono-192.png","full"],
  posada:["../posada/icono-192.png","full"],
- posadaortega:["../posada-ortega/icono-192.png","full"]
+ posadaortega:["../posada-ortega/icono-192.png","full"],
+ profesores:["../profesores/img/icono-192.png","full"]
 };
 const svg=(id)=>{const [src,fit]=ICONO[id];return`<img class="ic-img ${fit}" src="${src}" alt="" loading="lazy" decoding="async">`};
 
@@ -318,6 +321,14 @@ const APPS=[
   url:GH+"mesa-tecnica/",admin:"",repo:REPO+"mesa-tecnica",folder:"mesa-tecnica",
   users:"Supervisor y ATP de la zona · tabletas Redmi Pad SE y Galaxy Tab A9",stack:"GitHub Pages · instalable · funciona sin internet",
   tags:[{t:"Fondos de la zona para inicio y bloqueo"},{t:"Guía para configurar cada tableta"}],rel:[]},
+ {id:"red",name:"Mátlatl",tag:"La red de mi escuela, resuelta con fotos",g:"zona",c:"#0072bd",
+  url:GH+"red-escolar/",admin:"",repo:REPO+"red-escolar",folder:"red-escolar",
+  users:"Supervisión y Mesa Técnica · abierta con el enlace, planes guardados en el dispositivo",stack:"GitHub Pages · instalable · reconoce fotos con el servicio de IA de Evaluación Preescolar (Gemini, cuenta carlosog23)",
+  tags:[{t:"Por cable, inalámbrica o mixta"},{t:"Con o sin internet"},{t:"Croquis, puertos, direcciones, pasos y compras"},{t:"El plan guardado abre sin señal"}],rel:[]},
+ {id:"admision",name:"Ohtli",tag:"Estudio para el examen de admisión docente",g:"docentes",c:"#12493d",
+  url:GH+"admision/",admin:"",repo:REPO+"admision",folder:"admision",
+  users:"Aspirantes a una plaza en educación básica, de cualquier zona · abierta con el enlace, cuenta opcional para seguir en cualquier dispositivo",stack:"GitHub Pages · instalable · individual sin internet; cuentas, historial y salas en vivo con Firebase (cuenta carlosog23@gmail.com) · sin IA",
+  tags:[{t:"Individual, binas y equipos en vivo"},{t:"Historial de estudio en todos los dispositivos"},{t:"419 reactivos originales con explicación"},{t:"Simulacro de 90 reactivos en 4 horas"},{t:"Bibliografía por subárea"},{t:"Inicial, preescolar, primaria y secundaria"}],rel:[]},
  {id:"aula",name:"Tlamatini Aula",tag:"El saber, en acción",g:"docentes",c:"#1f3a6b",
   url:GH+"tlamatini-aula/",admin:GH+"tlamatini-aula/#admin",repo:REPO+"tlamatini-aula",folder:"tlamatini-aula",
   users:"Docentes de primaria y de secundaria · mismo enlace personal de Tlamatini",stack:"GitHub Pages · programas sintéticos Fases 3 a 6 y calendario de Tlamatini · servidor de Tequio (enlaces y Tlami)",
@@ -334,6 +345,10 @@ const APPS=[
   url:GH+"aula-especial/",admin:GH+"aula-especial/#admin",repo:REPO+"aula-especial",folder:"aula-especial",
   users:"Personal de educación especial: USAER, CAM, equipos de apoyo, dirección y supervisión · enlace personal de Tlamatini",stack:"GitHub Pages · código de Tlamatini Aula · Tlami en el servidor de Tequio (v72)",
   tags:[{t:"Ruta de atención con sus formatos"},{t:"Agenda y reporte mensual"},{t:"Estrategias y ajustes razonables"},{t:"CAM: planeación con PDA"}],rel:[]},
+ {id:"profesores",name:"Profesores en servicio BC",tag:"Noticias que importan al magisterio",g:"otros",c:"#13294b",
+  url:GH+"profesores/",admin:GH+"profesores/admin.html",repo:REPO+"profesores",folder:"profesores",
+  users:"Público (grupo de Facebook, 39 mil miembros) · panel para el dueño y administradores con código por correo",stack:"GitHub Pages · Apps Script en la cuenta personal (búsquedas 6:00 y 14:00, hoja de notas) · IA opcional (GEMINI_KEY)",
+  tags:[{t:"Nada se publica sin aprobación"},{t:"Falta instalar el servidor",w:true}],rel:[]},
  {id:"pagina",name:"Página Zona 050",tag:"Sitio público de la zona",g:"zona",c:"#1b4fb8",
   url:GH+"zona050/",admin:"",repo:REPO+"zona050",folder:"zona050",
   users:"Familias, comunidad y personal",stack:"GitHub Pages · Facebook «Supervisión Escolar Zona 050»",
@@ -409,6 +424,7 @@ const DEMOS={
  tequio:[{t:"Demostración completa",u:GH+"tequio/#demo",n:"Como Supervisión, con datos de ejemplo. Se puede probar todo; nada se guarda."},
          {t:"Consulta para otros supervisores",u:GH+"tequio/#consulta",n:"Todo Tequio con datos ficticios, solo para ver."},
          {t:"Consulta como director",u:GH+"tequio/#consulta=director",n:"Lo que ve un director, con datos ficticios, solo para ver."},
+         {t:"Tequio con la imagen de una escuela",u:GH+"tequio/#demo&escuela=02DPR0210Z",n:"Como lo ve la dirección, con los colores y el escudo de su escuela (Belisario Domínguez). Para ver otra, cambie la CCT del final. Datos de ejemplo."},
          {t:"Consulta de la posada · cómo se contesta",u:GH+"tequio/consulta.html#demo",n:"Lo que ve quien recibe la consulta: elige su nombre, confirma y escoge platillo. Datos ficticios; no se guarda nada."},
          {t:"Consulta de la posada · cómo se recopila",u:GH+"tequio/index.html#demo&ver=consultas",n:"Lo que ve la Supervisión: asistencia, pedido para el restaurante, anticipos y respuestas por persona, con datos ficticios."},
          {t:"Visita a distancia · lo que ve el docente",u:GH+"tequio/visita/#demo",n:"El formulario del docente frente a grupo, con datos de ejemplo: se llena poco a poco y se guarda solo. Nada se envía."},
@@ -416,7 +432,8 @@ const DEMOS={
          {t:"Visita a distancia · revisión de la Supervisión",u:GH+"tequio/index.html#demo&ver=distancia",n:"Avance de la zona, revisión con rúbrica, avisos de seguridad y resumen para el acompañamiento. Datos de ejemplo."},
          {t:"Obsequio Navideño 2026 · administrar",u:GH+"tequio/obsequio.html",n:"Solo la Supervisión (usa el enlace de Tequio guardado en el equipo): números del personal, registro por quien no pudo entrar, boletos adicionales, pistas del día y fichas con QR para la tómbola."},
          {t:"Obsequio Navideño 2026 · demostración",u:GH+"tequio/obsequio.html?demo",n:"La página de la Supervisión con datos ficticios. Nada se guarda."}],
- aula:[{t:"Demostración de Tlamatini Aula",u:GH+"tlamatini-aula/#demo",n:"Un grupo multigrado de primaria y un 2.° B de secundaria (Matemáticas y FCyE) ficticios: planear con los PDA, dar la clase, exámenes, pasar lista y Mi actualización profesional (preguntas diarias, práctica por tema, simulacros y bibliografía oficial para USICAMM). Nada se envía."},
+ aula:[{t:"Lo nuevo de enero 2027 en Tlamatini Aula",u:GH+"tlamatini-aula/#demo&nueva=2027",n:"En «Mi grupo»: Tarjetas en alto (todos contestan con una tarjeta de papel y la cámara las lee), Tablero multigrado para proyectar y el resumen Mi grupo en 2026. Datos ficticios."},
+      {t:"Demostración de Tlamatini Aula",u:GH+"tlamatini-aula/#demo",n:"Un grupo multigrado de primaria y un 2.° B de secundaria (Matemáticas y FCyE) ficticios: planear con los PDA, dar la clase, exámenes, pasar lista y Mi actualización profesional (preguntas diarias, práctica por tema, simulacros y bibliografía oficial para USICAMM). Nada se envía."},
       {t:"Obsequio Navideño 2026 en Tlamatini Aula",u:GH+"tlamatini-aula/#demo",n:"Del 8 al 19 de diciembre, la demostración muestra la tarjeta del obsequio, el regalito escondido en Dinámicas y juegos, el tablero de números y Mis boletos. Nada se envía."}],
  tlamipre:[{t:"Demostración de Tlami Preescolar",u:GH+"tlami-preescolar/#demo",n:"Actividades con materiales de ejemplo, una lista de cotejo ficticia de 6 alumnos para la evaluación cualitativa y una bitácora de avisos de ejemplo. Nada se envía."}],
  aulapre:[{t:"Demostración de Tlamatini Aula Preescolar",u:GH+"aula-preescolar/#demo",n:"Un 3.° A de jardín ficticio: planear con los PDA de la Fase 2, juegos, evaluación de sesiones y evaluación cualitativa con lista de cotejo y Mi actualización profesional. Nada se envía."}],
@@ -428,6 +445,8 @@ const DEMOS={
  gasolina:[{t:"App de combustible",u:GH+"tarjeta-gasolina/",n:"Para compañeros supervisores e inspectores: se registran, la instalan y llevan su tarjeta y las alertas."}],
  ingles:[{t:"Recorrido de prueba",u:"https://carlosog23.github.io/misioneros-del-ingles/demo.html",n:"Para posibles alumnos: exploran y contestan; sus respuestas solo quedan en su teléfono."}],
  preescolar:[{t:"Enlace para docentes",u:GH+"evaluacion-preescolar/",n:"La app es abierta: cualquiera con el enlace puede usarla."}],
+ admision:[{t:"Demostración de Ohtli",u:GH+"admision/#demo",n:"Un aspirante de primaria con avance inventado. Se puede practicar y hacer un simulacro; nada se guarda."}],
+ red:[{t:"Demostración de Mátlatl",u:GH+"red-escolar/#demo",n:"Una escuela inventada con aula de medios, biblioteca en otro edificio, servidor e impresora. Nada se guarda."}],
  pagina:[{t:"Página pública de la zona",u:GH+"zona050/",n:"Abierta a familias, comunidad y personal."}]
 };
 /* Capacitación: apps ya cargadas con datos ficticios, listas para capacitar desde cualquier dispositivo */

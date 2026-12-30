@@ -59,6 +59,8 @@ jobs:
             echo "Relevos de correo configurados."
           else echo "::warning::Sin el secreto RELEVO_CLAVE: los correos salen solo de la cuenta de la Supervisión."; fi
           echo "Archivo principal: $principal"; ls -la
+          # Servicio avanzado de Hojas de cálculo: permite pedir todas las hojas en una sola consulta (rapidoTraer_). No agrega permisos nuevos.
+          node -e 'const f="appsscript.json",fs=require("fs"),m=JSON.parse(fs.readFileSync(f));m.dependencies=m.dependencies||{};const l=m.dependencies.enabledAdvancedServices=m.dependencies.enabledAdvancedServices||[];if(!l.some(x=>x.serviceId==="sheets"))l.push({userSymbol:"Sheets",serviceId:"sheets",version:"v4"});fs.writeFileSync(f,JSON.stringify(m,null,2));console.log("Permisos declarados:",(m.oauthScopes||["automáticos"]).join(", "),"| servicios:",l.map(x=>x.serviceId).join(", "))'
       - name: Subir y publicar en la misma implementación
         if: env.OMITIR != '1'
         run: |

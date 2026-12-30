@@ -1,6 +1,13 @@
 {
   "tlamatini": [
     {
+      "id": "2026-12-21",
+      "fecha": "2026-12-21",
+      "titulo": "El chat, más a la vista",
+      "texto": "Ahora es un botón amarillo que dice «Chat». Ahí puede platicar con sus compañeros de la zona; entrar es voluntario. Cuando haya mensajes nuevos, verá un número rojo.",
+      "donde": "Arriba a la derecha · botón «Chat»"
+    },
+    {
       "id": "2026-12-15",
       "fecha": "2026-12-15",
       "titulo": "Complete su Programa Analítico por trimestres",
@@ -71,6 +78,62 @@
     }
   ],
   "tequio": [
+    {
+      "id": "2026-12-27",
+      "fecha": "2026-12-27",
+      "titulo": "Tequio, con la imagen de su escuela",
+      "texto": "Las direcciones ven Tequio con los colores y el escudo de su escuela. Si prefiere los de siempre, puede volver a ellos cuando guste.",
+      "donde": "Menú, hasta abajo · «Imagen»"
+    },
+    {
+      "id": "2026-12-26d",
+      "fecha": "2026-12-26",
+      "titulo": "El ayudante ya resuelve problemas",
+      "texto": "Cuando algo no le salga o le marque error, cuénteselo con sus palabras: le dice qué hacer. Si no lo sabe, le pasa su duda a la Supervisión y la respuesta le llega ahí mismo.",
+      "donde": "Celular: «Ayuda», en la barra de abajo · Computadora: «¿Le ayudo?», arriba"
+    },
+    {
+      "id": "2026-12-26c",
+      "fecha": "2026-12-26",
+      "titulo": "Menos botones y letra más grande",
+      "texto": "En las secciones con muchos botones queda a la vista el principal, y los demás están en «Más opciones». En el celular, los filtros se abren con «Filtrar», y el botón dice qué está filtrado. También creció la letra, sobre todo en Evidencias.",
+      "donde": "Resultados, Evidencias, Personal, Oficios y Revisión en campo"
+    },
+    {
+      "id": "2026-12-26b",
+      "fecha": "2026-12-26",
+      "titulo": "Un buscador para todo y una barra a la mano",
+      "texto": "Escriba una escuela, un nombre, un acuerdo o lo que necesita hacer, y llegue directo. En el celular, abajo tiene siempre Inicio, sus pendientes, Buscar, Ayuda y el Menú completo.",
+      "donde": "Tequio · Celular: barra de abajo · Computadora: arriba del menú"
+    },
+    {
+      "id": "2026-12-26",
+      "fecha": "2026-12-26",
+      "titulo": "Pendientes más claros y la ayuda en su lugar",
+      "texto": "En Inicio, cada pendiente tiene ahora un nombre corto y su botón: «Subir», «Contestar» o «Ver», donde está el texto completo. El ayudante «¿Le ayudo?» ya no tapa otros botones, y el aviso de un protocolo del PPIE se ve en todas las secciones hasta que se abre. Además, Tequio abre de inmediato con lo último que vio en su dispositivo mientras trae lo más reciente.",
+      "donde": "Tequio · Inicio"
+    },
+    {
+      "id": "2026-12-23",
+      "fecha": "2026-12-23",
+      "titulo": "Sus avisos, en un solo lugar",
+      "texto": "Arriba verá solo el aviso más importante; los demás se abren con «Ver más». En rojo quedan únicamente los protocolos del PPIE, y ya no se abren dos ventanas al mismo tiempo.",
+      "donde": "Tequio · Arriba, bajo el encabezado"
+    },
+    {
+      "id": "2026-12-21d",
+      "fecha": "2026-12-21",
+      "titulo": "El chat, más a la vista",
+      "texto": "Ahora es un botón amarillo que dice «Chat». Ahí puede platicar con las direcciones y la Mesa Técnica. Cuando haya mensajes nuevos, verá un número rojo y el icono se moverá.",
+      "donde": "Arriba a la derecha · botón «Chat»"
+    },
+    {
+      "id": "2026-12-21c",
+      "fecha": "2026-12-21",
+      "titulo": "Su foto en Tequio",
+      "texto": "Arriba, junto a su nombre, aparece su foto de perfil. Tóquela para subirla o cambiarla; es la misma de Tlamatini Aula. Además, subdirectores y ATP de cada escuela ya pueden tener su propio enlace: lo genera la Supervisión.",
+      "donde": "Tequio · Arriba, en el círculo con su foto o sus iniciales"
+    },
     {
       "id": "2026-12-21b",
       "fecha": "2026-12-21",

@@ -66,7 +66,8 @@
       const l = await cargar(); if (!l.length) return;
       const u = visto();
       const nuevas = u ? l.filter(n => n.id > u) : l.slice(0, 3);
-      if (nuevas.length) setTimeout(() => mostrar(nuevas.slice(0, 5), true), 1800);
+      /* una ventana a la vez: si hay otra abierta (algo por capturar, un aviso), las novedades esperan a que se cierre */
+      if (nuevas.length) { let libre = 0; const espera = () => { if (document.querySelector("#velo,.velo,.nov-velo,.nt-velo") || document.hidden) libre = 0; else libre++; if (libre >= 2) return mostrar(nuevas.slice(0, 5), true); setTimeout(espera, 900); }; setTimeout(espera, 1200); }
     },
     async abrir(cfg) {
       if (cfg) CFG = Object.assign(CFG, cfg);
