@@ -3,11 +3,9 @@
 # Requiere el secreto CLASPRC_JSON (credencial de clasp de la cuenta dueña de Tequio).
 name: Publicar servidor de Tequio
 on:
-  # EN PAUSA (30/dic/2026) por la mudanza a carlosog23@gmail.com: con la credencial de la cuenta anterior, publicar regresaría
-  # el servidor a supervision050sep. No ejecutarlo hasta renovar CLASPRC_JSON con la cuenta nueva; entonces se repone «push».
-  # push:
-  #   branches: [main]
-  #   paths: ['tequio/servidor/**']
+  push:
+    branches: [main]
+    paths: ['tequio/servidor/Codigo.gs']
   workflow_dispatch:
 concurrency: tequio-servidor
 env:
@@ -33,6 +31,12 @@ jobs:
             echo "OMITIR=1" >> "$GITHUB_ENV"; exit 0
           fi
           printf '%s' "$CLASPRC" > ~/.clasprc.json
+      # Seguro: el servidor trabaja con la cuenta de quien lo publica. Si la llave no es de la cuenta dueña, se detiene sin tocar nada.
+      - name: Comprobar que la llave es de la cuenta dueña de Tequio
+        if: env.OMITIR != '1'
+        run: |
+          if $CLASP login --status 2>/dev/null | grep -qi "${GITHUB_REPOSITORY_OWNER}@"; then echo "::notice title=Llave::Es de la cuenta dueña de Tequio."
+          else echo "::error title=Llave equivocada::CLASPRC_JSON no es de la cuenta dueña de Tequio (o no se pudo leer). No se publicó nada."; exit 1; fi
       - name: Bajar el proyecto actual de Apps Script
         if: env.OMITIR != '1'
         run: |
