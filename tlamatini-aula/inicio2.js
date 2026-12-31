@@ -4,7 +4,7 @@ const IN2_TODOS = true;
 const IN2 = !APP_PRE && !APP_ESP && (() => { try { if (/[#&]nuevo\b/.test(location.hash)) { sessionStorage.setItem("aula-in2", "1"); history.replaceState(null, "", location.pathname); } return IN2_TODOS || sessionStorage.getItem("aula-in2") === "1"; } catch (e) { return IN2_TODOS; } })();
 const IN2_G = {
   planear: ["Planear", "Proyectos, dinámicas y materiales para su clase", "plan", "#24427A", "#E6ECF6", ["planes", "perfil", "analitico", "documentos", "dinamicas", "herramientasT", "libros", "cuadernos", "avance", "mjHorario"]],
-  grupo: ["Mi grupo", "Lista, niveles, familias y puntos", "grupo", "#1B7560", "#DBEFE8", ["grupo", "niveles", "asistencia", "mjTarjetas", "mjTablero", "mjPuntos", "mjClase", "mjFamilias", "mjBitacora", "mjAnio"]],
+  grupo: ["Mi grupo", "Lista, niveles, familias y puntos", "grupo", "#1B7560", "#DBEFE8", ["grupo", "pfGrupo", "niveles", "asistencia", "mjTarjetas", "mjTablero", "mjPuntos", "mjClase", "mjFamilias", "mjBitacora", "mjAnio"]],
   evaluar: ["Evaluar", "Exámenes, lectura, resultados y boletas", "eval", "#A94C2A", "#F7E3D8", ["evaluacion", "evalpre", "examenes", "mjLectura", "resultados"]],
   mas: ["Más", "CTE, calendario, su formación y ajustes", "ajustes", "#6B3F7A", "#EEE3F2", ["mjCte", "mjCalendario", "estudio", "visita", "tlamatini", "ajustes"]] };
 const in2Puertas = () => { const t = document.createElement("template"); t.innerHTML = VISTAS.inicio(); const L = [...t.content.querySelectorAll(".puerta")]; t.innerHTML = typeof mjPuertasHTML === "function" ? mjPuertasHTML(gAct()) : ""; return L.concat([...t.content.querySelectorAll(".puerta")]); };

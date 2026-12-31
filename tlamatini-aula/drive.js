@@ -56,7 +56,7 @@ async function gdSubir(cuerpo, meta, idExistente, inter) {
   if (idExistente) { await gdFetch(`${DRV_UP}/${idExistente}?uploadType=media`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: cuerpo }, inter); return; }
   const b = "tlm" + uid(); await gdFetch(`${DRV_UP}?uploadType=multipart&fields=id`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` },
     body: `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${cuerpo}\r\n--${b}--` }, inter); }
-async function gdContenido() { const F = {}; for (const id of [...D.fotos.map(f => f.id), ...(D.avr || []).flatMap(r => r.fotos || [])]) { try { const u = await fotoGet(id); if (u) F[id] = u; } catch (e) {} }
+async function gdContenido() { const F = {}; for (const id of fotosIds()) { try { const u = await fotoGet(id); if (u) F[id] = u; } catch (e) {} }
   return JSON.stringify(Object.assign({}, D, { __fotos: F })); }
 let GD_OCUPADO = false;
 async function gdRespaldar(inter) { const G = gdCfg(); if (!G) throw new Error("No hay cuenta de Google conectada.");

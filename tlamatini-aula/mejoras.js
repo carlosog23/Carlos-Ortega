@@ -52,7 +52,7 @@ if (!VISTAS.estudio) {
 /* ---------------- respaldo ---------------- */
 const mjTieneDatos = () => D.planes.length || D.grupos.some(g => (g.alumnos || []).length) || Object.keys(D.asis || {}).length || D.fotos.length;
 function mjRespMarcar() { D.cfg.mjResp = hoy(); delete D.cfg.mjRespLuego; guardar(); }
-async function mjRespArchivo() { const F = {}; for (const id of [...D.fotos.map(f => f.id), ...(D.avr || []).flatMap(r => r.fotos || [])]) { const u = await fotoGet(id); if (u) F[id] = u; }
+async function mjRespArchivo() { const F = {}; for (const id of fotosIds()) { const u = await fotoGet(id); if (u) F[id] = u; }
   return new File([JSON.stringify(Object.assign({}, D, { __fotos: F }))], `respaldo-tlamatini-aula-${hoy()}.json`, { type: "application/json" }); }
 async function mjRespaldar() { toast("Preparando su respaldo…"); let f; try { f = await mjRespArchivo(); } catch (e) { return toast("No se pudo preparar el respaldo."); }
   const listo = msg => { mjRespMarcar(); toast(msg, 5000); if (S.v === "inicio" || S.v === "ajustes") re(); };
