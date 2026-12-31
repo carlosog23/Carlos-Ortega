@@ -38,13 +38,14 @@ function perfFicha(g, salvo) { if (!perfAplica(g)) return []; const lec = (g.lec
     ["proyectos", "Proyectos que ya trabajó", perfProyectos(g, salvo), "planes", "Se llena solo con sus planeaciones."],
     ["examenes", "Exámenes calificados", perfExamenes(g), "examenes", "Aparece al calificar un examen en la app."],
     ["ppm", "Toma de lectura", perfLecturas(g), "mjLectura", "Aparece al registrar la lectura de sus alumnos."],
+    ["niveles", "Mi grupo por niveles", typeof nvPerfil === "function" ? nvPerfil(g) : "", "niveles", "Aparece al valorar a sus alumnos en lectura y operaciones."],
     ["asistencia", "Asistencia", perfAsistencia(g), "asistencia", "Aparece con tres días de lista."],
     ["bitacora", "Bitácora de clase", perfBitacora(g), "mjBitacora", "Qué funcionó y qué retomaría, en dos minutos."]]; }
-const PERF_PROPIO = { avance: "Avance", proyectos: "Proyectos recientes (dar continuidad, no repetir)", examenes: "Exámenes", ppm: "Lectura en voz alta (palabras por minuto)", asistencia: "Asistencia", bitacora: "Bitácora del docente" };
+const PERF_PROPIO = { avance: "Avance", proyectos: "Proyectos recientes (dar continuidad, no repetir)", examenes: "Exámenes", ppm: "Lectura en voz alta (palabras por minuto)", niveles: "Niveles de lectura y operaciones (valoración individual)", asistencia: "Asistencia", bitacora: "Bitácora del docente" };
 /* lo que se manda a Tlami además de la lectura, los resultados y el programa: breve y sin nombres */
 function perfilTxt(g, salvo) { if (!perfAplica(g)) return ""; return perfFicha(g, salvo).filter(x => PERF_PROPIO[x[0]] && x[2] && perfOn(g, x[0])).map(x => `${PERF_PROPIO[x[0]]}: ${perfCorta(x[2], x[0] === "proyectos" ? 1000 : 520)}`).join("\n").slice(0, 2400); }
 /* ¿hay en el perfil algo que cambie la planeación? (exámenes, lectura o bitácora; el avance y la asistencia solo acompañan) */
-const perfilPesa = g => perfAplica(g) && perfFicha(g).some(x => ["examenes", "ppm", "bitacora"].includes(x[0]) && x[2] && perfOn(g, x[0])) || perfAplica(g) && perfOn(g, "proyectos") && typeof prAnoto === "function" && D.planes.some(p => p.gid === g.id && prAnoto(p));
+const perfilPesa = g => perfAplica(g) && perfFicha(g).some(x => ["examenes", "ppm", "niveles", "bitacora"].includes(x[0]) && x[2] && perfOn(g, x[0])) || perfAplica(g) && perfOn(g, "proyectos") && typeof prAnoto === "function" && D.planes.some(p => p.gid === g.id && prAnoto(p));
 
 /* aulaPost (aula.js) llama a esto: completa el contexto en lo que no lo recibía */
 function perfParaIA(d) { const g = gAct(); if (!d || !PERF_MOD.includes(d.modo) || !perfAplica(g) || d.perfil != null) return null; const o = {}, p = perfilTxt(g, d.titulo); if (p) o.perfil = p;
@@ -54,7 +55,7 @@ function perfParaIA(d) { const g = gAct(); if (!d || !PERF_MOD.includes(d.modo) 
   return Object.keys(o).length ? o : null; }
 /* con qué se preparó: se dice en la ventana de espera y queda anotado en la planeación */
 function perfFuentes(d) { const g = gAct(), F = []; if (!perfAplica(g)) return F; if (String(d.contexto || "").trim()) F.push("su lectura de la realidad"); if (d.resultados) F.push("el SisAT y los EIA"); if (d.programa) F.push("su programa analítico"); if (d.estilo) F.push("su forma de planear"); if (d.aprendizaje) F.push("los estilos de aprendizaje"); if (d.libros) F.push("los libros de texto"); if (d.materiales) F.push("sus materiales");
-  const p = String(d.perfil || ""); if (/^Avance:/m.test(p)) F.push("el avance del programa"); if (/^Proyectos/m.test(p)) F.push("sus proyectos anteriores"); if (/^Exámenes:/m.test(p)) F.push("sus exámenes"); if (/^Lectura en voz/m.test(p)) F.push("la toma de lectura"); if (/^Asistencia:/m.test(p)) F.push("la asistencia"); if (/^Bitácora/m.test(p)) F.push("su bitácora"); return F; }
+  const p = String(d.perfil || ""); if (/^Avance:/m.test(p)) F.push("el avance del programa"); if (/^Proyectos/m.test(p)) F.push("sus proyectos anteriores"); if (/^Exámenes:/m.test(p)) F.push("sus exámenes"); if (/^Lectura en voz/m.test(p)) F.push("la toma de lectura"); if (/^Niveles/m.test(p)) F.push("los niveles de su grupo"); if (/^Asistencia:/m.test(p)) F.push("la asistencia"); if (/^Bitácora/m.test(p)) F.push("su bitácora"); return F; }
 const perfUne = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " y " + L[L.length - 1];
 let PERF_ULT = [];
 function perfAviso(d) { if (!PERF_MOD.includes(d.modo)) return; PERF_ULT = perfFuentes(d); const v = $(".tlami-esp"); if (!v || !PERF_ULT.length) return; let p = v.querySelector(".pf-base"); if (!p) { p = document.createElement("p"); p.className = "small pf-base"; (v.querySelector(".prog") || v.lastElementChild).before(p); } p.innerHTML = `<b>Toma en cuenta:</b> ${esc(perfUne(PERF_ULT))}.`; }

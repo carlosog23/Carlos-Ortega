@@ -53,17 +53,22 @@ ENLAZAR.avance = () => { const g = gAct(), pda = avPda(); if (!g || !pda || !avA
 /* lista numerada de los contenidos del grupo, para Tlami y para elegir a mano */
 function avCatalogo(g, pda) { const out = []; avFases(g).forEach(f => CAMPOS.forEach(campo => PDA_TXT(pda, campo, f).forEach(x => out.push({ f, campo, c: x.c })))); return out; }
 
-async function avSubir(g, pda, files, paraPlan) {
-  let L, fotos = [];
+/* propia: el docente sube SU planeación (Word, PDF o foto) para mejorarla; el texto y los PDF se guardan en su dispositivo junto a la planeación */
+const guiaPropia = id => { const r = AVR().find(x => x.id === id); return !!(r && r.propia); };
+const GUIA_SIN_T = ["Proyecto de la guía", "Mi planeación"];
+async function avSubir(g, pda, files, paraPlan, propia) {
+  let L, fotos = [], pdfs = [];
   try { L = await lecLeer(files); } catch (e) { return tlamiError(e); }
   for (const f of files) if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || "")) { try { const u = await comprimir(f, 1400, .7), id = uid(); FOTO[id] = u; await idbOp("readwrite", s => s.put(u, id)); fotos.push(id); } catch (e) {} }
-  const cat = avCatalogo(g, pda); let ids = [], titulo = "";
-  tlamiEspera("Revisando sus fotos para reconocer qué contenidos del programa se trabajan en ellas.");
-  try { const j = await aulaPost("aulaIA", { modo: "avance", grados: g.grados, nivel: nivelTxt(g), archivos: L.archivos,
+  if (propia) { if (!L.archivos.length && L.texto.replace(/\s/g, "").length < 60) return tlamiError(new Error("El documento no tiene texto que se pueda leer. Pruebe con PDF o con fotos."));
+    for (const a of L.archivos.filter(a => a.tipo === "application/pdf")) { const id = uid(), u = "data:application/pdf;base64," + a.data; FOTO[id] = u; try { await idbOp("readwrite", s => s.put(u, id)); } catch (e) {} pdfs.push(id); } }
+  const cat = avCatalogo(g, pda); let ids = [], titulo = "", nSes = 0;
+  tlamiEspera(propia ? "Leyendo su planeación para reconocer qué contenidos del programa trabaja." : "Revisando sus fotos para reconocer qué contenidos del programa se trabajan en ellas.");
+  try { const j = await aulaPost("aulaIA", { modo: "avance", grados: g.grados, nivel: nivelTxt(g), archivos: L.archivos, texto: propia ? L.texto.slice(0, 30000) : "", propia: !!propia,
       contenidos: cat.map((x, i) => `${i + 1}. [${x.campo} · ${pda.fases[x.f].nombre}] ${x.c}`).join("\n") }, 180000), r = j.r || {};
-    ids = (r.ids || []).map(n => parseInt(n, 10) - 1).filter(n => n >= 0 && n < cat.length); titulo = String(r.titulo || "").trim(); cerrarDlg(); }
-  catch (e) { cerrarDlg(); toast("Tlami no pudo revisar las fotos ahora (" + esc(e.message) + "). Elija usted los contenidos.", 6000); }
-  avElegir(g, pda, ids.map(i => cat[i]), { fotos, titulo, nombres: L.nombres, plan: !!paraPlan });
+    ids = (r.ids || []).map(n => parseInt(n, 10) - 1).filter(n => n >= 0 && n < cat.length); titulo = String(r.titulo || "").trim(); nSes = parseInt(r.sesiones, 10) || 0; cerrarDlg(); }
+  catch (e) { cerrarDlg(); toast("Tlami no pudo revisar lo que subió ahora (" + esc(e.message) + "). Elija usted los contenidos.", 6000); }
+  avElegir(g, pda, ids.map(i => cat[i]), { fotos, titulo, nombres: L.nombres, plan: !!paraPlan, propia: !!propia, pdfs, txt: propia ? L.texto.slice(0, 30000) : "", n: nSes });
 }
 
 /* diálogo para confirmar o elegir contenidos; si trae fotos, se guarda como registro de guía o planeación */
@@ -73,29 +78,29 @@ function avElegir(g, pda, pre, extra) { const cat = avCatalogo(g, pda), ya = new
     v.querySelector("#aeL").innerHTML = L.map(x => { const k = avKey(x.f, x.campo, x.c); return `<label class="av-ck"><input type="checkbox" data-k="${esc(k)}" ${marcados.has(k) ? "checked" : ""}><span>${esc(x.c)}${varias ? ` <small class="muted">· ${esc(pda.fases[x.f].nombre)}</small>` : ""}</span></label>`; }).join("");
     v.querySelectorAll("[data-ae]").forEach(b => { const n = cat.filter(x => x.campo === b.dataset.ae && marcados.has(avKey(x.f, x.campo, x.c))).length; b.setAttribute("aria-pressed", b.dataset.ae === campo); b.textContent = b.dataset.ae + (n ? " · " + n : ""); });
     v.querySelectorAll("#aeL input").forEach(i => i.onchange = () => { i.checked ? marcados.add(i.dataset.k) : marcados.delete(i.dataset.k); v.querySelector("#aeN").textContent = marcados.size; pinta(v); }); };
-  dlg(`<h3>${extra ? (extra.plan ? "¿Qué contenidos va a trabajar con estas páginas?" : "¿Qué contenidos se trabajan en sus fotos?") : "Marcar contenidos trabajados"}</h3>
-    <p class="small muted mb">${extra ? (pre.length ? `Tlami reconoció <b>${pre.length}</b> contenido${pre.length === 1 ? "" : "s"}; ya están marcados. Revise y corrija si hace falta.` : "Elija los contenidos que se trabajan en esas páginas.") : "Elija los contenidos que ya trabajó con su grupo aunque no los haya planeado en la app."}</p>
+  dlg(`<h3>${extra ? (extra.propia ? "¿Qué contenidos trabaja su planeación?" : extra.plan ? "¿Qué contenidos va a trabajar con estas páginas?" : "¿Qué contenidos se trabajan en sus fotos?") : "Marcar contenidos trabajados"}</h3>
+    <p class="small muted mb">${extra ? (pre.length ? `Tlami reconoció <b>${pre.length}</b> contenido${pre.length === 1 ? "" : "s"}; ya están marcados. Revise y corrija si hace falta.` : (extra.propia ? "Elija los contenidos que trabaja en su planeación." : "Elija los contenidos que se trabajan en esas páginas.")) : "Elija los contenidos que ya trabajó con su grupo aunque no los haya planeado en la app."}</p>
     ${extra ? `<label class="campo"><span>Descripción (para encontrarlas después)</span><input id="aeT" value="${esc(extra.titulo || "")}" placeholder="Ej. Guía 4.°, lecciones 12 a 15"></label>` : ""}
     <div class="chips">${CAMPOS.map(c => `<button type="button" class="chip" data-ae="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div id="aeL" class="av-sel mt"></div>
     <div class="fila fin mt"><button class="btn" id="aeX">Cancelar</button><button class="btn p" id="aeOk">${ic("check", 16)} Guardar · <span id="aeN">${marcados.size}</span></button></div>`, v => {
     v.querySelectorAll("[data-ae]").forEach(b => b.onclick = () => { campo = b.dataset.ae; pinta(v); }); pinta(v);
-    v.querySelector("#aeX").onclick = () => { cerrarDlg(); if (extra && extra.fotos.length) extra.fotos.forEach(id => idbOp("readwrite", s => s.delete(id)).catch(() => {})); };
+    v.querySelector("#aeX").onclick = () => { cerrarDlg(); if (extra) extra.fotos.concat(extra.pdfs || []).forEach(id => idbOp("readwrite", s => s.delete(id)).catch(() => {})); };
     v.querySelector("#aeOk").onclick = () => { if (!marcados.size) return toast("Marque al menos un contenido.");
       const conts = cat.filter(x => marcados.has(avKey(x.f, x.campo, x.c))).map(x => ({ f: x.f, campo: x.campo, c: x.c }));
-      AVR().push({ id: uid(), gid: g.id, fecha: hoy(), src: extra ? "guia" : "manual", t: extra ? (v.querySelector("#aeT").value.trim() || "Fotos de guía o planeación") : "", fotos: extra ? extra.fotos : [], conts });
+      AVR().push({ id: uid(), gid: g.id, fecha: hoy(), src: extra ? "guia" : "manual", t: extra ? (v.querySelector("#aeT").value.trim() || (extra.propia ? "Mi planeación" : "Fotos de guía o planeación")) : "", fotos: extra ? extra.fotos : [], conts, ...(extra && extra.propia ? { propia: 1, pdfs: extra.pdfs, txt: extra.txt, n: extra.n } : {}) });
       const rec = AVR()[AVR().length - 1]; guardar(); cerrarDlg(); re(); toast(`<b>Avance actualizado:</b> ${conts.length} contenido${conts.length === 1 ? "" : "s"}.`, 3500);
-      if (extra && extra.fotos.length) setTimeout(() => extra.plan ? guiaPlanearDesde(g, rec) : guiaOfrecer(g, rec), 500); }; });
+      if (extra && (extra.fotos.length || extra.propia)) setTimeout(() => extra.plan ? guiaPlanearDesde(g, rec) : guiaOfrecer(g, rec), 500); }; });
 }
 
 async function avVerRegistro(g, pda, r) { if (!r) return;
   dlg(`<h3>${esc(r.t || "Fotos de guía o planeación")}</h3><p class="small muted">${fCorta(r.fecha)}${D.planes.some(p => p.guia === r.id) ? " · " + D.planes.filter(p => p.guia === r.id).map(p => "Planeación «" + esc(p.titulo) + "»").join(", ") : ""}</p>
-    <div class="av-fotos mt">${(r.fotos || []).map(id => `<img data-src="${id}" alt="">`).join("") || `<p class="small muted">Se subió como PDF; no se guardaron fotos.</p>`}</div>
+    <div class="av-fotos mt">${(r.fotos || []).map(id => `<img data-src="${id}" alt="">`).join("") || `<p class="small muted">Se subió como documento; no hay fotos.</p>`}</div>
     <p class="small mt"><b>Contenidos:</b></p><ul class="small">${r.conts.map(x => `<li>${esc(x.c)} <span class="muted">· ${esc(x.campo)}</span></li>`).join("")}</ul>
-    ${(r.fotos || []).length ? `<button class="btn p mt" id="arP" style="width:100%;justify-content:center">${ic("chispa", 16)} Hacer mi planeación con estas páginas</button>` : ""}<div class="fila fin mt"><button class="btn r" id="arB">Borrar</button><button class="btn" id="arX">Cerrar</button></div>`, async v => {
+    ${(r.fotos || []).length || r.propia ? `<button class="btn p mt" id="arP" style="width:100%;justify-content:center">${ic("chispa", 16)} ${r.propia ? "Mejorar esta planeación" : "Hacer mi planeación con estas páginas"}</button>` : ""}<div class="fila fin mt"><button class="btn r" id="arB">Borrar</button><button class="btn" id="arX">Cerrar</button></div>`, async v => {
     v.querySelector("#arP") && (v.querySelector("#arP").onclick = () => { cerrarDlg(); guiaPlanearDesde(g, r); });
     v.querySelector("#arX").onclick = cerrarDlg;
-    v.querySelector("#arB").onclick = async () => { if (!(await confirmar("Se borrarán estas fotos y su marca en el avance. Sus planeaciones no cambian.", "Borrar"))) return; (r.fotos || []).forEach(id => idbOp("readwrite", s => s.delete(id)).catch(() => {})); D.avr = AVR().filter(x => x !== r); guardar(); re(); };
+    v.querySelector("#arB").onclick = async () => { if (!(await confirmar("Se borrarán estas fotos y su marca en el avance. Sus planeaciones no cambian.", "Borrar"))) return; (r.fotos || []).concat(r.pdfs || []).forEach(id => idbOp("readwrite", s => s.delete(id)).catch(() => {})); D.avr = AVR().filter(x => x !== r); guardar(); re(); };
     for (const i of v.querySelectorAll("img[data-src]")) { i.src = await fotoGet(i.dataset.src) || ""; i.onclick = () => window.open(i.src, "_blank"); } });
 }
 
@@ -123,27 +128,29 @@ function guiaOfrecer(g, rec) {
 function guiaPlanearDesde(g, rec) { const pda = avPda(); if (!pda || !rec) return;
   const campos = [...new Set(rec.conts.map(x => x.campo))];
   const sigue = campo => { const sel = {}; avFases(g).forEach(f => { const x = rec.conts.find(y => y.campo === campo && y.f === f); if (x) { const i = PDA_TXT(pda, campo, f).findIndex(z => nrm(z.c) === nrm(x.c)); if (i >= 0) sel[f] = i; } });
-    S.P = { campo, sel, metodo: "", escenario: "aula", ejes: [], titulo: "", proposito: "", ini: diasHabiles(hoy(), 1)[0] || hoy(), n: Math.max(3, Math.min(10, (rec.fotos || []).length + 2)), min: 50, producto: "", guia: rec.id };
+    S.P = { campo, sel, metodo: "", escenario: "aula", ejes: [], titulo: "", proposito: "", ini: diasHabiles(hoy(), 1)[0] || hoy(), n: rec.propia ? Math.max(1, Math.min(20, rec.n || 5)) : Math.max(3, Math.min(10, (rec.fotos || []).length + 2)), min: 50, producto: "", guia: rec.id };
     ir("planNueva", { P: S.P }); };
   if (campos.length < 2) return sigue(campos[0]);
-  dlg(`<h3>¿De qué campo formativo será la planeación?</h3><p class="small muted mb">Sus páginas tienen contenidos de varios campos. Elija uno; después puede hacer otra planeación con las mismas fotos.</p>
+  dlg(`<h3>¿De qué campo formativo será la planeación?</h3><p class="small muted mb">${rec.propia ? "Su planeación tiene" : "Sus páginas tienen"} contenidos de varios campos. Elija uno; después puede hacer otra planeación con el mismo material.</p>
     <div class="lista">${campos.map(c => `<button class="it btnit" data-gc="${esc(c)}"><span class="tx"><b>${esc(c)}</b><small>${rec.conts.filter(x => x.campo === c).map(x => esc(x.c)).join(" · ")}</small></span>${ic("sig", 16)}</button>`).join("")}</div>
     <div class="fila fin mt"><button class="btn" id="gcX">Cancelar</button></div>`, v => { v.querySelector("#gcX").onclick = cerrarDlg; v.querySelectorAll("[data-gc]").forEach(b => b.onclick = () => { cerrarDlg(); sigue(b.dataset.gc); }); }); }
 function guiaCardHTML(P) { const r = AVR().find(x => x.id === P.guia); if (!r) return "";
+  if (r.propia) return `<section class="card mt" style="border:2px solid #E8A33D"><h3>${ic("chispa", 18)} A partir de su planeación</h3><p class="small">Tlami parte de <b>${esc(r.t || "su planeación")}</b>: conserva sus actividades y su orden, y solo agrega lo que haga falta para ligarla a los PDA, a su grupo y a la evaluación. Al final le dice qué cambió. Revise que el número de sesiones sea el suyo.</p></section>`;
   return `<section class="card mt" style="border:2px solid #E8A33D"><h3>${ic("chispa", 18)} Con las páginas de su guía</h3><p class="small">Tlami usará las ${(r.fotos || []).length} foto${(r.fotos || []).length === 1 ? "" : "s"} de <b>${esc(r.t || "su guía")}</b>: respeta las actividades de la guía y las acomoda en sesiones con inicio, desarrollo, cierre y evaluación, alineadas a los contenidos y PDA que eligió. El nombre del proyecto, el propósito y el producto se los propone Tlami si los deja en blanco.</p></section>`; }
 async function guiaPlanear(p, g, recId, conContexto) { const r = AVR().find(x => x.id === recId); if (!r) return false;
   const archivos = []; for (const id of (r.fotos || []).slice(0, 8)) { const u = await fotoGet(id); if (u) archivos.push({ tipo: "image/jpeg", data: String(u).split(",")[1] }); }
-  if (!archivos.length) { toast("No se encontraron las fotos de la guía en este dispositivo. La planeación quedó con la estructura básica."); return false; }
-  tlamiEspera("Armando su planeación con las páginas de su guía" + (conContexto && g.lectura ? " y contextualizándola con su grupo" : "") + ". Puede tardar hasta un minuto.");
-  try { const j = await aulaPost("aulaIA", { modo: "guia", grados: g.grados, nivel: nivelTxt(g), archivos, titulo: p.titulo === "Proyecto de la guía" ? "" : p.titulo, campo: p.campo, metodo: (METODOS[p.metodo] || {}).n || p.metodo, escenario: ESCENARIOS[p.escenario] || "", min: p.min,
+  for (const id of (r.pdfs || []).slice(0, 4)) { const u = await fotoGet(id); if (u) archivos.push({ tipo: "application/pdf", data: String(u).split(",")[1] }); }
+  if (!archivos.length && !r.txt) { toast("No se encontró lo que subió de la guía o planeación en este dispositivo. La planeación quedó con la estructura básica."); return false; }
+  tlamiEspera((r.propia ? "Mejorando su planeación sin perder lo que usted ya hizo" : "Armando su planeación con las páginas de su guía") + (conContexto && g.lectura ? " y contextualizándola con su grupo" : "") + ". Puede tardar hasta un minuto.");
+  try { const j = await aulaPost("aulaIA", { modo: "guia", grados: g.grados, nivel: nivelTxt(g), archivos, texto: r.txt || "", propia: !!r.propia, titulo: GUIA_SIN_T.includes(p.titulo) ? "" : p.titulo, campo: p.campo, metodo: (METODOS[p.metodo] || {}).n || p.metodo, escenario: ESCENARIOS[p.escenario] || "", min: p.min,
       contenidos: Object.values(p.contenidos || {}).join(" | "), pdas: Object.entries(p.pdas || {}).map(([k, t]) => k + ".°: " + t).join(" | "), proposito: p.proposito, producto: p.producto,
       contexto: conContexto && g.lectura ? g.lectura.sint : "", materiales: typeof matDe === "function" ? matDe(p) : "", aprendizaje: typeof esaDe === "function" ? esaDe(p) : "", sesiones: p.sesiones.map(s => ({ fase: s.fase, des: s.desarrollo })) }, 240000), x = j.r || {};
-    if (x.titulo && (!p.titulo || p.titulo === "Proyecto de la guía")) p.titulo = x.titulo; if (x.proposito && !p.proposito) p.proposito = x.proposito; if (x.producto && !p.producto) p.producto = x.producto; if (x.problema) p.contexto = x.problema;
+    if (x.titulo && (!p.titulo || GUIA_SIN_T.includes(p.titulo))) p.titulo = x.titulo; if (x.proposito && !p.proposito) p.proposito = x.proposito; if (x.producto && !p.producto) p.producto = x.producto; if (x.problema) p.contexto = x.problema; if (r.propia && Array.isArray(x.mejoras)) p.mej = x.mejoras.map(String).filter(Boolean).slice(0, 6);
     (x.sesiones || []).forEach((y, i) => { const s = p.sesiones[i]; if (!s || !y) return; if (y.inicio) s.inicio.txt = y.inicio; if (y.desarrollo) s.desarrollo = y.desarrollo; if (y.cierre) s.cierre.txt = y.cierre; if (y.evaluacion) s.eval = y.evaluacion; if (y.materiales) s.mat = y.materiales; if (y.estilos) s.esa = y.estilos; s.ia = true; });
     p.guia = r.id; if (conContexto && g.lectura) p.ctx = hoy(); guardar(); cerrarDlg(); return true; }
-  catch (e) { cerrarDlg(); toast("<b>La planeación quedó con la estructura básica.</b> Tlami no pudo leer la guía ahora (" + esc(e.message) + "). Intente de nuevo más tarde.", 7000); return false; } }
+  catch (e) { cerrarDlg(); toast("<b>La planeación quedó con la estructura básica.</b> Tlami no pudo leer lo que subió ahora (" + esc(e.message) + "). Intente de nuevo más tarde.", 7000); return false; } }
 
 /* páginas de la guía guardadas junto a la planeación */
-function guiaFotosHTML(p) { const r = AVR().find(x => x.id === p.guia); if (!r) return "";
-  return `<div class="mt"><p class="small"><b>${ic("camara", 14)} Páginas de su guía:</b> ${esc(r.t || "")}</p><div class="av-fotos mt" id="plGuia">${(r.fotos || []).map(id => `<img data-src="${id}" alt="Página de la guía">`).join("")}</div></div>`; }
+function guiaFotosHTML(p) { const r = AVR().find(x => x.id === p.guia); if (!r || (r.propia && !(r.fotos || []).length)) return "";
+  return `<div class="mt"><p class="small"><b>${ic("camara", 14)} ${r.propia ? "La planeación que subió" : "Páginas de su guía"}:</b> ${esc(r.t || "")}</p><div class="av-fotos mt" id="plGuia">${(r.fotos || []).map(id => `<img data-src="${id}" alt="Página de la guía">`).join("")}</div></div>`; }
 async function guiaFotosCargar(p) { const box = $("#plGuia"); if (!box) return; for (const i of box.querySelectorAll("img[data-src]")) { i.src = await fotoGet(i.dataset.src) || ""; i.onclick = () => dlg(`<img src="${i.src}" alt="" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#111"><div class="fila fin mt"><button class="btn p" id="gfX">Cerrar</button></div>`, v => v.querySelector("#gfX").onclick = cerrarDlg); } }
